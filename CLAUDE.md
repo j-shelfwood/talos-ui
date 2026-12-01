@@ -91,7 +91,10 @@ write-back can't loop.
 bun install
 bun run build   # tsup → dist/ (gitignored; `npm publish` and `publish.yml` build it, and
                 # consumers install from npm — there are no git-dependency consumers.
-                # There is no `prepare`/install-time build.)
+                # There is no `prepare`/install-time build.
+                # Exception: j-shelfwood/fleet-ui aliases `@talos` to a local checkout's
+                # src/ (TALOS_UI_DIR, default ~/Projects/talos-ui/src), so a src change
+                # reaches it before a release.)
 bun run test    # bun test: unit tests + the chamfer engine registry guard
 bun run test:visual  # real-browser contract for the chamfer engine (test/visual); needs Chromium
 bun run dev     # tsup --watch
