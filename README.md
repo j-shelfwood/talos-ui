@@ -344,8 +344,9 @@ root), so the same numbers place the SVG edge paths:
 ```
 
 Add `.is-tracing` to the root and `.is-lit` to the bars, events and paths of one chain to dim the rest. The
-variant classes set paint only, so they also dress a legend swatch (`.talos-timeline__swatch`). Reference
-consumer: `fleet-trace.ts` in `j-shelfwood/fleet`.
+variant classes set paint only, so they also dress a legend swatch (`.talos-timeline__swatch`). No live
+reference consumer: `trace/src/layouts/Page.astro` in `j-shelfwood/fleet-ui` imports the stylesheet, but no view
+renders the timeline since the fleet lanes and canvas views were deleted.
 
 ## Use — graph canvas
 
@@ -373,8 +374,9 @@ in `.talos-graph__stage`, reading the talos tokens with `getComputedStyle` so it
 Set `--talos-graph-zoom`, `--talos-graph-x` and `--talos-graph-y` on `.talos-graph` as the camera moves and the
 dot grid stays in world space. `.talos-graph__panel-head` is the panel's fold button row (HUD title, count flag);
 `[data-collapsed]` folds the panel to that row; `.talos-graph__panel--start` docks a second panel on the left edge; `.is-panning` / `.is-pointing`
-set the cursor. The minimap, scrubber and panel ride the chamfer engine. Reference consumer: the fleet trace
-(`fleet-trace-client.ts` in `j-shelfwood/fleet`).
+set the cursor. The minimap, scrubber and panel ride the chamfer engine. No live reference consumer:
+`trace/src/layouts/Page.astro` in `j-shelfwood/fleet-ui` imports the stylesheet, but no view renders the graph
+chrome since the fleet canvas view was deleted.
 
 ## Use — Laravel / Blade
 
