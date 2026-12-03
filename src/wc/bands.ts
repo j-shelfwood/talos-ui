@@ -146,3 +146,47 @@ export function markRange(el: Element, state: RangeState): void {
   if (state) el.setAttribute("data-range", state);
   else el.removeAttribute("data-range");
 }
+
+/** The `value` attribute as a number; null when missing or non-finite (no data). */
+export function readValue(el: Element): number | null {
+  const v = parseFloat(el.getAttribute("value") ?? "");
+  return Number.isFinite(v) ? v : null;
+}
+
+/** Mirror a `value` property write onto the attribute; null/NaN removes it (no data). */
+export function writeValue(el: Element, v: number | string | null | undefined): void {
+  if (v === null || v === undefined || (typeof v === "number" && !Number.isFinite(v))) {
+    el.removeAttribute("value");
+  } else {
+    el.setAttribute("value", String(v));
+  }
+}
+
+/** Detail of the `talos:band` event. */
+export interface BandEventDetail {
+  from: Band;
+  to: Band;
+  value: number;
+}
+
+const lastBand = new WeakMap<Element, Band>();
+
+/**
+ * Record the band an instrument rendered and fire `talos:band` (composed,
+ * bubbling, detail {@link BandEventDetail}) when it differs from the last one.
+ * The first render only records. `null` (no data) records nothing, so the
+ * event after a gap compares with the band before it.
+ */
+export function emitBand(el: Element, band: Band | null, value: number): void {
+  if (band === null) return;
+  const from = lastBand.get(el);
+  lastBand.set(el, band);
+  if (from === undefined || from === band) return;
+  el.dispatchEvent(
+    new CustomEvent<BandEventDetail>("talos:band", {
+      detail: { from, to: band, value },
+      bubbles: true,
+      composed: true,
+    }),
+  );
+}

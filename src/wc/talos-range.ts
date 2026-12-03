@@ -45,7 +45,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, num, type Band, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, num, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
@@ -171,7 +171,16 @@ export class TalosRange extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity is driven by a filtered MutationObserver (not
@@ -264,6 +273,7 @@ export class TalosRange extends HTMLElement {
       this.shown = min;
     }
     const band = value === null ? "nominal" : this.band(value, min, max);
+    emitBand(this, value === null ? null : band, value ?? NaN);
     syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 

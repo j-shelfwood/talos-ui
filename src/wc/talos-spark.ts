@@ -2,7 +2,7 @@ import { syncHiddenCaption } from "./render";
 import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
+import { BAND_TOKENS_CSS, bandOf, num, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { parseNumberList } from "./parse";
 
@@ -157,6 +157,7 @@ export class TalosSpark extends HTMLElement {
 
     // Band of the CURRENT value — colour is the state.
     const band = bandOf(this, this.buf[n - 1]);
+    emitBand(this, band, this.buf[n - 1]);
     if (band === "nominal") this.removeAttribute("data-band");
     else this.setAttribute("data-band", band);
 

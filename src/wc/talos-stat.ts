@@ -1,6 +1,6 @@
 import { formatNumber, formatValue, NO_DATA, FORMAT_ATTRS } from "./format";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandOf, num, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandOf, num, motionOff, upgradeProps, writeValue, readValue, emitBand, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -92,7 +92,16 @@ export class TalosStat extends HTMLElement {
     this.unitEl = this.root.querySelector(".unit")!;
   }
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.render(true);
   }
 
@@ -107,8 +116,8 @@ export class TalosStat extends HTMLElement {
     this.render(name !== "value" && name !== "duration");
   }
 
-  /** Imperative setter. */
-  set(value: number): void { this.setAttribute("value", String(value)); }
+  /** Imperative setter; alias of the `value` property. */
+  set(value: number): void { this.value = value; }
 
   private paintStatic(): void {
     this.labelEl.textContent = this.getAttribute("label") ?? "";
@@ -127,6 +136,7 @@ export class TalosStat extends HTMLElement {
     const parsed = num(this, "value", NaN);
     const target = Number.isFinite(parsed) ? parsed : null;
     const band = this.setBand(target);
+    emitBand(this, target === null ? null : (band as Band), target ?? NaN);
     syncState(this, this.root, { hasData: target !== null, rerender: () => this.render(true) });
 
     if (target === null) {

@@ -51,7 +51,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS } from "./format";
-import { num, motionOff } from "./bands";
+import { num, motionOff, upgradeProps, writeValue, readValue } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosOdometer extends HTMLElement {
@@ -148,7 +148,16 @@ export class TalosOdometer extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.shown = this.format(this.currentValue());
     this.build(this.shown, /* immediate */ true);
     this.paintStatic();
@@ -173,7 +182,7 @@ export class TalosOdometer extends HTMLElement {
 
   /** Imperative setter. */
   set(value: number): void {
-    this.setAttribute("value", String(value));
+    this.value = value;
   }
 
   private currentValue(): number {

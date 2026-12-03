@@ -32,7 +32,7 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { FrameLoop, watchVisibility } from "./loop";
 
@@ -174,6 +174,7 @@ export class TalosFlow extends HTMLElement {
 
     const rate = Math.max(0, num(this, "rate", 0));
     const band = this.band(rate);
+    emitBand(this, band, rate);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // Idle (rate 0) → no travelling stroke at all; the base hairline alone says

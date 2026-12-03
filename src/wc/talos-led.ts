@@ -1,6 +1,6 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setStatusA11y } from "./a11y";
 
 type LedState = Band | "idle";
@@ -113,7 +113,18 @@ export class TalosLed extends HTMLElement {
       <span class="dot" part="dot"></span>`;
   }
 
-  connectedCallback(): void { this.render(); }
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
+  connectedCallback(): void {
+    upgradeProps(this, ["value"]);
+    this.render();
+  }
   disconnectedCallback(): void { releaseState(this); }
   attributeChangedCallback(): void { this.render(); }
 
@@ -132,6 +143,8 @@ export class TalosLed extends HTMLElement {
         ? bandOf(this, parseFloat(valueAttr))
         : ledState(this.getAttribute("state"));
 
+    const numeric = valueAttr !== null && Number.isFinite(parseFloat(valueAttr));
+    emitBand(this, numeric && state !== "idle" ? state : null, numeric ? parseFloat(valueAttr!) : NaN);
     this.style.setProperty("--_c", `var(${state === "idle" ? "--_idle" : bandColorVar(state)})`);
 
     // Accessibility: the state must survive without colour or motion. A label

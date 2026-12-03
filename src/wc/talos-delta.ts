@@ -26,7 +26,7 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { num } from "./bands";
+import { num, upgradeProps, writeValue, readValue } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosDelta extends HTMLElement {
@@ -65,7 +65,16 @@ export class TalosDelta extends HTMLElement {
     this.text = this.root.querySelector(".mag")!;
   }
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.render();
   }
 
@@ -83,7 +92,7 @@ export class TalosDelta extends HTMLElement {
 
   /** Imperative equivalent of setting `value`. */
   update(value: number): void {
-    this.setAttribute("value", String(value));
+    this.value = value;
   }
 
   private render(): void {

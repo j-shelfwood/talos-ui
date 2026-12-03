@@ -1,7 +1,7 @@
 import { syncHiddenCaption } from "./render";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
+import { BAND_TOKENS_CSS, bandOf, num, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 
 /**
  * <talos-dots> — a dot-matrix: a discrete COUNT shown as filled-of-total marks.
@@ -65,7 +65,18 @@ export class TalosDots extends HTMLElement {
     this.wrap = this.root.querySelector(".wrap")!;
   }
 
-  connectedCallback(): void { this.render(); }
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
+  connectedCallback(): void {
+    upgradeProps(this, ["value"]);
+    this.render();
+  }
   disconnectedCallback(): void { releaseState(this); }
   attributeChangedCallback(): void { this.render(); }
 
@@ -85,6 +96,7 @@ export class TalosDots extends HTMLElement {
 
     // No data: nothing lit and no band (bandOf(0) could trip an inverted band).
     const band = hasValue ? bandOf(this, value) : "nominal";
+    emitBand(this, hasValue ? band : null, value);
     if (band === "nominal") this.removeAttribute("data-band");
     else this.setAttribute("data-band", band);
 

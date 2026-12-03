@@ -40,7 +40,7 @@ import { renamedAttr } from "./attrs";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
 
@@ -166,7 +166,16 @@ export class TalosTrend extends HTMLElement {
     this.buf = [];
   }
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     // Declarative seed: `data="40 52 48 …"` fills the window so a static trend
     // draws a real curve (a lone `value` would render a single dot). Mirrors
     // <talos-spark>'s `data=` series. push()/value still drive live updates.
@@ -265,6 +274,7 @@ export class TalosTrend extends HTMLElement {
     if (hi - lo < 1e-6) hi = lo + 1;
 
     const band = hasData ? this.band(current) : "nominal";
+    emitBand(this, hasData ? band : null, current);
     const bandVar =
       bandColorVar(band);
     this.style.setProperty("--_c", `var(${bandVar})`);

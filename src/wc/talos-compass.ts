@@ -46,7 +46,7 @@
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, motionOff, emitBand } from "./bands";
 import { easeFactor, FrameLoop } from "./loop";
 
 /** Normalise any angle into [0, 360). */
@@ -295,6 +295,7 @@ export class TalosCompass extends HTMLElement {
     const band = hasTarget
       ? bandOf(this, Math.abs(shortestDelta(headingTrue, norm360(parseFloat(targetAttr!)))))
       : "nominal";
+    emitBand(this, hasTarget ? band : null, headingTrue);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // ── Target marker on the FIXED dial at the desired bearing (a steer-toward

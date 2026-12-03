@@ -47,7 +47,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, type Band, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -268,6 +268,7 @@ export class TalosPercentile extends HTMLElement {
     // accent; p90 sits in the muted middle.
     const p99 = present.get("p99");
     const p99Band: Band = p99 !== undefined ? this.band(p99) : "nominal";
+    emitBand(this, p99 !== undefined ? p99Band : null, p99 ?? NaN);
     const p99Var =
       bandColorVar(p99Band);
 

@@ -37,7 +37,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
@@ -164,7 +164,16 @@ export class TalosGauge extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity via a filtered MutationObserver (not attributeChangedCallback).
@@ -255,6 +264,7 @@ export class TalosGauge extends HTMLElement {
       this.shown = min;
     }
     const band = value === null ? "nominal" : this.band(value);
+    emitBand(this, value === null ? null : band, value ?? NaN);
     syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);

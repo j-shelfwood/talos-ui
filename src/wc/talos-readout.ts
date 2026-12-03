@@ -36,7 +36,7 @@
  * inclusive-from and `invert` works identically to the other instruments.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, upgradeProps, writeValue, emitBand } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
@@ -107,7 +107,16 @@ export class TalosReadout extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The displayed value (string or number); mirrors the `value` attribute. */
+  get value(): string | null {
+    return this.getAttribute("value");
+  }
+  set value(v: string | number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.lastValue = this.displayText();
     this.toText = this.lastValue;
     this.paint(this.toText);
@@ -176,6 +185,7 @@ export class TalosReadout extends HTMLElement {
    *  (DESIGN.md: monochrome, accent rare); only warning/critical tint it. */
   private renderBand(): void {
     const band = this.band();
+    emitBand(this, band, parseFloat(this.getAttribute("value") ?? ""));
     const v =
       band && band !== "nominal" ? `var(${bandColorVar(band)})` : "var(--talos-foreground, #e7e9ec)";
     this.style.setProperty("--_c", v);
