@@ -35,6 +35,7 @@
  * Bands are inclusive-from: value >= crit → critical; else value >= warn →
  * warning; else nominal. `warn`/`crit` may be omitted for a single-band gauge.
  */
+import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
 import {
   BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
 } from "./bands";
@@ -43,7 +44,6 @@ import { approach, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
 
-const NO_DATA = "\u2014";
 
 export class TalosGauge extends HTMLElement {
   // CONVENTION: every Talos web component declares observedAttributes as a
@@ -54,7 +54,7 @@ export class TalosGauge extends HTMLElement {
   // constructor before customElements.define() reads it, with no dependency on
   // how the bundler lowers static fields. Keep new components on the getter.
   static get observedAttributes(): string[] {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size"];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -179,7 +179,7 @@ export class TalosGauge extends HTMLElement {
     // an unfiltered observer would catch its own write-backs → infinite loop /
     // frozen renderer. Only observe the real inputs.
     this.observer.observe(this, {
-      attributeFilter: ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size"],
+      attributeFilter: TalosGauge.observedAttributes,
     });
   }
 
@@ -270,7 +270,7 @@ export class TalosGauge extends HTMLElement {
     this.arc.setAttribute("stroke-width", String(stroke));
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = value === null ? NO_DATA : Math.round(value).toString();
+    const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
     replaceTextWithUnit(this.readout, display, unit);
     this.readout.style.fontSize = `${size * 0.22}px`;
     this.readout.style.left = `${(textCx / size) * 100}%`;

@@ -42,6 +42,7 @@ const PART_NAMES: Record<(typeof PART_IDS)[number], string> = {
 };
 const BAND_NAMES = ["nominal", "warning", "critical"] as const;
 
+import { formatNumber } from "./format";
 import { BAND_TOKENS_CSS, upgradeProps } from "./bands";
 
 export class TalosSpacecraft extends HTMLElement {
@@ -162,7 +163,7 @@ export class TalosSpacecraft extends HTMLElement {
     };
     const group = (id: (typeof PART_IDS)[number]): SVGGElement => {
       const st = this._parts[id];
-      const value = typeof st?.value === "number" ? `${st.value}, ` : "";
+      const value = typeof st?.value === "number" ? `${formatNumber(this, st.value)}, ` : "";
       const g = mk("g", {
         class: "part",
         "data-part": id,

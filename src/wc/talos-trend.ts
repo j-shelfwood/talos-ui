@@ -36,6 +36,7 @@
  * Banding on the current value uses the shared bandOf() helper (bands.ts) —
  * same threshold + invert semantics as gauge/meter.
  */
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
@@ -44,7 +45,7 @@ let pointsWarned = false;
 
 export class TalosTrend extends HTMLElement {
   static get observedAttributes() {
-    return ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit"];
+    return ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -205,7 +206,7 @@ export class TalosTrend extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit"],
+      attributeFilter: TalosTrend.observedAttributes,
     });
   }
 
@@ -287,7 +288,7 @@ export class TalosTrend extends HTMLElement {
       this.area.setAttribute("points", "");
     } else {
       const pts = data.map((v, i) => toXY(i, v));
-      const lineStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const lineStr = pts.map(([x, y]) => `${coord(x, 1)},${coord(y, 1)}`).join(" ");
       this.line.setAttribute("points", lineStr);
 
       if (this.hasAttribute("fill")) {
@@ -295,27 +296,28 @@ export class TalosTrend extends HTMLElement {
         const [xn] = pts[pts.length - 1];
         this.area.setAttribute(
           "points",
-          `${x0.toFixed(1)},${h - pad} ${lineStr} ${xn.toFixed(1)},${h - pad}`,
+          `${coord(x0, 1)},${h - pad} ${lineStr} ${coord(xn, 1)},${h - pad}`,
         );
       } else {
         this.area.setAttribute("points", "");
       }
 
       const [dx, dy] = pts[pts.length - 1];
-      this.dot.setAttribute("cx", dx.toFixed(1));
-      this.dot.setAttribute("cy", dy.toFixed(1));
+      this.dot.setAttribute("cx", coord(dx, 1));
+      this.dot.setAttribute("cy", coord(dy, 1));
     }
 
     const unit = this.getAttribute("unit") ?? "";
     this.readout.style.fontSize = `${Math.max(14, h * 0.3)}px`;
-    replaceTextWithUnit(this.readout, Math.round(current).toString(), unit);
+    const display = formatNumber(this, current, { precision: 0 });
+    replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 
     this.setAttribute("role", "img");
     const lbl = this.getAttribute("label");
     this.setAttribute(
       "aria-label",
-      `${lbl ? lbl + ": " : ""}${Math.round(current)}${unit}, trend ${this.trendWord()}`,
+      `${lbl ? lbl + ": " : ""}${display}${unit}, trend ${this.trendWord()}`,
     );
   }
 

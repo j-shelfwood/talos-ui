@@ -45,6 +45,7 @@
  *   unit              appended to the percentile labels          (optional)
  *   width             px (default 240)
  */
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, upgradeProps, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 
@@ -74,7 +75,7 @@ const LABEL_GAP = 1.5;
 
 export class TalosPercentile extends HTMLElement {
   static get observedAttributes(): string[] {
-    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width"];
+    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -216,7 +217,7 @@ export class TalosPercentile extends HTMLElement {
     const X = (v: number) => ((Math.max(min, Math.min(max, v)) - min) / span) * 100;
 
     const unit = this.getAttribute("unit") ?? "";
-    const fmt = (v: number) => `${Math.round(v)}${unit}`;
+    const fmt = (v: number) => `${formatNumber(this, v, { precision: 0 })}${unit}`;
 
     // --- Box: the interquartile body (p25 → p75), only when both present. -----
     this.gBox.innerHTML = "";
@@ -227,9 +228,9 @@ export class TalosPercentile extends HTMLElement {
       const x1 = X(Math.max(p25, p75));
       const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       rect.setAttribute("class", "box");
-      rect.setAttribute("x", x0.toFixed(2));
+      rect.setAttribute("x", coord(x0, 2));
       rect.setAttribute("y", "8");
-      rect.setAttribute("width", Math.max(0, x1 - x0).toFixed(2));
+      rect.setAttribute("width", coord(Math.max(0, x1 - x0), 2));
       rect.setAttribute("height", "10");
       this.gBox.appendChild(rect);
     }
@@ -241,9 +242,9 @@ export class TalosPercentile extends HTMLElement {
     const whisker = (a: number, b: number) => {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       line.setAttribute("class", "whisker");
-      line.setAttribute("x1", X(a).toFixed(2));
+      line.setAttribute("x1", coord(X(a), 2));
       line.setAttribute("y1", "13");
-      line.setAttribute("x2", X(b).toFixed(2));
+      line.setAttribute("x2", coord(X(b), 2));
       line.setAttribute("y2", "13");
       this.gWhisker.appendChild(line);
     };
@@ -299,7 +300,7 @@ export class TalosPercentile extends HTMLElement {
         this.gMarks.append(line, text);
       }
       const { line, text } = node;
-      const shift = `translate(${x.toFixed(2)}px, 0)`;
+      const shift = `translate(${coord(x, 2)}px, 0)`;
       line.setAttribute("class", `mark ${m.cls}`);
       line.style.transform = shift;
       if (m.colour) line.setAttribute("stroke", m.colour);

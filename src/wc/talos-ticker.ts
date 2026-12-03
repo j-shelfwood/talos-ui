@@ -170,7 +170,7 @@ export class TalosTicker extends HTMLElement {
     // matches the rest of the library, and the filter excludes the role/aria-*
     // we write back onto the host so the observer never loops on its own writes.
     this.observer = new MutationObserver(() => this.render());
-    this.observer.observe(this, { attributeFilter: ["cap", "label"] });
+    this.observer.observe(this, { attributeFilter: TalosTicker.observedAttributes });
   }
 
   disconnectedCallback(): void {

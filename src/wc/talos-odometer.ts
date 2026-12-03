@@ -49,12 +49,13 @@
  * here rather than carried unused. `num`/`prefersReducedMotion` are the shared
  * helpers; that is the only coupling to bands.ts.
  */
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { num, prefersReducedMotion } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosOdometer extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "digits", "group", "label", "unit", "duration"];
+    return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -159,7 +160,7 @@ export class TalosOdometer extends HTMLElement {
     // into the microtask the observer fires on, which suits a fast counter.
     this.observer = new MutationObserver(() => this.onAttrs());
     this.observer.observe(this, {
-      attributeFilter: ["value", "digits", "group", "label", "unit", "duration"],
+      attributeFilter: TalosOdometer.observedAttributes,
     });
   }
 
@@ -212,16 +213,14 @@ export class TalosOdometer extends HTMLElement {
     });
   }
 
-  /** Present the integer: zero-pad to `digits`, optional thousands grouping. */
+  /** Present the integer: zero-pad to `digits`, thousands grouping with
+   *  `group` (in the element's locale), any `format` through the shared helper. */
   private format(n: number): string {
-    const neg = n < 0;
-    let body = String(Math.abs(n));
-    const min = Math.max(0, Math.round(num(this, "digits", 0)));
-    if (min > 0 && body.length < min) body = body.padStart(min, "0");
-    if (this.hasAttribute("group")) {
-      body = body.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    }
-    return (neg ? "-" : "") + body;
+    return formatNumber(this, n, {
+      precision: 0,
+      grouping: this.hasAttribute("group"),
+      minDigits: Math.max(0, Math.round(num(this, "digits", 0))),
+    });
   }
 
   /** Build the row from scratch: one .digit window per digit (strip 0..9,0), a

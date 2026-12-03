@@ -40,6 +40,7 @@
  *   unit           appended to the readout              (optional)
  *   width          px                                   (default 200)
  */
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, type Band } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, FrameLoop } from "./loop";
@@ -50,7 +51,7 @@ export class TalosRange extends HTMLElement {
     return [
       "value", "min", "max", "low", "high", "setpoint",
       "warn", "crit", "label", "unit", "width",
-    ];
+     ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -178,10 +179,7 @@ export class TalosRange extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: [
-        "value", "min", "max", "low", "high", "setpoint",
-        "warn", "crit", "label", "unit", "width",
-      ],
+      attributeFilter: TalosRange.observedAttributes,
     });
   }
 
@@ -258,8 +256,8 @@ export class TalosRange extends HTMLElement {
       const a = this.frac(Math.min(lo, hi), min, max);
       const b = this.frac(Math.max(lo, hi), min, max);
       this.bandEl.classList.add("on");
-      this.bandEl.style.left = `${(a * 100).toFixed(2)}%`;
-      this.bandEl.style.right = `${((1 - b) * 100).toFixed(2)}%`;
+      this.bandEl.style.left = `${coord(a * 100, 2)}%`;
+      this.bandEl.style.right = `${coord((1 - b) * 100, 2)}%`;
     } else {
       this.bandEl.classList.remove("on");
     }
@@ -271,13 +269,14 @@ export class TalosRange extends HTMLElement {
     const spv = sp !== null ? parseFloat(sp) : NaN;
     if (Number.isFinite(spv)) {
       this.setpointEl.classList.add("on");
-      this.setpointEl.style.left = `${(this.frac(spv, min, max) * 100).toFixed(2)}%`;
+      this.setpointEl.style.left = `${coord(this.frac(spv, min, max) * 100, 2)}%`;
     } else {
       this.setpointEl.classList.remove("on");
     }
 
     const unit = this.getAttribute("unit") ?? "";
-    replaceTextWithUnit(this.readout, Math.round(target).toString(), unit);
+    const display = formatNumber(this, target, { precision: 0 });
+    replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 
     // Text alternative: caption plus the band verdict, so the meaning survives
@@ -286,7 +285,7 @@ export class TalosRange extends HTMLElement {
     const verdict = band === "nominal" ? "in band" : band === "warning" ? "out of band" : "critical";
     setMeterA11y(this, {
       label: lbl,
-      summary: `${Math.round(target)}${unit} — ${verdict}`,
+      summary: `${display}${unit} — ${verdict}`,
       value: Math.round(num(this, "value", 0)),
       min,
       max,
@@ -297,6 +296,6 @@ export class TalosRange extends HTMLElement {
   private drawMarker(): void {
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
-    this.marker.style.left = `${(this.frac(this.shown, min, max) * 100).toFixed(2)}%`;
+    this.marker.style.left = `${coord(this.frac(this.shown, min, max) * 100, 2)}%`;
   }
 }

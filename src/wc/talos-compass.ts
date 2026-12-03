@@ -42,6 +42,7 @@
  * arithmetic the operator has to do in their head. With no target the needle is
  * always nominal — a bearing alone has no "wrong".
  */
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion } from "./bands";
 import { FrameLoop } from "./loop";
 
@@ -61,7 +62,7 @@ export class TalosCompass extends HTMLElement {
   // is unambiguously evaluated before customElements.define() reads it, with no
   // dependency on how the bundler lowers static fields. Keep new components here.
   static get observedAttributes(): string[] {
-    return ["heading", "target", "warn", "crit", "invert", "label", "size"];
+    return ["heading", "target", "warn", "crit", "invert", "label", "size", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -195,7 +196,7 @@ export class TalosCompass extends HTMLElement {
     // the pattern the animated instruments share.
     this.observer = new MutationObserver(() => this.update());
     this.observer.observe(this, {
-      attributeFilter: ["heading", "target", "warn", "crit", "invert", "label", "size"],
+      attributeFilter: TalosCompass.observedAttributes,
     });
   }
 
@@ -311,7 +312,7 @@ export class TalosCompass extends HTMLElement {
     // ── Readout: the TRUE heading, zero-padded to three digits with a degree
     //    sign (e.g. "047°") — the digital-exact number beside the analog-smooth
     //    needle, as instruments do. ────────────────────────────────────────────
-    const display = String(Math.round(headingTrue) % 360).padStart(3, "0");
+    const display = formatNumber(this, Math.round(headingTrue) % 360, { precision: 0, grouping: false, minDigits: 3 });
     this.readout.textContent = `${display}°`;
     this.readout.style.fontSize = `${size * 0.17}px`;
 
@@ -321,9 +322,9 @@ export class TalosCompass extends HTMLElement {
     //    role="img" with a spoken text alternative that survives no-CSS / no-SVG.
     this.setAttribute("role", "img");
     const lbl = this.getAttribute("label");
-    const headingWord = `Heading ${Math.round(headingTrue) % 360} degrees`;
+    const headingWord = `Heading ${formatNumber(this, Math.round(headingTrue) % 360, { precision: 0 })} degrees`;
     const targetWord = hasTarget
-      ? `, target ${Math.round(norm360(parseFloat(targetAttr!)))} degrees`
+      ? `, target ${formatNumber(this, Math.round(norm360(parseFloat(targetAttr!))), { precision: 0 })} degrees`
       : "";
     this.setAttribute("aria-label", `${lbl ? `${lbl}: ` : ""}${headingWord}${targetWord}`);
   }

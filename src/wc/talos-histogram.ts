@@ -1,3 +1,4 @@
+import { coord } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
 import { setImageA11y } from "./a11y";
 
@@ -111,10 +112,10 @@ export class TalosHistogram extends HTMLElement {
       }
       const hBar = (counts[i] / peak) * H;
       const centreValue = min + ((i + 0.5) / bins) * span;
-      rect.setAttribute("x", (i * slot + pad).toFixed(2));
-      rect.setAttribute("y", (H - hBar).toFixed(2));
-      rect.setAttribute("width", barW.toFixed(2));
-      rect.setAttribute("height", hBar.toFixed(2));
+      rect.setAttribute("x", coord(i * slot + pad, 2));
+      rect.setAttribute("y", coord(H - hBar, 2));
+      rect.setAttribute("width", coord(barW, 2));
+      rect.setAttribute("height", coord(hBar, 2));
       rect.setAttribute("fill", `var(${bandColorVar(bandOf(this, centreValue))})`);
     }
     // Drop any extra rects if bins shrank.

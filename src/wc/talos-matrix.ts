@@ -1,3 +1,4 @@
+import { formatNumber } from "./format";
 import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } from "./bands";
 
 /**
@@ -159,7 +160,7 @@ export class TalosMatrix extends HTMLElement {
       return;
     }
     const v = f < this._cells.length ? this._cells[f] : NaN;
-    const state = Number.isFinite(v) ? `${v}, ${bandOf(this, v)}` : "no data";
+    const state = Number.isFinite(v) ? `${formatNumber(this, v)}, ${bandOf(this, v)}` : "no data";
     // A new id per cell makes the active-descendant change, which is what a
     // screen reader announces.
     const id = `cell-${f}`;

@@ -23,12 +23,13 @@
  *
  * Imperative API: el.update(value) — equivalent to setting the `value` attribute.
  */
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { num } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosDelta extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "from", "good", "precision", "eps", "label"];
+    return ["value", "from", "good", "eps", "label", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -82,13 +83,13 @@ export class TalosDelta extends HTMLElement {
   private render(): void {
     const value = num(this, "value", NaN);
     const base = num(this, "from", this.prev ?? NaN);
-    const prec = Math.max(0, Math.round(num(this, "precision", 0)));
     const eps = num(this, "eps", 0);
     const goodDir = (this.getAttribute("good") ?? "up") === "down" ? "down" : "up";
 
     // No value, or no previous reading yet: no change to report.
     const d = Number.isFinite(value) && Number.isFinite(base) ? value - base : 0;
     const mag = Math.abs(d);
+    const text = formatNumber(this, mag, { precision: 0 });
 
     let word: string;
     if (mag <= eps) {
@@ -96,12 +97,12 @@ export class TalosDelta extends HTMLElement {
       word = "flat";
     } else if (d > 0) {
       this.setArrow("▲", goodDir === "up" ? "good" : "bad");
-      word = `up ${mag.toFixed(prec)}`;
+      word = `up ${text}`;
     } else {
       this.setArrow("▼", goodDir === "down" ? "good" : "bad");
-      word = `down ${mag.toFixed(prec)}`;
+      word = `down ${text}`;
     }
-    this.text.textContent = mag.toFixed(prec);
+    this.text.textContent = text;
 
     const dir = this.getAttribute("data-dir");
     const health = dir === "good" ? ", improving" : dir === "bad" ? ", worsening" : "";

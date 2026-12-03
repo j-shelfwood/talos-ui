@@ -1,3 +1,4 @@
+import { coord } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
 
 /** Upper bound on `slots`: each slot is several SVG nodes, rebuilt per render. */
@@ -168,8 +169,8 @@ export class TalosPlane extends HTMLElement {
         for (let k = 0; k <= steps; k++) {
           const tt = a + (b - a) * (k / steps);
           const [x, y] = this.trackPt(tt);
-          top.push(`${x.toFixed(2)},${(y - 6).toFixed(2)}`);
-          bot.push(`${x.toFixed(2)},${(y + 6).toFixed(2)}`);
+          top.push(`${coord(x, 2)},${coord(y - 6, 2)}`);
+          bot.push(`${coord(x, 2)},${coord(y + 6, 2)}`);
         }
         const poly = document.createElementNS(NS, "polygon");
         poly.setAttribute("class", "shadow");
@@ -183,7 +184,7 @@ export class TalosPlane extends HTMLElement {
     const tSteps = 60;
     for (let k = 0; k <= tSteps; k++) {
       const [x, y] = this.trackPt(k / tSteps);
-      path.push(`${k === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`);
+      path.push(`${k === 0 ? "M" : "L"}${coord(x, 2)} ${coord(y, 2)}`);
     }
     const track = document.createElementNS(NS, "path");
     track.setAttribute("class", "track");
@@ -198,8 +199,8 @@ export class TalosPlane extends HTMLElement {
       const [x1, y1] = this.trackPt(slotT(s + 1));
       const link = document.createElementNS(NS, "line");
       link.setAttribute("class", "link");
-      link.setAttribute("x1", x0.toFixed(2)); link.setAttribute("y1", y0.toFixed(2));
-      link.setAttribute("x2", x1.toFixed(2)); link.setAttribute("y2", y1.toFixed(2));
+      link.setAttribute("x1", coord(x0, 2)); link.setAttribute("y1", coord(y0, 2));
+      link.setAttribute("x2", coord(x1, 2)); link.setAttribute("y2", coord(y1, 2));
       this.svg.appendChild(link);
     }
 
@@ -209,8 +210,8 @@ export class TalosPlane extends HTMLElement {
       for (const dy of [-4, 4]) {
         const stub = document.createElementNS(NS, "line");
         stub.setAttribute("class", "stub");
-        stub.setAttribute("x1", x.toFixed(2)); stub.setAttribute("y1", y.toFixed(2));
-        stub.setAttribute("x2", x.toFixed(2)); stub.setAttribute("y2", (y + dy).toFixed(2));
+        stub.setAttribute("x1", coord(x, 2)); stub.setAttribute("y1", coord(y, 2));
+        stub.setAttribute("x2", coord(x, 2)); stub.setAttribute("y2", coord(y + dy, 2));
         this.svg.appendChild(stub);
       }
     }
@@ -224,12 +225,12 @@ export class TalosPlane extends HTMLElement {
       if (selected) {
         const sel = document.createElementNS(NS, "circle");
         sel.setAttribute("class", "sel-ring");
-        sel.setAttribute("cx", x.toFixed(2)); sel.setAttribute("cy", y.toFixed(2)); sel.setAttribute("r", "2.6");
+        sel.setAttribute("cx", coord(x, 2)); sel.setAttribute("cy", coord(y, 2)); sel.setAttribute("r", "2.6");
         this.svg.appendChild(sel);
       }
       const dot = document.createElementNS(NS, "circle");
       dot.setAttribute("class", "sat" + (selected ? " sat--sel" : ""));
-      dot.setAttribute("cx", x.toFixed(2)); dot.setAttribute("cy", y.toFixed(2));
+      dot.setAttribute("cx", coord(x, 2)); dot.setAttribute("cy", coord(y, 2));
       dot.setAttribute("r", selected ? "1.7" : "1.3");
       dot.setAttribute("fill", cols[band]);
       dot.setAttribute("opacity", sat.eclipse ? "0.55" : "1");
@@ -249,7 +250,7 @@ export class TalosPlane extends HTMLElement {
     const [lx, ly] = this.trackPt(slotT(n - 1));
     const arrow = document.createElementNS(NS, "polygon");
     arrow.setAttribute("class", "dir");
-    arrow.setAttribute("points", `${(lx + 2.5).toFixed(2)},${ly.toFixed(2)} ${(lx + 0.5).toFixed(2)},${(ly - 1.3).toFixed(2)} ${(lx + 0.5).toFixed(2)},${(ly + 1.3).toFixed(2)}`);
+    arrow.setAttribute("points", `${coord(lx + 2.5, 2)},${coord(ly, 2)} ${coord(lx + 0.5, 2)},${coord(ly - 1.3, 2)} ${coord(lx + 0.5, 2)},${coord(ly + 1.3, 2)}`);
     this.svg.appendChild(arrow);
 
     const label = this.getAttribute("plane-label");

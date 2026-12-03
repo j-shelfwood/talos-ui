@@ -29,13 +29,14 @@
  * invert semantics to gauge/meter/trend; a starved link (low throughput as a
  * symptom) reads red via `invert`.
  */
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 import { FrameLoop, watchVisibility } from "./loop";
 
 export class TalosFlow extends HTMLElement {
   static get observedAttributes() {
-    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height"];
+    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -113,7 +114,7 @@ export class TalosFlow extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height"],
+      attributeFilter: TalosFlow.observedAttributes,
     });
   }
 
@@ -187,7 +188,7 @@ export class TalosFlow extends HTMLElement {
 
     setImageA11y(this, {
       summary:
-        `flow ${rate > 0 ? rate.toFixed(0) + "/" + num(this, "max", 100).toFixed(0) : "idle"}` +
+        `flow ${rate > 0 ? formatNumber(this, rate, { precision: 0 }) + "/" + formatNumber(this, num(this, "max", 100), { precision: 0 }) : "idle"}` +
         ` ${this.hasAttribute("reverse") ? "reverse" : "forward"}, ${band}`,
     });
   }
@@ -209,7 +210,7 @@ export class TalosFlow extends HTMLElement {
       const a1y = p.y - Math.sin(ang - 0.5) * s;
       const a2x = p.x - Math.cos(ang + 0.5) * s;
       const a2y = p.y - Math.sin(ang + 0.5) * s;
-      g += `<polyline class="chevron" points="${a1x.toFixed(1)},${a1y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)} ${a2x.toFixed(1)},${a2y.toFixed(1)}"></polyline>`;
+      g += `<polyline class="chevron" points="${coord(a1x, 1)},${coord(a1y, 1)} ${coord(p.x, 1)},${coord(p.y, 1)} ${coord(a2x, 1)},${coord(a2y, 1)}"></polyline>`;
     }
     this.chevrons.innerHTML = g;
   }

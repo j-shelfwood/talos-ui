@@ -38,10 +38,11 @@
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
+import { formatNumber, FORMAT_ATTRS } from "./format";
 
 export class TalosReadout extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "warn", "crit", "invert", "unit", "label", "duration"];
+    return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -106,7 +107,7 @@ export class TalosReadout extends HTMLElement {
   private observer?: MutationObserver;
 
   connectedCallback(): void {
-    this.lastValue = this.getAttribute("value") ?? "";
+    this.lastValue = this.displayText();
     this.toText = this.lastValue;
     this.paint(this.toText);
     this.renderCaption();
@@ -117,7 +118,7 @@ export class TalosReadout extends HTMLElement {
     // handles inputs without looping on its own writes.
     this.observer = new MutationObserver(() => this.onAttrs());
     this.observer.observe(this, {
-      attributeFilter: ["value", "warn", "crit", "invert", "unit", "label", "duration"],
+      attributeFilter: TalosReadout.observedAttributes,
     });
   }
 
@@ -127,7 +128,7 @@ export class TalosReadout extends HTMLElement {
   }
 
   private onAttrs(): void {
-    const next = this.getAttribute("value") ?? "";
+    const next = this.displayText();
     const changed = next !== this.lastValue;
     this.toText = next;
     this.lastValue = next;
@@ -149,6 +150,15 @@ export class TalosReadout extends HTMLElement {
       return;
     }
     this.startScramble();
+  }
+
+  /** The text to show: the value as given, or, when `format` or `precision`
+   *  is set and the value is numeric, the value through the shared formatter. */
+  private displayText(): string {
+    const raw = this.getAttribute("value") ?? "";
+    if (!this.hasAttribute("format") && !this.hasAttribute("precision")) return raw;
+    const n = raw.trim() === "" ? NaN : Number(raw);
+    return Number.isFinite(n) ? formatNumber(this, n) : raw;
   }
 
   /** The band of a numeric value with warn/crit set; null when unbanded. */

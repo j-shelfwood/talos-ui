@@ -27,6 +27,7 @@
  * A value outside [min, max] fills to the end stop, but the readout and aria
  * still state the true value and the host carries `data-range="over|under"`.
  */
+import { coord, formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
 import {
   BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
 } from "./bands";
@@ -34,11 +35,10 @@ import { setMeterA11y } from "./a11y";
 import { approach, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
-const NO_DATA = "\u2014";
 
 export class TalosMeter extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact"];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -165,7 +165,7 @@ export class TalosMeter extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact"],
+      attributeFilter: TalosMeter.observedAttributes,
     });
   }
 
@@ -219,14 +219,14 @@ export class TalosMeter extends HTMLElement {
         const t = max > min ? (v - min) / (max - min) : 0;
         const tick = document.createElement("div");
         tick.className = "tick";
-        tick.style.left = `${(t * 100).toFixed(2)}%`;
+        tick.style.left = `${coord(t * 100, 2)}%`;
         ticks.push(tick);
       }
     }
     this.ticksEl.replaceChildren(...ticks);
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = value === null ? NO_DATA : Math.round(value).toString();
+    const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
     replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 

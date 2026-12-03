@@ -1,3 +1,4 @@
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
 import { setImageA11y } from "./a11y";
 import { parseNumberList } from "./parse";
@@ -28,7 +29,7 @@ import { parseNumberList } from "./parse";
  */
 export class TalosSpark extends HTMLElement {
   static get observedAttributes() {
-    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill"];
+    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS];
   }
 
   /** The seed series: canonical `data=`, with `points=` as a deprecated alias. */
@@ -124,7 +125,7 @@ export class TalosSpark extends HTMLElement {
       this.line.setAttribute("points", "");
       this.area.setAttribute("points", "");
       setImageA11y(this, {
-        summary: n === 1 ? `Sparkline, 1 point, current ${this.buf[0]}` : "Sparkline, no data",
+        summary: n === 1 ? `Sparkline, 1 point, current ${formatNumber(this, this.buf[0])}` : "Sparkline, no data",
       });
       return;
     }
@@ -133,7 +134,7 @@ export class TalosSpark extends HTMLElement {
       .map((v, i) => {
         const x = (i / (n - 1)) * W;
         const y = H - (Math.max(0, Math.min(1, (v - min) / span))) * H;
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
+        return `${coord(x, 1)},${coord(y, 1)}`;
       })
       .join(" ");
 
@@ -152,7 +153,7 @@ export class TalosSpark extends HTMLElement {
 
     // Live description reuses the current value + its band (computed above).
     setImageA11y(this, {
-      summary: `Sparkline, ${n} points, current ${this.buf[n - 1]}, ${band}`,
+      summary: `Sparkline, ${n} points, current ${formatNumber(this, this.buf[n - 1])}, ${band}`,
     });
   }
 }
