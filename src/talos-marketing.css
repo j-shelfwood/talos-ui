@@ -323,7 +323,7 @@
   font-size: 0.95rem;
   line-height: 1;
 }
-.talos-toc-glyph :global(svg) { width: 1.1rem; height: 1.1rem; }
+.talos-toc-glyph svg { width: 1.1rem; height: 1.1rem; }
 /* The TOC opens as a dropdown CARD below the pill. It is a child of the (fixed,
    unclipped) .talos-navbar — NOT the pill — because the pill's notch clip-path
    would otherwise clip this panel to the pill's bounds. Centered under the pill,
