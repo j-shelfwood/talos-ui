@@ -19,20 +19,23 @@
 /* ----------------------------------------------------------------------------
    @property registrations — enable smooth transitions of the custom props
    that drive the sheen + lift. Safe no-op in engines without @property.
+   The sheen props inherit: the host sets them and its ::after paints with
+   them; a pseudo-element only sees a registered prop when it inherits. Every
+   .glass-panel resets them, so a nested panel never picks up its parent's.
    -------------------------------------------------------------------------- */
 @property --talos-mx {
   syntax: "<percentage>";
-  inherits: false;
+  inherits: true;
   initial-value: 50%;
 }
 @property --talos-my {
   syntax: "<percentage>";
-  inherits: false;
+  inherits: true;
   initial-value: 50%;
 }
 @property --talos-sheen {
   syntax: "<number>";
-  inherits: false;
+  inherits: true;
   initial-value: 0;
 }
 @property --talos-lift {

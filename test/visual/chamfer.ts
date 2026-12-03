@@ -129,6 +129,17 @@ async function styleChecks(page: Page) {
       hudTightLs: cs("hud-tight").letterSpacing,
       panelBefore: cs("panel", "::before").content,
       btnBorder: cs("btn-160").borderTopWidth,
+      // the sheen pseudo reads the host's sheen props (registered with inherits:true)
+      sheen: (() => {
+        const host = document.getElementById("panel")!;
+        host.style.setProperty("--talos-sheen", "1");
+        host.style.setProperty("--talos-mx", "20%");
+        const after = getComputedStyle(host, "::after");
+        const out = { sheen: after.getPropertyValue("--talos-sheen").trim(), mx: after.getPropertyValue("--talos-mx").trim() };
+        host.style.removeProperty("--talos-sheen");
+        host.style.removeProperty("--talos-mx");
+        return out;
+      })(),
     };
   });
   check("select and input have the same height", () => assert.ok(Math.abs(s.inputH - s.selectH) < 0.5, `${s.inputH} vs ${s.selectH}`));
@@ -141,6 +152,7 @@ async function styleChecks(page: Page) {
   check(".talos-hud--tight tracks tighter than .talos-hud", () => assert.ok(parseFloat(s.hudTightLs) < parseFloat(s.hud.ls), `${s.hudTightLs} vs ${s.hud.ls}`));
   check(".glass-panel draws its fill on the host (no ::before)", () => assert.equal(s.panelBefore, "none"));
   check("engine elements carry a real 1px border", () => assert.equal(s.btnBorder, "1px"));
+  check(".glass-panel::after follows the host's --talos-sheen / --talos-mx", () => assert.deepEqual(s.sheen, { sheen: "1", mx: "20%" }));
 }
 
 /** talos-window.css + talos-terminal.css: the behaviour the surfaces promise consumers. */
