@@ -28,7 +28,7 @@ import { parseNumberList } from "./parse";
  */
 export class TalosSpark extends HTMLElement {
   static get observedAttributes() {
-    return ["data", "points", "min", "max", "warn", "crit", "invert", "fill"];
+    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill"];
   }
 
   /** The seed series: canonical `data=`, with `points=` as a deprecated alias. */
@@ -75,6 +75,7 @@ export class TalosSpark extends HTMLElement {
   connectedCallback(): void {
     const attr = this.seedAttr();
     if (attr) this.buf = parseNumberList(attr);
+    this.capBuffer();
     this.schedule();
   }
 
@@ -87,16 +88,22 @@ export class TalosSpark extends HTMLElement {
       const attr = this.seedAttr();
       this.buf = parseNumberList(attr);
     }
+    if (name === "data" || name === "points" || name === "cap") this.capBuffer();
     this.schedule();
   }
 
   /** Append a sample and re-render (the streaming entry point). */
   push(value: number): void {
     if (!Number.isFinite(value)) return;
-    const cap = num(this, "cap", 32);
     this.buf.push(value);
-    while (this.buf.length > cap) this.buf.shift();
+    this.capBuffer();
     this.schedule();
+  }
+
+  /** Keep only the newest `cap` samples (the window). */
+  private capBuffer(): void {
+    const cap = Math.max(1, num(this, "cap", 32));
+    if (this.buf.length > cap) this.buf = this.buf.slice(-cap);
   }
 
   private schedule(): void {

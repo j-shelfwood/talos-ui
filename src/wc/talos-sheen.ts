@@ -47,6 +47,8 @@ export class TalosSheen extends HTMLElement {
 
   disconnectedCallback(): void {
     this.unbind();
+    // No pointerleave reaches a removed host, so dim the lit panel here.
+    this.clear();
   }
 
   attributeChangedCallback(): void {

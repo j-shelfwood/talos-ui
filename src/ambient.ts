@@ -5,13 +5,17 @@
  * rather than being inlined by every consumer.
  *
  *   import { initAmbientCursor } from "@j_shelfwood/talos-ui/ambient";
- *   initAmbientCursor();
+ *   const dispose = initAmbientCursor();
  *
  * Smooth-lerped (the pointer is followed, not snapped), idempotent (safe to call
- * after every Astro view-transition swap), and honest about capability: on
- * no-hover/touch devices and under prefers-reduced-motion the crosshair is
- * parked at center with no rAF loop running.
+ * after every Astro view-transition swap: a second call returns the first
+ * call's dispose), and honest about capability: on no-hover/touch devices and
+ * under prefers-reduced-motion the crosshair is parked at center with no rAF
+ * loop running. A frame is scheduled only while the crosshair is still
+ * catching up with the pointer; a settled crosshair costs nothing.
  */
+import { mediaMatches, prefersReducedMotion, watchReducedMotion } from "./wc/bands";
+
 export interface AmbientOptions {
   /** Lerp factor per frame, 0..1. Higher = snappier. Default 0.08. */
   lerp?: number;
@@ -19,46 +23,74 @@ export interface AmbientOptions {
   target?: HTMLElement;
 }
 
-export function initAmbientCursor(opts: AmbientOptions = {}): void {
-  if (typeof window === "undefined") return; // SSR no-op
-  const w = window as unknown as { __talosAmbientBound?: boolean };
-  if (w.__talosAmbientBound) return; // idempotent across view-transition swaps
-  w.__talosAmbientBound = true;
+/** Distance (px) under which the crosshair snaps to the pointer and the loop stops. */
+const SETTLE_PX = 0.1;
+
+type AmbientWindow = { __talosAmbientDispose?: () => void };
+
+export function initAmbientCursor(opts: AmbientOptions = {}): () => void {
+  if (typeof window === "undefined") return () => {}; // SSR no-op
+  const w = window as unknown as AmbientWindow;
+  if (w.__talosAmbientDispose) return w.__talosAmbientDispose; // idempotent
 
   const root = opts.target ?? document.documentElement;
   const lerp = opts.lerp ?? 0.08;
-
-  const noHover = window.matchMedia("(hover: none)").matches;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // Capability-honest fallback: park the crosshair at center, no loop.
-  if (noHover || reduced) {
-    root.style.setProperty("--talos-cursor-x", `${window.innerWidth / 2}px`);
-    root.style.setProperty("--talos-cursor-y", `${window.innerHeight / 2}px`);
-    return;
-  }
 
   let targetX = window.innerWidth / 2;
   let targetY = window.innerHeight / 2;
   let smoothX = targetX;
   let smoothY = targetY;
+  let raf = 0;
 
-  const frame = () => {
-    smoothX += (targetX - smoothX) * lerp;
-    smoothY += (targetY - smoothY) * lerp;
-    root.style.setProperty("--talos-cursor-x", `${smoothX.toFixed(1)}px`);
-    root.style.setProperty("--talos-cursor-y", `${smoothY.toFixed(1)}px`);
-    requestAnimationFrame(frame);
+  const write = (x: number, y: number) => {
+    root.style.setProperty("--talos-cursor-x", `${x.toFixed(1)}px`);
+    root.style.setProperty("--talos-cursor-y", `${y.toFixed(1)}px`);
+  };
+  const park = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    smoothX = targetX = window.innerWidth / 2;
+    smoothY = targetY = window.innerHeight / 2;
+    write(smoothX, smoothY);
   };
 
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-    },
-    { passive: true },
-  );
+  const frame = () => {
+    raf = 0;
+    smoothX += (targetX - smoothX) * lerp;
+    smoothY += (targetY - smoothY) * lerp;
+    const settled = Math.abs(targetX - smoothX) < SETTLE_PX && Math.abs(targetY - smoothY) < SETTLE_PX;
+    if (settled) {
+      smoothX = targetX;
+      smoothY = targetY;
+    }
+    write(smoothX, smoothY);
+    if (!settled) raf = requestAnimationFrame(frame);
+  };
 
-  requestAnimationFrame(frame);
+  // Capability-honest: no hover means no pointer to follow, reduced motion
+  // means no lerp. Read on every move so a preference change applies at once.
+  const still = () => mediaMatches("(hover: none)") || prefersReducedMotion();
+
+  const onMove = (e: PointerEvent) => {
+    if (still()) return;
+    targetX = e.clientX;
+    targetY = e.clientY;
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+
+  window.addEventListener("pointermove", onMove, { passive: true });
+  const unwatch = watchReducedMotion((reduced) => {
+    if (reduced) park();
+  });
+  park();
+
+  const dispose = () => {
+    window.removeEventListener("pointermove", onMove);
+    unwatch();
+    cancelAnimationFrame(raf);
+    raf = 0;
+    if (w.__talosAmbientDispose === dispose) delete w.__talosAmbientDispose;
+  };
+  w.__talosAmbientDispose = dispose;
+  return dispose;
 }

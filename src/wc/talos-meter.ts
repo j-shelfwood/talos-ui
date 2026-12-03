@@ -12,7 +12,8 @@
  *             information (level + colour + number) is complete in any frame.
  *
  * Attributes:
- *   value          current value                        (default 0)
+ *   value          current value; missing or non-numeric reads "—" (no data),
+ *                  bar empty at min, no band
  *   min / max      domain                               (default 0 / 100)
  *   warn / crit    band thresholds; also drawn as ticks (optional)
  *   label          caption above the bar                (optional)
@@ -32,6 +33,8 @@ import {
 import { setMeterA11y } from "./a11y";
 import { approach, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
+
+const NO_DATA = "\u2014";
 
 export class TalosMeter extends HTMLElement {
   static get observedAttributes() {
@@ -151,7 +154,7 @@ export class TalosMeter extends HTMLElement {
   private observer?: MutationObserver;
 
   connectedCallback(): void {
-    this.shown = num(this, "value", 0);
+    this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity is driven by a filtered MutationObserver (not
     // attributeChangedCallback). render() writes role/aria-* back onto the host,
@@ -194,9 +197,15 @@ export class TalosMeter extends HTMLElement {
 
     // COLOUR + readout use the true value so the band never lags the data; the
     // fill LENGTH eases from `shown` (see talos-gauge for the rationale).
-    const value = num(this, "value", this.shown);
-    const band = this.band(value);
-    const range = rangeState(value, min, max);
+    // No data: park at min, unbanded; the next real value eases up from min.
+    const parsed = num(this, "value", NaN);
+    const value = Number.isFinite(parsed) ? parsed : null;
+    if (value === null) {
+      this.ease.stop();
+      this.shown = min;
+    }
+    const band = value === null ? "nominal" : this.band(value);
+    const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
     markRange(this, range);
     this.drawFill();
@@ -217,15 +226,17 @@ export class TalosMeter extends HTMLElement {
     this.ticksEl.replaceChildren(...ticks);
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = Math.round(value).toString();
+    const display = value === null ? NO_DATA : Math.round(value).toString();
     replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 
     const over = range ? `, ${range} range` : "";
     setMeterA11y(this, {
       label: this.getAttribute("label"),
-      summary: `${display}${unit} — ${band}${over}`,
-      value: Math.round(value),
+      // aria-valuenow is required on role=meter: min stands in, and the
+      // valuetext (what is announced) says there is no data.
+      summary: value === null ? "no data" : `${display}${unit} — ${band}${over}`,
+      value: value === null ? min : Math.round(value),
       min,
       max,
     });
