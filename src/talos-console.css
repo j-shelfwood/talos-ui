@@ -83,21 +83,21 @@
    hairline-toned, no track, brighter while the pointer is over the zone. */
 .console-scope,
 .console-aside {
-  --_console-thumb: var(--talos-scrollbar-thumb, hsl(0 0% 100% / 0.18));
+  --_console-thumb: var(--talos-scrollbar-thumb);
   scrollbar-width: thin;
-  scrollbar-color: var(--_console-thumb) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--_console-thumb) var(--talos-scrollbar-track);
   overscroll-behavior: contain;
 }
 .console-scope:hover,
 .console-aside:hover {
-  --_console-thumb: var(--talos-scrollbar-thumb-hover, hsl(0 0% 100% / 0.32));
+  --_console-thumb: var(--talos-scrollbar-thumb-hover);
 }
 /* Engines without scrollbar-color (Safari < 26) read the legacy pseudos;
    engines that support the standard properties ignore these. */
 .console-scope::-webkit-scrollbar,
 .console-aside::-webkit-scrollbar { width: 6px; height: 6px; }
 .console-scope::-webkit-scrollbar-track,
-.console-aside::-webkit-scrollbar-track { background: var(--talos-scrollbar-track, transparent); }
+.console-aside::-webkit-scrollbar-track { background: var(--talos-scrollbar-track); }
 .console-scope::-webkit-scrollbar-thumb,
 .console-aside::-webkit-scrollbar-thumb { background: var(--_console-thumb); }
 
@@ -258,7 +258,7 @@
 .console-status__stat--live::before,
 .console-status__stat[data-live]:not([data-live="false"])::before {
   box-shadow: 0 0 6px currentColor;
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 
 /* A panel inside a zone — a titled box for grouping instruments. Hairline,
@@ -275,7 +275,7 @@
   padding: var(--talos-space-4);
   background-color: var(--_fill);
   border: 1px solid var(--_edge);
-  transition: border-color var(--talos-dur-fast, 180ms) ease;
+  transition: border-color var(--talos-dur-fast) ease;
 }
 .console-cell.talos-chamfer { --_tr: var(--talos-chamfer-btn); --_bl: var(--talos-chamfer-btn); }
 /* Title: a HUD label led by a short tick, so the cell reads as a labelled
@@ -297,7 +297,7 @@
   flex: none;
   width: 0.5rem;
   height: 1px;
-  background: var(--talos-edge-strong, hsl(0 0% 100% / 0.4));
+  background: var(--talos-edge-strong);
 }
 /* Optional head row: title on the left, meta (a reading, a flag, a time) on the
    right, one hairline under both. */
@@ -330,7 +330,7 @@
   border-radius: 50%;
   background: var(--talos-accent);
   box-shadow: 0 0 6px var(--talos-accent);
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 /* Span helpers for the scope grid. */
 .console-cell--wide { grid-column: span 2; }

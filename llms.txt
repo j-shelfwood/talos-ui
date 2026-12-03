@@ -120,7 +120,7 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 - `.interactive-panel`
 - `.talos-button`: elements `__label`; modifiers `--ghost` `--lg` `--loading` `--secondary` `--sm` `--solid` `--xs`
 - `.talos-chamfer`: modifiers `--btn` `--flag` `--md` `--sm`
-- `.talos-flag`: modifiers `--active` `--danger` `--muted` `--warning`
+- `.talos-flag`: modifiers `--active` `--danger` `--muted` `--sm` `--warning`
 - `.talos-rule`
 - `.talos-scroll`: modifiers `--fade` `--hidden`
 - `.talos-slug`
@@ -129,7 +129,7 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 
 ### Layout: `talos-layout.css`
 
-Layout utilities: bento grid + spans, panel padding, flex primitives, and the HUD eyebrow / status-dot vocabulary. Extracted from talos.css (which now holds components only) and the showcase app layouts (which used to hand-roll unprefixed .grid/.row/.stack/.muted/.eyebrow/.dot). All exported as .talos-* so snippets copied from the docs work as-is against the published package.
+Layout utilities: bento grid + spans, panel padding, flex primitives, and the HUD eyebrow / status-dot vocabulary. Extracted from talos.css (which now holds components only) and the showcase app layouts (which used to hand-roll unprefixed .grid/.row/.stack/.muted/.eyebrow/.dot). All exported as .talos-* so snippets copied from the docs work as-is against the published package. Requires talos.css (tokens + the shared talos-pulse keyframes).
 
 - `.anim-replay`
 - `.col-span-1` `.col-span-2` `.col-span-3` `.col-span-4` `.col-span-12` `.col-span-full`
@@ -151,16 +151,16 @@ Layout utilities: bento grid + spans, panel padding, flex primitives, and the HU
 
 Data-display chrome for dashboards & content: tables, stat/KPI cards, definition lists, code blocks + kbd, log feeds, avatars, meters, telemetry readouts. Plain CSS; import AFTER talos.css. Numbers are tabular throughout; status colour is the only chroma (deltas / levels), never a large fill.
 
-- `.talos-avatar`: elements `__status`; modifiers `--lg` `--ring` `--sm` `__status--offline` `__status--online` `__status--warning`
+- `.talos-avatar`: elements `__status`; modifiers `--lg` `--ring` `--sm` `__status--critical` `__status--nominal` `__status--offline` `__status--online` `__status--warning`
 - `.talos-avatar-group`
 - `.talos-code`: elements `__bar` `__body` `__copy`
 - `.talos-dl`: modifiers `--inline`
 - `.talos-inline-code`
 - `.talos-kbd`
-- `.talos-log`: elements `__level` `__msg` `__row` `__ts`; modifiers `--feed` `--tail` `__level--visible` `__row--error` `__row--info` `__row--success` `__row--warn`
-- `.talos-meter`: elements `__fill`; modifiers `--crit` `--ok` `--warn`
+- `.talos-log`: elements `__level` `__msg` `__row` `__ts`; modifiers `--feed` `--tail` `__level--visible` `__row--critical` `__row--error` `__row--info` `__row--nominal` `__row--success` `__row--warn` `__row--warning`
+- `.talos-meter`: elements `__fill`; modifiers `--crit` `--critical` `--nominal` `--ok` `--warn` `--warning`
 - `.talos-readout`: elements `__head` `__live` `__row` `__rows`
-- `.talos-stat`: elements `__delta` `__label` `__sub` `__value`; modifiers `__delta--down` `__delta--up`
+- `.talos-stat`: elements `__delta` `__label` `__sub` `__value`; modifiers `--compact` `__delta--down` `__delta--up`
 - `.talos-table`: elements `__empty` `__loading` `__num` `__sort`; modifiers `--dense` `--sticky` `--zebra`
 - `.talos-table-wrap`: modifiers `--scroll`
 - Knobs: `--talos-avatar-size` `--talos-table-head-bg` `--talos-table-max-h` `--talos-value`
@@ -169,15 +169,15 @@ Data-display chrome for dashboards & content: tables, stat/KPI cards, definition
 
 HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skeleton, empty state, and the status legend. Plain CSS so it works in Blade / plain HTML as well as Astro. Import AFTER talos.css.
 
-- `.talos-alert`: elements `__body` `__close` `__icon` `__title`; modifiers `--animated` `--bare` `--danger` `--info` `--success` `--warning`
-- `.talos-badge`: modifiers `--danger` `--dot` `--info` `--neutral` `--sm` `--solid` `--success` `--warning`
+- `.talos-alert`: elements `__body` `__close` `__icon` `__title`; modifiers `--animated` `--bare` `--critical` `--danger` `--info` `--nominal` `--success` `--warning`
+- `.talos-badge`: modifiers `--critical` `--danger` `--dot` `--info` `--neutral` `--nominal` `--sm` `--solid` `--success` `--warning`
 - `.talos-empty`: elements `__actions` `__body` `__icon` `__title`; modifiers `--compact`
 - `.talos-has-tooltip`: modifiers `--bottom` `--end` `--start`
-- `.talos-progress`: elements `__bar`; modifiers `--crit` `--indeterminate` `--lg` `--ok` `--sm` `--warn`
+- `.talos-progress`: elements `__bar`; modifiers `--crit` `--critical` `--indeterminate` `--lg` `--nominal` `--ok` `--sm` `--warn` `--warning`
 - `.talos-skeleton`: modifiers `--circle` `--text`
 - `.talos-spinner`: modifiers `--lg` `--md` `--sm`
-- `.talos-status`: elements `__item`; modifiers `__item--degraded` `__item--idle` `__item--offline` `__item--online`
-- `.talos-toast`: elements `__body` `__close` `__icon` `__title`; modifiers `--danger` `--info` `--success` `--warning`
+- `.talos-status`: elements `__item`; modifiers `__item--critical` `__item--degraded` `__item--idle` `__item--nominal` `__item--offline` `__item--online` `__item--warning`
+- `.talos-toast`: elements `__body` `__close` `__icon` `__title`; modifiers `--critical` `--danger` `--info` `--nominal` `--success` `--warning`
 - `.talos-toast-region`
 - `.talos-tooltip`
 - Knobs: `--talos-spinner-size` `--talos-toast-width` `--talos-tooltip-delay` `--talos-tooltip-max-width` `--talos-value`
@@ -227,6 +227,7 @@ App/site navigation chrome: tabs, breadcrumbs, pagination, menus, sidebar nav, s
 A swimlane timeline: runs of work as bars on a shared time axis, one chamfered lane per group, edges between runs drawn as curves, plus the side drawer that opens one run's detail. Form encodes function without hue: the WHO of a bar (what started it) is its fill pattern, the RESULT is a marker at its end, and only status markers carry a status token.
 
 - `.talos-drawer`: elements `__body` `__head` `__title`; states `.is-open`
+- `.talos-scrim`
 - `.talos-timeline`: elements `__axis` `__axis-head` `__bar` `__edges` `__event` `__head` `__heads` `__lane` `__mark` `__meta` `__swatch` `__tick` `__tip` `__title` `__tracks` `__viewport`; modifiers `__bar--dotted` `__bar--hatched` `__bar--muted` `__bar--outline` `__bar--solid` `__event--faint` `__event--solid` `__head--events` `__lane--events` `__mark--decision` `__mark--failed` `__mark--live` `__mark--merged` `__mark--opened` `__mark--posted`; states `.is-lit` `.is-tracing`
 - Knobs: `--talos-timeline-axis` `--talos-timeline-bar` `--talos-timeline-dim` `--talos-timeline-edge` `--talos-timeline-edge-lit` `--talos-timeline-gap` `--talos-timeline-hour` `--talos-timeline-hour0` `--talos-timeline-label` `--talos-timeline-label-narrow` `--talos-timeline-rule` `--talos-timeline-width`
 
@@ -376,6 +377,7 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-dur-fast`: `180ms`
 - `--talos-dur-mid`: `360ms`
 - `--talos-dur-slow`: `600ms`
+- `--talos-pulse-period`: `2.4s`
 
 ### Ambient grid
 
@@ -453,7 +455,6 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ### z-index ladder
 
-- `--talos-z-base`: `0`
 - `--talos-z-sticky`: `100`
 - `--talos-z-overlay`: `1000`
 - `--talos-z-modal`: `1100`

@@ -14,17 +14,16 @@
  *     <Icon slot="arrow" name="lucide:arrow-left" />
  *   </BackButton>
  */
+import type { HTMLAttributes } from "astro/types";
 import GlassPanel from "./GlassPanel.astro";
 
-interface Props {
+interface Props extends HTMLAttributes<"a"> {
   href: string;
   /** Label text; can also be supplied via the default slot. */
   text?: string;
   /** Secondary line (card variant only). */
   subtitle?: string;
   variant?: "card" | "ghost";
-  class?: string;
-  [key: string]: any;
 }
 
 const {

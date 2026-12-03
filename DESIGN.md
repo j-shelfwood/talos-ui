@@ -88,7 +88,18 @@ fully-rounded `999px` pill (the flag chamfer is the pill shape here).
 - **Cursor sheen:** interactive panels track the pointer (`--talos-mx/my`) and
   paint a soft radial spotlight. Dropped on touch / `hover: none`.
 - **Lift:** `-3px` translate + brightened edge + drop-shadow on hover.
-- **Focus:** edge goes bright white + a single brightness pulse.
+- **Focus:** edge goes bright white + a single brightness pulse (no pulse under
+  reduced motion). Elements that are not clipped draw the house ring
+  (`--talos-focus-ring`, `--talos-focus-ring-width`); `.talos-focus-ring` sits
+  in the `utilities.talos` layer, after `components.talos`, so it wins over a
+  component's `outline: none`.
+- **Forced colors:** chamfered surfaces drop the clip and draw a full
+  system-colour border; focus becomes a `Highlight` outline.
+- **Severity words:** status modifiers accept the instrument band names
+  `--nominal` / `--warning` / `--critical` everywhere (meter, progress, badge,
+  alert, toast, log row, status item, avatar status); the older
+  `ok/warn/crit`, `success/danger`, `online/degraded/offline`, `error` stay as
+  aliases.
 
 ## Ambient
 
@@ -103,13 +114,22 @@ hard frame. Crosshair hidden on touch.
 | `--talos-ease-glass` | `cubic-bezier(.22,.68,0,1.2)` | hover/lift (gentle overshoot) |
 | `--talos-ease-liquid` | `cubic-bezier(.34,1.4,.64,1)` | entrance (stronger settle) |
 | `--talos-ease-out` | `cubic-bezier(0,0,.2,1)` | focus pulse (decel only) |
-| `--talos-dur-fast/mid/slow` | 180 / 360 / 600ms | — |
+| `--talos-dur-fast/mid/slow` | 180 / 360 / 600ms | every chrome transition and loader cadence derives from these |
+| `--talos-pulse-period` | 2.4s | status pulse (live dots, live rows, now-mark): a signal rate, not chrome |
 
 Motion is reserved for telemetry and interaction feedback (hover lift, focus
-pulse, the rate-bound activity edge, the instruments). There is **no decorative
-entrance animation** — a former bento "cascade-in" was removed because an
-entrance flourish depicts nothing about the system (principle 3: *motion is
-telemetry, not transition*). All motion respects `prefers-reduced-motion`.
+pulse, the rate-bound activity edge, the instruments). The core ships **no
+decorative entrance animation**: the bento "cascade-in" entrance and the hover
+brackets left the core because they depict nothing about the system
+(principle 3: *motion is telemetry, not transition*). They live on in the
+opt-in `talos-motion.css` (`.bento-stagger` / `.cascade-in`, surfaced by
+`<BentoGrid stagger>` and `<GlassPanel brackets>`), which is never imported by
+`talos.css` or `all.css`.
+
+All motion respects `prefers-reduced-motion`: the focus pulse and the activity
+sweep stop, busy indicators hold still or breathe at the pulse period, and `talos-marketing.css` grants its transitions only
+inside `@media (prefers-reduced-motion: no-preference)`, so no selector can
+bring them back under `reduce`.
 
 ## Do / Don't
 

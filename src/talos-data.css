@@ -44,12 +44,12 @@
 .talos-code__body,
 .talos-log--feed {
   scrollbar-width: thin;
-  scrollbar-color: var(--talos-scrollbar-thumb, hsl(0 0% 100% / 0.18)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb) var(--talos-scrollbar-track);
 }
 .talos-table-wrap:hover,
 .talos-code__body:hover,
 .talos-log--feed:hover {
-  scrollbar-color: var(--talos-scrollbar-thumb-hover, hsl(0 0% 100% / 0.32)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb-hover) var(--talos-scrollbar-track);
 }
 
 /* --- Table ------------------------------------------------------------------ */
@@ -150,7 +150,7 @@
   width: 30%;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--talos-foreground), transparent);
-  animation: talos-table-scan 1.4s var(--talos-ease-out) infinite;
+  animation: talos-table-scan calc(var(--talos-dur-slow) * 2.5) var(--talos-ease-out) infinite;
 }
 @keyframes talos-table-scan {
   from { transform: translateX(-100%); }
@@ -247,6 +247,15 @@
   font-size: var(--talos-text-xs);
   color: var(--talos-text-tertiary);
 }
+/* Compact — a tile in a dense strip: tighter box, smaller label and value,
+   the sub line dropped (put it in a title or tooltip if it matters). */
+.talos-stat--compact {
+  gap: var(--talos-space-1);
+  padding: var(--talos-space-3) var(--talos-space-4);
+}
+.talos-stat--compact .talos-stat__label { font-size: var(--talos-text-2xs); }
+.talos-stat--compact .talos-stat__value { font-size: var(--talos-text-lg); }
+.talos-stat--compact .talos-stat__sub { display: none; }
 
 /* --- Definition list / spec sheet ------------------------------------------- */
 /* Terms and values are styled as direct children (grid variant) AND as
@@ -478,9 +487,9 @@
 }
 .talos-log__msg { color: var(--talos-text-primary); }
 .talos-log__row--info::before    { background: var(--talos-info); }
-.talos-log__row--warn::before    { background: var(--talos-warning); }
-.talos-log__row--error::before   { background: var(--talos-danger); }
-.talos-log__row--success::before { background: var(--talos-success); }
+.talos-log__row--warn::before, .talos-log__row--warning::before { background: var(--talos-warning); }
+.talos-log__row--error::before, .talos-log__row--critical::before { background: var(--talos-danger); }
+.talos-log__row--success::before, .talos-log__row--nominal::before { background: var(--talos-success); }
 
 /* Level for screen readers. The tick colour carries the level visually; a
    visually-hidden label carries it to assistive tech:
@@ -584,9 +593,9 @@
   background: var(--talos-muted-foreground);
   box-shadow: 0 0 0 2px var(--talos-surface-2);
 }
-.talos-avatar__status--online   { background: var(--talos-success); }
+.talos-avatar__status--online, .talos-avatar__status--nominal { background: var(--talos-success); }
 .talos-avatar__status--warning  { background: var(--talos-warning); }
-.talos-avatar__status--offline  { background: var(--talos-danger); }
+.talos-avatar__status--offline, .talos-avatar__status--critical { background: var(--talos-danger); }
 
 /* Distinct examples, not a collaborator stack — space them so each chamfer
    reads on its own rather than bleeding into its neighbour. */
@@ -616,14 +625,14 @@
       90deg,
       var(--_fill) 0,
       var(--_fill) 3px,
-      hsl(0 0% 0% / 0.35) 3px,
-      hsl(0 0% 0% / 0.35) 5px
+      hsl(var(--talos-background-hsl) / 0.35) 3px,
+      hsl(var(--talos-background-hsl) / 0.35) 5px
     );
   transition: width var(--talos-dur-mid) var(--talos-ease-out);
 }
-.talos-meter--ok   { --_fill: var(--talos-success); }
-.talos-meter--warn { --_fill: var(--talos-warning); }
-.talos-meter--crit { --_fill: var(--talos-danger); }
+.talos-meter--ok, .talos-meter--nominal { --_fill: var(--talos-success); }
+.talos-meter--warn, .talos-meter--warning { --_fill: var(--talos-warning); }
+.talos-meter--crit, .talos-meter--critical { --_fill: var(--talos-danger); }
 
 /* --- Readout / telemetry block ---------------------------------------------- */
 /* Chamfered panel preset for a system-status widget. */
@@ -652,7 +661,7 @@
   border-radius: 50%;
   background: var(--talos-accent);
   box-shadow: 0 0 8px var(--talos-accent);
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 .talos-readout__rows {
   font-family: var(--talos-font-mono, ui-monospace, "SF Mono", Menlo, monospace);

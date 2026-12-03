@@ -82,11 +82,11 @@
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scrollbar-color: var(--talos-scrollbar-thumb, hsl(0 0% 100% / 0.18)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb) var(--talos-scrollbar-track);
   scrollbar-width: thin;
 }
 .talos-timeline__viewport:hover {
-  scrollbar-color: var(--talos-scrollbar-thumb-hover, hsl(0 0% 100% / 0.32)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb-hover) var(--talos-scrollbar-track);
 }
 /* The tracks fade out on whichever side has more time to scroll to. */
 @supports (animation-timeline: scroll()) {
@@ -167,7 +167,7 @@
 
 /* --- Lane: head + track ------------------------------------------------------ */
 .talos-timeline__head {
-  --_fill: hsl(0 0% 4% / 0.92);
+  --_fill: color-mix(in srgb, var(--talos-surface-1) 92%, transparent);
   --_edge: var(--talos-hud-edge);
   --_tr: 0px;
   --_bl: var(--talos-chamfer);
@@ -180,7 +180,7 @@
   padding: 0 var(--talos-space-3);
 }
 .talos-timeline__lane {
-  --_fill: hsl(0 0% 3% / 0.6);
+  --_fill: color-mix(in srgb, var(--talos-surface-1) 60%, transparent);
   --_edge: var(--talos-hud-edge);
   --_tr: var(--talos-chamfer);
   --_bl: 0px;
@@ -195,8 +195,8 @@
   background-position: var(--_cut-pos), var(--talos-timeline-hour0, 0px) 0;
   background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat-x;
 }
-.talos-timeline__head--events { --_fill: hsl(0 0% 7% / 0.92); }
-.talos-timeline__lane--events { --_fill: hsl(0 0% 6% / 0.7); }
+.talos-timeline__head--events { --_fill: color-mix(in srgb, var(--talos-surface-2) 92%, transparent); }
+.talos-timeline__lane--events { --_fill: color-mix(in srgb, var(--talos-surface-2) 70%, transparent); }
 
 .talos-timeline__title {
   overflow: hidden;
@@ -304,7 +304,7 @@
   border-radius: 50%;
   background: var(--talos-accent);
   box-shadow: 0 0 6px var(--talos-accent);
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 
 /* --- Events: points in time on a lane ----------------------------------------- */
@@ -334,7 +334,8 @@
 }
 .talos-timeline__event.talos-timeline__mark--decision { background: var(--talos-warning); }
 .talos-timeline__event.talos-timeline__mark--posted { border: 1px solid hsl(var(--talos-foreground-hsl) / 0.8); }
-.talos-timeline__event:hover { outline: 1px solid var(--talos-focus-ring); outline-offset: 2px; }
+.talos-timeline__event:hover,
+.talos-timeline__event:focus-visible { outline: 1px solid var(--talos-focus-ring); outline-offset: 2px; }
 
 /* --- Edges: the SVG layer over the tracks ------------------------------------- */
 .talos-timeline__edges {
@@ -368,7 +369,6 @@
   white-space: normal;
   pointer-events: none;
 }
-.talos-timeline__tip[hidden] { display: none; }
 .talos-timeline__tip > p {
   margin: var(--talos-space-1) 0 0;
   font-family: var(--talos-font-body);
@@ -391,7 +391,15 @@
 /* ============================================================================
    DRAWER — a chamfered side panel fixed to the right edge, for the detail of
    one selected item. Closed by default; .is-open (or [data-open]) slides it in.
+   It stacks at --talos-z-modal; an optional .talos-scrim under it dims the
+   page (toggle the scrim with the `hidden` attribute).
    ========================================================================== */
+.talos-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--talos-z-overlay);
+  background: var(--talos-overlay-scrim);
+}
 .talos-drawer {
   --_fill: var(--talos-surface-1);
   --_edge: var(--talos-hud-edge-hot);
@@ -399,7 +407,7 @@
   top: var(--talos-space-4);
   right: var(--talos-space-4);
   bottom: var(--talos-space-4);
-  z-index: var(--talos-z-overlay);
+  z-index: var(--talos-z-modal);
   display: flex;
   flex-direction: column;
   width: min(28rem, calc(100vw - 2 * var(--talos-space-4)));

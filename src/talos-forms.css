@@ -34,7 +34,7 @@
   font-weight: 400;
   text-transform: uppercase;
   letter-spacing: var(--talos-tracking-hud);
-  color: hsl(0 0% 100% / 0.55);
+  color: hsl(var(--talos-foreground-hsl) / 0.55);
 }
 
 /* ----------------------------------------------------------------------------
@@ -92,7 +92,7 @@
 .talos-textarea {
   width: 100%;
   font-family: var(--talos-font-body);
-  font-size: 0.9rem;
+  font-size: var(--talos-text-base);
   font-weight: 300;
   line-height: 1.5;
   /* Controls sit inside HUD labels; they must not inherit the label's
@@ -112,7 +112,8 @@
 
 .talos-input::placeholder,
 .talos-textarea::placeholder {
-  color: hsl(var(--talos-muted-foreground-hsl) / 0.6);
+  /* tertiary text: 4.5:1+ on the input fill over every surface step */
+  color: var(--talos-text-tertiary);
 }
 
 .talos-input:disabled,
@@ -136,11 +137,11 @@
 /* Heights match the button scale (talos.css): --sm 36px = .talos-button--sm,
    --md 40px = .talos-button, --lg 48px = .talos-button--lg, so a control and
    a button sit on one baseline in a toolbar. Without a size modifier a text
-   control keeps its padding-driven height (45.6px).
-   Local fallbacks stand in until tokens.css ships --talos-control-h-*. */
-.talos-input--sm, .talos-select--sm, .talos-input-group--sm { --_control-h: var(--talos-control-h-sm, 2.25rem); }
-.talos-input--md, .talos-select--md, .talos-input-group--md { --_control-h: var(--talos-control-h-md, 2.5rem); }
-.talos-input--lg, .talos-select--lg, .talos-input-group--lg { --_control-h: var(--talos-control-h-lg, 3rem); }
+   control keeps its padding-driven height (45.6px). Both read
+   --talos-control-h-*, so [data-talos-density] resizes them together. */
+.talos-input--sm, .talos-select--sm, .talos-input-group--sm { --_control-h: var(--talos-control-h-sm); }
+.talos-input--md, .talos-select--md, .talos-input-group--md { --_control-h: var(--talos-control-h-md); }
+.talos-input--lg, .talos-select--lg, .talos-input-group--lg { --_control-h: var(--talos-control-h-lg); }
 :is(.talos-input, .talos-select, .talos-input-group):is(.talos-input--sm, .talos-select--sm, .talos-input-group--sm, .talos-input--md, .talos-select--md, .talos-input-group--md, .talos-input--lg, .talos-select--lg, .talos-input-group--lg) {
   height: var(--_control-h);
   padding-block: 0;
@@ -162,7 +163,7 @@
   margin: 0;
   padding: 1.5rem 0 0;
   border: 0;
-  border-top: 1px solid hsl(0 0% 100% / 0.1);
+  border-top: 1px solid hsl(var(--talos-foreground-hsl) / 0.1);
 }
 .talos-fieldset > legend,
 .talos-fieldset__legend {
@@ -309,7 +310,7 @@
   appearance: none;
   -webkit-appearance: none;
   font-family: var(--talos-font-body);
-  font-size: 0.9rem;
+  font-size: var(--talos-text-base);
   font-weight: 300;
   line-height: 1.5; /* same box height as .talos-input */
   letter-spacing: normal;

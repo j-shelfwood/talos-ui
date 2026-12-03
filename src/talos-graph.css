@@ -99,7 +99,7 @@
 }
 
 .talos-graph__minimap {
-  --_fill: hsl(0 0% 3% / 0.92);
+  --_fill: color-mix(in srgb, var(--talos-surface-1) 92%, transparent);
   --_edge: var(--talos-hud-edge);
   --_tr: var(--talos-chamfer-flag);
   --_bl: var(--talos-chamfer-flag);
@@ -114,7 +114,7 @@
 .talos-graph__minimap > canvas { display: block; width: 100%; height: 100%; }
 
 .talos-graph__scrubber {
-  --_fill: hsl(0 0% 3% / 0.94);
+  --_fill: color-mix(in srgb, var(--talos-surface-1) 94%, transparent);
   --_edge: var(--talos-hud-edge);
   --_tr: var(--talos-chamfer-btn);
   --_bl: var(--talos-chamfer-btn);
@@ -141,7 +141,7 @@
 }
 
 .talos-graph__panel {
-  --_fill: hsl(0 0% 3% / 0.95);
+  --_fill: color-mix(in srgb, var(--talos-surface-1) 95%, transparent);
   --_edge: var(--talos-hud-edge);
   position: absolute;
   top: var(--talos-graph-panel-top, 4rem);
@@ -158,7 +158,7 @@
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--talos-scrollbar-thumb, hsl(0 0% 100% / 0.18)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb) var(--talos-scrollbar-track);
 }
 .talos-graph__panel[data-collapsed] { bottom: auto; width: auto; }
 .talos-graph__panel[data-collapsed] > .talos-graph__panel-body { display: none; }

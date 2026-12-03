@@ -12,27 +12,31 @@
 
 @import "./tokens.css";
 
-/* Layer contract: tokens < components. Both lose to any unlayered consumer
-   CSS and to Tailwind v4 utilities — per-instance overrides stay possible. */
-@layer base.talos, components.talos;
+/* Layer contract: tokens < components < utilities (the focus-ring utility).
+   All lose to any unlayered consumer CSS; under Tailwind v4 each nests in
+   Tailwind's own layer of the same name. */
+@layer base.talos, components.talos, utilities.talos;
 
 /* ----------------------------------------------------------------------------
    @property registrations — enable smooth transitions of the custom props
    that drive the sheen + lift. Safe no-op in engines without @property.
+   The sheen props inherit: the host sets them and its ::after paints with
+   them; a pseudo-element only sees a registered prop when it inherits. Every
+   .glass-panel resets them, so a nested panel never picks up its parent's.
    -------------------------------------------------------------------------- */
 @property --talos-mx {
   syntax: "<percentage>";
-  inherits: false;
+  inherits: true;
   initial-value: 50%;
 }
 @property --talos-my {
   syntax: "<percentage>";
-  inherits: false;
+  inherits: true;
   initial-value: 50%;
 }
 @property --talos-sheen {
   syntax: "<number>";
-  inherits: false;
+  inherits: true;
   initial-value: 0;
 }
 @property --talos-lift {
@@ -96,6 +100,11 @@
   }
   ::-webkit-scrollbar-corner {
     background: transparent;
+  }
+  /* Components set their own display, which beats the UA's [hidden] rule.
+     !important in the lowest layer wins over every non-inline declaration. */
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
   }
 }
 
@@ -172,6 +181,33 @@
   clip-path: var(--_clip);
 }
 
+/* Forced colors (Windows High Contrast): the system repaints colours but the
+   clip still cuts the border off every corner, and the cut diagonals are
+   backgrounds the mode may drop. Square the box and draw a full system-colour
+   border instead; focus becomes a Highlight outline (the inset box-shadow
+   ring is removed by the mode). !important: a user-agent accessibility mode
+   must beat component rules of any specificity. */
+@media (forced-colors: active) {
+  :where(
+    .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-alert,
+    .talos-toast, .talos-stat, .talos-readout, .talos-avatar,
+    .talos-input, .talos-textarea, .talos-select, .talos-input-group,
+    .talos-toc-content, .talos-tabs--segmented,
+    .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel
+  ) {
+    clip-path: none !important;
+    border: 1px solid CanvasText !important;
+  }
+  :where(.talos-button, button.talos-flag) { border-color: ButtonText !important; }
+  :where(.talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-input, .talos-textarea, .talos-select, .talos-tabs--segmented):focus-visible,
+  :where(.talos-input-group):focus-within {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  .activity-edge::before { display: none; }
+}
+
 /* Generic chamfered box. Default = panel geometry (top-right + bottom-left);
    modifiers pick the other house shapes by role. */
 .talos-chamfer--md   { --_tr: var(--talos-chamfer-btn);  --_bl: var(--talos-chamfer-btn); }
@@ -244,7 +280,7 @@
   --talos-sheen: 1;
   --talos-lift: -3px;
   --_edge: var(--_edge-hot);
-  filter: drop-shadow(0 8px 18px hsl(0 0% 0% / 0.6));
+  filter: drop-shadow(0 8px 18px hsl(var(--talos-background-hsl) / 0.6));
 }
 .interactive-panel:active {
   --talos-lift: -1px;
@@ -264,13 +300,13 @@
 
 /* Panel variants. */
 .glass-panel--navbar-dense {
-  --_fill: hsl(0 0% 6%);
-  --_edge: hsl(0 0% 100% / 0.38);
+  --_fill: var(--talos-hud-fill);
+  --_edge: hsl(var(--talos-foreground-hsl) / 0.38);
 }
 .glass-panel--reading {
   --_chamfer: 24px;
   --_fill: var(--talos-surface-1);
-  --_edge: hsl(0 0% 100% / 0.18);
+  --_edge: hsl(var(--talos-foreground-hsl) / 0.18);
   padding: 2.5rem 2rem;
 }
 @media (min-width: 640px) {
@@ -402,8 +438,8 @@
   white-space: nowrap;
   color: var(--_ink);
 
-  /* default size = md */
-  height: 2.5rem;
+  /* default size = md; heights follow the control scale (and density) */
+  height: var(--talos-control-h-md);
   padding-inline: 1.25rem;
   font-size: 0.75rem;
 
@@ -448,8 +484,8 @@
 
 /* Sizes. */
 .talos-button--xs { height: 1.75rem; padding-inline: 0.7rem; font-size: var(--talos-text-2xs); gap: 0.3rem; }
-.talos-button--sm { height: 2.25rem; padding-inline: 1rem; font-size: 0.7rem; gap: 0.375rem; }
-.talos-button--lg { height: 3rem; padding-inline: 2rem; font-size: 0.875rem; }
+.talos-button--sm { height: var(--talos-control-h-sm); padding-inline: 1rem; font-size: 0.7rem; gap: 0.375rem; }
+.talos-button--lg { height: var(--talos-control-h-lg); padding-inline: 2rem; font-size: 0.875rem; }
 
 /* Variants — edge/fill set the emphasis (monochrome). */
 .talos-button--secondary { --_edge: var(--talos-edge-default); --_ink: hsl(var(--talos-foreground-hsl) / 0.8); }
@@ -546,6 +582,8 @@
   color: var(--talos-text-secondary);
   transition: color var(--talos-dur-fast) var(--talos-ease-out);
 }
+/* Small — inline meta (a row's project, a count): hugs one text line. */
+.talos-flag--sm      { padding: 1px 0.5rem; font-size: var(--talos-text-2xs); }
 .talos-flag--active  { --_edge: var(--talos-edge-strong); --_fill: hsl(var(--talos-foreground-hsl) / 0.1); color: var(--talos-foreground); }
 .talos-flag--muted   { color: var(--talos-text-tertiary); }
 .talos-flag--warning { --_edge: hsl(var(--talos-warning-hsl) / 0.3); --_fill: hsl(var(--talos-warning-hsl) / 0.12); color: var(--talos-warning); }
@@ -711,6 +749,9 @@ a.glass-panel .glass-panel-content { text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .glass-panel { transition: none; }
   .interactive-panel:hover { --talos-lift: 0px; }
+  /* the focus edge stays; only the brightness pulse goes */
+  .interactive-panel:focus-visible,
+  .glass-panel:focus-visible { animation: none; }
 }
 
 } /* @layer components.talos */

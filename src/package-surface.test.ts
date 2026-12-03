@@ -109,3 +109,26 @@ describe("package surface", () => {
     expect(others.filter((f) => readFileSync(f, "utf8").includes("@xyflow"))).toEqual([]);
   });
 });
+
+describe("astro wrappers", () => {
+  const astroDir = join(ROOT, "src/astro");
+  const files = readdirSync(astroDir).filter((f) => f.endsWith(".astro"));
+  const src = (f: string) => readFileSync(join(astroDir, f), "utf8");
+
+  test("Props pass through typed element attributes, not an any index signature", () => {
+    expect(files.filter((f) => /\[key:\s*string\]:\s*any/.test(src(f)))).toEqual([]);
+    const passthrough = files.filter((f) => /\.\.\.rest\b/.test(src(f)));
+    expect(passthrough.length).toBeGreaterThan(0);
+    expect(passthrough.filter((f) => !/import type \{ HTMLAttributes \} from "astro\/types"/.test(src(f)))).toEqual([]);
+  });
+
+  test("Tag renders .talos-flag by default, .talos-badge only as variant=\"badge\"", () => {
+    const tag = src("Tag.astro");
+    expect(tag).toMatch(/variant = "flag"/);
+    expect(tag).toMatch(/variant === "badge" \? "talos-badge" : "talos-flag"/);
+  });
+
+  test("GlassPanel as=\"button\" defaults type=\"button\" before the caller's attributes", () => {
+    expect(src("GlassPanel.astro")).toMatch(/Element === "button" \? \{ type: "button", \.\.\.rest \}/);
+  });
+});

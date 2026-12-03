@@ -16,9 +16,10 @@
  *                       <span>Meet the expert →</span>   (default slot = CTA)
  *                     </LinkCard>
  */
+import type { HTMLAttributes } from "astro/types";
 import GlassPanel from "./GlassPanel.astro";
 
-interface Props {
+interface Props extends Omit<HTMLAttributes<"a">, "title"> {
   href: string;
   title: string;
   /** Muted, uppercase secondary line under the title. */
@@ -27,8 +28,6 @@ interface Props {
   items?: string[];
   /** Show the top-right hover arrow. */
   hoverArrow?: boolean;
-  class?: string;
-  [key: string]: any;
 }
 
 const {

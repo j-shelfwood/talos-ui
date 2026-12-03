@@ -129,6 +129,17 @@ async function styleChecks(page: Page) {
       hudTightLs: cs("hud-tight").letterSpacing,
       panelBefore: cs("panel", "::before").content,
       btnBorder: cs("btn-160").borderTopWidth,
+      // the sheen pseudo reads the host's sheen props (registered with inherits:true)
+      sheen: (() => {
+        const host = document.getElementById("panel")!;
+        host.style.setProperty("--talos-sheen", "1");
+        host.style.setProperty("--talos-mx", "20%");
+        const after = getComputedStyle(host, "::after");
+        const out = { sheen: after.getPropertyValue("--talos-sheen").trim(), mx: after.getPropertyValue("--talos-mx").trim() };
+        host.style.removeProperty("--talos-sheen");
+        host.style.removeProperty("--talos-mx");
+        return out;
+      })(),
     };
   });
   check("select and input have the same height", () => assert.ok(Math.abs(s.inputH - s.selectH) < 0.5, `${s.inputH} vs ${s.selectH}`));
@@ -141,6 +152,7 @@ async function styleChecks(page: Page) {
   check(".talos-hud--tight tracks tighter than .talos-hud", () => assert.ok(parseFloat(s.hudTightLs) < parseFloat(s.hud.ls), `${s.hudTightLs} vs ${s.hud.ls}`));
   check(".glass-panel draws its fill on the host (no ::before)", () => assert.equal(s.panelBefore, "none"));
   check("engine elements carry a real 1px border", () => assert.equal(s.btnBorder, "1px"));
+  check(".glass-panel::after follows the host's --talos-sheen / --talos-mx", () => assert.deepEqual(s.sheen, { sheen: "1", mx: "20%" }));
 }
 
 /** talos-window.css + talos-terminal.css: the behaviour the surfaces promise consumers. */
@@ -291,6 +303,101 @@ async function popoverChecks(page: Page) {
   check("popover: a click outside closes it", () => assert.equal(dismissed, false));
 }
 
+async function focusChecks(page: Page) {
+  const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
+  for (const id of ids) {
+    // keyboard focus, so :focus-visible matches
+    await page.evaluate((i) => (document.getElementById(i)!.tabIndex = 0), id);
+    await page.focus(`#${id}`);
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const r = await page.evaluate((i) => {
+      const el = document.getElementById(i)!;
+      const cs = getComputedStyle(el);
+      return { focused: document.activeElement === el && el.matches(":focus-visible"), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+    }, id);
+    check(`#${id} draws the house ring on :focus-visible`, () => {
+      assert.ok(r.focused, "not keyboard-focused");
+      // "solid" = the house ring; the UA default is "auto" (browser blue, off-palette)
+      assert.ok(r.style === "solid" && r.width >= 1, `outline ${r.style} ${r.width}px`);
+    });
+  }
+}
+
+async function motionChecks(page: Page) {
+  await page.focus("#motion-panel");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const r = await page.evaluate(() => {
+    const cs = (sel: string) => getComputedStyle(document.querySelector(sel)!);
+    return {
+      panelFocused: document.activeElement?.id === "motion-panel",
+      panelAnim: cs("#motion-panel").animationName,
+      tocLink: cs("#focus-toc-link").transitionDuration,
+      footer: cs("#motion-footer-link").transitionDuration,
+      glyph: cs("#motion-toc-glyph .talos-toc-glyph").transitionDuration,
+    };
+  });
+  check("reduced motion: focused panel does not pulse", () => {
+    assert.ok(r.panelFocused, "panel not focused");
+    assert.equal(r.panelAnim, "none");
+  });
+  for (const k of ["tocLink", "footer", "glyph"] as const)
+    check(`reduced motion: marketing ${k} has no transition`, () => assert.ok(r[k].split(",").every((d) => parseFloat(d) === 0), r[k]));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const on = await page.evaluate(() => getComputedStyle(document.querySelector("#motion-toc-glyph .talos-toc-glyph")!).transitionDuration);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  check("no motion preference: marketing transitions still run", () => assert.ok(parseFloat(on) > 0, on));
+}
+
+async function forcedColorChecks(page: Page) {
+  const hidden = await page.evaluate(() => getComputedStyle(document.getElementById("hidden-flag")!).display);
+  check("[hidden] hides a component that sets its own display", () => assert.equal(hidden, "none"));
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  await page.focus("#btn-solid");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const r = await page.evaluate(() =>
+    ["btn-160", "panel", "input-240", "flag", "alert", "btn-solid"].map((id) => {
+      const cs = getComputedStyle(document.getElementById(id)!);
+      return { id, clip: cs.clipPath, border: cs.borderTopStyle + " " + cs.borderTopWidth + " " + cs.borderLeftStyle, outline: cs.outlineStyle };
+    }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
+  for (const e of r.slice(0, 5))
+    check(`forced colors: #${e.id} drops the clip and keeps a full border`, () => {
+      assert.equal(e.clip, "none");
+      assert.equal(e.border, "solid 1px solid");
+    });
+  check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[5].outline, "none"));
+}
+
+async function sizeChecks(page: Page) {
+  const r = await page.evaluate(() => {
+    const q = (sel: string) => document.querySelector(sel)!;
+    const fs = (sel: string) => parseFloat(getComputedStyle(q(sel)).fontSize);
+    const flag = getComputedStyle(q("#flag-sm"));
+    return {
+      label: [fs("#stat-full .talos-stat__label"), fs("#stat-compact .talos-stat__label")],
+      value: [fs("#stat-full .talos-stat__value"), fs("#stat-compact .talos-stat__value")],
+      sub: getComputedStyle(q("#stat-compact .talos-stat__sub")).display,
+      height: [q("#stat-full").getBoundingClientRect().height, q("#stat-compact").getBoundingClientRect().height],
+      flag: { pad: `${flag.paddingTop} ${flag.paddingLeft}`, fs: flag.fontSize, h: q("#flag-sm").getBoundingClientRect().height, base: q("#flag").getBoundingClientRect().height },
+    };
+  });
+  check(".talos-stat--compact: smaller label and value, no sub, shorter tile", () => {
+    assert.ok(r.label[1] < r.label[0], `label ${r.label}`);
+    assert.ok(r.value[1] < r.value[0], `value ${r.value}`);
+    assert.equal(r.sub, "none");
+    assert.ok(r.height[1] < r.height[0], `height ${r.height}`);
+  });
+  check(".talos-flag--sm: 1px 8px padding, 2xs text, shorter than a flag", () => {
+    assert.equal(r.flag.pad, "1px 8px");
+    assert.equal(r.flag.fs, "10px");
+    assert.ok(r.flag.h < r.flag.base, `${r.flag.h} vs ${r.flag.base}`);
+  });
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
@@ -307,6 +414,14 @@ try {
   await chipChecks(page);
   console.log("popover");
   await popoverChecks(page);
+  console.log("focus");
+  await focusChecks(page);
+  console.log("motion");
+  await motionChecks(page);
+  console.log("forced colors / hidden");
+  await forcedColorChecks(page);
+  console.log("sizes");
+  await sizeChecks(page);
 } finally {
   await browser.close();
 }

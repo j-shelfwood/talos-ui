@@ -1,8 +1,11 @@
 ---
 /**
- * Tag — a compact HUD pill (label, optional leading icon).
- * Thin wrapper over the `.talos-badge` class; requires
- * "@j_shelfwood/talos-ui/talos-feedback.css".
+ * Tag — a HUD tag (label, optional leading icon). Renders `.talos-flag`, the
+ * tag/status chip of DESIGN.md (top-right chamfer); requires
+ * "@j_shelfwood/talos-ui/talos.css".
+ *
+ * `variant="badge"` keeps the pre-0.13 look (`.talos-badge`, needs
+ * "@j_shelfwood/talos-ui/talos-feedback.css").
  *
  * Icons stay consumer-side (the package adds no icon dependency): pass one
  * through the `icon` slot.
@@ -10,15 +13,18 @@
  * @example
  *   <Tag size="sm"><Icon slot="icon" name="lucide:tag" />yeet</Tag>
  */
-interface Props {
-  /** "sm" tightens padding + tracking; "md" is the default badge size. */
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"span"> {
+  /** "sm" hugs one text line; "md" is the default size. */
   size?: "sm" | "md";
-  class?: string;
-  [key: string]: any;
+  /** "flag" (default) is the chamfered tag; "badge" the pre-0.13 badge. */
+  variant?: "flag" | "badge";
 }
 
-const { size = "md", class: className, ...rest } = Astro.props;
-const cls = ["talos-badge", size === "sm" && "talos-badge--sm", className]
+const { size = "md", variant = "flag", class: className, ...rest } = Astro.props;
+const base = variant === "badge" ? "talos-badge" : "talos-flag";
+const cls = [base, size === "sm" && `${base}--sm`, className]
   .filter(Boolean)
   .join(" ");
 ---

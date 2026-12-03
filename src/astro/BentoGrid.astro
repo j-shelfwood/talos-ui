@@ -16,11 +16,11 @@
  *     <GlassPanel class="col-span-4 lg:col-span-6">…</GlassPanel>
  *   </BentoGrid>
  */
-interface Props {
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"div"> {
   /** Opt into the decorative staggered entrance (needs talos-motion.css). */
   stagger?: boolean;
-  class?: string;
-  [key: string]: any;
 }
 
 const { stagger = false, class: className, ...rest } = Astro.props;

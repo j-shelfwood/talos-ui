@@ -58,9 +58,9 @@
 }
 
 .talos-badge--neutral { --_status-hsl: var(--talos-foreground-hsl); }
-.talos-badge--success { --_status-hsl: var(--talos-success-hsl); }
+.talos-badge--success, .talos-badge--nominal { --_status-hsl: var(--talos-success-hsl); }
 .talos-badge--warning { --_status-hsl: var(--talos-warning-hsl); }
-.talos-badge--danger  { --_status-hsl: var(--talos-danger-hsl); }
+.talos-badge--danger, .talos-badge--critical { --_status-hsl: var(--talos-danger-hsl); }
 .talos-badge--info    { --_status-hsl: var(--talos-info-hsl); }
 
 /* Leading dot — the status colour distilled to a 6px point. */
@@ -176,9 +176,9 @@
   outline-offset: var(--talos-focus-ring-offset);
 }
 
-.talos-alert--success { --_status-hsl: var(--talos-success-hsl); }
+.talos-alert--success, .talos-alert--nominal { --_status-hsl: var(--talos-success-hsl); }
 .talos-alert--warning { --_status-hsl: var(--talos-warning-hsl); }
-.talos-alert--danger  { --_status-hsl: var(--talos-danger-hsl); }
+.talos-alert--danger, .talos-alert--critical { --_status-hsl: var(--talos-danger-hsl); }
 .talos-alert--info    { --_status-hsl: var(--talos-info-hsl); }
 
 /* Bare — drop the chamfer machinery, keep just a left status border. */
@@ -248,7 +248,7 @@
      toast never widens the page (a static demo region grew a 390px page) */
   overflow-x: clip;
   overflow-clip-margin: 2rem;
-  filter: drop-shadow(0 10px 24px hsl(0 0% 0% / 0.45));
+  filter: drop-shadow(0 10px 24px hsl(var(--talos-background-hsl) / 0.45));
   pointer-events: none; /* region is inert; toasts re-enable below */
 }
 
@@ -331,9 +331,9 @@
   outline-offset: var(--talos-focus-ring-offset);
 }
 
-.talos-toast--success { --_status-hsl: var(--talos-success-hsl); }
+.talos-toast--success, .talos-toast--nominal { --_status-hsl: var(--talos-success-hsl); }
 .talos-toast--warning { --_status-hsl: var(--talos-warning-hsl); }
-.talos-toast--danger  { --_status-hsl: var(--talos-danger-hsl); }
+.talos-toast--danger, .talos-toast--critical { --_status-hsl: var(--talos-danger-hsl); }
 .talos-toast--info    { --_status-hsl: var(--talos-info-hsl); }
 
 @keyframes talos-toast-in {
@@ -505,7 +505,8 @@
 /* --- Progress --------------------------------------------------------------- */
 /* Track matches .talos-meter (talos-data.css): surface-1 fill and the
    --talos-edge-subtle hairline. Status variants mirror the meter's
-   --ok / --warn / --crit; the default stays the accent. */
+   --ok / --warn / --crit (or the band names --nominal / --warning /
+   --critical); the default stays the accent. */
 .talos-progress {
   --talos-value: 0;
   --_status-hsl: var(--talos-accent-hsl);
@@ -517,9 +518,9 @@
   border: 1px solid var(--talos-edge-subtle);
   border-radius: 0;
 }
-.talos-progress--ok   { --_status-hsl: var(--talos-success-hsl); }
-.talos-progress--warn { --_status-hsl: var(--talos-warning-hsl); }
-.talos-progress--crit { --_status-hsl: var(--talos-danger-hsl); }
+.talos-progress--ok, .talos-progress--nominal { --_status-hsl: var(--talos-success-hsl); }
+.talos-progress--warn, .talos-progress--warning { --_status-hsl: var(--talos-warning-hsl); }
+.talos-progress--crit, .talos-progress--critical { --_status-hsl: var(--talos-danger-hsl); }
 .talos-progress--sm { height: 4px; }
 .talos-progress--lg { height: 14px; }
 
@@ -551,7 +552,7 @@
     transparent 100%
   );
   width: 40%;
-  animation: talos-scan 1.4s var(--talos-ease-glass) infinite;
+  animation: talos-scan calc(var(--talos-dur-slow) * 2.5) var(--talos-ease-glass) infinite;
 }
 @keyframes talos-scan {
   from { transform: translateX(-100%); }
@@ -579,7 +580,7 @@
   border-top-color: var(--talos-accent);
   border-right-color: var(--talos-accent);
   border-radius: 50%;
-  animation: talos-spin 0.9s linear infinite;
+  animation: talos-spin calc(var(--talos-dur-slow) * 1.5) linear infinite;
 }
 .talos-spinner--sm { --talos-spinner-size: 14px; }
 .talos-spinner--md { --talos-spinner-size: 20px; }
@@ -594,7 +595,7 @@
   50% { opacity: 0.4; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .talos-spinner { animation: talos-spinner-breathe 2.4s ease-in-out infinite; }
+  .talos-spinner { animation: talos-spinner-breathe var(--talos-pulse-period) ease-in-out infinite; }
 }
 
 /* --- Skeleton --------------------------------------------------------------- */
@@ -615,11 +616,11 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    hsl(0 0% 100% / 0.06) 50%,
+    hsl(var(--talos-foreground-hsl) / 0.06) 50%,
     transparent 100%
   );
   transform: translateX(-100%);
-  animation: talos-shimmer 1.6s var(--talos-ease-glass) infinite;
+  animation: talos-shimmer calc(var(--talos-dur-slow) * 2.5) var(--talos-ease-glass) infinite;
 }
 
 .talos-skeleton--text {
@@ -720,12 +721,12 @@
   border-radius: 50%;
   background: hsl(var(--_status-hsl));
   box-shadow: 0 0 8px hsl(var(--_status-hsl) / 0.8);
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 
-.talos-status__item--online   { --_status-hsl: var(--talos-success-hsl); }
-.talos-status__item--degraded { --_status-hsl: var(--talos-warning-hsl); }
-.talos-status__item--offline  { --_status-hsl: var(--talos-danger-hsl); }
+.talos-status__item--online, .talos-status__item--nominal { --_status-hsl: var(--talos-success-hsl); }
+.talos-status__item--degraded, .talos-status__item--warning { --_status-hsl: var(--talos-warning-hsl); }
+.talos-status__item--offline, .talos-status__item--critical { --_status-hsl: var(--talos-danger-hsl); }
 /* Idle = neutral, and a steady (non-pulsing) dot reads as "nothing happening". */
 .talos-status__item--idle {
   --_status-hsl: var(--talos-muted-foreground-hsl);
