@@ -7,6 +7,7 @@
    components only) and the showcase app layouts (which used to hand-roll
    unprefixed .grid/.row/.stack/.muted/.eyebrow/.dot). All exported as .talos-*
    so snippets copied from the docs work as-is against the published package.
+   Requires talos.css (tokens + the shared talos-pulse keyframes).
    ========================================================================== */
 
 /* Bento grid — 4 cols (mobile) → 8 (md) → 12 (lg). Pair children with
@@ -106,11 +107,7 @@
   border-radius: 50%;
   background: var(--talos-accent);
   box-shadow: 0 0 8px var(--talos-accent);
-  animation: talos-pulse 2.4s ease-in-out infinite;
-}
-@keyframes talos-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  animation: talos-pulse 2.4s ease-in-out infinite; /* keyframes: talos.css */
 }
 @media (prefers-reduced-motion: reduce) {
   .talos-dot { animation: none; }

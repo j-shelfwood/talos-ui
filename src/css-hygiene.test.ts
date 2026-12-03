@@ -24,4 +24,14 @@ describe("css hygiene", () => {
     );
     expect(hits).toEqual([]);
   });
+
+  test("each @keyframes name is defined once; talos-pulse lives in talos.css and every user names talos.css as its prerequisite", () => {
+    const defs = sheets.flatMap((f) => [...strip(read(f)).matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => `${m[1]} ${f}`));
+    const names = defs.map((d) => d.split(" ")[0]);
+    expect(defs.filter((d) => names.filter((n) => n === d.split(" ")[0]).length > 1)).toEqual([]);
+    expect(defs).toContain("talos-pulse talos.css");
+    const users = sheets.filter((f) => f !== "talos.css" && /animation:\s*talos-pulse\b/.test(strip(read(f))));
+    expect(users.length).toBeGreaterThan(0);
+    expect(users.filter((f) => !read(f).includes("talos.css"))).toEqual([]);
+  });
 });
