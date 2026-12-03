@@ -25,7 +25,8 @@
  *   eclipse    solar wings dark (no sun)          (flag)
  *   label      accessible label                   (optional)
  */
-export type PartState = { value?: number; band?: number };
+/** band: 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit); unset reads nominal. */
+export type PartState = { value?: number; band?: number | string };
 export type Parts = Record<string, PartState>;
 
 const PART_IDS = ["bus", "gpu", "solarL", "solarR", "radL", "radR", "antenna"] as const;
@@ -40,12 +41,11 @@ const PART_NAMES: Record<(typeof PART_IDS)[number], string> = {
   radR: "right radiator",
   antenna: "antenna",
 };
-const BAND_NAMES = ["nominal", "warning", "critical"] as const;
 
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber } from "./format";
-import { BAND_TOKENS_CSS, upgradeProps } from "./bands";
+import { BAND_TOKENS_CSS, upgradeProps, severityOf, severityColor } from "./bands";
 
 export class TalosSpacecraft extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -138,8 +138,8 @@ export class TalosSpacecraft extends HTMLElement {
     this.setAttribute("selected", PART_IDS[i]); // reflects → render via observer
   };
 
-  private bandColour(band?: number): string {
-    return band === 2 ? "var(--_critical)" : band === 1 ? "var(--_warning)" : "var(--_nominal)";
+  private bandColour(band?: number | string): string {
+    return severityColor(severityOf(band ?? 0));
   }
 
   private render(): void {
@@ -174,7 +174,7 @@ export class TalosSpacecraft extends HTMLElement {
         id: `part-${id}`,
         role: "option",
         "aria-selected": sel === id ? "true" : "false",
-        "aria-label": `${PART_NAMES[id]}: ${value}${BAND_NAMES[Math.max(0, Math.min(2, (st?.band ?? 0) | 0))]}`,
+        "aria-label": `${PART_NAMES[id]}: ${value}${severityOf(st?.band ?? 0)}`,
       }) as SVGGElement;
       const band = this.bandColour(this._parts[id]?.band);
       g.style.setProperty("--_band", band);

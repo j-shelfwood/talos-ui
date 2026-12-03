@@ -1,6 +1,6 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
+import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, type Severity } from "./bands";
 
 /**
  * <talos-groundtrack> — an equirectangular world strip showing where a
@@ -33,7 +33,7 @@ import { setImageA11y } from "./a11y";
 export interface GroundSat {
   lon: number;
   lat: number;
-  band: number; // 0 nominal | 1 warning | 2 critical
+  band: number | string; // 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit)
 }
 export interface Gateway {
   lon: number;
@@ -139,7 +139,12 @@ export class TalosGroundtrack extends HTMLElement {
     const track = this.colour("--_track");
     const gw = this.colour("--_gateway");
     const fg = this.colour("--_fg");
-    const cols = [this.colour("--_nominal"), this.colour("--_warning"), this.colour("--_critical")];
+    const cols: Record<Severity, string> = {
+      nominal: this.colour("--_nominal"),
+      warning: this.colour("--_warning"),
+      critical: this.colour("--_critical"),
+      idle: this.colour("--talos-muted-foreground"),
+    };
 
     // Graticule: meridians every 30°, parallels every 30°.
     ctx.strokeStyle = grid;
@@ -200,7 +205,7 @@ export class TalosGroundtrack extends HTMLElement {
     // Satellites — sub-satellite dots coloured by band.
     for (const s of this._sats) {
       const [x, y] = this.project(s.lon, s.lat, w, h);
-      ctx.fillStyle = cols[Math.max(0, Math.min(2, s.band | 0))];
+      ctx.fillStyle = cols[severityOf(s.band ?? 0)];
       ctx.beginPath();
       ctx.arc(x, y, 1.4, 0, Math.PI * 2);
       ctx.fill();

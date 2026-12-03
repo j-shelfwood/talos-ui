@@ -190,3 +190,47 @@ export function emitBand(el: Element, band: Band | null, value: number): void {
     }),
   );
 }
+
+/** A severity: one of the three bands, or `idle` (nothing to report). */
+export type Severity = Band | "idle";
+
+const SEVERITY_WORDS: Readonly<Record<string, Severity>> = {
+  nominal: "nominal",
+  ok: "nominal",
+  warning: "warning",
+  warn: "warning",
+  critical: "critical",
+  crit: "critical",
+  idle: "idle",
+};
+
+/**
+ * The one severity vocabulary of every state-word input (led `state`, status
+ * channels, ticker `level`, the 0-2 `band` of groundtrack/plane/spacecraft):
+ * `nominal|warning|critical|idle` and the short forms `ok|warn|crit`, plus
+ * the numbers 0, 1, 2 (also as strings). Anything else reads `idle`, never a
+ * false green.
+ */
+export function severityOf(raw: unknown): Severity {
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? BAND_ORDER[Math.max(0, Math.min(2, Math.trunc(raw)))] : "idle";
+  }
+  const key = String(raw ?? "").trim().toLowerCase();
+  if (/^[0-2]$/.test(key)) return BAND_ORDER[Number(key)];
+  return SEVERITY_WORDS[key] ?? "idle";
+}
+
+/** Whether `raw` is a word or number {@link severityOf} recognises. */
+export function isSeverity(raw: unknown): boolean {
+  if (typeof raw === "number") return Number.isFinite(raw);
+  const key = String(raw ?? "").trim().toLowerCase();
+  return /^[0-2]$/.test(key) || key in SEVERITY_WORDS;
+}
+
+/** Bands in rank order: index 0 nominal, 1 warning, 2 critical (the numeric `band`). */
+export const BAND_ORDER: readonly Band[] = ["nominal", "warning", "critical"];
+
+/** The CSS colour of a severity: the band token, or the muted foreground for idle. */
+export function severityColor(s: Severity): string {
+  return s === "idle" ? "var(--talos-muted-foreground, hsl(0 0% 60%))" : `var(${bandColorVar(s)})`;
+}

@@ -1,11 +1,10 @@
 import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord } from "./format";
-import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
+import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, severityColor } from "./bands";
 
 /** Upper bound on `slots`: each slot is several SVG nodes, rebuilt per render. */
 export const MAX_SLOTS = 512;
-const BAND_NAMES = ["nominal", "warning", "critical"] as const;
 
 /**
  * <talos-plane> — one orbital PLANE as the train it actually is: the N satellites
@@ -40,7 +39,7 @@ const BAND_NAMES = ["nominal", "warning", "critical"] as const;
  *   plane-label   deprecated alias of `label` (warns once)
  */
 export interface TrackSat {
-  band: number; // 0 nominal | 1 warning | 2 critical
+  band: number | string; // 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit)
   eclipse?: boolean;
   selected?: boolean;
 }
@@ -157,7 +156,6 @@ export class TalosPlane extends HTMLElement {
     syncState(this, this.root, { rerender: () => this.render() });
     const n = this.slots();
     const NS = "http://www.w3.org/2000/svg";
-    const cols = ["var(--_nominal)", "var(--_warning)", "var(--_critical)"];
     while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
 
     // Eclipse shaded span (behind everything).
@@ -226,7 +224,7 @@ export class TalosPlane extends HTMLElement {
       const sat = this._sats[s] ?? { band: 0 };
       const [x, y] = this.trackPt(slotT(s));
       const selected = sat.selected || s === this._focus;
-      const band = Math.max(0, Math.min(2, sat.band | 0));
+      const band = severityOf(sat.band ?? 0);
       if (selected) {
         const sel = document.createElementNS(NS, "circle");
         sel.setAttribute("class", "sel-ring");
@@ -237,14 +235,14 @@ export class TalosPlane extends HTMLElement {
       dot.setAttribute("class", "sat" + (selected ? " sat--sel" : ""));
       dot.setAttribute("cx", coord(x, 2)); dot.setAttribute("cy", coord(y, 2));
       dot.setAttribute("r", selected ? "1.7" : "1.3");
-      dot.setAttribute("fill", cols[band]);
+      dot.setAttribute("fill", severityColor(band));
       dot.setAttribute("opacity", sat.eclipse ? "0.55" : "1");
       dot.setAttribute("id", `slot-${s}`);
       dot.setAttribute("role", "option");
       dot.setAttribute("aria-selected", s === this._focus ? "true" : "false");
       dot.setAttribute(
         "aria-label",
-        `Satellite ${s + 1} of ${n}: ${BAND_NAMES[band]}${sat.eclipse ? ", in eclipse" : ""}`,
+        `Satellite ${s + 1} of ${n}: ${band}${sat.eclipse ? ", in eclipse" : ""}`,
       );
       dot.addEventListener("click", () =>
         this.dispatchEvent(new CustomEvent("talos:sat", { detail: { slot: s }, bubbles: true, composed: true })));

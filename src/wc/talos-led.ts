@@ -1,29 +1,21 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, upgradeProps, writeValue, readValue, emitBand, isSeverity, severityOf, type Severity } from "./bands";
 import { setStatusA11y } from "./a11y";
 
-type LedState = Band | "idle";
+type LedState = Severity;
 
-/** Qualitative `state` values: the short forms and the band names. */
-const STATES: Record<string, LedState> = {
-  ok: "nominal",
-  nominal: "nominal",
-  warn: "warning",
-  warning: "warning",
-  crit: "critical",
-  critical: "critical",
-  idle: "idle",
-};
+/** Data-state words (state.ts) the shared `state` attribute also takes: idle, no warning. */
+const DATA_WORDS: ReadonlySet<string> = new Set(["live", "loading", "stale", "offline", "unknown"]);
 
 const warned = new Set<string>();
 
-/** Resolve a `state` attribute; unknown values read idle (never a false green). */
+/** Resolve a `state` attribute through the shared severity words (bands.ts
+ *  severityOf); unknown values read idle (never a false green). */
 export function ledState(raw: string | null): LedState {
   const key = (raw ?? "ok").trim().toLowerCase();
-  const state = STATES[key];
-  if (state) return state;
-  if (!warned.has(key)) {
+  if (isSeverity(key)) return severityOf(key);
+  if (!DATA_WORDS.has(key) && !warned.has(key)) {
     warned.add(key);
     console.warn(
       `<talos-led> unknown state "${raw}"; showing idle. Use ok|warn|crit|idle or nominal|warning|critical.`,

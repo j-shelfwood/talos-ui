@@ -1,6 +1,6 @@
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { setStatusA11y } from "./a11y";
-import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, type Band, severityOf } from "./bands";
 
 /**
  * <talos-status> — the system-mood rollup. The aggregate of many channels shown
@@ -41,11 +41,8 @@ const POSTURE: Record<Band, { word: string }> = {
 
 /** Normalise a loose channel token to a Band, or null for idle/unknown. */
 function tokenToBand(raw: string): Band | null {
-  const t = raw.trim().toLowerCase();
-  if (t === "crit" || t === "critical") return "critical";
-  if (t === "warn" || t === "warning") return "warning";
-  if (t === "ok" || t === "nominal") return "nominal";
-  return null; // idle / blank / unknown — nothing to report
+  const s = severityOf(raw);
+  return s === "idle" ? null : s; // idle / blank / unknown — nothing to report
 }
 
 export class TalosStatus extends HTMLElement {

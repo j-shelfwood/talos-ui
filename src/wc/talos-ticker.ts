@@ -30,8 +30,9 @@
  *   label    caption (optional)
  *
  * Severity is per-event (a `level` field), not an attribute — so warn/crit
- * thresholds don't apply here. Canonical level names are nominal/warning/critical;
- * the short aliases ok/warn/crit map onto them.
+ * thresholds don't apply here. Levels take the shared severity words
+ * (nominal|warning|critical|idle, short forms ok|warn|crit); a missing level is
+ * nominal, an unknown one reads idle.
  *
  * Imperative API (primary — events are inherently imperative):
  *   el.push({ msg, level?, time? })  — prepend one row, drop the oldest past cap;
@@ -40,7 +41,7 @@
  *   el.events = [ … ]                — seed/replace the whole window at once.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, num, upgradeProps, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, num, upgradeProps, motionOff, severityOf, severityColor, type Severity } from "./bands";
 
 export interface TickerEvent {
   msg: string;
@@ -48,20 +49,10 @@ export interface TickerEvent {
   time?: string;
 }
 
-type Level = "nominal" | "warning" | "critical";
-
-/** Map canonical names AND the short aliases onto the three band tokens. */
-function levelOf(level?: string): Level {
-  switch ((level ?? "").toLowerCase()) {
-    case "critical":
-    case "crit":
-      return "critical";
-    case "warning":
-    case "warn":
-      return "warning";
-    default:
-      return "nominal";
-  }
+/** A missing level is a nominal event; any other word goes through the shared
+ *  severity vocabulary, so an unknown level reads idle (bands.ts severityOf). */
+function levelOf(level?: string): Severity {
+  return level === undefined || level.trim() === "" ? "nominal" : severityOf(level);
 }
 
 /** A short HH:MM:SS stamp for events that arrive without their own `time`. */
@@ -234,7 +225,7 @@ export class TalosTicker extends HTMLElement {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("part", "row");
-    row.style.setProperty("--_c", `var(${bandColorVar(band)})`);
+    row.style.setProperty("--_c", severityColor(band));
 
     const time = document.createElement("span");
     time.className = "time";
@@ -251,7 +242,7 @@ export class TalosTicker extends HTMLElement {
     msg.setAttribute("part", "msg");
     // Carry the severity into the announced text so the AT hears what the
     // eye reads as colour (the dot itself is decorative / aria-hidden).
-    msg.textContent = band === "nominal" ? e.msg : `${band.toUpperCase()}: ${e.msg}`;
+    msg.textContent = band === "nominal" || band === "idle" ? e.msg : `${band.toUpperCase()}: ${e.msg}`;
 
     row.append(time, dot, msg);
     return row;
