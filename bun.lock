@@ -12,9 +12,11 @@
         "typescript": "^5.7.0",
       },
       "peerDependencies": {
+        "@xyflow/system": "^1.0.1",
         "astro": ">=5",
       },
       "optionalPeers": [
+        "@xyflow/system",
         "astro",
       ],
     },
