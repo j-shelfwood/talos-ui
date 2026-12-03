@@ -1,3 +1,5 @@
+import { setImageA11y } from "./a11y";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
 
 /**
@@ -23,7 +25,7 @@ export const MAX_DOTS = 256;
 
 export class TalosDots extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "total", "warn", "crit", "invert"];
+    return ["value", "total", "warn", "crit", "invert", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -63,12 +65,16 @@ export class TalosDots extends HTMLElement {
   }
 
   connectedCallback(): void { this.render(); }
+  disconnectedCallback(): void { releaseState(this); }
   attributeChangedCallback(): void { this.render(); }
 
   private render(): void {
     const total = Math.min(MAX_DOTS, Math.max(0, Math.round(num(this, "total", 8))));
-    const value = num(this, "value", 0);
+    const parsed = num(this, "value", NaN);
+    const hasValue = Number.isFinite(parsed);
+    const value = hasValue ? parsed : 0;
     const on = Math.max(0, Math.min(total, Math.round(value)));
+    syncState(this, this.root, { hasData: hasValue, rerender: () => this.render() });
 
     // Rebuild the dot elements only when the count changes (cheap + stable).
     if (this.wrap.childElementCount !== total) {
@@ -76,13 +82,13 @@ export class TalosDots extends HTMLElement {
     }
     Array.from(this.wrap.children).forEach((c, i) => c.classList.toggle("on", i < on));
 
-    const band = bandOf(this, value);
+    // No data: nothing lit and no band (bandOf(0) could trip an inverted band).
+    const band = hasValue ? bandOf(this, value) : "nominal";
     if (band === "nominal") this.removeAttribute("data-band");
     else this.setAttribute("data-band", band);
 
     // Text alternative for assistive tech. role/aria-label are not in
     // observedAttributes, so writing them never re-enters attributeChangedCallback.
-    this.setAttribute("role", "img");
-    this.setAttribute("aria-label", `${on} of ${total}, ${band}`);
+    setImageA11y(this, { summary: hasValue ? `${on} of ${total}, ${band}` : `no data, ${total} slots` });
   }
 }

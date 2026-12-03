@@ -39,6 +39,7 @@
  *                                      log region announces only the addition.
  *   el.events = [ … ]                — seed/replace the whole window at once.
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, upgradeProps } from "./bands";
 
 export interface TickerEvent {
@@ -72,7 +73,7 @@ function stamp(): string {
 
 export class TalosTicker extends HTMLElement {
   static get observedAttributes() {
-    return ["cap", "label"];
+    return ["cap", "label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -175,6 +176,7 @@ export class TalosTicker extends HTMLElement {
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Append one event and scroll the window. Preferred entry for streams. */
@@ -211,6 +213,7 @@ export class TalosTicker extends HTMLElement {
 
   /** Attribute change: caption, and a cap change can shrink the window. */
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
     this.caption.textContent = this.getAttribute("label") ?? "";
     const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
     if (this.buf.length > cap) this.buf.length = cap;

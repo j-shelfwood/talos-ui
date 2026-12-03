@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
 import { setImageA11y } from "./a11y";
@@ -29,7 +30,7 @@ import { parseNumberList } from "./parse";
  */
 export class TalosSpark extends HTMLElement {
   static get observedAttributes() {
-    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS];
+    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   /** The seed series: canonical `data=`, with `points=` as a deprecated alias. */
@@ -82,6 +83,7 @@ export class TalosSpark extends HTMLElement {
 
   disconnectedCallback(): void {
     cancelAnimationFrame(this.frame);
+    releaseState(this);
   }
 
   attributeChangedCallback(name: string): void {
@@ -114,6 +116,7 @@ export class TalosSpark extends HTMLElement {
 
   private render(): void {
     const n = this.buf.length;
+    syncState(this, this.root, { hasData: n > 0, rerender: () => this.render() });
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
     const span = max - min || 1;

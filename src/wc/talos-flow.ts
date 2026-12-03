@@ -29,6 +29,7 @@
  * invert semantics to gauge/meter/trend; a starved link (low throughput as a
  * symptom) reads red via `invert`.
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
@@ -36,7 +37,7 @@ import { FrameLoop, watchVisibility } from "./loop";
 
 export class TalosFlow extends HTMLElement {
   static get observedAttributes() {
-    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS];
+    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -122,6 +123,7 @@ export class TalosFlow extends HTMLElement {
     this.travel.stop();
     this.unwatch?.();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Whether the dash should be travelling right now. */
@@ -157,6 +159,7 @@ export class TalosFlow extends HTMLElement {
   }
 
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
     const w = num(this, "width", 200);
     const h = num(this, "height", 40);
     const svg = this.root.querySelector("svg")!;

@@ -37,7 +37,7 @@
  * the roll is one transition per changed digit.
  *
  * Attributes (all reactive):
- *   value      current total                                   (default 0)
+ *   value      current total; missing or non-numeric reads "—" (no data)
  *   digits     minimum digit count, zero-padded; else natural  (optional)
  *   group      if present, insert thousands separators         (flag)
  *   label      caption above the counter                       (optional)
@@ -49,13 +49,14 @@
  * here rather than carried unused. `num`/`prefersReducedMotion` are the shared
  * helpers; that is the only coupling to bands.ts.
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS } from "./format";
 import { num, prefersReducedMotion } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosOdometer extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS];
+    return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -167,6 +168,7 @@ export class TalosOdometer extends HTMLElement {
   disconnectedCallback(): void {
     this.observer?.disconnect();
     this.settleAll();
+    releaseState(this);
   }
 
   /** Imperative setter. */
@@ -176,7 +178,8 @@ export class TalosOdometer extends HTMLElement {
 
   private currentValue(): number {
     // Integer total — odometers count whole events; round defensively.
-    return Math.round(num(this, "value", 0));
+    // Missing or non-numeric is NaN, which formats as "—" (no data).
+    return Math.round(num(this, "value", NaN));
   }
 
   private onAttrs(): void {
@@ -205,11 +208,12 @@ export class TalosOdometer extends HTMLElement {
    *  announce every tick; the current total is read when the user reaches it. */
   private reflectAria(): void {
     const n = this.currentValue();
+    syncState(this, this.root, { hasData: Number.isFinite(n), rerender: () => this.reflectAria() });
     const label = this.getAttribute("label") ?? "";
     const unit = this.getAttribute("unit") ?? "";
     setImageA11y(this, {
       label: label || null,
-      summary: `${this.format(n)}${unit ? ` ${unit}` : ""}`.trim(),
+      summary: Number.isFinite(n) ? `${this.format(n)}${unit ? ` ${unit}` : ""}`.trim() : "no data",
     });
   }
 

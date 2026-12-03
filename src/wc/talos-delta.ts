@@ -23,13 +23,14 @@
  *
  * Imperative API: el.update(value) — equivalent to setting the `value` attribute.
  */
-import { formatNumber, FORMAT_ATTRS } from "./format";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { num } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosDelta extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "from", "good", "eps", "label", ...FORMAT_ATTRS];
+    return ["value", "from", "good", "eps", "label", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -67,6 +68,10 @@ export class TalosDelta extends HTMLElement {
     this.render();
   }
 
+  disconnectedCallback(): void {
+    releaseState(this);
+  }
+
   attributeChangedCallback(name: string, old: string | null): void {
     if (name === "value" && old !== null) {
       const p = parseFloat(old);
@@ -85,14 +90,19 @@ export class TalosDelta extends HTMLElement {
     const base = num(this, "from", this.prev ?? NaN);
     const eps = num(this, "eps", 0);
     const goodDir = (this.getAttribute("good") ?? "up") === "down" ? "down" : "up";
+    const hasValue = Number.isFinite(value);
+    syncState(this, this.root, { hasData: hasValue, rerender: () => this.render() });
 
     // No value, or no previous reading yet: no change to report.
     const d = Number.isFinite(value) && Number.isFinite(base) ? value - base : 0;
     const mag = Math.abs(d);
-    const text = formatNumber(this, mag, { precision: 0 });
+    const text = hasValue ? formatNumber(this, mag, { precision: 0 }) : NO_DATA;
 
     let word: string;
-    if (mag <= eps) {
+    if (!hasValue) {
+      this.setArrow("▬", "flat");
+      word = "no data";
+    } else if (mag <= eps) {
       this.setArrow("▬", "flat");
       word = "flat";
     } else if (d > 0) {

@@ -45,6 +45,7 @@
  *   unit              appended to the percentile labels          (optional)
  *   width             px (default 240)
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, upgradeProps, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
@@ -75,7 +76,7 @@ const LABEL_GAP = 1.5;
 
 export class TalosPercentile extends HTMLElement {
   static get observedAttributes(): string[] {
-    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS];
+    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -171,6 +172,10 @@ export class TalosPercentile extends HTMLElement {
     this.render();
   }
 
+  disconnectedCallback(): void {
+    releaseState(this);
+  }
+
   attributeChangedCallback(): void {
     // Positions can CSS-transition, so no rAF is needed here (unlike the eased
     // meter/gauge fills) — a plain re-render moves the markers and the browser
@@ -204,6 +209,7 @@ export class TalosPercentile extends HTMLElement {
       const v = this.pct(k);
       if (v !== null) present.set(k, v);
     }
+    syncState(this, this.root, { hasData: present.size > 0, rerender: () => this.render() });
 
     // Domain: explicit min/max, else auto-fit to the supplied values with a
     // small headroom pad so the far tail is never pinned to the edge.

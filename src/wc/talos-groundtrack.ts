@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
 
 /**
@@ -41,7 +42,7 @@ export interface Gateway {
 
 export class TalosGroundtrack extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["inclination", "tracks", "label"];
+    return ["inclination", "tracks", "label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -98,6 +99,7 @@ export class TalosGroundtrack extends HTMLElement {
   disconnectedCallback(): void {
     this.ro?.disconnect();
     cancelAnimationFrame(this.raf);
+    releaseState(this);
   }
   attributeChangedCallback(): void {
     this.schedule();
@@ -120,6 +122,7 @@ export class TalosGroundtrack extends HTMLElement {
   }
 
   private draw(): void {
+    syncState(this, this.root, { rerender: () => this.schedule() });
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
     const w = this.clientWidth || 1;
     // 2:1 equirectangular aspect.

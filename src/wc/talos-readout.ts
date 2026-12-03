@@ -23,7 +23,7 @@
  *                        same convention as <talos-gauge>/<talos-meter>.
  *
  * Attributes (all reactive):
- *   value     the value to display (string or number)        (default "")
+ *   value     the value to display (string or number); missing reads "—"
  *   warn      numeric value at/after which band = warning     (optional)
  *   crit      numeric value at/after which band = critical    (optional)
  *   invert    low = bad (band trips as value FALLS)           (flag)
@@ -35,14 +35,15 @@
  * nominal. Nominal text is foreground (monochrome); warning/critical tint it. Banding uses the shared bandOf() helper (bands.ts), so warn/crit are
  * inclusive-from and `invert` works identically to the other instruments.
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
-import { formatNumber, FORMAT_ATTRS } from "./format";
+import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 
 export class TalosReadout extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS];
+    return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -125,6 +126,7 @@ export class TalosReadout extends HTMLElement {
   disconnectedCallback(): void {
     cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   private onAttrs(): void {
@@ -155,7 +157,8 @@ export class TalosReadout extends HTMLElement {
   /** The text to show: the value as given, or, when `format` or `precision`
    *  is set and the value is numeric, the value through the shared formatter. */
   private displayText(): string {
-    const raw = this.getAttribute("value") ?? "";
+    const raw = this.getAttribute("value");
+    if (raw === null || raw.trim() === "") return NO_DATA;
     if (!this.hasAttribute("format") && !this.hasAttribute("precision")) return raw;
     const n = raw.trim() === "" ? NaN : Number(raw);
     return Number.isFinite(n) ? formatNumber(this, n) : raw;
@@ -179,6 +182,10 @@ export class TalosReadout extends HTMLElement {
   }
 
   private renderCaption(): void {
+    syncState(this, this.root, {
+      hasData: (this.getAttribute("value") ?? "").trim() !== "",
+      rerender: () => this.renderCaption(),
+    });
     this.caption.textContent = this.getAttribute("label") ?? "";
     // a11y: expose the true value with its unit and band, never a scrambled frame.
     const unit = this.getAttribute("unit");

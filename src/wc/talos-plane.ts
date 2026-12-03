@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
 
@@ -44,7 +45,7 @@ export interface TrackSat {
 
 export class TalosPlane extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["slots", "eclipse-from", "eclipse-to", "plane-label"];
+    return ["slots", "eclipse-from", "eclipse-to", "plane-label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -108,6 +109,7 @@ export class TalosPlane extends HTMLElement {
   }
   disconnectedCallback(): void {
     this.removeEventListener("keydown", this.onKeydown);
+    releaseState(this);
   }
   attributeChangedCallback(): void { this.render(); }
 
@@ -150,6 +152,7 @@ export class TalosPlane extends HTMLElement {
   }
 
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
     const n = this.slots();
     const NS = "http://www.w3.org/2000/svg";
     const cols = ["var(--_nominal)", "var(--_warning)", "var(--_critical)"];
@@ -263,7 +266,7 @@ export class TalosPlane extends HTMLElement {
       this.svg.appendChild(t);
     }
 
-    this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links`);
+    this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links${stateNote(this)}`);
     if (this._focus >= 0 && this._focus < n) this.svg.setAttribute("aria-activedescendant", `slot-${this._focus}`);
     else this.svg.removeAttribute("aria-activedescendant");
   }

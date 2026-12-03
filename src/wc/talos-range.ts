@@ -31,7 +31,8 @@
  *   and the marker reads nominal — the absence is the contract (see bands.ts).
  *
  * Attributes:
- *   value          current value                        (default 0)
+ *   value          current value; missing or non-numeric reads "—" (no data),
+ *                  marker parked at min, no band
  *   min / max      domain                               (default 0 / 100)
  *   low / high     tolerance-band bounds; no band if absent (optional)
  *   setpoint       target marker tick                   (optional)
@@ -40,7 +41,8 @@
  *   unit           appended to the readout              (optional)
  *   width          px                                   (default 200)
  */
-import { coord, formatNumber, FORMAT_ATTRS } from "./format";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, type Band } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, FrameLoop } from "./loop";
@@ -51,7 +53,7 @@ export class TalosRange extends HTMLElement {
     return [
       "value", "min", "max", "low", "high", "setpoint",
       "warn", "crit", "label", "unit", "width",
-     ...FORMAT_ATTRS];
+     ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -168,7 +170,7 @@ export class TalosRange extends HTMLElement {
   private observer?: MutationObserver;
 
   connectedCallback(): void {
-    this.shown = num(this, "value", 0);
+    this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity is driven by a filtered MutationObserver (not
     // attributeChangedCallback). render() writes role/aria-* back onto the host,
@@ -186,6 +188,7 @@ export class TalosRange extends HTMLElement {
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true value (colour + readout exact at once),
@@ -243,8 +246,15 @@ export class TalosRange extends HTMLElement {
 
     // POSITION uses the tweening `shown`; COLOUR + readout use the true value so
     // the band never lags the data (see talos-gauge for the rationale).
-    const target = num(this, "value", this.shown);
-    const band = this.band(target, min, max);
+    // No data: park at min, unbanded; the next real value eases up from min.
+    const parsed = num(this, "value", NaN);
+    const value = Number.isFinite(parsed) ? parsed : null;
+    if (value === null) {
+      this.ease.stop();
+      this.shown = min;
+    }
+    const band = value === null ? "nominal" : this.band(value, min, max);
+    syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // The tolerance band — drawn only when both bounds are present.
@@ -275,7 +285,7 @@ export class TalosRange extends HTMLElement {
     }
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = formatNumber(this, target, { precision: 0 });
+    const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
     replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 
@@ -285,8 +295,8 @@ export class TalosRange extends HTMLElement {
     const verdict = band === "nominal" ? "in band" : band === "warning" ? "out of band" : "critical";
     setMeterA11y(this, {
       label: lbl,
-      summary: `${display}${unit} — ${verdict}`,
-      value: Math.round(num(this, "value", 0)),
+      summary: value === null ? "no data" : `${display}${unit} — ${verdict}`,
+      value: value === null ? min : Math.round(value),
       min,
       max,
     });

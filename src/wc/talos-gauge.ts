@@ -35,6 +35,7 @@
  * Bands are inclusive-from: value >= crit → critical; else value >= warn →
  * warning; else nominal. `warn`/`crit` may be omitted for a single-band gauge.
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
 import {
   BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
@@ -54,7 +55,7 @@ export class TalosGauge extends HTMLElement {
   // constructor before customElements.define() reads it, with no dependency on
   // how the bundler lowers static fields. Keep new components on the getter.
   static get observedAttributes(): string[] {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -186,6 +187,7 @@ export class TalosGauge extends HTMLElement {
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true value (colour + readout + aria are exact
@@ -255,6 +257,7 @@ export class TalosGauge extends HTMLElement {
       this.shown = min;
     }
     const band = value === null ? "nominal" : this.band(value);
+    syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
     markRange(this, range);

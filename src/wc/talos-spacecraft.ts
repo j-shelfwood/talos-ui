@@ -42,12 +42,13 @@ const PART_NAMES: Record<(typeof PART_IDS)[number], string> = {
 };
 const BAND_NAMES = ["nominal", "warning", "critical"] as const;
 
+import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber } from "./format";
 import { BAND_TOKENS_CSS, upgradeProps } from "./bands";
 
 export class TalosSpacecraft extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["selected", "eclipse", "label"];
+    return ["selected", "eclipse", "label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -103,6 +104,7 @@ export class TalosSpacecraft extends HTMLElement {
   }
   disconnectedCallback(): void {
     this.removeEventListener("keydown", this.onKeydown);
+    releaseState(this);
   }
   attributeChangedCallback(): void { this.render(); }
 
@@ -140,6 +142,7 @@ export class TalosSpacecraft extends HTMLElement {
   }
 
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
     const NS = "http://www.w3.org/2000/svg";
     const sel = this.getAttribute("selected");
     const eclipse = this.hasAttribute("eclipse");
@@ -237,7 +240,7 @@ export class TalosSpacecraft extends HTMLElement {
     }
 
     const lbl = this.getAttribute("label");
-    this.svg.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna`);
+    this.svg.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna${stateNote(this)}`);
     if (sel && (PART_IDS as readonly string[]).includes(sel)) this.svg.setAttribute("aria-activedescendant", `part-${sel}`);
     else this.svg.removeAttribute("aria-activedescendant");
   }

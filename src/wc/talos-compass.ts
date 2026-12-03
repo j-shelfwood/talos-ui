@@ -28,7 +28,8 @@
  * stay upright and legible at every heading rather than tumbling with the card.
  *
  * Attributes (all reactive):
- *   heading          current bearing in degrees, 0..360, wraps   (default 0)
+ *   heading          current bearing in degrees, 0..360, wraps; missing reads
+ *                    "—" (no data), needle parked north, no band
  *   target           optional target/desired bearing marker      (optional)
  *   warn             |heading-target| at/after which band=warning (optional)
  *   crit             |heading-target| at/after which band=critical(optional)
@@ -42,7 +43,9 @@
  * arithmetic the operator has to do in their head. With no target the needle is
  * always nominal — a bearing alone has no "wrong".
  */
-import { formatNumber, FORMAT_ATTRS } from "./format";
+import { setImageA11y } from "./a11y";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion } from "./bands";
 import { FrameLoop } from "./loop";
 
@@ -62,7 +65,7 @@ export class TalosCompass extends HTMLElement {
   // is unambiguously evaluated before customElements.define() reads it, with no
   // dependency on how the bundler lowers static fields. Keep new components here.
   static get observedAttributes(): string[] {
-    return ["heading", "target", "warn", "crit", "invert", "label", "size", ...FORMAT_ATTRS];
+    return ["heading", "target", "warn", "crit", "invert", "label", "size", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -203,6 +206,7 @@ export class TalosCompass extends HTMLElement {
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true heading (colour + readout are exact at
@@ -277,9 +281,17 @@ export class TalosCompass extends HTMLElement {
     //    no "wrong" bearing, so the needle stays nominal. The error fed to the
     //    band helper is the ABSOLUTE shortest-angle distance to target (0..180),
     //    so warn/crit read as plain tolerances in degrees. ──────────────────────
-    const headingTrue = norm360(num(this, "heading", 0));
+    // No heading: the needle parks north, no band, the readout says no data.
+    const parsedHeading = num(this, "heading", NaN);
+    const hasHeading = Number.isFinite(parsedHeading);
+    if (!hasHeading) {
+      this.ease.stop();
+      this.shown = 0;
+    }
+    const headingTrue = hasHeading ? norm360(parsedHeading) : 0;
+    syncState(this, this.root, { hasData: hasHeading, rerender: () => this.render() });
     const targetAttr = this.getAttribute("target");
-    const hasTarget = targetAttr !== null && Number.isFinite(parseFloat(targetAttr));
+    const hasTarget = hasHeading && targetAttr !== null && Number.isFinite(parseFloat(targetAttr));
     const band = hasTarget
       ? bandOf(this, Math.abs(shortestDelta(headingTrue, norm360(parseFloat(targetAttr!)))))
       : "nominal";
@@ -313,20 +325,21 @@ export class TalosCompass extends HTMLElement {
     //    sign (e.g. "047°") — the digital-exact number beside the analog-smooth
     //    needle, as instruments do. ────────────────────────────────────────────
     const display = formatNumber(this, Math.round(headingTrue) % 360, { precision: 0, grouping: false, minDigits: 3 });
-    this.readout.textContent = `${display}°`;
+    this.readout.textContent = hasHeading ? `${display}°` : NO_DATA;
     this.readout.style.fontSize = `${size * 0.17}px`;
 
     this.caption.textContent = this.getAttribute("label") ?? "";
 
     // ── Accessibility: a bearing is a picture of a direction, not a slider, so
     //    role="img" with a spoken text alternative that survives no-CSS / no-SVG.
-    this.setAttribute("role", "img");
     const lbl = this.getAttribute("label");
-    const headingWord = `Heading ${formatNumber(this, Math.round(headingTrue) % 360, { precision: 0 })} degrees`;
+    const headingWord = hasHeading
+      ? `Heading ${formatNumber(this, Math.round(headingTrue) % 360, { precision: 0 })} degrees`
+      : "no data";
     const targetWord = hasTarget
       ? `, target ${formatNumber(this, Math.round(norm360(parseFloat(targetAttr!))), { precision: 0 })} degrees`
       : "";
-    this.setAttribute("aria-label", `${lbl ? `${lbl}: ` : ""}${headingWord}${targetWord}`);
+    setImageA11y(this, { label: lbl, summary: `${headingWord}${targetWord}` });
   }
 
   /** Needle geometry pointing NORTH, set on attribute change only. A

@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, type Band } from "./bands";
 import { setStatusA11y } from "./a11y";
 
@@ -62,7 +63,7 @@ export function ledState(raw: string | null): LedState {
  */
 export class TalosLed extends HTMLElement {
   static get observedAttributes() {
-    return ["state", "value", "warn", "crit", "invert", "live", "label", "size"];
+    return ["state", "value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -111,9 +112,13 @@ export class TalosLed extends HTMLElement {
   }
 
   connectedCallback(): void { this.render(); }
+  disconnectedCallback(): void { releaseState(this); }
   attributeChangedCallback(): void { this.render(); }
 
   private render(): void {
+    // `state` doubles as the shared data state: loading/stale/offline/unknown
+    // drive data-state (and read idle below); the severity words drive colour.
+    syncState(this, this.root, { rerender: () => this.render() });
     const size = parseFloat(this.getAttribute("size") ?? "");
     this.style.setProperty("--_d", Number.isFinite(size) ? `${size}px` : "10px");
 

@@ -27,6 +27,7 @@
  * A value outside [min, max] fills to the end stop, but the readout and aria
  * still state the true value and the host carries `data-range="over|under"`.
  */
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
 import {
   BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
@@ -38,7 +39,7 @@ import { replaceTextWithUnit } from "./render";
 
 export class TalosMeter extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -172,6 +173,7 @@ export class TalosMeter extends HTMLElement {
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true value (colour + readout exact at once),
@@ -205,6 +207,7 @@ export class TalosMeter extends HTMLElement {
       this.shown = min;
     }
     const band = value === null ? "nominal" : this.band(value);
+    syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
     markRange(this, range);

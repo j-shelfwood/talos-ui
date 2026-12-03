@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { setStatusA11y } from "./a11y";
 import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
 
@@ -18,7 +19,7 @@ import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
  *              band shown is the worst present (critical > warning > nominal);
  *              idle channels are "nothing to report" and never raise the mood.
  *              With no reporting channel the posture is NO DATA
- *              (`data-state="empty"`, no `data-band`), never a false NOMINAL.
+ *              (`data-state="unknown"`, no `data-band`), never a false NOMINAL.
  *   - SCAN     `scan` adds a sweep whose presence means "actively monitoring"
  *              and whose speed rises with severity — motion is telemetry, not a
  *              flourish. A degraded system scans faster; an alarmed one fastest.
@@ -49,7 +50,7 @@ function tokenToBand(raw: string): Band | null {
 
 export class TalosStatus extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["channels", "label", "scan"];
+    return ["channels", "label", "scan", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -148,6 +149,9 @@ export class TalosStatus extends HTMLElement {
   connectedCallback(): void {
     this.render();
   }
+  disconnectedCallback(): void {
+    releaseState(this);
+  }
   attributeChangedCallback(): void {
     this.render();
   }
@@ -171,13 +175,9 @@ export class TalosStatus extends HTMLElement {
     const empty = nCrit + nWarn + nNominal === 0;
     const band: Band = nCrit > 0 ? "critical" : nWarn > 0 ? "warning" : "nominal";
     const word = empty ? "NO DATA" : POSTURE[band].word;
-    if (empty) {
-      this.setAttribute("data-state", "empty");
-      this.removeAttribute("data-band");
-    } else {
-      this.removeAttribute("data-state");
-      this.setAttribute("data-band", band);
-    }
+    syncState(this, this.root, { hasData: !empty, rerender: () => this.render() });
+    if (empty) this.removeAttribute("data-band");
+    else this.setAttribute("data-band", band);
 
     // Colour + scan severity bound to the band; the scan tint derives from --_c.
     this.style.setProperty(

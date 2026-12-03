@@ -1,4 +1,5 @@
 import { formatNumber, formatValue, NO_DATA, FORMAT_ATTRS } from "./format";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandOf, num, prefersReducedMotion } from "./bands";
 import { setImageA11y } from "./a11y";
 
@@ -32,7 +33,7 @@ const FMT = { precision: 0 };
 
 export class TalosStat extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "label", "unit", "warn", "crit", "invert", "duration", ...FORMAT_ATTRS];
+    return ["value", "label", "unit", "warn", "crit", "invert", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -95,7 +96,10 @@ export class TalosStat extends HTMLElement {
     this.render(true);
   }
 
-  disconnectedCallback(): void { cancelAnimationFrame(this.frame); }
+  disconnectedCallback(): void {
+    cancelAnimationFrame(this.frame);
+    releaseState(this);
+  }
 
   attributeChangedCallback(name: string): void {
     if (!this.isConnected) return; // connectedCallback renders once
@@ -123,6 +127,7 @@ export class TalosStat extends HTMLElement {
     const parsed = num(this, "value", NaN);
     const target = Number.isFinite(parsed) ? parsed : null;
     const band = this.setBand(target);
+    syncState(this, this.root, { hasData: target !== null, rerender: () => this.render(true) });
 
     if (target === null) {
       // No data is stated as such, never as a fabricated 0.

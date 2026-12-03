@@ -51,6 +51,7 @@
  *   core-sub    sub-line in the core                           (default: counts)
  *   selected    id of the selected node
  */
+import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber } from "./format";
 import { BAND_TOKENS_CSS, num, prefersReducedMotion, upgradeProps, watchReducedMotion, type Band } from "./bands";
 
@@ -187,7 +188,7 @@ const STYLE = /* css */ `
 
 export class TalosOrbital extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected"];
+    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -300,6 +301,7 @@ export class TalosOrbital extends HTMLElement {
     this.unwatchMotion?.();
     this.unwatchMotion = undefined;
     clearTimeout(this.announceTimer);
+    releaseState(this);
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, value: string | null): void {
@@ -506,6 +508,7 @@ export class TalosOrbital extends HTMLElement {
   /** Data → per-node attributes that do not change per frame: band, size,
    *  label, aria, halo period, particle count, core aggregate, summary. */
   private reconcile(): void {
+    syncState(this, this.root, { rerender: () => this.reconcile() });
     if (this.reduced()) {
       for (const [id, v] of this.views) if (v.exit >= 0) this.removeView(id);
     }
@@ -571,7 +574,7 @@ export class TalosOrbital extends HTMLElement {
     // Accessibility: a listbox when there is something to choose, else an image.
     const summary =
       `System mesh ${label}: ${total} node${total === 1 ? "" : "s"} across ${maxRing} ring${maxRing === 1 ? "" : "s"}. ` +
-      `${counts.nominal} nominal, ${counts.warning} warning, ${counts.critical} critical.`;
+      `${counts.nominal} nominal, ${counts.warning} warning, ${counts.critical} critical${stateNote(this)}.`;
     this.svgRoot.setAttribute("aria-label", summary);
     if (total > 0) {
       this.svgRoot.setAttribute("role", "listbox");

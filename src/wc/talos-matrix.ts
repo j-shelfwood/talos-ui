@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber } from "./format";
 import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } from "./bands";
 
@@ -44,7 +45,7 @@ import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } f
  */
 export class TalosMatrix extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["cols", "rows", "warn", "crit", "invert", "terminator", "terminator-width", "gap", "label"];
+    return ["cols", "rows", "warn", "crit", "invert", "terminator", "terminator-width", "gap", "label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -188,6 +189,7 @@ export class TalosMatrix extends HTMLElement {
     this.canvas.removeEventListener("click", this.onClick);
     this.removeEventListener("keydown", this.onKeydown);
     cancelAnimationFrame(this.raf);
+    releaseState(this);
   }
   attributeChangedCallback(): void {
     this.schedule();
@@ -205,6 +207,7 @@ export class TalosMatrix extends HTMLElement {
   }
 
   private draw(): void {
+    syncState(this, this.root, { hasData: this._cells.length > 0, rerender: () => this.schedule() });
     const cols = Math.max(1, Math.round(num(this, "cols", 72)));
     const rows = Math.max(1, Math.round(num(this, "rows", 22)));
     const gap = num(this, "gap", 1);
@@ -311,7 +314,7 @@ export class TalosMatrix extends HTMLElement {
       else if (band === "warning") nWarn++;
     }
     const lbl = this.getAttribute("label");
-    return `${lbl ? lbl + ": " : ""}${cols}×${rows} grid, ${nCrit} critical, ${nWarn} warning`;
+    return `${lbl ? lbl + ": " : ""}${cols}×${rows} grid, ${nCrit} critical, ${nWarn} warning${stateNote(this)}`;
   }
 
   private roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {

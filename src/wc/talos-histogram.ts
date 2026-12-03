@@ -1,3 +1,4 @@
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
 import { setImageA11y } from "./a11y";
@@ -33,7 +34,7 @@ export const MAX_BINS = 512;
 
 export class TalosHistogram extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["bins", "min", "max", "warn", "crit", "invert", "label"];
+    return ["bins", "min", "max", "warn", "crit", "invert", "label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -75,6 +76,9 @@ export class TalosHistogram extends HTMLElement {
     upgradeProps(this, ["values"]);
     this.render();
   }
+  disconnectedCallback(): void {
+    releaseState(this);
+  }
   attributeChangedCallback(): void {
     this.render();
   }
@@ -88,6 +92,7 @@ export class TalosHistogram extends HTMLElement {
     // Bucket the population.
     const counts = new Array(bins).fill(0);
     const vals = this._values;
+    syncState(this, this.root, { hasData: vals.length > 0, rerender: () => this.render() });
     for (let i = 0; i < vals.length; i++) {
       const t = (vals[i] - min) / span;
       const b = Math.max(0, Math.min(bins - 1, Math.floor(t * bins)));
