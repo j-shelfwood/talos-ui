@@ -112,7 +112,8 @@
 
 .talos-input::placeholder,
 .talos-textarea::placeholder {
-  color: hsl(var(--talos-muted-foreground-hsl) / 0.6);
+  /* tertiary text: 4.5:1+ on the input fill over every surface step */
+  color: var(--talos-text-tertiary);
 }
 
 .talos-input:disabled,
