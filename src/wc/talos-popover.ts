@@ -38,7 +38,7 @@
  * Parts:    panel (the chamfered box), arrow (the pointer at the trigger).
  * A11y:     role="dialog"; aria-labelledby the first heading in the content.
  */
-import { num, prefersReducedMotion, upgradeProps } from "./bands";
+import { motionOff, num, upgradeProps } from "./bands";
 import { computePlacement, parsePlacement, sideOf, type Placement, type Side } from "./place";
 
 const GAP = 8;
@@ -325,7 +325,7 @@ export class TalosPopover extends HTMLElement {
     document.addEventListener("pointerdown", this.onOutside, true);
     document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
     window.addEventListener("resize", this.onViewport);
-    if (!prefersReducedMotion() && typeof this.animate === "function") {
+    if (!motionOff(this) && typeof this.animate === "function") {
       // The host, so the arrow fades with the panel.
       this.animate(
         [{ opacity: 0, transform: "translateY(-2px)" }, { opacity: 1, transform: "none" }],

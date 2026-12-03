@@ -20,7 +20,7 @@ export function warnRenamed(el: Element, old: string, name: string): void {
   if (!seen) warned.set(key, (seen = new Set()));
   if (seen.has(old)) return;
   seen.add(old);
-  console.warn(`<${el.localName}> \`${old}\` is deprecated; use \`${name}\`.`);
+  console.warn(`<${el.localName ?? el.tagName.toLowerCase()}> \`${old}\` is deprecated; use \`${name}\`.`);
 }
 
 /** The value of `name`, else of the deprecated `old` (warning once). */

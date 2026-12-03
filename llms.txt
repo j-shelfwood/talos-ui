@@ -76,34 +76,34 @@ Consumers rebuilt these although the package ships them:
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
-| `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size |  |
+| `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
-| `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, precision, eps, label | update(value) |
-| `<talos-dots>` | A dot-matrix: a discrete COUNT shown as filled-of-total marks. | value, total, warn, crit, invert |  |
-| `<talos-flow>` | An edge/connection that shows THROUGHPUT as motion. | rate, max, warn, crit, invert, x1, y1, x2, y2, curve, reverse, width, height |  |
-| `<talos-gauge>` | A radial gauge that renders a VALUE'S MEANING, not a value. | value, min, max, warn, crit, invert, label, unit, sweep, size |  |
-| `<talos-groundtrack>` | An equirectangular world strip showing where a constellation IS. | inclination, tracks, label | .sats, .gateways |
-| `<talos-histogram>` | The DISTRIBUTION of one value across many units. | bins, min, max, warn, crit, invert, label | .values |
-| `<talos-led>` | A single status light. | state, value, warn, crit, invert, live, label, size |  |
-| `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label | .cells, .highlight, talos:cell |
-| `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact |  |
+| `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, eps, label, format, precision, currency, locale, state, updated-at, stale-after | .value, update(value) |
+| `<talos-dots>` | A dot-matrix: a discrete COUNT shown as filled-of-total marks. | value, total, warn, crit, invert, state, updated-at, stale-after, label | .value, talos:band |
+| `<talos-flow>` | An edge/connection that shows THROUGHPUT as motion. | rate, max, warn, crit, invert, x1, y1, x2, y2, curve, reverse, width, height, format, precision, currency, locale, state, updated-at, stale-after, static, label | talos:band |
+| `<talos-gauge>` | A radial gauge that renders a VALUE'S MEANING, not a value. | value, min, max, warn, crit, invert, label, unit, sweep, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
+| `<talos-groundtrack>` | An equirectangular world strip showing where a constellation IS. | inclination, tracks, label, state, updated-at, stale-after | .sats, .gateways |
+| `<talos-histogram>` | The DISTRIBUTION of one value across many units. | bins, min, max, warn, crit, invert, label, state, updated-at, stale-after | .values |
+| `<talos-led>` | A single status light. | value, warn, crit, invert, live, label, size, state, updated-at, stale-after, static | .value, talos:band |
+| `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label, state, updated-at, stale-after, format, precision, currency, locale | .cells, .highlight, talos:cell |
+| `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
 | `<talos-notch>` | Declarative edge cut-out. | edge, width, depth | toSegment() |
-| `<talos-odometer>` | A rolling big-number total where the DIGIT MOTION is the throughput. | value, digits, group, label, unit, duration | set(value) |
-| `<talos-orbital>` | A radial system instrument. | rings, warn, crit, size, core-label, core-sub, selected | .nodes, .selected, update(), .running (read-only), talos:hover, talos:select |
-| `<talos-panel>` | Chamfered/notched panel rendered as an SVG outline, with slotted content on top. | panel-width, panel-height, fill, edge, stroke-width, animate, animation-duration |  |
-| `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width | .stats |
-| `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, plane-label | .sats, talos:sat |
+| `<talos-odometer>` | A rolling big-number total where the DIGIT MOTION is the throughput. | value, digits, group, label, unit, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value) |
+| `<talos-orbital>` | A radial system instrument. | rings, warn, crit, size, core-sub, selected, state, updated-at, stale-after, static, label, invert, format, precision, currency, locale | .nodes, .selected, update(), .running (read-only), talos:hover, talos:select |
+| `<talos-panel>` | Chamfered/notched panel rendered as an SVG outline, with slotted content on top. | panel-width, panel-height, fill, edge, stroke-width, static, duration, animate |  |
+| `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .stats, talos:band |
+| `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, state, updated-at, stale-after, label | .sats, talos:sat |
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, delay, label, popover | .open, .trigger (read-only), talos:close, talos:open |
-| `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width |  |
-| `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration |  |
+| `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration, invert | .value, talos:band |
+| `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
-| `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label | .parts, talos:part |
-| `<talos-spark>` | A compact inline sparkline. | data, cap, min, max, warn, crit, invert, fill | push(value) |
-| `<talos-stat>` | A labelled statistic cell. | value, label, unit, precision, warn, crit, invert, duration | set(value) |
-| `<talos-status>` | The system-mood rollup. | channels, label, scan |  |
-| `<talos-ticker>` | A live event stream. | cap, label | push(event), .events |
+| `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label, state, updated-at, stale-after, format, precision, currency, locale | .parts, talos:part |
+| `<talos-spark>` | A compact inline sparkline. | data, cap, min, max, warn, crit, invert, fill, format, precision, currency, locale, state, updated-at, stale-after, label | push(value), talos:band |
+| `<talos-stat>` | A labelled statistic cell. | value, label, unit, warn, crit, invert, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value), talos:band |
+| `<talos-status>` | The system-mood rollup. | channels, label, scan, state, updated-at, stale-after, static |  |
+| `<talos-ticker>` | A live event stream. | cap, label, state, updated-at, stale-after, static, duration | push(event), .events |
 | `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, name | formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .value, .disabled, talos:change |
-| `<talos-trend>` | A live trend line / sparkline. | data, value, cap, min, max, warn, crit, invert, width, height, fill, label, unit | push(value) |
+| `<talos-trend>` | A live trend line / sparkline. | data, value, cap, min, max, warn, crit, invert, width, height, fill, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .value, push(value), talos:band |
 
 ## CSS classes by need
 

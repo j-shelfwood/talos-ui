@@ -56,7 +56,7 @@ export function ledState(raw: string | null): LedState {
  */
 export class TalosLed extends HTMLElement {
   static get observedAttributes() {
-    return ["state", "value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS, "static"];
+    return ["value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;

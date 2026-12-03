@@ -12,7 +12,7 @@
  */
 import ts from "typescript";
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 export interface CemType { text: string }
 export interface CemAttribute {
@@ -444,23 +444,40 @@ function observedAttributes(cls: ts.ClassDeclaration): string[] {
   return [];
 }
 
-/** String elements of an array literal; `...NAME` spreads a module-level `const NAME = [...]`. */
+/** String elements of an array literal; `...NAME` spreads a `const NAME = [...]`
+ *  declared in the same module or imported from a relative one (`format.ts`
+ *  FORMAT_ATTRS, `state.ts` STATE_ATTRS). */
 function literalStrings(arr: ts.ArrayLiteralExpression, cls: ts.ClassDeclaration): string[] {
   const out: string[] = [];
   for (const e of arr.elements) {
     if (ts.isStringLiteral(e)) out.push(e.text);
     else if (ts.isSpreadElement(e) && ts.isIdentifier(e.expression)) {
       const id = e.expression.text;
-      let init: ts.Expression | undefined;
-      visit(cls.getSourceFile(), (n) => {
-        if (!init && ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === id) init = n.initializer;
-      });
-      while (init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init))) init = init.expression;
-      if (!init || !ts.isArrayLiteralExpression(init)) throw new Error(`${cls.name?.text}: cannot resolve ...${id}`);
+      const init = constArray(cls.getSourceFile(), id);
+      if (!init) throw new Error(`${cls.name?.text}: cannot resolve ...${id}`);
       out.push(...literalStrings(init, cls));
     } else throw new Error(`${cls.name?.text}: non-literal observed attribute ${e.getText()}`);
   }
   return out;
+}
+
+/** The array literal a `const id` holds in `sf`, following one relative import. */
+function constArray(sf: ts.SourceFile, id: string): ts.ArrayLiteralExpression | undefined {
+  let init: ts.Expression | undefined;
+  let from: string | undefined;
+  visit(sf, (n) => {
+    if (!init && ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === id) init = n.initializer;
+    if (
+      !from && ts.isImportDeclaration(n) && ts.isStringLiteral(n.moduleSpecifier) &&
+      n.moduleSpecifier.text.startsWith(".") && n.importClause?.namedBindings &&
+      ts.isNamedImports(n.importClause.namedBindings) &&
+      n.importClause.namedBindings.elements.some((s) => s.name.text === id && !s.propertyName)
+    ) from = n.moduleSpecifier.text;
+  });
+  while (init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init))) init = init.expression;
+  if (init) return ts.isArrayLiteralExpression(init) ? init : undefined;
+  if (!from) return undefined;
+  return constArray(parse(join(dirname(sf.fileName), `${from}.ts`)), id);
 }
 
 /** `part="a b"` in string/template literals, and `x.setAttribute("part", "a")`. */
@@ -571,6 +588,16 @@ function events(cls: ts.ClassDeclaration): CemEvent[] {
     }
     if (!names.length) throw new Error(`${cls.name?.text}: cannot resolve the event name in ${n.getText()}`);
     for (const name of names) if (!found.has(name)) found.set(name, { name, type: { text: type }, description: "Bubbles and is composed." });
+  });
+  // The shared band event goes through bands.ts emitBand(this, …).
+  visit(cls, (n) => {
+    if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "emitBand" && !found.has("talos:band")) {
+      found.set("talos:band", {
+        name: "talos:band",
+        type: { text: "CustomEvent<BandEventDetail>" },
+        description: "Fired when the band changes (not on first render): detail { from, to, value }. Bubbles and is composed.",
+      });
+    }
   });
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
