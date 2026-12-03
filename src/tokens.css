@@ -190,6 +190,7 @@
   --talos-z-sticky: 100;
   --talos-z-overlay: 1000;
   --talos-z-modal: 1100;
+  --talos-z-popover: 1150; /* above a modal it opens from, below toasts */
   --talos-z-toast: 1200;
   --talos-z-tooltip: 1300;
 
