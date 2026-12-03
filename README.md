@@ -725,6 +725,39 @@ Parts: `svg`
 </details>
 
 <details>
+<summary><code>&lt;talos-popover&gt;</code> An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node).</summary>
+
+An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). Content is light DOM, shown in a chamfered panel next to the trigger.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-popover`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
+| `anchor` | string | `previous element sibling` | id of the trigger element. |
+| `placement` | string | `bottom-start` | bottom-start \| bottom-end \| top-start \| top-end \| start \| end. |
+| `trigger` | string | `click` | click \| hover. |
+| `delay` | number | `300` | hover open/close delay in ms. Read on render, not observed: set it before the element connects. |
+| `label` | string |  | accessible name when the content has no heading. Read on render, not observed: set it before the element connects. |
+| `popover` | string |  | Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.open: boolean`
+- `.trigger: HTMLElement | null` (read-only): The element this popover is anchored to, or null.
+
+Events:
+
+- `talos:close`: `CustomEvent<{ trigger }>`
+- `talos:open`: `CustomEvent<{ trigger }>`
+
+Parts: `arrow`, `panel`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-range&gt;</code> A min–max-current tolerance-band meter.</summary>
 
 A min–max-current tolerance-band meter. Where <talos-meter> fills FROM min TO value (a level), this answers a different question: *where does the current value sit inside a live operating band?* A reading between a safe LOW and HIGH, a sample inside p5–p95, a pressure within tolerance. The band is the contract and the marker is the present — both are domain state, so both are drawn (form encodes function — the safe window is part of the instrument, not buried in config).

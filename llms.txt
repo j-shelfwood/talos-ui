@@ -21,6 +21,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/talos-layout.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-forms.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-feedback.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-chip.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-data.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-nav.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-console.css`: one CSS module
@@ -70,7 +71,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-27 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+28 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -91,6 +92,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-panel>` | Chamfered/notched panel rendered as an SVG outline, with slotted content on top. | panel-width, panel-height, fill, edge, stroke-width, animate, animation-duration |  |
 | `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width | .stats |
 | `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, plane-label | .sats, talos:sat |
+| `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, delay, label, popover | .open, .trigger (read-only), talos:close, talos:open |
 | `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width |  |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration |  |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
@@ -308,6 +310,13 @@ The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a dat
 - `.talos-toc-list`
 - Knobs: `--talos-navbar-centered-w` `--talos-navbar-chamfer` `--talos-navbar-compact-w` `--talos-navbar-gap` `--talos-navbar-notch-d` `--talos-navbar-notch-w` `--talos-navbar-z`
 
+### chip: `talos-chip.css`
+
+An entity chip: a compact reference to one thing (a run, a PR, a person, a host) that reads as one unit and, as an <a> or <button>, is one target.
+
+- `.talos-chip`: elements `__dot` `__icon` `__kind` `__meta` `__title`; modifiers `--critical` `--info` `--muted` `--nominal` `--sm` `--solid` `--warning`
+- `.talos-chip-list`
+
 ## Tokens
 
 All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme.
@@ -447,6 +456,7 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-z-sticky`: `100`
 - `--talos-z-overlay`: `1000`
 - `--talos-z-modal`: `1100`
+- `--talos-z-popover`: `1150`
 - `--talos-z-toast`: `1200`
 - `--talos-z-tooltip`: `1300`
 

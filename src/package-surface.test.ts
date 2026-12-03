@@ -35,6 +35,21 @@ describe("package surface", () => {
     expect(css).toContain(".talos-drawer");
   });
 
+  test("the chip module is a layered sheet on tokens, riding the chamfer engine", () => {
+    const css = readFileSync(join(ROOT, "src/talos-chip.css"), "utf8");
+    expect(css.trimStart().startsWith("@layer components.talos {")).toBe(true);
+    for (const cls of ["", "__kind", "__title", "__meta", "__dot", "__icon", "--nominal", "--warning", "--critical", "--info", "--muted", "--solid", "--sm"]) {
+      expect(css).toContain(`.talos-chip${cls} `);
+    }
+    expect(css).toContain(".talos-chip-list");
+    expect(css).toMatch(/:is\(a, button\)\.talos-chip:focus-visible/);
+    expect(css).toContain('.talos-chip[aria-pressed="true"]');
+    // tokens only: every hsl() composes a token channel, never literal numbers
+    const body = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(body.match(/hsl\(\s*[\d.]/g) ?? []).toEqual([]);
+    expect(body).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
+  });
+
   test("the graph module styles the canvas chrome", () => {
     const css = readFileSync(join(ROOT, "src/talos-graph.css"), "utf8");
     expect(css.trimStart().startsWith("@layer components.talos {")).toBe(true);
