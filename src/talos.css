@@ -715,6 +715,9 @@ a.glass-panel .glass-panel-content { text-decoration: none; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .glass-panel { transition: none; }
   .interactive-panel:hover { --talos-lift: 0px; }
+  /* the focus edge stays; only the brightness pulse goes */
+  .interactive-panel:focus-visible,
+  .glass-panel:focus-visible { animation: none; }
 }
 
 } /* @layer components.talos */

@@ -60,9 +60,6 @@
   padding: 0.7rem 1.75rem;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition:
-    padding 0.35s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-    max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 
 /* HUD notch in the pill's top edge — a centred trapezoidal bite (the
@@ -115,7 +112,6 @@
   align-items: center;
   gap: var(--_gap);
   height: 2.5rem;
-  transition: gap 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 
 /* A hairline tick between brand and nav — HUD divider, not dead space. */
@@ -124,9 +120,6 @@
   align-self: stretch;
   margin: 0.4rem 0;
   background: var(--talos-edge-default, hsl(0 0% 100% / 0.18));
-  transition:
-    width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-    opacity 0.35s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 
 .talos-navbar-links {
@@ -141,7 +134,6 @@
   overflow: hidden;
   padding: 5px;
   margin: -5px;
-  transition: max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 
 .talos-nav-link {
@@ -154,7 +146,6 @@
   letter-spacing: var(--talos-tracking-hud-tight);
   color: var(--talos-muted-foreground);
   text-decoration: none;
-  transition: color 200ms ease;
 }
 .talos-nav-link:hover { color: var(--talos-foreground); }
 .talos-nav-link[data-active="true"],
@@ -221,17 +212,14 @@
    TOC glyph. All four pieces animate via max-width/opacity so the swap is a
    smooth crossfade, not a snap. The brand mark stays centred throughout. */
 
-/* The four crossfade pieces share one transition + nowrap. Default state
-   (expanded): text shown, icons collapsed. */
+/* The four crossfade pieces share nowrap (and one transition, in MOTION at
+   the end of the file). Default state (expanded): text shown, icons collapsed. */
 .talos-navbar--centered .talos-backbtn__label,
 .talos-navbar--centered .talos-toc .talos-nav-text,
 .talos-navbar--centered .talos-backbtn__arrow,
 .talos-navbar--centered .talos-toc-glyph {
   white-space: nowrap;
   overflow: hidden;
-  transition:
-    max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-    opacity 0.3s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 .talos-navbar--centered .talos-backbtn__label,
 .talos-navbar--centered .talos-toc .talos-nav-text { max-width: 12rem; opacity: 1; }
@@ -257,16 +245,11 @@
 .talos-navbar--centered .talos-navbar-pill {
   width: var(--talos-navbar-centered-w, 30rem);
   padding: 0.95rem 1.25rem 0.7rem;
-  transition: width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 .talos-navbar--centered[data-compact="true"]:not(.talos-navbar--toc-open) .talos-navbar-pill {
   width: var(--talos-navbar-compact-w, 11rem);
 }
-.talos-nav-text {
-  transition:
-    opacity 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-    max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
-}
+
 .talos-navbar[data-compact="true"]:not(.talos-navbar--toc-open) .talos-nav-text {
   opacity: 0;
   max-width: 0;
@@ -281,13 +264,8 @@
   margin-right: 0;
   overflow: hidden;
 }
-.talos-brand { transition: gap 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)); }
+
 .talos-navbar[data-compact="true"]:not(.talos-navbar--toc-open) .talos-brand { gap: 0; }
-.talos-brand-word {
-  transition:
-    opacity 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-    max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
-}
 
 /* ----------------------------------------------------------------------------
    TOC — an "On this page" panel that injects into the navbar pill and grows it.
@@ -308,7 +286,6 @@
   background: none;
   border: 0;
   cursor: pointer;
-  transition: color 200ms ease;
 }
 .talos-toc-button:hover,
 .talos-navbar--toc-open .talos-toc-button { color: var(--talos-foreground); }
@@ -351,7 +328,6 @@
   --_bl: var(--talos-chamfer-btn);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition: max-height 300ms ease, opacity 200ms ease;
 }
 .talos-navbar--toc-open .talos-toc-content {
   max-height: 20rem;
@@ -371,7 +347,6 @@
   font-size: 0.8rem;
   color: var(--talos-muted-foreground);
   text-decoration: none;
-  transition: color 200ms ease, background 200ms ease;
 }
 .talos-toc-list a:hover,
 .talos-toc-list a:focus-visible {
@@ -407,7 +382,6 @@
   background: none;
   border: 0;
   cursor: pointer;
-  transition: color 200ms ease;
 }
 .talos-navbar-menu-button:hover,
 .talos-navbar--menu-open .talos-navbar-menu-button { color: var(--talos-foreground); }
@@ -421,7 +395,6 @@
   width: 0.9rem;
   height: 0.6rem;
   border-block: 1px solid currentColor;
-  transition: border-color 200ms ease;
 }
 .talos-navbar-menu-glyph::before,
 .talos-navbar-menu-glyph::after {
@@ -433,7 +406,6 @@
   height: 1px;
   margin-top: -0.5px;
   background: currentColor;
-  transition: transform 200ms var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
 }
 .talos-navbar--menu-open .talos-navbar-menu-glyph { border-color: transparent; }
 .talos-navbar--menu-open .talos-navbar-menu-glyph::before { transform: rotate(45deg); }
@@ -456,17 +428,12 @@
   transform: translateX(-50%);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
-  transition:
-    max-height 300ms ease,
-    opacity 200ms ease,
-    visibility 0s linear 300ms;
 }
 .talos-navbar--menu-open .talos-navbar-menu {
   max-height: min(24rem, calc(100dvh - 6rem));
   opacity: 1;
   visibility: visible;
   overflow-y: auto;
-  transition: max-height 300ms ease, opacity 200ms ease;
 }
 .talos-navbar-menu-list {
   list-style: none;
@@ -483,7 +450,6 @@
   letter-spacing: var(--talos-tracking-hud-tight);
   color: var(--talos-muted-foreground);
   text-decoration: none;
-  transition: color 200ms ease, background 200ms ease;
 }
 .talos-navbar-menu-link:hover,
 .talos-navbar-menu-link:focus-visible {
@@ -547,7 +513,6 @@
   line-height: 1.6;
   color: var(--talos-muted-foreground);
   text-decoration: none;
-  transition: color 200ms ease;
 }
 .talos-footer-link:hover { color: var(--talos-foreground); }
 .talos-footer-link:focus-visible,
@@ -579,7 +544,6 @@
   gap: 0.5rem;
   color: var(--talos-muted-foreground);
   text-decoration: none;
-  transition: color 200ms ease;
 }
 .talos-footer-contact a:hover { color: var(--talos-foreground); }
 
@@ -603,20 +567,94 @@
   .talos-footer-contact > span { justify-content: center; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .talos-navbar-pill,
-  .talos-navbar-inner,
-  .talos-navbar-sep,
-  .talos-navbar-links,
-  .talos-nav-text,
-  .talos-brand,
-  .talos-brand-word,
-  .talos-toc-content,
-  .talos-navbar-menu,
-  .talos-navbar-menu-button,
-  .talos-navbar-menu-glyph,
+/* ----------------------------------------------------------------------------
+   MOTION — every transition in this module, granted only when the user has
+   not asked for reduced motion. A no-preference query (rather than a later
+   "transition: none" override) means no selector specificity can bring the
+   motion back under reduce. Order matters: later rules here override earlier.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .talos-navbar-pill {
+    transition:
+      padding 0.35s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
+      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-navbar-inner {
+    transition: gap 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-navbar-sep {
+    transition:
+      width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
+      opacity 0.35s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-navbar-links {
+    transition: max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-nav-link {
+    transition: color 200ms ease;
+  }
+  .talos-navbar--centered .talos-backbtn__label,
+  .talos-navbar--centered .talos-toc .talos-nav-text,
+  .talos-navbar--centered .talos-backbtn__arrow,
+  .talos-navbar--centered .talos-toc-glyph {
+    transition:
+      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
+      opacity 0.3s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-navbar--centered .talos-navbar-pill {
+    transition: width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-nav-text {
+    transition:
+      opacity 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
+      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-brand {
+    transition: gap 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-brand-word {
+    transition:
+      opacity 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
+      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-toc-button {
+    transition: color 200ms ease;
+  }
+  .talos-toc-content {
+    transition: max-height 300ms ease, opacity 200ms ease;
+  }
+  .talos-toc-list a {
+    transition: color 200ms ease, background 200ms ease;
+  }
+  .talos-navbar-menu-button {
+    transition: color 200ms ease;
+  }
+  .talos-navbar-menu-glyph {
+    transition: border-color 200ms ease;
+  }
   .talos-navbar-menu-glyph::before,
-  .talos-navbar-menu-glyph::after { transition: none; }
+  .talos-navbar-menu-glyph::after {
+    transition: transform 200ms var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+  }
+  .talos-navbar-menu {
+    transition:
+      max-height 300ms ease,
+      opacity 200ms ease,
+      visibility 0s linear 300ms;
+  }
+  .talos-navbar--menu-open .talos-navbar-menu {
+    transition: max-height 300ms ease, opacity 200ms ease;
+  }
+  .talos-navbar-menu-link {
+    transition: color 200ms ease, background 200ms ease;
+  }
+  .talos-footer-link {
+    transition: color 200ms ease;
+  }
+  .talos-footer-contact a,
+  .talos-footer-contact > span {
+    transition: color 200ms ease;
+  }
 }
 
 } /* @layer components.talos */

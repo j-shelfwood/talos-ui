@@ -246,6 +246,32 @@ async function focusChecks(page: Page) {
   }
 }
 
+async function motionChecks(page: Page) {
+  await page.focus("#motion-panel");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const r = await page.evaluate(() => {
+    const cs = (sel: string) => getComputedStyle(document.querySelector(sel)!);
+    return {
+      panelFocused: document.activeElement?.id === "motion-panel",
+      panelAnim: cs("#motion-panel").animationName,
+      tocLink: cs("#focus-toc-link").transitionDuration,
+      footer: cs("#motion-footer-link").transitionDuration,
+      glyph: cs("#motion-toc-glyph .talos-toc-glyph").transitionDuration,
+    };
+  });
+  check("reduced motion: focused panel does not pulse", () => {
+    assert.ok(r.panelFocused, "panel not focused");
+    assert.equal(r.panelAnim, "none");
+  });
+  for (const k of ["tocLink", "footer", "glyph"] as const)
+    check(`reduced motion: marketing ${k} has no transition`, () => assert.ok(r[k].split(",").every((d) => parseFloat(d) === 0), r[k]));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const on = await page.evaluate(() => getComputedStyle(document.querySelector("#motion-toc-glyph .talos-toc-glyph")!).transitionDuration);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  check("no motion preference: marketing transitions still run", () => assert.ok(parseFloat(on) > 0, on));
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: DPR });
@@ -260,6 +286,8 @@ try {
   await windowTerminalChecks(page);
   console.log("focus");
   await focusChecks(page);
+  console.log("motion");
+  await motionChecks(page);
 } finally {
   await browser.close();
 }
