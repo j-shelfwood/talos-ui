@@ -6,9 +6,74 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
-Merged after 0.12.1 (PRs #11-#16), not yet published.
+## [0.13.0] — 2026-12-03
+
+Fixes from the 2026-12-03 audit (docs/audits/2026-12-03-component-audit.md), the instrument contract
+(docs/specs/0.13-instrument-contract.md), new surfaces, a canvas module and machine-readable discovery.
+Includes the unreleased PRs #11-#16 (listed under "Earlier in this release" below). Renamed attributes keep
+working through 0.13 and log one console warning per element class.
+
+### Breaking
+- A missing or non-finite `value` renders `—`, parks at `min` and has no band colour on every scalar instrument (stat, gauge, meter, range, compass, delta, odometer, dots, readout, trend); it rendered `0` or blank.
+- matrix, plane and spacecraft no longer put `role="img"`, `aria-label` or `tabindex` on the host: focus goes to a `role="listbox"` in the shadow root with `aria-activedescendant` (as orbital). Host-level a11y queries must change.
+- `<talos-status>` with no reporting channel sets `data-state="unknown"` and reads NO DATA (it read NOMINAL).
+- `<talos-ticker>`: an unknown `level` reads idle (muted), was nominal. A missing level stays nominal.
+- Astro `Tag` renders `.talos-flag` (the DESIGN.md tag chip, needs `talos.css` only); `variant="badge"` keeps the old `.talos-badge` look.
+- The marketing navbar sits at `--talos-z-sticky` (100, was 50); the drawer at `--talos-z-modal`.
+- Plain numbers are formatted with `Intl` in the page locale and group from five digits (`12,345`).
 
 ### Added
+- **Instrument contract.** On every instrument with numeric text: `format` (`number|compact|percent|bytes|duration|currency`), `precision`, `currency`, `locale`. On every instrument: `state` (`live|loading|stale|offline|unknown`), `updated-at`, `stale-after` with host `data-state`, `aria-busy` while loading and an age caption in `part="age"`; `static` (motion off per element). `duration` on gauge, meter, range, compass, percentile, ticker; `invert` on orbital and range (range: the window becomes a keep-out zone); a `value` property on stat, gauge, meter, range, odometer, delta, dots, trend, led, readout; `label` on dots, spark and flow, with a hidden `part="caption"` on led, delta, dots, spark, flow, histogram, matrix, groundtrack, spacecraft (show with `::part(caption)`).
+- `talos:band` event `{from, to, value}`, composed and bubbling, on a band change (not on first render).
+- Severity words `ok|warn|crit` and `nominal|warning|critical|idle` accepted by every state-word input, including the numeric `band` of groundtrack, plane and spacecraft. CSS status modifiers accept `--nominal/--warning/--critical` on meter, progress, badge, alert, toast, log row, status item and avatar status.
+- Types `BandEventDetail`, `DataState`, `NumberFormat`.
+- **`<talos-popover>`**: anchored detail popover on the native Popover API and CSS anchor positioning with a JS fallback; placements `bottom-start|bottom-end|top-start|top-end|start|end`; click or hover trigger; `talos:open` / `talos:close`; parts `panel`, `arrow`. `--talos-z-popover` token.
+- **`talos-chip.css`**: `.talos-chip` entity chip (kind, title, meta, dot, icon; tones; `--solid`, `--sm`; link/button and `aria-pressed` states) and `.talos-chip-list`.
+- **`talos-window.css`**: `.talos-window` window chrome (title bar, status dots, actions, tabs, body; `--inset`, `--flush`) and `.talos-tree`. **`talos-terminal.css`**: `.talos-terminal` transcript surface (`cmd` with a non-copied prompt glyph, `out`, `ok`, `warn`, `err`, `dim`, `hl`; cursor; `--wrap`) and `--talos-terminal-*` tokens. Astro `Window.astro`, `Terminal.astro`.
+- **`@j_shelfwood/talos-ui/canvas`**: `createCanvas` / `Canvas`, a pannable, zoomable node/edge/lane graph with a sticky time axis, minimap and legend on the `.talos-graph` chrome (optional peer `@xyflow/system` ^1); `ticks(range, pxPerMs, { tz, locale })` and `timeScale()`; canvas classes in `talos-graph.css`.
+- **Discovery for agents and tools**: `custom-elements.json` (Custom Elements Manifest, `customElements` field), `talos-classes.json` (every class block and token) and `llms.txt`, all exported; a generated per-component reference in the README. `bun run generate` regenerates them; `bun run build` includes it.
+- `<talos-toggle>` is form-associated (`name`, form value, reset/restore, disabled fieldset).
+- `upgradeProps()`, `watchReducedMotion()`, `watchMedia()`, `mediaMatches()` in `bands.ts`; every property API applies values set before `define()`.
+- `MAX_BINS` (512), `MAX_DOTS` (256), `MAX_SLOTS` (512) clamp histogram, dots and plane counts.
+- `initAmbientCursor()` returns a dispose function.
+- `.talos-stat--compact`, `.talos-flag--sm`, `.talos-scrim`, `--talos-pulse-period`.
+
+### Changed
+- The `wc/talos-panel` entry also registers `<talos-corner>` and `<talos-notch>`.
+- odometer announces through `role="img"` + `aria-label`, no longer `aria-live` on every change.
+- stat and status caption node is `part="caption label"`.
+- ambient requests frames only while the crosshair catches up; it parks under reduced motion.
+- Buttons use `--talos-control-h-*` and follow `[data-talos-density]`. Raw greys, durations and page z-index go through tokens. One `talos-pulse` keyframes, in `talos.css`.
+- `.talos-focus-ring` lives in a new `utilities.talos` layer after `components.talos`, so it wins over component `outline: none`.
+- Astro Props are typed with `HTMLAttributes` from `astro/types`; `GlassPanel as="button"` defaults `type="button"`.
+
+### Deprecated
+- orbital `core-label` → `label`; plane `plane-label` → `label`; spark `points` → `data`; panel `animation-duration` → `duration`; trend `points` → `cap`.
+
+### Removed
+- `--talos-z-base` (no reader).
+
+### Fixed
+- Panel cursor sheen renders (`@property --talos-mx/--talos-my/--talos-sheen` inherit).
+- TOC glyph sizing rule was dropped by browsers (Astro-only `:global()` in plain CSS).
+- Placeholder contrast ≥4.68:1 on every surface (was 3.1:1). House focus ring on TOC button and links, footer links, timeline events, `.anim-replay`.
+- Reduced motion: glass-panel focus pulse off; marketing transitions apply only under `no-preference`.
+- Forced colors: chamfered surfaces draw a system-colour border; focus is a `Highlight` outline. Global `[hidden]` reset.
+- `.talos-window` is cut by the chamfer engine without `.talos-chamfer`.
+- panel renders without waiting for corner/notch, binds its listener once and drops pending work on disconnect; sheen goes dark when removed; PanelShapeBuilder clamps radii and notches.
+- odometer: one pending settle per strip, `transitioncancel` handled, `duration=0` skips the wrap path.
+- ticker prepends and trims instead of `replaceChildren` inside `role=log`.
+- percentile updates marks in place (the slide runs); overlapping labels alternate rows.
+- readout shows the real value at 10 Hz instead of restarting the scramble; with no value it announces "no data".
+- matrix: no negative canvas size at zero width; histogram, matrix and compass use `bandOf`; compass moves one persistent needle and observes `invert`.
+- stat observes and clamps `duration`; trend ignores `push(NaN)` and hides the end dot with no data; spark observes `cap` and trims its seed.
+- status scan colour follows the band variable.
+- Byte and duration values that round up to a unit boundary move to the next unit.
+- Astro `Button` type error under `astro check`.
+
+### Earlier in this release (PRs #11-#16)
+
+#### Added
 - `<talos-orbital>` rewritten as a stateful, interactive instrument: keyed nodes with enter/exit and ring tweens, rate-proportional flow particles, critical halo, hover/focus tooltip (`part="tooltip"`), selection by click, Enter/Space or the `selected` attribute/property, `talos:select` / `talos:hover` events, roving focus as an ARIA listbox. The loop runs only while something moves and the element is visible.
 - `talos-delta` `from` attribute (Δ = value − from); `good`, `precision`, `eps` re-render live; role=img label with direction and magnitude.
 - `talos-toggle` `disabled` attribute and property.
@@ -21,7 +86,7 @@ Merged after 0.12.1 (PRs #11-#16), not yet published.
 - Console: `console-cell__head/__meta`, `console-cell--live`, `console-status__stat--live`.
 - Astro `Button`: `type`, `disabled`, `loading` props.
 
-### Changed
+#### Changed
 - All banded instruments share one band-token block (`BAND_TOKENS_CSS`, `bandColorVar()`); `talos-stat` no longer redefines `--_nominal` as the foreground colour.
 - `talos-led` accepts `nominal|warning|critical`; an unknown state reads idle with one console warning (it rendered green).
 - `talos-orbital` `size` sets the intrinsic width `min(100%, size)`.
@@ -29,10 +94,10 @@ Merged after 0.12.1 (PRs #11-#16), not yet published.
 - The console folds by its own width (container query) instead of a 720px viewport query.
 - Motion durations derive from `--talos-dur-*`.
 
-### Deprecated
+#### Deprecated
 - `talos-trend` `points` (use `cap`); it still works and logs one warning.
 
-### Fixed
+#### Fixed
 - Gauge, meter, compass, range and flow stop their animation loops once settled; gauge and meter show out-of-range values and set `data-range`; meter `compact` no longer forces 200px; flow's reduced-motion chevrons render.
 - `talos-readout` aria-label no longer lags one value behind and carries unit and band.
 - `talos-toggle` updates segments in place, so focus and the colour transition survive a change.
