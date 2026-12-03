@@ -92,3 +92,21 @@ describe("<talos-groundtrack> lifecycle", () => {
     }
   });
 });
+
+describe("<talos-groundtrack> no data", () => {
+  test("no sats is unknown and announced as no data", () => {
+    const frames = installFrames();
+    try {
+      const el = make();
+      el.gateways = [{ lon: 4, lat: 52, active: true }];
+      document.body.appendChild(el);
+      expect(el.getAttribute("data-state")).toBe("unknown");
+      expect(el.getAttribute("aria-label")).toBe("no data, 1 of 1 gateways in view");
+      el.sats = [{ lon: 0, lat: 0, band: 0 }];
+      frames.flush();
+      expect(el.getAttribute("data-state")).toBe("live");
+    } finally {
+      frames.restore();
+    }
+  });
+});

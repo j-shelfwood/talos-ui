@@ -201,10 +201,8 @@
   --talos-z-tooltip: 1300;
 
   /* --- Control sizing (density-aware via --talos-density-scale) ---------- */
+  /* The --talos-control-h-* heights derive from it in the density block below. */
   --talos-density-scale: 1;
-  --talos-control-h-sm: calc(2.25rem * var(--talos-density-scale));
-  --talos-control-h-md: calc(2.5rem * var(--talos-density-scale));
-  --talos-control-h-lg: calc(3rem * var(--talos-density-scale));
 
   /* --- Scrollbars -------------------------------------------------------- */
   /* Thin, square, monochrome. talos.css applies them at the root; any scroll
@@ -238,6 +236,17 @@
   --talos-space-4: 0.75rem;
   --talos-space-5: 1rem;
   --talos-space-6: 1.5rem;
+}
+
+/* Control heights. A custom property's calc() resolves on the element that
+   declares it and descendants inherit the result, so the heights are declared
+   again wherever a density is set: a compact container's scale then reaches the
+   controls inside it, not only a scale set on :root. */
+:root,
+[data-talos-density] {
+  --talos-control-h-sm: calc(2.25rem * var(--talos-density-scale));
+  --talos-control-h-md: calc(2.5rem * var(--talos-density-scale));
+  --talos-control-h-lg: calc(3rem * var(--talos-density-scale));
 }
 
 } /* @layer base.talos */

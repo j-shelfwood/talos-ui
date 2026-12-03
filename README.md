@@ -573,7 +573,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-led`
 | `live` | boolean |  | pulse to signal an actively-reporting channel. |
 | `label` | string |  | accessible label / state caption. |
 | `size` | number | `10` | px diameter. |
-| `state` | string | `ok` | ok \| warn \| crit \| idle, or nominal \| warning \| critical. |
+| `state` | string |  | ok \| warn \| crit \| idle, or nominal \| warning \| critical; with no `state` and no `value` the light reads idle, data-state unknown. |
 | `updated-at` | string |  |  |
 | `stale-after` | string |  |  |
 | `static` | string |  |  |

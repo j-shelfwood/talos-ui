@@ -123,7 +123,8 @@ export class TalosGroundtrack extends HTMLElement {
   }
 
   private draw(): void {
-    syncState(this, this.root, { rerender: () => this.schedule() });
+    // No sats is no data (unknown); gateways and tracks are static context.
+    syncState(this, this.root, { hasData: this._sats.length > 0, rerender: () => this.schedule() });
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
     const w = this.clientWidth || 1;
     // 2:1 equirectangular aspect.
@@ -216,7 +217,7 @@ export class TalosGroundtrack extends HTMLElement {
     const active = this._gateways.filter((g) => g.active).length;
     setImageA11y(this, {
       label: lbl,
-      summary: `${this._sats.length} satellites, ${active} of ${this._gateways.length} gateways in view`,
+      summary: `${this._sats.length ? `${this._sats.length} satellites` : "no data"}, ${active} of ${this._gateways.length} gateways in view`,
     });
   }
 }

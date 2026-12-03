@@ -86,3 +86,15 @@ describe("<talos-plane> lifecycle", () => {
     }
   });
 });
+
+describe("<talos-plane> no data", () => {
+  test("no sats is unknown and the listbox says no data", () => {
+    const el = make({ label: "P1" });
+    document.body.appendChild(el);
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    expect(listbox(el)!.getAttribute("aria-label")).toContain("no data");
+    el.sats = [{ band: 0 }];
+    expect(el.getAttribute("data-state")).toBe("live");
+    expect(listbox(el)!.getAttribute("aria-label")).not.toContain("no data");
+  });
+});

@@ -518,7 +518,8 @@ export class TalosOrbital extends HTMLElement {
   /** Data → per-node attributes that do not change per frame: band, size,
    *  label, aria, halo period, particle count, core aggregate, summary. */
   private reconcile(): void {
-    syncState(this, this.root, { rerender: () => this.reconcile() });
+    // No nodes is no data (unknown).
+    syncState(this, this.root, { hasData: this.order.length > 0, rerender: () => this.reconcile() });
     if (this.reduced()) {
       for (const [id, v] of this.views) if (v.exit >= 0) this.removeView(id);
     }
@@ -588,7 +589,7 @@ export class TalosOrbital extends HTMLElement {
       sub ?? (alarms ? `${alarms} / ${total}` : `${total} NODE${total === 1 ? "" : "S"}`);
 
     // Accessibility: a listbox when there is something to choose, else an image.
-    const summary =
+    const summary = total === 0 ? `System mesh ${label}: no data${stateNote(this)}.` :
       `System mesh ${label}: ${total} node${total === 1 ? "" : "s"} across ${maxRing} ring${maxRing === 1 ? "" : "s"}. ` +
       `${counts.nominal} nominal, ${counts.warning} warning, ${counts.critical} critical${stateNote(this)}.`;
     this.svgRoot.setAttribute("aria-label", summary);

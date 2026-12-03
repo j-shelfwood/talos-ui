@@ -295,3 +295,15 @@ describe("<talos-orbital> core aggregate", () => {
     expect(svgOf(el).hasAttribute("tabindex")).toBe(false);
   });
 });
+
+describe("<talos-orbital> no data", () => {
+  test("no nodes is unknown and the mesh says no data", () => {
+    const el = make({ label: "CORE" });
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    expect(svgOf(el).getAttribute("aria-label")).toContain("no data");
+    el.nodes = [N("a")];
+    settle();
+    expect(el.getAttribute("data-state")).toBe("live");
+    expect(svgOf(el).getAttribute("aria-label")).not.toContain("no data");
+  });
+});
