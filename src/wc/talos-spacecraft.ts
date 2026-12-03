@@ -11,7 +11,7 @@
  *   - PARTS    `.parts` (imperative) — a record keyed by part id, each
  *              { value?, band } where band is 0|1|2 (nominal|warning|critical).
  *              Keys: bus, gpu, solarL, solarR, radL, radR, antenna. Unset parts
- *              read nominal.
+ *              read nominal; no parts at all is no data (data-state unknown).
  *   - SELECT   a click on a part emits `talos:part` { part }. The `selected`
  *              attribute (a part id) outlines that part.
  *   - ECLIPSE  the `eclipse` flag dims the solar wings — they make no power in
@@ -143,7 +143,9 @@ export class TalosSpacecraft extends HTMLElement {
   }
 
   private render(): void {
-    syncState(this, this.root, { rerender: () => this.render() });
+    // No parts is no data (unknown); with some parts set, an unset part reads nominal.
+    const hasData = Object.keys(this._parts).length > 0;
+    syncState(this, this.root, { hasData, rerender: () => this.render() });
     const NS = "http://www.w3.org/2000/svg";
     const sel = this.getAttribute("selected");
     const eclipse = this.hasAttribute("eclipse");
@@ -174,7 +176,7 @@ export class TalosSpacecraft extends HTMLElement {
         id: `part-${id}`,
         role: "option",
         "aria-selected": sel === id ? "true" : "false",
-        "aria-label": `${PART_NAMES[id]}: ${value}${severityOf(st?.band ?? 0)}`,
+        "aria-label": `${PART_NAMES[id]}: ${hasData ? `${value}${severityOf(st?.band ?? 0)}` : "no data"}`,
       }) as SVGGElement;
       const band = this.bandColour(this._parts[id]?.band);
       g.style.setProperty("--_band", band);
@@ -242,7 +244,7 @@ export class TalosSpacecraft extends HTMLElement {
 
     const lbl = this.getAttribute("label");
     syncHiddenCaption(this.root, lbl);
-    this.svg.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna${stateNote(this)}`);
+    this.svg.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna${hasData ? "" : ", no data"}${stateNote(this)}`);
     if (sel && (PART_IDS as readonly string[]).includes(sel)) this.svg.setAttribute("aria-activedescendant", `part-${sel}`);
     else this.svg.removeAttribute("aria-activedescendant");
   }

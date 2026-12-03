@@ -127,6 +127,15 @@ describe("state reflection", () => {
     expect(mount(`<talos-compass></talos-compass>`).getAttribute("data-state")).toBe("unknown");
     expect(mount(`<talos-dots total="4"></talos-dots>`).getAttribute("data-state")).toBe("unknown");
   });
+
+  test("flow without a rate is unknown: no band, no travel, aria says no data", () => {
+    const el = mount(`<talos-flow label="Uplink" warn="50"></talos-flow>`);
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    expect(el.getAttribute("aria-label")).toBe("Uplink: no data");
+    const idle = mount(`<talos-flow rate="0"></talos-flow>`);
+    expect(idle.getAttribute("data-state")).toBe("live");
+    expect(idle.getAttribute("aria-label")).toContain("idle");
+  });
 });
 
 describe("stale transition (fake clock)", () => {

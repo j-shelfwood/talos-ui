@@ -153,7 +153,9 @@ export class TalosPlane extends HTMLElement {
   }
 
   private render(): void {
-    syncState(this, this.root, { rerender: () => this.render() });
+    // No sats is no data (unknown): the slots still draw, band colour suppressed.
+    const hasData = this._sats.length > 0;
+    syncState(this, this.root, { hasData, rerender: () => this.render() });
     const n = this.slots();
     const NS = "http://www.w3.org/2000/svg";
     while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
@@ -267,7 +269,7 @@ export class TalosPlane extends HTMLElement {
       this.svg.appendChild(t);
     }
 
-    this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links${stateNote(this)}`);
+    this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links${hasData ? "" : ", no data"}${stateNote(this)}`);
     if (this._focus >= 0 && this._focus < n) this.svg.setAttribute("aria-activedescendant", `slot-${this._focus}`);
     else this.svg.removeAttribute("aria-activedescendant");
   }

@@ -160,7 +160,10 @@ export class TalosFlow extends HTMLElement {
   }
 
   private render(): void {
-    syncState(this, this.root, { rerender: () => this.render() });
+    // No `rate` is no data (unknown); rate 0 is a reading: connected, idle.
+    const rawRate = parseFloat(this.getAttribute("rate") ?? "");
+    const hasRate = Number.isFinite(rawRate);
+    syncState(this, this.root, { hasData: hasRate, rerender: () => this.render() });
     const w = num(this, "width", 200);
     const h = num(this, "height", 40);
     const svg = this.root.querySelector("svg")!;
@@ -172,9 +175,9 @@ export class TalosFlow extends HTMLElement {
     this.base.setAttribute("d", d);
     this.dash.setAttribute("d", d);
 
-    const rate = Math.max(0, num(this, "rate", 0));
+    const rate = hasRate ? Math.max(0, rawRate) : 0;
     const band = this.band(rate);
-    emitBand(this, band, rate);
+    emitBand(this, hasRate ? band : null, hasRate ? rate : NaN);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // Idle (rate 0) → no travelling stroke at all; the base hairline alone says
@@ -194,7 +197,7 @@ export class TalosFlow extends HTMLElement {
     syncHiddenCaption(this.root, this.getAttribute("label"));
     setImageA11y(this, {
       label: this.getAttribute("label"),
-      summary:
+      summary: !hasRate ? "no data" :
         `flow ${rate > 0 ? formatNumber(this, rate, { precision: 0 }) + "/" + formatNumber(this, num(this, "max", 100), { precision: 0 }) : "idle"}` +
         ` ${this.hasAttribute("reverse") ? "reverse" : "forward"}, ${band}`,
     });

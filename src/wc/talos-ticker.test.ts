@@ -62,3 +62,16 @@ describe("talos-ticker behaviour", () => {
     expect(Object.prototype.hasOwnProperty.call(el, "events")).toBe(false);
   });
 });
+
+describe("talos-ticker no data", () => {
+  test("an empty window is unknown until an event arrives, and again when cleared", () => {
+    const el = mount(`<talos-ticker></talos-ticker>`);
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    el.push({ msg: "up", time: "t" });
+    expect(el.getAttribute("data-state")).toBe("live");
+    el.events = [];
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    el.events = [{ msg: "seeded", time: "t" }];
+    expect(el.getAttribute("data-state")).toBe("live");
+  });
+});

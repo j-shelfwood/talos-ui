@@ -46,7 +46,8 @@ export function ledState(raw: string | null): LedState {
  *              decoration wearing a function's coat.
  *
  * Attributes (all reactive):
- *   state        ok | warn | crit | idle, or nominal | warning | critical (default ok)
+ *   state        ok | warn | crit | idle, or nominal | warning | critical; with no
+ *                `state` and no `value` the light reads idle, data-state unknown
  *   value        numeric reading; banded by warn/crit      (optional)
  *   warn / crit  band thresholds on `value`                (optional)
  *   invert       low = bad (band trips as value FALLS)     (flag)
@@ -123,19 +124,21 @@ export class TalosLed extends HTMLElement {
   private render(): void {
     // `state` doubles as the shared data state: loading/stale/offline/unknown
     // drive data-state (and read idle below); the severity words drive colour.
-    syncState(this, this.root, { rerender: () => this.render() });
+    // No `state` and no `value` is no data: unknown, idle, never a default green.
+    const valueAttr = this.getAttribute("value");
+    const numeric = valueAttr !== null && Number.isFinite(parseFloat(valueAttr));
+    const stateAttr = this.getAttribute("state");
+    const hasData = numeric || (stateAttr !== null && stateAttr.trim() !== "");
+    syncState(this, this.root, { hasData, rerender: () => this.render() });
     const size = parseFloat(this.getAttribute("size") ?? "");
     this.style.setProperty("--_d", Number.isFinite(size) ? `${size}px` : "10px");
 
     // Resolve the state. A live numeric reading leads; else the qualitative
-    // `state`; else default ok.
-    const valueAttr = this.getAttribute("value");
-    const state: LedState =
-      valueAttr !== null && Number.isFinite(parseFloat(valueAttr))
-        ? bandOf(this, parseFloat(valueAttr))
-        : ledState(this.getAttribute("state"));
+    // `state`; else idle (no data).
+    const state: LedState = numeric
+      ? bandOf(this, parseFloat(valueAttr!))
+      : hasData ? ledState(stateAttr) : "idle";
 
-    const numeric = valueAttr !== null && Number.isFinite(parseFloat(valueAttr));
     emitBand(this, numeric && state !== "idle" ? state : null, numeric ? parseFloat(valueAttr!) : NaN);
     this.style.setProperty("--_c", `var(${state === "idle" ? "--_idle" : bandColorVar(state)})`);
 
@@ -145,7 +148,8 @@ export class TalosLed extends HTMLElement {
     syncHiddenCaption(this.root, lbl);
     const live = this.hasAttribute("live") ? ", live" : "";
     const rawState = (this.getAttribute("state") ?? "").trim().toLowerCase();
-    const named = lbl !== null && [state, rawState].includes(lbl.trim().toLowerCase());
-    setStatusA11y(this, named ? { summary: `${lbl}${live}` } : { label: lbl, summary: `${state}${live}` });
+    const named = hasData && lbl !== null && [state, rawState].includes(lbl.trim().toLowerCase());
+    const word = hasData ? state : "no data";
+    setStatusA11y(this, named ? { summary: `${lbl}${live}` } : { label: lbl, summary: `${word}${live}` });
   }
 }

@@ -184,6 +184,7 @@ export class TalosTicker extends HTMLElement {
     if (!motionOff(this)) row.classList.add("arrive");
     this.list.prepend(row);
     this.trim();
+    this.syncData();
   }
 
   /** Seed or replace the whole window at once (declarative-ish convenience). */
@@ -195,6 +196,7 @@ export class TalosTicker extends HTMLElement {
       .reverse()
       .slice(0, cap);
     this.list.replaceChildren(...this.buf.map((e) => this.row(e)));
+    this.syncData();
   }
 
   get events(): TickerEvent[] {
@@ -204,7 +206,7 @@ export class TalosTicker extends HTMLElement {
 
   /** Attribute change: caption, and a cap change can shrink the window. */
   private render(): void {
-    syncState(this, this.root, { rerender: () => this.render() });
+    this.syncData();
     const dur = num(this, "duration", NaN);
     if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
     else this.style.removeProperty("--_dur");
@@ -212,6 +214,13 @@ export class TalosTicker extends HTMLElement {
     const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
     if (this.buf.length > cap) this.buf.length = cap;
     this.trim();
+  }
+
+  /** An empty window is no data (unknown): like spark, matrix and histogram, an
+   *  empty collection cannot tell a quiet stream from one that never connected.
+   *  The first event, pushed or seeded, makes it live. */
+  private syncData(): void {
+    syncState(this, this.root, { hasData: this.buf.length > 0, rerender: () => this.render() });
   }
 
   /** Drop rendered rows past the retained window, oldest (bottom) first. */

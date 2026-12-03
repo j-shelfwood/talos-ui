@@ -36,3 +36,17 @@ describe("talos-led", () => {
     expect(mount(`<talos-led value="95" crit="90"></talos-led>`).getAttribute("aria-label")).toBe("critical");
   });
 });
+
+describe("talos-led no data", () => {
+  test("no state and no value is unknown and idle, never green", () => {
+    const el = mount(`<talos-led label="Link"></talos-led>`);
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    expect(colour(el)).toBe("var(--_idle)");
+    expect(el.getAttribute("aria-label")).toBe("Link: no data");
+  });
+
+  test("a state or a value is data", () => {
+    expect(mount(`<talos-led state="ok"></talos-led>`).getAttribute("data-state")).toBe("live");
+    expect(mount(`<talos-led value="3" warn="5"></talos-led>`).getAttribute("data-state")).toBe("live");
+  });
+});

@@ -72,3 +72,16 @@ describe("<talos-spacecraft> lifecycle", () => {
     }
   });
 });
+
+describe("<talos-spacecraft> no data", () => {
+  test("no parts is unknown; the schematic and its parts say no data", () => {
+    const el = new TalosSpacecraft();
+    document.body.appendChild(el);
+    expect(el.getAttribute("data-state")).toBe("unknown");
+    expect(listbox(el)!.getAttribute("aria-label")).toContain("no data");
+    expect(part(el, "bus").getAttribute("aria-label")).toBe("bus: no data");
+    el.parts = { bus: { band: 1 } };
+    expect(el.getAttribute("data-state")).toBe("live");
+    expect(listbox(el)!.getAttribute("aria-label")).not.toContain("no data");
+  });
+});
