@@ -247,6 +247,15 @@
   font-size: var(--talos-text-xs);
   color: var(--talos-text-tertiary);
 }
+/* Compact — a tile in a dense strip: tighter box, smaller label and value,
+   the sub line dropped (put it in a title or tooltip if it matters). */
+.talos-stat--compact {
+  gap: var(--talos-space-1);
+  padding: var(--talos-space-3) var(--talos-space-4);
+}
+.talos-stat--compact .talos-stat__label { font-size: var(--talos-text-2xs); }
+.talos-stat--compact .talos-stat__value { font-size: var(--talos-text-lg); }
+.talos-stat--compact .talos-stat__sub { display: none; }
 
 /* --- Definition list / spec sheet ------------------------------------------- */
 /* Terms and values are styled as direct children (grid variant) AND as

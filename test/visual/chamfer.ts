@@ -294,6 +294,32 @@ async function forcedColorChecks(page: Page) {
   check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[5].outline, "none"));
 }
 
+async function sizeChecks(page: Page) {
+  const r = await page.evaluate(() => {
+    const q = (sel: string) => document.querySelector(sel)!;
+    const fs = (sel: string) => parseFloat(getComputedStyle(q(sel)).fontSize);
+    const flag = getComputedStyle(q("#flag-sm"));
+    return {
+      label: [fs("#stat-full .talos-stat__label"), fs("#stat-compact .talos-stat__label")],
+      value: [fs("#stat-full .talos-stat__value"), fs("#stat-compact .talos-stat__value")],
+      sub: getComputedStyle(q("#stat-compact .talos-stat__sub")).display,
+      height: [q("#stat-full").getBoundingClientRect().height, q("#stat-compact").getBoundingClientRect().height],
+      flag: { pad: `${flag.paddingTop} ${flag.paddingLeft}`, fs: flag.fontSize, h: q("#flag-sm").getBoundingClientRect().height, base: q("#flag").getBoundingClientRect().height },
+    };
+  });
+  check(".talos-stat--compact: smaller label and value, no sub, shorter tile", () => {
+    assert.ok(r.label[1] < r.label[0], `label ${r.label}`);
+    assert.ok(r.value[1] < r.value[0], `value ${r.value}`);
+    assert.equal(r.sub, "none");
+    assert.ok(r.height[1] < r.height[0], `height ${r.height}`);
+  });
+  check(".talos-flag--sm: 1px 8px padding, 2xs text, shorter than a flag", () => {
+    assert.equal(r.flag.pad, "1px 8px");
+    assert.equal(r.flag.fs, "10px");
+    assert.ok(r.flag.h < r.flag.base, `${r.flag.h} vs ${r.flag.base}`);
+  });
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: DPR });
@@ -312,6 +338,8 @@ try {
   await motionChecks(page);
   console.log("forced colors / hidden");
   await forcedColorChecks(page);
+  console.log("sizes");
+  await sizeChecks(page);
 } finally {
   await browser.close();
 }

@@ -582,6 +582,8 @@
   color: var(--talos-text-secondary);
   transition: color var(--talos-dur-fast) var(--talos-ease-out);
 }
+/* Small — inline meta (a row's project, a count): hugs one text line. */
+.talos-flag--sm      { padding: 1px 0.5rem; font-size: var(--talos-text-2xs); }
 .talos-flag--active  { --_edge: var(--talos-edge-strong); --_fill: hsl(var(--talos-foreground-hsl) / 0.1); color: var(--talos-foreground); }
 .talos-flag--muted   { color: var(--talos-text-tertiary); }
 .talos-flag--warning { --_edge: hsl(var(--talos-warning-hsl) / 0.3); --_fill: hsl(var(--talos-warning-hsl) / 0.12); color: var(--talos-warning); }

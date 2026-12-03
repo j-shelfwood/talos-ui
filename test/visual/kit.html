@@ -107,3 +107,10 @@
 </div>
 <!-- [hidden] fixture: a component that sets its own display must still hide. -->
 <span id="hidden-flag" class="talos-flag" hidden>Hidden</span>
+<!-- Size modifiers. -->
+<div class="row" id="size-row">
+  <div id="stat-full" class="talos-stat"><span class="talos-stat__label">Uptime</span><span class="talos-stat__value">99.9</span><span class="talos-stat__sub">30d</span></div>
+  <div id="stat-compact" class="talos-stat talos-stat--compact" data-cuts="tr:14,bl:14"><span class="talos-stat__label">Uptime</span><span class="talos-stat__value">99.9</span><span class="talos-stat__sub">30d</span></div>
+  <!-- no data-cuts: an 18px-tall box at a fractional y over-measures by ~1.5px; #flag covers the same cut -->
+  <span id="flag-sm" class="talos-flag talos-flag--sm">Small</span>
+</div>
