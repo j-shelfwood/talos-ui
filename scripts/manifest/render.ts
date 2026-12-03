@@ -167,6 +167,7 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./tokens.css") note = "the `--talos-*` tokens and the Oxanium font only";
     else if (key === "./tailwind.css") note = "Tailwind v4 theme mapping onto the tokens";
     else if (key === "./ambient") note = "`ambient.js`: the pointer-tracked ambient grid";
+    else if (key === "./canvas") note = "`createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`";
     else if (key === "./astro/*") note = "Astro wrapper source, e.g. `/astro/GlassPanel.astro`";
     else if (key === "./brand/*") note = "brand assets";
     else if (key === "./fonts/*") note = "self-hosted Oxanium woff2";
