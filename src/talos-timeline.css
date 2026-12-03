@@ -369,7 +369,6 @@
   white-space: normal;
   pointer-events: none;
 }
-.talos-timeline__tip[hidden] { display: none; }
 .talos-timeline__tip > p {
   margin: var(--talos-space-1) 0 0;
   font-family: var(--talos-font-body);

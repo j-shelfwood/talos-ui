@@ -101,6 +101,11 @@
   ::-webkit-scrollbar-corner {
     background: transparent;
   }
+  /* Components set their own display, which beats the UA's [hidden] rule.
+     !important in the lowest layer wins over every non-inline declaration. */
+  [hidden]:not([hidden="until-found"]) {
+    display: none !important;
+  }
 }
 
 @layer components.talos {
@@ -174,6 +179,33 @@
   background-origin: border-box;
   background-repeat: no-repeat;
   clip-path: var(--_clip);
+}
+
+/* Forced colors (Windows High Contrast): the system repaints colours but the
+   clip still cuts the border off every corner, and the cut diagonals are
+   backgrounds the mode may drop. Square the box and draw a full system-colour
+   border instead; focus becomes a Highlight outline (the inset box-shadow
+   ring is removed by the mode). !important: a user-agent accessibility mode
+   must beat component rules of any specificity. */
+@media (forced-colors: active) {
+  :where(
+    .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-alert,
+    .talos-toast, .talos-stat, .talos-readout, .talos-avatar,
+    .talos-input, .talos-textarea, .talos-select, .talos-input-group,
+    .talos-toc-content, .talos-tabs--segmented,
+    .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel
+  ) {
+    clip-path: none !important;
+    border: 1px solid CanvasText !important;
+  }
+  :where(.talos-button, button.talos-flag) { border-color: ButtonText !important; }
+  :where(.talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-input, .talos-textarea, .talos-select, .talos-tabs--segmented):focus-visible,
+  :where(.talos-input-group):focus-within {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+  .activity-edge::before { display: none; }
 }
 
 /* Generic chamfered box. Default = panel geometry (top-right + bottom-left);

@@ -272,6 +272,28 @@ async function motionChecks(page: Page) {
   check("no motion preference: marketing transitions still run", () => assert.ok(parseFloat(on) > 0, on));
 }
 
+async function forcedColorChecks(page: Page) {
+  const hidden = await page.evaluate(() => getComputedStyle(document.getElementById("hidden-flag")!).display);
+  check("[hidden] hides a component that sets its own display", () => assert.equal(hidden, "none"));
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  await page.focus("#btn-solid");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const r = await page.evaluate(() =>
+    ["btn-160", "panel", "input-240", "flag", "alert", "btn-solid"].map((id) => {
+      const cs = getComputedStyle(document.getElementById(id)!);
+      return { id, clip: cs.clipPath, border: cs.borderTopStyle + " " + cs.borderTopWidth + " " + cs.borderLeftStyle, outline: cs.outlineStyle };
+    }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
+  for (const e of r.slice(0, 5))
+    check(`forced colors: #${e.id} drops the clip and keeps a full border`, () => {
+      assert.equal(e.clip, "none");
+      assert.equal(e.border, "solid 1px solid");
+    });
+  check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[5].outline, "none"));
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: DPR });
@@ -288,6 +310,8 @@ try {
   await focusChecks(page);
   console.log("motion");
   await motionChecks(page);
+  console.log("forced colors / hidden");
+  await forcedColorChecks(page);
 } finally {
   await browser.close();
 }
