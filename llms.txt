@@ -74,7 +74,7 @@ Consumers rebuilt these although the package ships them:
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
-| `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, label, size |  |
+| `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size |  |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, precision, eps, label | update(value) |
 | `<talos-dots>` | A dot-matrix: a discrete COUNT shown as filled-of-total marks. | value, total, warn, crit, invert |  |
@@ -95,11 +95,11 @@ Consumers rebuilt these although the package ships them:
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration |  |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
 | `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label | .parts, talos:part |
-| `<talos-spark>` | A compact inline sparkline. | data, min, max, warn, crit, invert, fill, cap | push(value) |
+| `<talos-spark>` | A compact inline sparkline. | data, cap, min, max, warn, crit, invert, fill | push(value) |
 | `<talos-stat>` | A labelled statistic cell. | value, label, unit, precision, warn, crit, invert, duration | set(value) |
 | `<talos-status>` | The system-mood rollup. | channels, label, scan |  |
 | `<talos-ticker>` | A live event stream. | cap, label | push(event), .events |
-| `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled | .value, .disabled, talos:change |
+| `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, name | formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .value, .disabled, talos:change |
 | `<talos-trend>` | A live trend line / sparkline. | data, value, cap, min, max, warn, crit, invert, width, height, fill, label, unit | push(value) |
 
 ## CSS classes by need

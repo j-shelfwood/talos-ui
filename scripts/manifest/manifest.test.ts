@@ -57,6 +57,14 @@ describe("custom-elements.json", () => {
     }
   });
 
+  test("attributes parsed as numbers are typed number, with a numeric default", () => {
+    const attr = (tag: string, name: string) => byTag.get(tag)?.attributes.find((a) => a.name === name);
+    for (const [tag, name] of [["talos-range", "low"], ["talos-range", "setpoint"], ["talos-plane", "eclipse-from"], ["talos-matrix", "warn"], ["talos-compass", "crit"]]) {
+      expect(`${tag} ${name} ${attr(tag, name)?.type?.text}`).toBe(`${tag} ${name} number`);
+    }
+    expect(attr("talos-flow", "curve")?.default).toBe("0");
+  });
+
   test("events dispatched by interactive elements are listed", () => {
     expect(byTag.get("talos-orbital")?.events.map((e) => e.name)).toEqual(["talos:hover", "talos:select"]);
     expect(byTag.get("talos-toggle")?.events.map((e) => e.name)).toEqual(["talos:change"]);

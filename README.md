@@ -317,9 +317,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-compass`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `heading` | number | `0` | current bearing in degrees, 0..360, wraps. |
-| `target` | string |  | optional target/desired bearing marker. |
-| `warn` | string |  | \|heading-target\| at/after which band=warning. |
-| `crit` | string |  | \|heading-target\| at/after which band=critical. |
+| `target` | number |  | optional target/desired bearing marker. |
+| `warn` | number |  | \|heading-target\| at/after which band=warning. |
+| `crit` | number |  | \|heading-target\| at/after which band=critical. |
+| `invert` | boolean |  | low = bad: the band trips as the error FALLS. |
 | `label` | string |  | caption under the readout. |
 | `size` | number | `160` | px square. |
 
@@ -379,7 +380,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-dots`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | number | `0` | number of lit dots. |
-| `total` | number | `8` | number of dots. |
+| `total` | number | `8, 0..MAX_DOTS` | number of dots. |
 | `warn` | number |  | band thresholds on `value`. |
 | `crit` | number |  | band thresholds on `value`. |
 | `invert` | boolean |  | low = bad. |
@@ -406,7 +407,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-flow`
 | `y1` | number |  | endpoints in viewBox units. |
 | `x2` | number |  | endpoints in viewBox units. |
 | `y2` | number |  | endpoints in viewBox units. |
-| `curve` | number | `0 = straight` | bow height for a curved path, px. |
+| `curve` | number | `0` | bow height for a curved path, px. |
 | `reverse` | boolean |  | reverse travel direction. |
 | `width` | number | `200` | viewBox px. |
 | `height` | number | `40` | viewBox px. |
@@ -422,7 +423,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-gauge`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `0` | current value. |
+| `value` | number |  | current value; missing or non-numeric reads "—" (no data), needle parked at min, no band. |
 | `min` | number | `0` | domain range. |
 | `max` | number | `100` | domain range. |
 | `warn` | number |  | value at/after which band = warning. |
@@ -468,11 +469,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-histogram`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `bins` | number | `24` | number of buckets. |
+| `bins` | number | `24, 1..MAX_BINS` | number of buckets. |
 | `min` | number | `0` | value range to bucket across. |
 | `max` | number | `100` | value range to bucket across. |
-| `warn` | string |  | band thresholds for bar colour. |
-| `crit` | string |  | band thresholds for bar colour. |
+| `warn` | number |  | band thresholds for bar colour. |
+| `crit` | number |  | band thresholds for bar colour. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | accessible label. |
 
@@ -494,7 +495,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-led`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `state` | string | `ok` | ok \| warn \| crit \| idle, or nominal \| warning \| critical. |
-| `value` | string |  | numeric reading; banded by warn/crit. |
+| `value` | number |  | numeric reading; banded by warn/crit. |
 | `warn` | number |  | band thresholds on `value`. |
 | `crit` | number |  | band thresholds on `value`. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |
@@ -517,8 +518,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-matrix`
 |---|---|---|---|
 | `cols` | number | `72` | grid dimensions. |
 | `rows` | number | `22` | grid dimensions. |
-| `warn` | string | `70` | band thresholds on each cell value. |
-| `crit` | string | `90` | band thresholds on each cell value. |
+| `warn` | number | `70` | band thresholds on each cell value. |
+| `crit` | number | `90` | band thresholds on each cell value. |
 | `invert` | boolean |  | low = bad. |
 | `terminator` | number | `0` | shadow-band centre, 0..1. |
 | `terminator-width` | number | `0.35` | shadow-band width fraction. |
@@ -547,7 +548,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-meter`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `0` | current value. |
+| `value` | number |  | current value; missing or non-numeric reads "—" (no data), bar empty at min, no band. |
 | `min` | number | `0` | domain. |
 | `max` | number | `100` | domain. |
 | `warn` | number |  | band thresholds; also drawn as ticks. |
@@ -706,9 +707,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-plane`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `slots` | number | `22` | satellites in the plane. |
-| `eclipse-from` | string |  | shadow span start, 0..1. |
-| `eclipse-to` | string |  | shadow span end, 0..1. |
+| `slots` | number | `22, 3..MAX_SLOTS` | satellites in the plane. |
+| `eclipse-from` | number |  | shadow span start, 0..1. |
+| `eclipse-to` | number |  | shadow span end, 0..1. |
 | `plane-label` | string |  | short text label. |
 
 Properties:
@@ -735,11 +736,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-range`
 | `value` | number | `0` | current value. |
 | `min` | number | `0` | domain. |
 | `max` | number | `100` | domain. |
-| `low` | string |  | tolerance-band bounds; no band if absent. |
-| `high` | string |  | tolerance-band bounds; no band if absent. |
-| `setpoint` | string |  | target marker tick. |
-| `warn` | string |  | outer escalation thresholds. |
-| `crit` | string |  | outer escalation thresholds. |
+| `low` | number |  | tolerance-band bounds; no band if absent. |
+| `high` | number |  | tolerance-band bounds; no band if absent. |
+| `setpoint` | number |  | target marker tick. |
+| `warn` | number |  | outer escalation thresholds. |
+| `crit` | number |  | outer escalation thresholds. |
 | `label` | string |  | caption above the rail. |
 | `unit` | string |  | appended to the readout. |
 | `width` | number | `200` | px. |
@@ -815,13 +816,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spark`
 |---|---|---|---|
 | `data` | string |  | initial series, comma/space separated (`points` is accepted as a deprecated alias) |
 | ~~`points`~~ | string |  | Deprecated alias of `data`. |
+| `cap` | number | `32` | max samples retained. |
 | `min` | number | `0` | domain for the y-scale. |
 | `max` | number | `100` | domain for the y-scale. |
 | `warn` | number |  | band thresholds on the current value. |
 | `crit` | number |  | band thresholds on the current value. |
 | `invert` | boolean |  | low = bad (flips band direction) |
 | `fill` | boolean |  | if present, fill under the line. |
-| `cap` | number | `32` | max samples retained. Read on render, not observed: set it before the element connects. |
 
 Methods:
 
@@ -840,14 +841,14 @@ Import: `@j_shelfwood/talos-ui/wc/talos-stat`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `0` | the figure. |
+| `value` | number |  | the figure; missing or non-numeric reads "—" (no data) |
 | `label` | string |  | eyebrow caption. |
 | `unit` | string |  | appended after the number. |
 | `precision` | number | `0` | decimals for the displayed value. |
 | `warn` | number |  | band thresholds. |
 | `crit` | number |  | band thresholds. |
 | `invert` | boolean |  | low = bad. |
-| `duration` | number | `500` | count animation ms. Read on render, not observed: set it before the element connects. |
+| `duration` | number | `500` | count animation ms, at least 1. |
 
 Methods:
 
@@ -913,11 +914,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
 | `value` | string | `first option` | the selected option value. |
 | `label` | string |  | accessible group label. |
 | `disabled` | boolean |  | no selection by click or keyboard; segments dimmed. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
+- `.name: string`
 - `.value: string`
 - `.disabled: boolean`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
 
 Events:
 
@@ -940,8 +949,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-trend`
 | `value` | string | `0` | push this as the newest sample when it changes. |
 | `cap` | number | `48` | max samples kept in the window. |
 | ~~`points`~~ | number | `48` | deprecated alias of `cap` (warns once); in <talos-spark> `points` is the data series, so `cap` is the shared name. |
-| `min` | string |  | vertical domain; "auto" tracks the buffer. |
-| `max` | string |  | vertical domain; "auto" tracks the buffer. |
+| `min` | number |  | vertical domain; "auto" tracks the buffer. |
+| `max` | number |  | vertical domain; "auto" tracks the buffer. |
 | `warn` | number |  | band thresholds on the CURRENT value. |
 | `crit` | number |  | band thresholds on the CURRENT value. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |

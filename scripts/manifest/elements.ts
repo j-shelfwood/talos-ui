@@ -313,6 +313,25 @@ function parsedAsNumber(n: ts.Node): boolean {
   return !!call && ts.isCallExpression(call) && ts.isIdentifier(call.expression) && ["parseFloat", "parseInt", "Number"].includes(call.expression.text);
 }
 
+/** `const low = this.getAttribute("low")` later passed to parseFloat / parseInt / Number. */
+function variableParsedAsNumber(call: ts.CallExpression): boolean {
+  let p: ts.Node = call;
+  while (p.parent && (ts.isBinaryExpression(p.parent) || ts.isParenthesizedExpression(p.parent))) p = p.parent;
+  const decl = p.parent;
+  if (!decl || !ts.isVariableDeclaration(decl) || !ts.isIdentifier(decl.name)) return false;
+  const id = decl.name.text;
+  let scope: ts.Node | undefined = decl.parent;
+  while (scope && !ts.isBlock(scope)) scope = scope.parent;
+  let numeric = false;
+  if (scope) {
+    visit(scope, (n) => {
+      if (numeric || !ts.isIdentifier(n) || n.text !== id || n === decl.name) return;
+      if (parsedAsNumber(n)) numeric = true;
+    });
+  }
+  return numeric;
+}
+
 /** The string literals a parameter type admits: "a" | "b", or (typeof LIST)[number]. */
 function admittedNames(type: ts.TypeNode | undefined, cls: ts.ClassDeclaration): string[] {
   if (!type) return [];
@@ -395,7 +414,7 @@ function codeReads(cls: ts.ClassDeclaration): Map<string, CodeRead[]> {
       if (ts.isBinaryExpression(n.parent) && n.parent.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken && ts.isStringLiteral(n.parent.right)) {
         fallback = n.parent.right.text || undefined;
       }
-      add(a0.text, parsedAsNumber(n) ? { kind: "num", fallback } : { kind: "get" });
+      add(a0.text, parsedAsNumber(n) || variableParsedAsNumber(n) ? { kind: "num", fallback } : { kind: "get" });
     }
     if (isThisCall(n, "hasAttribute") && a0 && ts.isStringLiteral(a0)) add(a0.text, { kind: "has" });
     for (const [helper, idx] of numericReaders) {
@@ -678,6 +697,9 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
     const enumType = enums.get(name);
     if (enumType) type = enumType;
     else if (r.some((x) => x.kind === "num") && !r.some((x) => x.kind === "get")) type = "number";
+    // warn / crit are numeric thresholds by the shared band contract (bands.ts), also
+    // where a component parses them in a local helper.
+    else if (name === "warn" || name === "crit") type = "number";
     else if (isFlag || (r.length > 0 && r.every((x) => x.kind === "has"))) type = "boolean";
     const def = d ? docDefaults(d).get(name) : undefined;
     const numFallback = r.find((x) => x.kind === "num")?.fallback;
@@ -686,7 +708,9 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
     if (!reactive) notes.push("Read on render, not observed: set it before the element connects.");
     const description = notes.filter(Boolean).map((t) => (/[.!?)]$/.test(t) ? t : `${t}.`)).join(" ");
     const attr: CemAttribute = { name, type: { text: type } };
-    const defaultValue = def ?? (numFallback && /^-?[\d.]+$/.test(numFallback) ? numFallback : undefined);
+    // A numeric default keeps its number only: "0 = straight" → "0".
+    const numericDef = type === "number" && def !== undefined ? def.match(/^-?[\d.]+(?=\s|$)/)?.[0] ?? def : def;
+    const defaultValue = numericDef ?? (numFallback && /^-?[\d.]+$/.test(numFallback) ? numFallback : undefined);
     if (defaultValue !== undefined) attr.default = defaultValue;
     if (description) attr.description = description;
     if (d && /^deprecated\b/i.test(text)) attr.deprecated = text;
