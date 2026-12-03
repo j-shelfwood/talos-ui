@@ -316,7 +316,7 @@ export class TalosPercentile extends HTMLElement {
 
       text.setAttribute("class", `lbl ${m.cls}`);
       text.setAttribute("text-anchor", anchor);
-      text.setAttribute("y", row === 0 ? "3" : "27");
+      text.setAttribute("y", row === 0 ? "3" : "25");
       text.style.transform = shift;
       if (m.colour) text.setAttribute("fill", m.colour);
       else text.removeAttribute("fill");

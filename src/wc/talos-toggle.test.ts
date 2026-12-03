@@ -199,4 +199,13 @@ describe("<talos-toggle> property upgrade", async () => {
     expect(el.getAttribute("value")).toBe("c");
     expect(el.shadowRoot!.querySelector('[aria-checked="true"]')!.textContent).toBe("c");
   });
+  test("own disabled and name properties set before connect reach their attributes", () => {
+    const el = document.createElement("talos-toggle") as InstanceType<typeof TalosToggle>;
+    el.setAttribute("options", "a,b");
+    Object.defineProperty(el, "disabled", { value: true, writable: true, configurable: true, enumerable: true });
+    Object.defineProperty(el, "name", { value: "mode", writable: true, configurable: true, enumerable: true });
+    document.body.replaceChildren(el);
+    expect(el.hasAttribute("disabled")).toBe(true);
+    expect(el.getAttribute("name")).toBe("mode");
+  });
 });

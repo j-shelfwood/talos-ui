@@ -272,7 +272,7 @@ export class TalosOrbital extends HTMLElement {
   }
 
   connectedCallback(): void {
-    upgradeProps(this, ["nodes"]);
+    upgradeProps(this, ["nodes", "selected"]);
     this.connected = true;
     this.layout();
     this.reconcile();

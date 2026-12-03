@@ -117,7 +117,7 @@ export class TalosToggle extends HTMLElement {
 
   connectedCallback(): void {
     if (this.initialValue === undefined) this.initialValue = this.getAttribute("value");
-    upgradeProps(this, ["value"]);
+    upgradeProps(this, ["name", "disabled", "value"]);
     this.render();
   }
 

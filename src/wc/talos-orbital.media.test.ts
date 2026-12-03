@@ -41,3 +41,12 @@ describe("<talos-orbital> shared helpers", () => {
     expect(el.shadowRoot!.querySelector('[role="option"][data-id="a"]')).not.toBeNull();
   });
 });
+
+describe("<talos-orbital> reflecting properties before upgrade", () => {
+  test("`selected` set as an own property before upgrade reaches the attribute", () => {
+    const el = document.createElement("talos-orbital") as TalosOrbital;
+    Object.defineProperty(el, "selected", { value: "n1", writable: true, configurable: true, enumerable: true });
+    document.body.append(el);
+    expect(el.getAttribute("selected")).toBe("n1");
+  });
+});
