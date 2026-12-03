@@ -50,7 +50,7 @@
  * helpers; that is the only coupling to bands.ts.
  */
 import { num, prefersReducedMotion } from "./bands";
-import { setStatusA11y } from "./a11y";
+import { setImageA11y } from "./a11y";
 
 export class TalosOdometer extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -64,6 +64,10 @@ export class TalosOdometer extends HTMLElement {
 
   /** The digit/separator string currently displayed (settled target). */
   private shown = "";
+
+  /** The one pending wrap settle per digit strip; the next roll on that strip
+   *  runs it first, so a stale settle can never land after a newer roll. */
+  private settles = new Map<HTMLElement, () => void>();
 
   constructor() {
     super();
@@ -132,7 +136,7 @@ export class TalosOdometer extends HTMLElement {
       </style>
       <div class="caption" part="caption"></div>
       <div class="row">
-        <div class="out" part="readout"></div><span class="unit" part="unit"></span>
+        <div class="out" part="readout" aria-hidden="true"></div><span class="unit" part="unit" aria-hidden="true"></span>
       </div>
     `;
     this.out = this.root.querySelector(".out")!;
@@ -161,6 +165,7 @@ export class TalosOdometer extends HTMLElement {
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
+    this.settleAll();
   }
 
   /** Imperative setter. */
@@ -194,16 +199,17 @@ export class TalosOdometer extends HTMLElement {
     this.unitEl.textContent = this.getAttribute("unit") ?? "";
   }
 
-  /** role=status + the true number, so assistive tech never reads a mid-roll
-   *  frame. aria-live polite: a running total is status, announced unobtrusively. */
+  /** role=img + the true number as its label, so assistive tech never reads a
+   *  mid-roll frame. No aria-live: a counter that ticks every second would
+   *  announce every tick; the current total is read when the user reaches it. */
   private reflectAria(): void {
     const n = this.currentValue();
     const label = this.getAttribute("label") ?? "";
     const unit = this.getAttribute("unit") ?? "";
-    setStatusA11y(this, {
+    setImageA11y(this, {
       label: label || null,
       summary: `${this.format(n)}${unit ? ` ${unit}` : ""}`.trim(),
-    }, "polite");
+    });
   }
 
   /** Present the integer: zero-pad to `digits`, optional thousands grouping. */
@@ -221,6 +227,7 @@ export class TalosOdometer extends HTMLElement {
   /** Build the row from scratch: one .digit window per digit (strip 0..9,0), a
    *  .sep span per non-digit. `immediate` snaps the strip with no transition. */
   private build(text: string, immediate: boolean): void {
+    this.settleAll();
     this.out.classList.toggle("snap", immediate);
     this.out.innerHTML = "";
     for (const ch of text) {
@@ -259,6 +266,11 @@ export class TalosOdometer extends HTMLElement {
     return cell;
   }
 
+  /** Run every pending wrap settle (rebuild, disconnect). */
+  private settleAll(): void {
+    for (const settle of [...this.settles.values()]) settle();
+  }
+
   /** Same-width update: for each digit cell, slide its strip to the new glyph.
    *  9→0 advances to the trailing 0 (translateY(-10em)) so the roll goes the
    *  right way, then snaps back to the canonical -0em after the transition. */
@@ -280,22 +292,30 @@ export class TalosOdometer extends HTMLElement {
         const from = parseInt(cell.dataset.d ?? "0", 10);
         if (to === from) continue;
         const strip = cell.firstElementChild as HTMLElement;
+        // A wrap still in flight on this strip settles first, so this roll
+        // starts from the canonical cell and no stale settle outlives it.
+        this.settles.get(strip)?.();
+        cell.dataset.d = String(to);
         // 9→0 (or any decreasing wrap on an ever-rising counter): roll forward
         // through the trailing 0 cell, then reset to the real index post-roll.
-        const forwardWrap = to < from;
-        const target = forwardWrap ? 10 : to;
-        strip.style.transform = `translateY(-${target}em)`;
-        cell.dataset.d = String(to);
-        if (forwardWrap) {
-          const settle = (): void => {
-            strip.removeEventListener("transitionend", settle);
-            strip.style.transition = "none";
-            strip.style.transform = `translateY(-${to}em)`;
-            void strip.offsetHeight; // commit the snap before re-enabling
-            strip.style.transition = "";
-          };
-          strip.addEventListener("transitionend", settle);
+        // With no transition (duration 0) there is no roll and no end event.
+        if (to > from || dur === 0) {
+          strip.style.transform = `translateY(-${to}em)`;
+          continue;
         }
+        strip.style.transform = "translateY(-10em)";
+        const settle = (): void => {
+          strip.removeEventListener("transitionend", settle);
+          strip.removeEventListener("transitioncancel", settle);
+          this.settles.delete(strip);
+          strip.style.transition = "none";
+          strip.style.transform = `translateY(-${to}em)`;
+          void strip.offsetHeight; // commit the snap before re-enabling
+          strip.style.transition = "";
+        };
+        this.settles.set(strip, settle);
+        strip.addEventListener("transitionend", settle);
+        strip.addEventListener("transitioncancel", settle);
       } else {
         // Separator position: ensure the glyph is right (commas don't move).
         if (cell.classList.contains("sep")) cell.textContent = ch;

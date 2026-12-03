@@ -14,10 +14,13 @@ import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
  *
  * Attributes:
  *   value        number of lit dots                     (default 0)
- *   total        number of dots                         (default 8)
+ *   total        number of dots                (default 8, 0..MAX_DOTS)
  *   warn / crit  band thresholds on `value`             (optional)
  *   invert       low = bad                              (optional)
  */
+/** Upper bound on `total`: past this the marks stop being countable. */
+export const MAX_DOTS = 256;
+
 export class TalosDots extends HTMLElement {
   static get observedAttributes() {
     return ["value", "total", "warn", "crit", "invert"];
@@ -63,7 +66,7 @@ export class TalosDots extends HTMLElement {
   attributeChangedCallback(): void { this.render(); }
 
   private render(): void {
-    const total = Math.max(0, Math.round(num(this, "total", 8)));
+    const total = Math.min(MAX_DOTS, Math.max(0, Math.round(num(this, "total", 8))));
     const value = num(this, "value", 0);
     const on = Math.max(0, Math.min(total, Math.round(value)));
 

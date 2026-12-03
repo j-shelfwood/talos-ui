@@ -78,10 +78,52 @@ export function num(el: Element, attr: string, fallback: number): number {
  * while keeping the static frame fully readable (the honesty clause). SSR-safe.
  */
 export function prefersReducedMotion(): boolean {
-  return (
-    typeof matchMedia !== "undefined" &&
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
+  return mediaMatches(REDUCED_MOTION);
+}
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+/** The one `matchMedia` call site of the library. `null` where there is none (SSR). */
+function mediaQuery(query: string): MediaQueryList | null {
+  return typeof matchMedia === "undefined" ? null : matchMedia(query);
+}
+
+/** Whether a media query matches now. SSR-safe (false without `matchMedia`). */
+export function mediaMatches(query: string): boolean {
+  return mediaQuery(query)?.matches ?? false;
+}
+
+/**
+ * Call `onChange(matches)` whenever `query` flips. Returns the unsubscribe
+ * function. SSR-safe and tolerant of engines without MediaQueryList events.
+ */
+export function watchMedia(query: string, onChange: (matches: boolean) => void): () => void {
+  const mql = mediaQuery(query);
+  if (!mql?.addEventListener) return () => {};
+  const fn = (e: MediaQueryListEvent) => onChange(e.matches);
+  mql.addEventListener("change", fn);
+  return () => mql.removeEventListener("change", fn);
+}
+
+/** {@link watchMedia} for `prefers-reduced-motion: reduce`. */
+export function watchReducedMotion(onChange: (reduced: boolean) => void): () => void {
+  return watchMedia(REDUCED_MOTION, onChange);
+}
+
+/**
+ * Re-apply properties that were set on an element before its class was
+ * defined. Such a value lives as an own data property on the instance and
+ * shadows the class accessor, so the setter never ran. Call from the
+ * constructor or `connectedCallback` with every property-API name.
+ */
+export function upgradeProps(el: object, names: readonly string[]): void {
+  const rec = el as Record<string, unknown>;
+  for (const name of names) {
+    if (!Object.prototype.hasOwnProperty.call(el, name)) continue;
+    const v = rec[name];
+    delete rec[name];
+    rec[name] = v;
+  }
 }
 /** Where a value sits against the [min, max] domain. */
 export type RangeState = "under" | "over" | null;

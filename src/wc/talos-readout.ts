@@ -13,6 +13,9 @@
  *   - VALUE → TEXT       the resolved characters are the value, exactly.
  *   - CHANGE → MOTION    a scramble fires only when the value actually changes;
  *                        a stable value is stable text. Motion marks an event.
+ *   - FAST STREAMS       a change that arrives within `duration` of the previous
+ *                        change is shown directly, no scramble: at 10 Hz the
+ *                        readout shows each real value, not a permanent scramble.
  *   - HONEST MOTION      under prefers-reduced-motion the new value is shown
  *                        immediately with no scramble — the meaning is the text,
  *                        and the text is always correct in a static frame.
@@ -49,6 +52,8 @@ export class TalosReadout extends HTMLElement {
   private scrambleStart = 0;
   private toText = "";
   private lastValue: string | null = null;
+  /** performance.now() of the previous value change; -Infinity before any. */
+  private lastChangeAt = -Infinity;
 
   // Glyph pool: box-drawing + symbols read as "machine decoding", on-brand for a
   // console. No letters/digits that could be misread as a real partial value.
@@ -132,8 +137,15 @@ export class TalosReadout extends HTMLElement {
       this.paint(this.toText); // unit may have changed; stable value, no motion
       return;
     }
-    if (prefersReducedMotion()) {
-      this.paint(this.toText); // honest: show the value, skip the scramble
+    const now = performance.now();
+    const sincePrev = now - this.lastChangeAt;
+    this.lastChangeAt = now;
+    // Reduced motion: show the value, skip the scramble. A change sooner than a
+    // scramble lasts: a scramble would never finish before the next one, so
+    // the real value would never show; paint it directly instead.
+    if (prefersReducedMotion() || sincePrev < Math.max(0, num(this, "duration", 420))) {
+      cancelAnimationFrame(this.frame);
+      this.paint(this.toText);
       return;
     }
     this.startScramble();

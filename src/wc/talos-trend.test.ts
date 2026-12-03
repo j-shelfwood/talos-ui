@@ -33,3 +33,31 @@ describe("talos-trend window size", () => {
     expect(samples(el)).toBe(2);
   });
 });
+
+describe("talos-trend data hygiene", () => {
+  test("push(NaN) and non-finite values leave the buffer unchanged", () => {
+    const el = mount(`<talos-trend data="1 2 3"></talos-trend>`);
+    const before = el.shadowRoot!.querySelector(".line")!.getAttribute("points");
+    el.push(NaN);
+    el.push(Infinity);
+    expect(el.shadowRoot!.querySelector(".line")!.getAttribute("points")).toBe(before);
+    expect(el.shadowRoot!.querySelector(".readout")!.textContent).toBe("3");
+  });
+
+  test("the end dot is hidden when data is empty and shown again on a sample", async () => {
+    const el = mount(`<talos-trend data="1 2 3"></talos-trend>`);
+    const dot = el.shadowRoot!.querySelector<SVGCircleElement>(".dot")!;
+    expect(dot.style.display).toBe("");
+    el.removeAttribute("data");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(el.shadowRoot!.querySelector(".line")!.getAttribute("points")).toBe("");
+    expect(dot.style.display).toBe("none");
+    el.push(4);
+    expect(dot.style.display).toBe("");
+  });
+
+  test("a trend mounted without data shows no dot", () => {
+    const el = mount(`<talos-trend></talos-trend>`);
+    expect(el.shadowRoot!.querySelector<SVGCircleElement>(".dot")!.style.display).toBe("none");
+  });
+});
