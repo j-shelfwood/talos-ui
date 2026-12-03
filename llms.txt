@@ -465,9 +465,6 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 ### Control sizing (density-aware via --talos-density-scale)
 
 - `--talos-density-scale`: `1`
-- `--talos-control-h-sm`: `calc(2.25rem * var(--talos-density-scale))`
-- `--talos-control-h-md`: `calc(2.5rem * var(--talos-density-scale))`
-- `--talos-control-h-lg`: `calc(3rem * var(--talos-density-scale))`
 
 ### Scrollbars
 
@@ -489,6 +486,9 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-terminal-err`: `var(--talos-danger)`
 - `--talos-terminal-hl`: `hsl(var(--talos-foreground-hsl) / 0.07)`
 - `--talos-terminal-glyph`: `"$ "`
+- `--talos-control-h-sm`: `calc(2.25rem * var(--talos-density-scale))`
+- `--talos-control-h-md`: `calc(2.5rem * var(--talos-density-scale))`
+- `--talos-control-h-lg`: `calc(3rem * var(--talos-density-scale))`
 
 ### Declared by `talos-data.css`
 

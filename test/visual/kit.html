@@ -133,3 +133,12 @@
   <!-- no data-cuts: an 18px-tall box at a fractional y over-measures by ~1.5px; #flag covers the same cut -->
   <span id="flag-sm" class="talos-flag talos-flag--sm">Small</span>
 </div>
+<!-- Density: a compact container shrinks the controls inside it, not only at :root. -->
+<div class="row" id="density-row">
+  <button id="density-btn" class="talos-button">Go</button>
+  <input id="density-input" class="talos-input talos-input--sm" />
+  <div data-talos-density="compact">
+    <button id="density-btn-compact" class="talos-button">Go</button>
+    <input id="density-input-compact" class="talos-input talos-input--sm" />
+  </div>
+</div>

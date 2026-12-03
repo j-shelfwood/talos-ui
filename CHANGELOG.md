@@ -6,6 +6,10 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- Missing input is `data-state="unknown"` (no band colour, aria "no data") on seven instruments that stayed `live`: `<talos-flow>` without `rate` (rate 0 stays idle and live), `<talos-led>` without `state` and `value` (reads idle; it was a default green `ok`), `<talos-orbital>` without nodes, `<talos-groundtrack>` and `<talos-plane>` without sats, `<talos-spacecraft>` without parts, and `<talos-ticker>` with an empty window (like spark, matrix and histogram, an empty collection cannot tell a quiet stream from an unconnected one; the first pushed or seeded event makes it live).
+- `[data-talos-density="compact"]` on a container now shrinks the controls inside it: `--talos-control-h-*` is re-declared wherever `data-talos-density` is set, not only computed once at `:root`. Heights at `:root` are unchanged.
+
 ## [0.13.0] — 2026-12-03
 
 Fixes from the 2026-12-03 audit (docs/audits/2026-12-03-component-audit.md), the instrument contract

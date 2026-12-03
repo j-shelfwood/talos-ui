@@ -372,6 +372,26 @@ async function forcedColorChecks(page: Page) {
   check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[5].outline, "none"));
 }
 
+async function densityChecks(page: Page) {
+  const h = await page.evaluate(() =>
+    Object.fromEntries(
+      ["density-btn", "density-btn-compact", "density-input", "density-input-compact"].map((id) => [
+        id,
+        document.getElementById(id)!.getBoundingClientRect().height,
+      ]),
+    ),
+  );
+  // tokens.css: --talos-density-scale 0.85 under compact; md 2.5rem, sm 2.25rem at 16px.
+  check("a button inside [data-talos-density=compact] is 0.85x one outside", () => {
+    assert.equal(h["density-btn"], 40);
+    assert.equal(h["density-btn-compact"], 34);
+  });
+  check("a sized input inside [data-talos-density=compact] is 0.85x one outside", () => {
+    assert.equal(h["density-input"], 36);
+    assert.ok(Math.abs(h["density-input-compact"] - 30.6) < 0.1, String(h["density-input-compact"])); // 1/64px layout units
+  });
+}
+
 async function sizeChecks(page: Page) {
   const r = await page.evaluate(() => {
     const q = (sel: string) => document.querySelector(sel)!;
@@ -422,6 +442,8 @@ try {
   await forcedColorChecks(page);
   console.log("sizes");
   await sizeChecks(page);
+  console.log("density");
+  await densityChecks(page);
 } finally {
   await browser.close();
 }
