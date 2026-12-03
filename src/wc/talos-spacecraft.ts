@@ -44,12 +44,12 @@ const PART_NAMES: Record<(typeof PART_IDS)[number], string> = {
 
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
-import { formatNumber } from "./format";
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, upgradeProps, severityOf, severityColor } from "./bands";
 
 export class TalosSpacecraft extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["selected", "eclipse", "label", ...STATE_ATTRS];
+    return ["selected", "eclipse", "label", ...STATE_ATTRS, ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;

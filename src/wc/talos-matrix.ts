@@ -1,6 +1,6 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
-import { formatNumber } from "./format";
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } from "./bands";
 
 /**
@@ -46,7 +46,7 @@ import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } f
  */
 export class TalosMatrix extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["cols", "rows", "warn", "crit", "invert", "terminator", "terminator-width", "gap", "label", ...STATE_ATTRS];
+    return ["cols", "rows", "warn", "crit", "invert", "terminator", "terminator-width", "gap", "label", ...STATE_ATTRS, ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;

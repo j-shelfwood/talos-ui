@@ -63,7 +63,8 @@ dark-monochrome HUD design system. See `README.md` (consumer docs),
 should import, never re-implement:
 - `num(el, attr, fallback)` — the attribute-number parser (never write a private
   `this.num`).
-- `prefersReducedMotion()` — the reduced-motion check (never inline `matchMedia`).
+- `prefersReducedMotion()` — the reduced-motion check (never inline `matchMedia`;
+  components call `motionOff(this)`, below).
   `watchReducedMotion(cb)` / `watchMedia(query, cb)` subscribe to changes and
   return the unsubscribe (call it in `disconnectedCallback`); `mediaMatches(q)`
   reads any other query. `bands.ts` is the only `matchMedia` call site
@@ -79,6 +80,36 @@ should import, never re-implement:
 - `BAND_TOKENS_CSS` — the canonical band-token block. The local CSS names are
   `--_nominal` / `--_warning` / `--_critical` (mirroring the `Band` union). The
   old `--_ok/--_warn/--_crit` scheme was retired — do not reintroduce it.
+- `motionOff(this)` — every tween, scramble, roll, orbit and stroke-draw gates on
+  it (the per-element `static` attribute or reduced motion); never call
+  `prefersReducedMotion()` from a component. A CSS-only motion (pulse, sweep)
+  pairs its reduced-motion rule with a `:host([static])` one. Tweens take
+  `duration` (`loop.ts` `easeFactor(el)` for the exponential eases).
+- `severityOf(raw)` / `Severity` / `severityColor(s)` — the one state-word
+  vocabulary (`nominal|warning|critical|idle`, `ok|warn|crit`, 0-2); unknown
+  reads idle. Never write a local word table.
+- `emitBand(el, band | null, value)` — call once per render with the band of
+  the current value (null for no data); it fires `talos:band` on a change.
+- `readValue` / `writeValue` — a scalar's `value` property mirrors the attribute
+  (add `"value"` to its `upgradeProps`).
+
+The rest of the 0.13 contract (docs/specs/0.13-instrument-contract.md) has one
+module each; components call them, never re-implement them:
+- `format.ts` — `formatNumber(el, n, defaults)` / `formatValue` for every
+  numeric text (reads `format`, `precision`, `currency`, `locale`; observe
+  `FORMAT_ATTRS`). `coord(n, d)` for SVG/CSS geometry. `toFixed` appears only
+  in format.ts (`rg -n toFixed src/wc --glob '!*.test.ts'`).
+- `state.ts` — `syncState(this, root, { hasData, rerender })` at the top of each
+  full render (before any aria write) and `releaseState(this)` on disconnect;
+  observe `STATE_ATTRS`. It reflects `data-state`, `aria-busy`, the `part="age"`
+  caption and the shared 1 Hz stale timer. The a11y helpers append the state;
+  a hand-written aria-label appends `stateNote(this)`.
+- `attrs.ts` — `renamedAttr(el, name, old)` for a renamed attribute: the old
+  name keeps working and warns once per element class.
+- `label` renders into `part="caption"`; an instrument whose label was only
+  announced uses `render.ts` `syncHiddenCaption(root, label)`.
+- `contract.test.ts` is the table of instrument × shared attribute; a new
+  instrument or attribute gets a row there.
 
 **Registration & per-component entries.** The guarded `define()` lives in
 `register.ts`; both the barrel (`index.ts`) and each `register/<tag>.ts` entry use
@@ -91,7 +122,8 @@ edit. Export any imperative-input type from `index.ts`.
 
 **Event + a11y contract.** Interactive instruments emit `composed`, bubbling
 `talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`) and are keyboard
-operable (tabindex + arrows + Enter/Space). A keyboard-operable instrument is
+operable (tabindex + arrows + Enter/Space). Every instrument with one current band
+also emits `talos:band` {from, to, value} when it changes (via `emitBand`). A keyboard-operable instrument is
 never `role="img"`: orbital, matrix, plane and spacecraft put a `role="listbox"`
 in the shadow root with `aria-activedescendant` (or a selected option) naming the
 focused item. Read-only instruments set

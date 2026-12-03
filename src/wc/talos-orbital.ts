@@ -55,7 +55,7 @@
  */
 import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
-import { coord, formatNumber } from "./format";
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff } from "./bands";
 
 export interface OrbitalNode {
@@ -193,7 +193,7 @@ const STYLE = /* css */ `
 
 export class TalosOrbital extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS, "static", "label", "invert"];
+    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS, "static", "label", "invert", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
