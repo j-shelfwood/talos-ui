@@ -56,7 +56,7 @@
 import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff } from "./bands";
+import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
 
 export interface OrbitalNode {
   id: string;
@@ -525,6 +525,7 @@ export class TalosOrbital extends HTMLElement {
     const s = this.sizePx;
     const crit = num(this, "crit", 90);
     let worst: Band = "nominal";
+    let worstValue: number | null = null; // the value of the node that set `worst`
     const counts: Record<Band, number> = { nominal: 0, warning: 0, critical: 0 };
     let maxRing = 0;
 
@@ -564,13 +565,18 @@ export class TalosOrbital extends HTMLElement {
 
       if (v.exit < 0) {
         counts[band]++;
-        if (BAND_RANK[band] > BAND_RANK[worst]) worst = band;
+        if (worstValue === null || BAND_RANK[band] > BAND_RANK[worst]) {
+          worst = band;
+          worstValue = value;
+        }
         maxRing = Math.max(maxRing, this.ringOf(n));
       }
     }
 
     // Core aggregate: worst band; sub-line shows counts unless overridden.
     this.gCore.setAttribute("data-band", worst);
+    // The core band is the instrument's band: an empty mesh has none.
+    emitBand(this, worstValue === null ? null : worst, worstValue ?? NaN);
     const total = this.order.length;
     const label = renamedAttr(this, "label", "core-label") ?? "CORE";
     this.coreLabel.textContent = label;

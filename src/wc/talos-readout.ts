@@ -202,7 +202,10 @@ export class TalosReadout extends HTMLElement {
     const band = this.band();
     setStatusA11y(this, {
       label: this.getAttribute("label"),
-      summary: `${this.toText}${unit ? ` ${unit}` : ""}${band ? `, ${band}` : ""}`,
+      summary:
+        this.toText === NO_DATA
+          ? "no data"
+          : `${this.toText}${unit ? ` ${unit}` : ""}${band ? `, ${band}` : ""}`,
     });
   }
 

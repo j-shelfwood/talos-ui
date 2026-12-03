@@ -26,6 +26,8 @@ describe("formatNumber", () => {
     [{ format: "bytes" }, 1536, {}, "1.5 KiB", "1,5 KiB"],
     [{ format: "bytes" }, 5 * 1024 ** 3, {}, "5.0 GiB", "5,0 GiB"],
     [{ format: "duration" }, 12, {}, "12s", "12s"],
+    [{ format: "duration" }, 59.7, {}, "1m", "1m"],
+    [{ format: "bytes" }, 1048575, {}, "1.0 MiB", "1,0 MiB"],
     [{ format: "duration" }, 3840, {}, "1h 4m", "1h 4m"],
     [{ format: "duration" }, 7200, {}, "2h", "2h"],
     [{ format: "duration" }, 90061, {}, "1d 1h", "1d 1h"],

@@ -105,6 +105,16 @@ describe("talos:band", () => {
     }
   });
 
+  test("orbital fires on a core band change", () => {
+    const seen: CustomEvent[] = [];
+    const el = mount(`<talos-orbital></talos-orbital>`) as HTMLElement & { nodes: object[] };
+    el.addEventListener("talos:band", (e) => seen.push(e as CustomEvent));
+    el.nodes = [{ id: "a", value: 10 }];
+    el.nodes = [{ id: "a", value: 95 }];
+    expect(seen).toHaveLength(1);
+    expect(seen[0].detail).toEqual({ from: "nominal", to: "critical", value: 95 });
+  });
+
   test("no event when the band holds, and none for a no-data gap", async () => {
     const seen: Event[] = [];
     const el = mount(`<talos-gauge value="60" warn="50"></talos-gauge>`);

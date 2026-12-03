@@ -765,6 +765,7 @@ Methods:
 
 Events:
 
+- `talos:band`: `CustomEvent<BandEventDetail>`
 - `talos:hover`: `CustomEvent<OrbitalEventDetail>`
 - `talos:select`: `CustomEvent<OrbitalEventDetail>`
 

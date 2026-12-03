@@ -144,10 +144,20 @@ function formatBytes(
   base: Intl.NumberFormatOptions,
 ): string {
   const abs = Math.abs(n);
-  const exp = abs < 1 ? 0 : Math.min(BYTE_UNITS.length - 1, Math.floor(Math.log(abs) / Math.log(1024)));
+  let exp = abs < 1 ? 0 : Math.min(BYTE_UNITS.length - 1, Math.floor(Math.log(abs) / Math.log(1024)));
+  let p = prec ?? (exp === 0 ? 0 : 1);
+  // A value that rounds up to 1024 of its unit moves to the next unit (1.0 MiB, not 1024.0 KiB).
+  if (exp < BYTE_UNITS.length - 1 && roundTo(abs / 1024 ** exp, p) >= 1024) {
+    exp++;
+    p = prec ?? 1;
+  }
   const scaled = n / 1024 ** exp;
-  const p = prec ?? (exp === 0 ? 0 : 1);
   return `${formatter(locale, { ...base, ...digits(p) }).format(scaled)} ${BYTE_UNITS[exp]}`;
+}
+
+function roundTo(n: number, decimals: number): number {
+  const f = 10 ** decimals;
+  return Math.round(n * f) / f;
 }
 
 const DURATION_UNITS: Array<[string, number]> = [["d", 86400], ["h", 3600], ["m", 60], ["s", 1]];
@@ -155,7 +165,7 @@ const DURATION_UNITS: Array<[string, number]> = [["d", 86400], ["h", 3600], ["m"
 function formatDuration(locale: string | undefined, seconds: number, prec: number | undefined): string {
   const sign = seconds < 0 ? "-" : "";
   const abs = Math.abs(seconds);
-  if (abs < 60) return `${sign}${formatter(locale, digits(prec ?? 0)).format(abs)}s`;
+  if (roundTo(abs, prec ?? 0) < 60) return `${sign}${formatter(locale, digits(prec ?? 0)).format(abs)}s`;
   const int = formatter(locale, { maximumFractionDigits: 0 });
   let rest = Math.round(abs);
   const parts: string[] = [];

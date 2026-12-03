@@ -193,3 +193,8 @@ describe("shared timer lifecycle", () => {
     expect(stateTimerRunning()).toBe(false);
   });
 });
+
+test("readout without a value says no data", () => {
+  document.body.innerHTML = `<talos-readout label="X"></talos-readout>`;
+  expect(document.body.firstElementChild!.getAttribute("aria-label")).toBe("X: no data");
+});
