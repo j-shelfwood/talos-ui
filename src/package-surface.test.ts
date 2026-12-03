@@ -95,4 +95,17 @@ describe("package surface", () => {
       if (name !== "--talos-terminal-glyph") expect(value!, name).toMatch(/^(var\(--talos-|hsl\(var\(--talos-)/);
     }
   });
+
+  test("the canvas module is exported, styled by the graph module, and needs @xyflow/system only as an optional peer", () => {
+    expect(pkg.exports["./canvas"]).toEqual({ types: "./dist/canvas/index.d.ts", import: "./dist/canvas/index.js" });
+    expect(pkg.peerDependencies["@xyflow/system"]).toBeDefined();
+    expect(pkg.peerDependenciesMeta["@xyflow/system"]).toEqual({ optional: true });
+    const css = readFileSync(join(ROOT, "src/talos-graph.css"), "utf8");
+    for (const cls of ["--canvas", "__world", "__node", "__edge", "__lane", "__lane-head", "__axis", "__tick", "__legend", "__minimap--live"]) expect(css).toContain(`.talos-graph${cls} `);
+    // the canvas imports nothing from fleet-ui, and nothing else in src imports @xyflow/system
+    const canvas = readdirSync(join(ROOT, "src/canvas")).filter((f) => f.endsWith(".ts"));
+    for (const f of canvas) expect(readFileSync(join(ROOT, "src/canvas", f), "utf8")).not.toMatch(/fleet/i);
+    const others = readdirSync(join(ROOT, "src/wc"), { recursive: true }).map(String).filter((f) => f.endsWith(".ts")).map((f) => join(ROOT, "src/wc", f)).concat(join(ROOT, "src/ambient.ts"));
+    expect(others.filter((f) => readFileSync(f, "utf8").includes("@xyflow"))).toEqual([]);
+  });
 });

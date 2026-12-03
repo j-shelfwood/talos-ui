@@ -35,6 +35,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/wc`: registers every element (idempotent)
 - `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
 - `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
+- `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
 - `@j_shelfwood/talos-ui/astro/*`: Astro wrapper source, e.g. `/astro/GlassPanel.astro`
 - `@j_shelfwood/talos-ui/brand/*`: brand assets
 - `@j_shelfwood/talos-ui/fonts/*`: self-hosted Oxanium woff2
@@ -243,10 +244,10 @@ The non-document layout. PHILOSOPHY.md principle 1: reject the web's lazy defaul
 
 ### Graph canvas: `talos-graph.css`
 
-The chrome of a pannable, zoomable node-graph canvas: the void with its ambient dot grid, a toolbar, a zoom cluster, a minimap, a time scrubber and a collapsible side panel. The graph itself (frames, node cards, edges) is drawn by the consumer on a <canvas> or <svg> inside .talos-graph__stage, reading the talos tokens with getComputedStyle so it stays on palette.
+The chrome of a pannable, zoomable node-graph canvas: the void with its ambient dot grid, a toolbar, a zoom cluster, a minimap, a time scrubber and a collapsible side panel. The graph itself (frames, node cards, edges) is either drawn by the consumer on a <canvas> or <svg> inside .talos-graph__stage, reading the talos tokens with getComputedStyle so it stays on palette, or by the canvas module (`@j_shelfwood/talos-ui/canvas`, createCanvas), which builds the stage, nodes, edges, lanes, time axis, minimap and legend below and writes the zoom and pan variables itself.
 
-- `.talos-graph`: elements `__minimap` `__panel` `__panel-body` `__panel-head` `__readout` `__scrubber` `__stage` `__time` `__toolbar` `__zoom`; modifiers `__panel--start`; states `.is-panning` `.is-pointing`
-- Knobs: `--talos-graph-panel-top` `--talos-graph-x` `--talos-graph-y` `--talos-graph-zoom`
+- `.talos-graph`: elements `__axis` `__break` `__cluster` `__edge` `__edges` `__gap` `__lane` `__lane-head` `__lane-heads` `__lanes` `__legend` `__legend-entry` `__legend-group` `__legend-head` `__legend-line` `__legend-open` `__minimap` `__minimap-body` `__minimap-break` `__minimap-frame` `__minimap-head` `__minimap-heads` `__minimap-lane` `__minimap-node` `__minimap-toggle` `__node` `__nodes` `__now` `__panel` `__panel-body` `__panel-head` `__readout` `__scrubber` `__stage` `__tick` `__time` `__toolbar` `__world` `__zoom`; modifiers `--canvas` `--horizontal` `--timed` `--vertical` `__edge--faint` `__edge--normal` `__edge--strong` `__legend-line--faint` `__legend-line--normal` `__legend-line--strong` `__minimap--live` `__minimap-heads--horizontal` `__panel--start`; states `.is-folded` `.is-lit` `.is-major` `.is-narrow` `.is-odd` `.is-panning` `.is-pointing` `.is-tracing`
+- Knobs: `--talos-graph-axis` `--talos-graph-head` `--talos-graph-panel-top` `--talos-graph-x` `--talos-graph-y` `--talos-graph-zoom`
 
 ### Window chrome: `talos-window.css`
 
