@@ -23,6 +23,7 @@ const TIME_ALLOW: Record<string, string> = {
   "talos.css 4s": "--talos-rate-period default: a data-bound period (telemetry), not chrome motion",
   "talos.css 1.2s": "activity-edge strobe floor: a photosensitivity limit that must not scale with the motion tokens",
   "talos-feedback.css 400ms": "--talos-tooltip-delay default: hover intent, not an animation duration",
+  "talos-terminal.css 1.1s": "cursor blink period: a terminal convention that must not retime with the chrome motion tokens",
 };
 
 /** Highest numeric z-index a module may write: stacking inside one component's own context. */
@@ -32,7 +33,6 @@ const LOCAL_Z_MAX = 4;
 const PUBLIC_ONLY: Record<string, string> = {
   "--talos-radius-lg": "radius scale step; read by monitor",
   "--talos-text-xl": "type scale step; read by monitor",
-  "--talos-glass-bg": "translucent-surface theme token; read by monitor and the showcase site",
   "--talos-glass-border": "translucent-surface theme token; read by monitor and the showcase site",
 };
 
