@@ -216,7 +216,13 @@ export class TalosPopover extends HTMLElement {
   private bindTrigger(): void {
     this.unbindTrigger();
     const t = this.resolveTrigger();
-    if (!t) return;
+    if (!t) {
+      // An `anchor` target inserted after this element (same task): bind once it exists.
+      if (this.getAttribute("anchor")) queueMicrotask(() => {
+        if (this.isConnected && !this.triggerEl && this.resolveTrigger()) this.bindTrigger();
+      });
+      return;
+    }
     this.triggerEl = t;
     t.setAttribute("aria-haspopup", "dialog");
     t.setAttribute("aria-controls", this.id);
@@ -256,7 +262,8 @@ export class TalosPopover extends HTMLElement {
     if (this.getAttribute("trigger") === "hover") return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    const was = this.openAtPress ?? this.open;
+    // A keyboard click (detail 0) reads the current state; a pointer click the state at its press.
+    const was = e.detail > 0 ? (this.openAtPress ?? this.open) : this.open;
     this.openAtPress = null;
     this.open = !was;
     if (this.shown) this.focus({ preventScroll: true });

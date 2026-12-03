@@ -71,7 +71,7 @@ describe("<talos-popover> element", async () => {
   const press = (el: Element) => el.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
   const click = (el: Element) => {
     press(el);
-    (el as HTMLElement).click();
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
   };
   const esc = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   const log = (el: Element) => {
@@ -199,6 +199,24 @@ describe("<talos-popover> element", async () => {
     expect($("far").getAttribute("aria-controls")).toBe("p3");
     expect($("near").hasAttribute("aria-controls")).toBe(false);
     expect($("near").hasAttribute("aria-expanded")).toBe(false);
+  });
+
+  test("an anchor target inserted after the popover binds in the same task", async () => {
+    const { $ } = mount();
+    document.body.insertAdjacentHTML("beforeend", `<talos-popover id="p3" anchor="late"><p>x</p></talos-popover>`);
+    document.body.insertAdjacentHTML("beforeend", `<button id="late">late</button>`);
+    await Promise.resolve();
+    expect($<Pop>("p3").trigger).toBe($("late"));
+    $("late").click();
+    expect($<Pop>("p3").open).toBe(true);
+  });
+
+  test("a press that never became a click does not skew the next keyboard toggle", () => {
+    const { p1, t1 } = mount();
+    p1.open = true;
+    press(t1); // pointer dragged off: no click follows
+    t1.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 0 }));
+    expect(p1.open).toBe(false);
   });
 
   test("a link trigger opens without navigating", () => {
