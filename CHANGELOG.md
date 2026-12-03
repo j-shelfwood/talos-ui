@@ -6,6 +6,41 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+Merged after 0.12.1 (PRs #11-#16), not yet published.
+
+### Added
+- `<talos-orbital>` rewritten as a stateful, interactive instrument: keyed nodes with enter/exit and ring tweens, rate-proportional flow particles, critical halo, hover/focus tooltip (`part="tooltip"`), selection by click, Enter/Space or the `selected` attribute/property, `talos:select` / `talos:hover` events, roving focus as an ARIA listbox. The loop runs only while something moves and the element is visible.
+- `talos-delta` `from` attribute (Δ = value − from); `good`, `precision`, `eps` re-render live; role=img label with direction and magnitude.
+- `talos-toggle` `disabled` attribute and property.
+- `talos-trend` `cap` for the window size.
+- Tokens `--talos-scrollbar-thumb/-thumb-hover/-track/-size`, `--talos-scroll-fade`, `--talos-font-mono`, `--talos-code-*` syntax palette; `.talos-scroll--hidden` / `--fade`.
+- Table: `.talos-table--sticky`, empty and loading rows, sortable header as a `<button>` with `aria-sort` glyphs. Log: `.talos-log--tail` with arrival flash. Code: `[data-copied]`.
+- Forms: `--sm/--md/--lg` control sizes, live select validation states, checkbox indeterminate, filled range track.
+- Feedback: tooltip `--bottom/--start/--end` placement with viewport-safe anchor positioning; toast `[data-leaving]` exit; progress `--ok/--warn/--crit`; empty state `__actions` and `--compact`.
+- Nav: stepper `--error`, `--blocked`, `--vertical`; menu `data-open` transition; Navbar Menu button below 640px.
+- Console: `console-cell__head/__meta`, `console-cell--live`, `console-status__stat--live`.
+- Astro `Button`: `type`, `disabled`, `loading` props.
+
+### Changed
+- All banded instruments share one band-token block (`BAND_TOKENS_CSS`, `bandColorVar()`); `talos-stat` no longer redefines `--_nominal` as the foreground colour.
+- `talos-led` accepts `nominal|warning|critical`; an unknown state reads idle with one console warning (it rendered green).
+- `talos-orbital` `size` sets the intrinsic width `min(100%, size)`.
+- Contrast: `--talos-text-tertiary` 0.4 → 0.5, `--talos-edge-default` 0.2 → 0.36, `--talos-edge-strong` 0.4 → 0.55; focus ring 2px; `color-scheme: dark`.
+- The console folds by its own width (container query) instead of a 720px viewport query.
+- Motion durations derive from `--talos-dur-*`.
+
+### Deprecated
+- `talos-trend` `points` (use `cap`); it still works and logs one warning.
+
+### Fixed
+- Gauge, meter, compass, range and flow stop their animation loops once settled; gauge and meter show out-of-range values and set `data-range`; meter `compact` no longer forces 200px; flow's reduced-motion chevrons render.
+- `talos-readout` aria-label no longer lags one value behind and carries unit and band.
+- `talos-toggle` updates segments in place, so focus and the colour transition survive a change.
+- Breadcrumb separators leave the link's accessible name; tabs, toolbar and pagination no longer overflow; the collapsed sidebar keeps accessible names.
+- `.talos-dl--inline` styled when pairs are wrapped in a `<div>`; table hover after zebra.
+- Tooltip no longer widens the page; toast region capped to the viewport.
+- Graph chrome re-docks below 640px container width; timeline lane heads level.
+
 ## [0.12.1] — 2026-11-16
 
 ### Fixed
