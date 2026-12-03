@@ -112,7 +112,14 @@ bun run build   # tsup → dist/ (gitignored; `npm publish` and `publish.yml` bu
 bun run test    # bun test: unit tests + the chamfer engine registry guard
 bun run test:visual  # real-browser contract for the chamfer engine (test/visual); needs Chromium
 bun run dev     # tsup --watch
+bun run generate  # scripts/manifest → custom-elements.json, talos-classes.json (gitignored),
+                  # llms.txt and the README reference block (committed). Run after changing any
+                  # observed attribute, part, event, public method, CSS class or token: the
+                  # staleness test fails until llms.txt and the README block match the source.
 ```
+
+`llms.txt` and `custom-elements.json` are how agents discover what talos already ships.
+Before writing CSS or a component in a consumer, check them.
 
 ## Publishing — OIDC trusted publishing (no token, no OTP)
 
