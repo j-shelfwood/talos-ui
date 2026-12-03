@@ -334,7 +334,8 @@
 }
 .talos-timeline__event.talos-timeline__mark--decision { background: var(--talos-warning); }
 .talos-timeline__event.talos-timeline__mark--posted { border: 1px solid hsl(var(--talos-foreground-hsl) / 0.8); }
-.talos-timeline__event:hover { outline: 1px solid var(--talos-focus-ring); outline-offset: 2px; }
+.talos-timeline__event:hover,
+.talos-timeline__event:focus-visible { outline: 1px solid var(--talos-focus-ring); outline-offset: 2px; }
 
 /* --- Edges: the SVG layer over the tracks ------------------------------------- */
 .talos-timeline__edges {

@@ -12,9 +12,10 @@
 
 @import "./tokens.css";
 
-/* Layer contract: tokens < components. Both lose to any unlayered consumer
-   CSS and to Tailwind v4 utilities — per-instance overrides stay possible. */
-@layer base.talos, components.talos;
+/* Layer contract: tokens < components < utilities (the focus-ring utility).
+   All lose to any unlayered consumer CSS; under Tailwind v4 each nests in
+   Tailwind's own layer of the same name. */
+@layer base.talos, components.talos, utilities.talos;
 
 /* ----------------------------------------------------------------------------
    @property registrations — enable smooth transitions of the custom props

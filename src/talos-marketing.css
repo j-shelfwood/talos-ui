@@ -312,6 +312,11 @@
 }
 .talos-toc-button:hover,
 .talos-navbar--toc-open .talos-toc-button { color: var(--talos-foreground); }
+.talos-toc-button:focus-visible {
+  outline: 1px solid var(--talos-focus-ring);
+  outline-offset: 3px;
+  color: var(--talos-foreground);
+}
 
 /* The TOC glyph (compact affordance). Presentation only — its show/hide
    crossfade with the "Table of Contents" label is owned by the centered-variant
@@ -368,9 +373,15 @@
   text-decoration: none;
   transition: color 200ms ease, background 200ms ease;
 }
-.talos-toc-list a:hover {
+.talos-toc-list a:hover,
+.talos-toc-list a:focus-visible {
   color: var(--talos-foreground);
   background: var(--talos-surface-2, hsl(0 0% 7%));
+}
+/* inset: the list scrolls, so an outer ring would be clipped */
+.talos-toc-list a:focus-visible {
+  outline: 1px solid var(--talos-focus-ring);
+  outline-offset: -1px;
 }
 .talos-toc-list a[data-depth="3"] { padding-left: 1.25rem; }
 
@@ -539,6 +550,12 @@
   transition: color 200ms ease;
 }
 .talos-footer-link:hover { color: var(--talos-foreground); }
+.talos-footer-link:focus-visible,
+.talos-footer-contact a:focus-visible {
+  outline: 1px solid var(--talos-focus-ring);
+  outline-offset: 3px;
+  color: var(--talos-foreground);
+}
 
 .talos-footer-heading {
   font-size: 0.85rem;

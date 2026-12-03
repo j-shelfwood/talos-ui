@@ -89,3 +89,13 @@
     <div id="term-wrap-cmd" class="talos-terminal__line talos-terminal__line--cmd">echo a-very-long-command-line-that-runs-well-past-the-right-edge-of-the-box</div>
   </div>
 </div>
+<!-- Focus fixtures: each must show a visible outline when keyboard-focused. -->
+<div class="row" id="focus-row">
+  <button id="focus-util" class="talos-button talos-focus-ring">Util</button>
+  <button id="focus-replay" class="anim-replay" aria-label="Replay"></button>
+  <button id="focus-toc-button" class="talos-toc-button">Contents</button>
+  <ul class="talos-toc-list"><li><a id="focus-toc-link" href="#">Section</a></li></ul>
+  <a id="focus-footer-link" class="talos-footer-link" href="#">Footer</a>
+  <span class="talos-footer-contact"><a id="focus-footer-contact" href="#">Mail</a></span>
+  <div style="position:relative;width:40px;height:20px"><button id="focus-tl-event" class="talos-timeline__event" style="--x:10px;--y:10px" aria-label="Event"></button></div>
+</div>

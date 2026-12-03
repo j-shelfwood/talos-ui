@@ -225,6 +225,27 @@ async function windowTerminalChecks(page: Page) {
   check("active tree item carries the leading bar", () => assert.match(s.treeActive, /inset/));
 }
 
+async function focusChecks(page: Page) {
+  const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
+  for (const id of ids) {
+    // keyboard focus, so :focus-visible matches
+    await page.evaluate((i) => (document.getElementById(i)!.tabIndex = 0), id);
+    await page.focus(`#${id}`);
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const r = await page.evaluate((i) => {
+      const el = document.getElementById(i)!;
+      const cs = getComputedStyle(el);
+      return { focused: document.activeElement === el && el.matches(":focus-visible"), style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+    }, id);
+    check(`#${id} draws the house ring on :focus-visible`, () => {
+      assert.ok(r.focused, "not keyboard-focused");
+      // "solid" = the house ring; the UA default is "auto" (browser blue, off-palette)
+      assert.ok(r.style === "solid" && r.width >= 1, `outline ${r.style} ${r.width}px`);
+    });
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: DPR });
@@ -237,6 +258,8 @@ try {
   await styleChecks(page);
   console.log("window + terminal");
   await windowTerminalChecks(page);
+  console.log("focus");
+  await focusChecks(page);
 } finally {
   await browser.close();
 }

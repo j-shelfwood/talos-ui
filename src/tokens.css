@@ -27,6 +27,10 @@
     U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Layer order, declared here because tokens.css is the first talos sheet any
+   import path loads: base < components < utilities. talos.css and all.css
+   repeat the same statement; a repeat is a no-op. */
+@layer base.talos, components.talos, utilities.talos;
 
 @layer base.talos {
 :root {
@@ -233,10 +237,14 @@
   --talos-space-6: 1.5rem;
 }
 
-/* Shared focus-ring utility — every interactive opts in via :focus-visible. */
-.talos-focus-ring:focus-visible {
-  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
-  outline-offset: var(--talos-focus-ring-offset);
-}
-
 } /* @layer base.talos */
+
+/* Shared focus-ring utility. In the utilities layer so it beats a
+   component's own `outline: none` (components.talos) at any specificity;
+   unlayered consumer CSS still wins. */
+@layer utilities.talos {
+  .talos-focus-ring:focus-visible {
+    outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+    outline-offset: var(--talos-focus-ring-offset);
+  }
+}

@@ -137,9 +137,9 @@
   border-color: hsl(var(--talos-foreground-hsl) / 0.12);
 }
 .anim-replay:focus-visible {
-  outline: none;
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
   color: var(--talos-foreground);
-  border-color: hsl(var(--talos-foreground-hsl) / 0.4);
 }
 .anim-replay svg { width: 14px; height: 14px; display: block; stroke-width: 2; }
 
