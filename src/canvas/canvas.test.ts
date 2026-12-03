@@ -1,0 +1,166 @@
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { createCanvas, type CanvasScene, type Viewport } from "./index";
+
+/* happy-dom has no layout: give every element an 800 x 600 box so fit, culling and the lane heads have a pane. */
+const rect = HTMLElement.prototype.getBoundingClientRect;
+beforeAll(() => {
+  HTMLElement.prototype.getBoundingClientRect = function () { return { x: 0, y: 0, left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600, toJSON() {} } as DOMRect; };
+});
+afterAll(() => { HTMLElement.prototype.getBoundingClientRect = rect; });
+
+const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+const host = () => { const el = document.createElement("div"); document.body.append(el); return el; };
+afterEach(() => { document.body.innerHTML = ""; });
+
+type N = { id: string; x: number; y: number; w: number; h: number; label: string };
+const scene = (n = 3): CanvasScene<N> => ({
+  nodes: Array.from({ length: n }, (_, i) => ({ id: `n${i}`, x: 40 + i * 200, y: 20 + i * 60, w: 120, h: 40, label: `Node ${i}` })),
+  edges: n > 1 ? [{ id: "e0", from: "n0", to: "n1", kind: "causes" }, ...(n > 2 ? [{ id: "e1", from: "n1", to: "n2", kind: "mentions" }] : [])] : [],
+  lanes: [{ key: "a", at: 0, size: 100 }, { key: "b", at: 100, size: 200 }],
+});
+const renderNode = (n: N, _level: string, selected: boolean) => `<b class="lbl">${n.label}${selected ? "*" : ""}</b>`;
+const click = (el: Element) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 5, clientY: 5 }));
+
+describe("createCanvas", () => {
+  test("renders the scene on the talos-graph chrome and updates it", () => {
+    const el = host();
+    const c = createCanvas(el, { scene: scene(3), renderNode, renderLane: (l) => `<i>${l.key.toUpperCase()}</i>` });
+    expect(el.classList.contains("talos-graph")).toBe(true);
+    expect(el.classList.contains("talos-graph--canvas")).toBe(true);
+    expect([...el.querySelectorAll(".talos-graph__node")].map((n) => n.textContent)).toEqual(["Node 0", "Node 1", "Node 2"]);
+    expect(el.querySelectorAll(".talos-graph__lane").length).toBe(2);
+    expect([...el.querySelectorAll(".talos-graph__lane-head")].map((h) => h.textContent)).toEqual(["A", "B"]);
+    expect(el.querySelectorAll(".talos-graph__edge").length).toBe(2);
+    expect(el.querySelector(".talos-graph__edge--strong")?.getAttribute("data-edge")).toBe("e0");
+    expect(el.querySelector(".talos-graph__minimap")).not.toBeNull();
+
+    c.update({ ...scene(1), nodes: [{ id: "z", x: 0, y: 0, w: 50, h: 50, label: "Zed" }] });
+    expect([...el.querySelectorAll(".talos-graph__node")].map((n) => n.textContent)).toEqual(["Zed"]);
+    expect(el.querySelectorAll(".talos-graph__edge").length).toBe(0);
+    c.destroy();
+  });
+
+  test("a time axis renders ticks in the given zone and only on a timed scene", () => {
+    const el = host();
+    const t0 = Date.UTC(2026, 10, 19, 12), msPerPx = 60_000; // 800 px = 13 h 20 m
+    const c = createCanvas(el, { scene: scene(2), renderNode, viewport: { x: 0, y: 0, zoom: 1 }, timeAxis: { tz: "UTC", locale: "en-GB" } });
+    expect(el.classList.contains("talos-graph--timed")).toBe(false);
+    expect(el.querySelector(".talos-graph__axis")!.innerHTML).toBe("");
+    c.update({ ...scene(2), time: { tOf: (p) => t0 + p * msPerPx } });
+    expect(el.classList.contains("talos-graph--timed")).toBe(true);
+    const ticks = [...el.querySelectorAll(".talos-graph__tick")].map((t) => t.textContent);
+    expect(ticks.length).toBeGreaterThan(3);
+    expect(ticks).toContain("15:00"); // 3 h steps: 1 h is 60 px here, under the 80 px minimum
+    expect(ticks).toContain("Fri 20-11"); // UTC midnight, a major tick
+    c.destroy();
+  });
+
+  test("a click on a node selects it, lights its edges and calls onSelect; the plane clears it", () => {
+    const el = host(), seen: (string | null)[] = [];
+    const c = createCanvas(el, { scene: scene(3), renderNode, onSelect: (id) => seen.push(id) });
+    click(el.querySelector('[data-id="n1"] .lbl')!);
+    expect(seen).toEqual(["n1"]);
+    expect(el.classList.contains("is-tracing")).toBe(true);
+    expect(el.querySelector('[data-id="n1"]')!.classList.contains("is-selected")).toBe(true);
+    expect([...el.querySelectorAll(".talos-graph__node.is-lit")].map((n) => n.getAttribute("data-id")).sort()).toEqual(["n0", "n1", "n2"]);
+    expect(el.querySelectorAll(".talos-graph__edge.is-lit").length).toBe(2);
+    expect(c.canvas.selection()).toBe("n1");
+
+    click(el.querySelector(".talos-graph__stage")!);
+    expect(seen).toEqual(["n1", null]);
+    expect(el.classList.contains("is-tracing")).toBe(false);
+    // a lane head is a lane click, not a selection
+    const lanes: string[] = [];
+    c.canvas.on("lane", (k) => lanes.push(k));
+    click(el.querySelector('[data-lane="b"]')!);
+    expect(lanes).toEqual(["b"]);
+    expect(seen).toEqual(["n1", null]);
+    c.destroy();
+  });
+
+  test("setViewport moves the world, writes the chrome variables and calls onViewportChange", async () => {
+    const el = host(), seen: Viewport[] = [];
+    const c = createCanvas(el, { scene: scene(3), renderNode, viewport: { x: 0, y: 0, zoom: 1 }, onViewportChange: (v) => seen.push(v) });
+    seen.length = 0;
+    c.setViewport({ x: 30, y: -40, zoom: 2 });
+    expect(c.viewport()).toEqual({ x: 30, y: -40, zoom: 2 });
+    await frame(); await frame();
+    expect(seen.at(-1)).toEqual({ x: 30, y: -40, zoom: 2 });
+    expect(el.style.getPropertyValue("--talos-graph-zoom")).toBe("2");
+    expect(el.style.getPropertyValue("--talos-graph-x")).toBe("30px");
+    expect(el.style.getPropertyValue("--talos-graph-y")).toBe("-40px");
+    expect((el.querySelector(".talos-graph__world") as HTMLElement).style.transform).toBe("translate(30px, -40px) scale(2)");
+    // zoom is clamped to the canvas's range
+    c.setViewport({ x: 0, y: 0, zoom: 99 });
+    expect(c.viewport().zoom).toBe(2.5);
+    c.destroy();
+  });
+
+  test("fit with no viewport frames the scene", () => {
+    const el = host();
+    const c = createCanvas(el, { scene: scene(3), renderNode });
+    const v = c.viewport();
+    expect(v.zoom).not.toBe(1);
+    expect(v.zoom).toBeGreaterThan(0.05);
+    c.destroy();
+  });
+
+  test("culling keeps only boxes near the viewport in the DOM", async () => {
+    const el = host();
+    const far: CanvasScene<N> = { nodes: [{ id: "near", x: 10, y: 10, w: 50, h: 50, label: "near" }, { id: "far", x: 50_000, y: 10, w: 50, h: 50, label: "far" }], edges: [], lanes: [] };
+    const c = createCanvas(el, { scene: far, renderNode, viewport: { x: 0, y: 0, zoom: 1 } });
+    await frame();
+    expect([...el.querySelectorAll(".talos-graph__node")].map((n) => n.getAttribute("data-id"))).toEqual(["near"]);
+    c.setViewport({ x: -49_900, y: 0, zoom: 1 });
+    await frame(); await frame();
+    expect([...el.querySelectorAll(".talos-graph__node")].map((n) => n.getAttribute("data-id"))).toEqual(["far"]);
+    c.destroy();
+  });
+
+  test("destroy removes every listener it added to live targets, the observers, and empties the root", async () => {
+    type Rec = { target: EventTarget; type: string; fn: unknown; signal?: AbortSignal; removed: boolean };
+    const recs: Rec[] = [];
+    // happy-dom's nodes inherit addEventListener from its own EventTarget; the window (Bun's global) has its own
+    const owner = (o: object) => { while (o && !Object.prototype.hasOwnProperty.call(o, "addEventListener")) o = Object.getPrototypeOf(o); return o as EventTarget; };
+    const owners = [...new Set([owner(document.createElement("div")), owner(document), owner(globalThis)])];
+    const saved = owners.map((t) => [t, t.addEventListener, t.removeEventListener] as const);
+    for (const [t, add, remove] of saved) {
+      t.addEventListener = function (this: EventTarget, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | AddEventListenerOptions) {
+        recs.push({ target: this, type, fn, signal: typeof o === "object" ? o.signal : undefined, removed: false });
+        return add.call(this, type, fn, o);
+      };
+      t.removeEventListener = function (this: EventTarget, type: string, fn: EventListenerOrEventListenerObject, o?: boolean | EventListenerOptions) {
+        for (const r of recs) if (r.target === this && r.type === type && r.fn === fn) r.removed = true;
+        return remove.call(this, type, fn, o);
+      };
+    }
+    const RO = globalThis.ResizeObserver, observing = new Set<object>();
+    globalThis.ResizeObserver = class { constructor(_cb: unknown) {} observe() { observing.add(this); } unobserve() {} disconnect() { observing.delete(this); } } as unknown as typeof ResizeObserver;
+    let selects = 0;
+    try {
+      const el = host();
+      const c = createCanvas(el, { scene: scene(3), renderNode, onSelect: () => selects++ });
+      const ours = () => recs.filter((r) => !r.removed && !r.signal?.aborted);
+      expect(ours().some((r) => r.target === el)).toBe(true);
+      expect(ours().some((r) => r.target === window)).toBe(true);
+      expect(observing.size).toBeGreaterThan(0);
+
+      const node = el.querySelector(".talos-graph__node")!;
+      c.destroy();
+      const left = ours();
+      expect(left.filter((r) => r.target === el || r.target === window || r.target === document)).toEqual([]);
+      // what d3 keeps on the pane and the minimap svg leaves the document with them
+      expect(left.filter((r) => (r.target as Node).isConnected)).toEqual([]);
+      expect(observing.size).toBe(0);
+      expect(el.innerHTML).toBe("");
+      expect(el.className).toBe("");
+      expect(el.hasAttribute("tabindex")).toBe(false);
+      click(el); click(node);
+      expect(selects).toBe(0);
+      c.destroy(); // idempotent
+    } finally {
+      for (const [t, add, remove] of saved) { t.addEventListener = add; t.removeEventListener = remove; }
+      globalThis.ResizeObserver = RO;
+    }
+  });
+});
