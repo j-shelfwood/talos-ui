@@ -25,7 +25,8 @@ No Tailwind, no build step required for the CSS layer. Works in Astro,
 Laravel/Blade, or plain HTML.
 
 > **Tailwind v4 interop.** The CSS ships in cascade layers (`base.talos`,
-> `components.talos`) that nest under Tailwind's `base`/`components` slots, so
+> `components.talos`, `utilities.talos`) that nest under Tailwind's
+> `base`/`components`/`utilities` slots, so
 > Tailwind utilities override talos component rules per instance
 > (`class="talos-pad p-0"` works). Import `@j_shelfwood/talos-ui/tailwind.css`
 > after `tailwindcss` to additionally get token-mapped utilities
@@ -143,7 +144,7 @@ Icons are passed in by slot — the package ships no icon dependency.
 ```astro
 ---
 import "@j_shelfwood/talos-ui/talos.css";        // BackButton
-import "@j_shelfwood/talos-ui/talos-feedback.css"; // Tag (.talos-badge)
+import "@j_shelfwood/talos-ui/talos-feedback.css"; // Tag variant="badge" (.talos-badge); default Tag is .talos-flag from talos.css
 import Tag from "@j_shelfwood/talos-ui/astro/Tag.astro";
 import BackButton from "@j_shelfwood/talos-ui/astro/BackButton.astro";
 ---
@@ -1008,8 +1009,8 @@ Parts: `area`, `baseline`, `caption`, `dot`, `line`, `readout`, `svg`
 `talos-timeline.css` (in `all.css`, or `@j_shelfwood/talos-ui/talos-timeline.css`) draws runs of work on a
 shared time axis: one chamfered lane per group, bars whose fill pattern says what started them, a mark at
 the end of each bar for its result, curved edges between runs, and a side drawer for one item's detail.
-No hue carries a category; only status marks use the status tokens. It needs `talos.css` (engine, tokens)
-and `talos-layout.css` (the `talos-pulse` keyframes of the live mark).
+No hue carries a category; only status marks use the status tokens. It needs `talos.css` (engine, tokens and the
+`talos-pulse` keyframes of the live mark).
 
 | Class | Encodes |
 |---|---|
