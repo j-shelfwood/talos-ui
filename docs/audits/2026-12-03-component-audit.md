@@ -1,5 +1,52 @@
 # talos-ui component audit, 2026-12-03
 
+## 0. Re-verified against main 8de8650 (read this first)
+
+Sections 1-4 were produced on a stale local checkout (19b9a37, 2026-11-18). origin/main already carried PRs #11-#16 (25 commits: shared FrameLoop, one band-token source, happy-dom harness, AA contrast, toast exit, toggle `disabled`, trend `cap`, delta a11y, orbital rewrite). Three re-verification lanes re-checked every item on 8de8650; `bun run test` there: 126 pass, 0 fail. This section supersedes sections 1-4 where they disagree.
+
+Fixed on main: flow chevrons, readout label order, band-token block adoption, delta role/label, orbital NaN rate and "SYS://ATLAS", gauge per-frame layout reads, meter per-frame rebuild, toggle focus loss, percentile p-attrs observed, breadcrumb separator, input edge contrast, text-tertiary (5.28:1), slug and legend contrast, toast exit, control-h tokens on inputs, `color-scheme: dark`, Button `type="button"`, GlassPanel brackets default.
+
+Still open, web components:
+- panel: waits on `whenDefined(talos-corner, talos-notch)` (talos-panel.ts:85-88) while register/talos-panel.ts:9 defines only the panel; listener added per connect (:91), pending work not cancelled on disconnect
+- odometer: stale `settle` closure per wrap (:290-297), `duration=0` listener pile-up (:266), `aria-live` re-announced per value (:202-206)
+- matrix: negative canvas size at narrow widths (:181-190); matrix/plane/spacecraft `role=img` while keyboard-operable
+- ticker: full `replaceChildren` inside `role=log` (:220)
+- percentile: marks rebuilt via innerHTML (:253) so the slide transition is dead; labels overlap
+- stat: missing/NaN value renders 0 (:117); `duration` ≤0 never ends the loop (:141-147) and is not observed
+- toggle: no `formAssociated` / ElementInternals
+- unbounded counts: histogram `bins`, dots `total`, plane `slots`
+- status: zero channels reads NOMINAL (:169); hard-coded HSL scan colour (:175-176)
+- trend: `push(NaN)` unguarded (:218-220), stale dot on empty data
+- spark: `cap` read (:96) but not observed
+- ambient.ts: endless rAF on `<html>`, no dispose
+- compass: needle rebuilt via innerHTML per frame (:337); `invert` not observed (:63)
+- hand-written band logic: histogram :98, matrix :202/:270, compass :280
+- no `upgradeProps` for `.sats/.values/.cells/.nodes` set before define
+- PanelShapeBuilder: radii and notch not clamped
+- readout: any value change restarts the 420 ms scramble, so 10 Hz updates never settle (:123-139)
+- no DOM test instantiates corner, notch, panel, sheen, odometer; 10 more appear only in the band-token CSS check
+
+Still open, CSS and Astro:
+- sheen `@property --talos-mx/--talos-sheen` `inherits:false` (talos.css:23,33)
+- `:global(svg)` in talos-marketing.css:326
+- placeholder 3.13:1 (talos-forms.css:115)
+- `.talos-focus-ring` in `base.talos` loses to components' `outline:none`
+- no `:focus-visible` on TOC button/links, footer links, timeline event, `.anim-replay`
+- focus-pulse not disabled under reduced motion (talos.css:257)
+- marketing reduced-motion overrides lose on specificity (talos-marketing.css:589-601)
+- duplicate `talos-pulse` keyframes (talos.css:696, talos-layout.css:111)
+- dead tokens: overlay-scrim, radius-lg, text-base/xl, text-on-accent, z-base/sticky/modal, glass-bg/border; button height hard-coded (talos.css:406)
+- hard-coded values: 34 `hsl(0 0%`, 28 ms literals, 16 numeric z-index outside tokens.css
+- four severity word sets across meter/progress, badge/alert/toast, log, avatar/status
+- no `forced-colors` fallback; no global `[hidden]` reset
+- Tag emits `.talos-badge` not `.talos-flag`; Astro Props `[key:string]: any`; GlassPanel `as="button"` without type
+- DESIGN.md:110 says cascade-in removed, talos-motion.css ships it
+- no `.talos-stat--compact`, no `.talos-flag--sm`
+
+Still open, API and tooling: everything in section 3 except trend `cap` (spark `points` still aliases `data`) and the percentile README claim (refuted: p-attrs are observed). 8 components emit events, not 4; none on value or band change. No custom-elements.json, llms.txt or states gallery. README:202 (spark `points`) and README:208 (status `.channels`) still wrong. CHANGELOG `[Unreleased]` is empty although PRs #11-#16 are user-visible.
+
+Deferred from 0.13 by the release thread, not by a recorded decision: RTL/logical properties, renaming the unprefixed global classes.
+
 Fourteen read-only agent lanes ran against talos-ui at v0.12.1 (`19b9a37`): quality A/B, CSS+Astro, configurability (run twice), consumers (sites; finance+monitor; fleet-ui+fleet-server; jig+maintenance+docs), non-consumer discovery, states/motion and external research (run twice).
 Findings marked **[V]** were re-checked in source by the main session. Everything else is an agent claim with a file:line pointer and has not been re-derived.
 
