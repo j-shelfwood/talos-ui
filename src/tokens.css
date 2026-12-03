@@ -99,6 +99,9 @@
   /* Every transition/animation duration in the CSS layer derives from these
      three, so overriding them retimes the system. Data-bound periods (the
      activity-edge rate, status pulse cadence) are telemetry, not chrome motion. */
+  /* Status pulse cadence: live dots, live rows, the timeline now-mark, the
+     reduced-motion spinner. A signal rate, so it does not follow --talos-dur-*. */
+  --talos-pulse-period: 2.4s;
 
   /* --- Ambient grid ------------------------------------------------------ */
   --talos-grid-cell: 32px;
@@ -148,7 +151,6 @@
      Disabled stays below AA on purpose (WCAG exempts inactive controls). */
   --talos-text-tertiary: hsl(0 0% 100% / 0.5);
   --talos-text-disabled: hsl(0 0% 100% / 0.28);
-  --talos-text-on-accent: hsl(0 0% 0%);
 
   /* --- Edge roles ------------------------------------------------------- */
   /* edge-default is the resting edge of a control (input, select, button
@@ -190,7 +192,6 @@
   --talos-text-2xl: 2.5rem;
 
   /* --- z-index ladder --------------------------------------------------- */
-  --talos-z-base: 0;
   --talos-z-sticky: 100;
   --talos-z-overlay: 1000;
   --talos-z-modal: 1100;

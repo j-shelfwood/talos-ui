@@ -30,7 +30,7 @@
 /* ----------------------------------------------------------------------------
    NAVBAR — fixed auto-width pill, brand · separator · links, compact-on-scroll.
    Config knobs (override on .talos-navbar or :root):
-     --talos-navbar-z        stacking order            (default 50)
+     --talos-navbar-z        stacking order            (default var(--talos-z-sticky))
      --talos-navbar-gap      brand↔links / inter-link  (default var(--talos-space-5))
      --talos-navbar-chamfer  corner chamfer size       (default 14px)
      --talos-navbar-notch-w  top-edge notch half-width (default 22px; 0 = no notch)
@@ -38,7 +38,7 @@
      --talos-navbar-compact-w compact (scrolled) width (default auto → hugs brand)
    -------------------------------------------------------------------------- */
 .talos-navbar {
-  --_z: var(--talos-navbar-z, 50);
+  --_z: var(--talos-navbar-z, var(--talos-z-sticky));
   --_gap: var(--talos-navbar-gap, var(--talos-space-5, 1.5rem));
   position: fixed;
   inset-inline: 0;
@@ -119,7 +119,7 @@
   width: 1px;
   align-self: stretch;
   margin: 0.4rem 0;
-  background: var(--talos-edge-default, hsl(0 0% 100% / 0.18));
+  background: var(--talos-edge-default);
 }
 
 .talos-navbar-links {
@@ -151,7 +151,7 @@
 .talos-nav-link[data-active="true"],
 .talos-nav-link[aria-current="page"] { color: var(--talos-foreground); }
 .talos-nav-link:focus-visible {
-  outline: 1px solid var(--talos-edge-strong, hsl(0 0% 100% / 0.4));
+  outline: 1px solid var(--talos-edge-strong);
   outline-offset: 3px;
 }
 .talos-nav-brand { font-weight: 500; color: var(--talos-foreground); }
@@ -323,7 +323,7 @@
   opacity: 0;
   overflow: hidden;
   pointer-events: none;
-  --_fill: var(--talos-hud-fill, hsl(0 0% 5%));
+  --_fill: var(--talos-hud-fill);
   --_tr: var(--talos-chamfer-btn);
   --_bl: var(--talos-chamfer-btn);
   -webkit-backdrop-filter: blur(12px);
@@ -351,7 +351,7 @@
 .talos-toc-list a:hover,
 .talos-toc-list a:focus-visible {
   color: var(--talos-foreground);
-  background: var(--talos-surface-2, hsl(0 0% 7%));
+  background: var(--talos-surface-2);
 }
 /* inset: the list scrolls, so an outer ring would be clipped */
 .talos-toc-list a:focus-visible {
@@ -386,7 +386,7 @@
 .talos-navbar-menu-button:hover,
 .talos-navbar--menu-open .talos-navbar-menu-button { color: var(--talos-foreground); }
 .talos-navbar-menu-button:focus-visible {
-  outline: 1px solid var(--talos-edge-strong, hsl(0 0% 100% / 0.4));
+  outline: 1px solid var(--talos-edge-strong);
   outline-offset: 3px;
 }
 /* Three hairlines that fold to two crossed ones when open. */
@@ -412,7 +412,7 @@
 .talos-navbar--menu-open .talos-navbar-menu-glyph::after { transform: rotate(-45deg); }
 
 .talos-chamfer.talos-navbar-menu {
-  --_fill: var(--talos-hud-fill, hsl(0 0% 5%));
+  --_fill: var(--talos-hud-fill);
   --_tr: var(--talos-chamfer-btn);
   --_bl: var(--talos-chamfer-btn);
 }
@@ -454,10 +454,10 @@
 .talos-navbar-menu-link:hover,
 .talos-navbar-menu-link:focus-visible {
   color: var(--talos-foreground);
-  background: var(--talos-surface-2, hsl(0 0% 7%));
+  background: var(--talos-surface-2);
 }
 .talos-navbar-menu-link:focus-visible {
-  outline: 1px solid var(--talos-edge-strong, hsl(0 0% 100% / 0.4));
+  outline: 1px solid var(--talos-edge-strong);
   outline-offset: -1px;
 }
 .talos-navbar-menu-link[aria-current="page"] { color: var(--talos-foreground); }
@@ -550,7 +550,7 @@
 .talos-footer-copy {
   margin: var(--talos-space-6, 2rem) 0 0;
   padding-top: var(--talos-space-6, 2rem);
-  border-top: 1px solid var(--talos-edge-subtle, hsl(0 0% 100% / 0.12));
+  border-top: 1px solid var(--talos-edge-subtle);
   text-align: center;
   font-size: 0.7rem;
   text-transform: uppercase;
@@ -576,84 +576,84 @@
 @media (prefers-reduced-motion: no-preference) {
   .talos-navbar-pill {
     transition:
-      padding 0.35s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+      padding var(--talos-dur-mid) var(--talos-ease-out),
+      max-width var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-navbar-inner {
-    transition: gap 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+    transition: gap var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-navbar-sep {
     transition:
-      width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-      opacity 0.35s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+      width var(--talos-dur-mid) var(--talos-ease-out),
+      opacity var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-navbar-links {
-    transition: max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+    transition: max-width var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-nav-link {
-    transition: color 200ms ease;
+    transition: color var(--talos-dur-fast) ease;
   }
   .talos-navbar--centered .talos-backbtn__label,
   .talos-navbar--centered .talos-toc .talos-nav-text,
   .talos-navbar--centered .talos-backbtn__arrow,
   .talos-navbar--centered .talos-toc-glyph {
     transition:
-      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-      opacity 0.3s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+      max-width var(--talos-dur-mid) var(--talos-ease-out),
+      opacity var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-navbar--centered .talos-navbar-pill {
-    transition: width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+    transition: width var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-nav-text {
     transition:
-      opacity 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+      opacity var(--talos-dur-mid) var(--talos-ease-out),
+      max-width var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-brand {
-    transition: gap 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+    transition: gap var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-brand-word {
     transition:
-      opacity 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1)),
-      max-width 0.4s var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+      opacity var(--talos-dur-mid) var(--talos-ease-out),
+      max-width var(--talos-dur-mid) var(--talos-ease-out);
   }
   .talos-toc-button {
-    transition: color 200ms ease;
+    transition: color var(--talos-dur-fast) ease;
   }
   .talos-toc-content {
-    transition: max-height 300ms ease, opacity 200ms ease;
+    transition: max-height var(--talos-dur-mid) ease, opacity var(--talos-dur-fast) ease;
   }
   .talos-toc-list a {
-    transition: color 200ms ease, background 200ms ease;
+    transition: color var(--talos-dur-fast) ease, background var(--talos-dur-fast) ease;
   }
   .talos-navbar-menu-button {
-    transition: color 200ms ease;
+    transition: color var(--talos-dur-fast) ease;
   }
   .talos-navbar-menu-glyph {
-    transition: border-color 200ms ease;
+    transition: border-color var(--talos-dur-fast) ease;
   }
   .talos-navbar-menu-glyph::before,
   .talos-navbar-menu-glyph::after {
-    transition: transform 200ms var(--talos-ease-out, cubic-bezier(0, 0, 0.2, 1));
+    transition: transform var(--talos-dur-fast) var(--talos-ease-out);
   }
   .talos-navbar-menu {
     transition:
-      max-height 300ms ease,
-      opacity 200ms ease,
-      visibility 0s linear 300ms;
+      max-height var(--talos-dur-mid) ease,
+      opacity var(--talos-dur-fast) ease,
+      visibility 0s linear var(--talos-dur-mid);
   }
   .talos-navbar--menu-open .talos-navbar-menu {
-    transition: max-height 300ms ease, opacity 200ms ease;
+    transition: max-height var(--talos-dur-mid) ease, opacity var(--talos-dur-fast) ease;
   }
   .talos-navbar-menu-link {
-    transition: color 200ms ease, background 200ms ease;
+    transition: color var(--talos-dur-fast) ease, background var(--talos-dur-fast) ease;
   }
   .talos-footer-link {
-    transition: color 200ms ease;
+    transition: color var(--talos-dur-fast) ease;
   }
   .talos-footer-contact a,
   .talos-footer-contact > span {
-    transition: color 200ms ease;
+    transition: color var(--talos-dur-fast) ease;
   }
 }
 

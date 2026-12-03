@@ -107,7 +107,7 @@
   border-radius: 50%;
   background: var(--talos-accent);
   box-shadow: 0 0 8px var(--talos-accent);
-  animation: talos-pulse 2.4s ease-in-out infinite; /* keyframes: talos.css */
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite; /* keyframes: talos.css */
 }
 @media (prefers-reduced-motion: reduce) {
   .talos-dot { animation: none; }
@@ -127,7 +127,7 @@
   border: 1px solid transparent;
   color: var(--talos-muted-foreground);
   cursor: pointer;
-  transition: color 160ms ease, border-color 160ms ease;
+  transition: color var(--talos-dur-fast) ease, border-color var(--talos-dur-fast) ease;
 }
 .anim-replay:hover {
   color: var(--talos-foreground);

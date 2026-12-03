@@ -44,12 +44,12 @@
 .talos-code__body,
 .talos-log--feed {
   scrollbar-width: thin;
-  scrollbar-color: var(--talos-scrollbar-thumb, hsl(0 0% 100% / 0.18)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb) var(--talos-scrollbar-track);
 }
 .talos-table-wrap:hover,
 .talos-code__body:hover,
 .talos-log--feed:hover {
-  scrollbar-color: var(--talos-scrollbar-thumb-hover, hsl(0 0% 100% / 0.32)) var(--talos-scrollbar-track, transparent);
+  scrollbar-color: var(--talos-scrollbar-thumb-hover) var(--talos-scrollbar-track);
 }
 
 /* --- Table ------------------------------------------------------------------ */
@@ -150,7 +150,7 @@
   width: 30%;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--talos-foreground), transparent);
-  animation: talos-table-scan 1.4s var(--talos-ease-out) infinite;
+  animation: talos-table-scan calc(var(--talos-dur-slow) * 2.5) var(--talos-ease-out) infinite;
 }
 @keyframes talos-table-scan {
   from { transform: translateX(-100%); }
@@ -616,8 +616,8 @@
       90deg,
       var(--_fill) 0,
       var(--_fill) 3px,
-      hsl(0 0% 0% / 0.35) 3px,
-      hsl(0 0% 0% / 0.35) 5px
+      hsl(var(--talos-background-hsl) / 0.35) 3px,
+      hsl(var(--talos-background-hsl) / 0.35) 5px
     );
   transition: width var(--talos-dur-mid) var(--talos-ease-out);
 }
@@ -652,7 +652,7 @@
   border-radius: 50%;
   background: var(--talos-accent);
   box-shadow: 0 0 8px var(--talos-accent);
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 .talos-readout__rows {
   font-family: var(--talos-font-mono, ui-monospace, "SF Mono", Menlo, monospace);

@@ -248,7 +248,7 @@
      toast never widens the page (a static demo region grew a 390px page) */
   overflow-x: clip;
   overflow-clip-margin: 2rem;
-  filter: drop-shadow(0 10px 24px hsl(0 0% 0% / 0.45));
+  filter: drop-shadow(0 10px 24px hsl(var(--talos-background-hsl) / 0.45));
   pointer-events: none; /* region is inert; toasts re-enable below */
 }
 
@@ -551,7 +551,7 @@
     transparent 100%
   );
   width: 40%;
-  animation: talos-scan 1.4s var(--talos-ease-glass) infinite;
+  animation: talos-scan calc(var(--talos-dur-slow) * 2.5) var(--talos-ease-glass) infinite;
 }
 @keyframes talos-scan {
   from { transform: translateX(-100%); }
@@ -579,7 +579,7 @@
   border-top-color: var(--talos-accent);
   border-right-color: var(--talos-accent);
   border-radius: 50%;
-  animation: talos-spin 0.9s linear infinite;
+  animation: talos-spin calc(var(--talos-dur-slow) * 1.5) linear infinite;
 }
 .talos-spinner--sm { --talos-spinner-size: 14px; }
 .talos-spinner--md { --talos-spinner-size: 20px; }
@@ -594,7 +594,7 @@
   50% { opacity: 0.4; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .talos-spinner { animation: talos-spinner-breathe 2.4s ease-in-out infinite; }
+  .talos-spinner { animation: talos-spinner-breathe var(--talos-pulse-period) ease-in-out infinite; }
 }
 
 /* --- Skeleton --------------------------------------------------------------- */
@@ -615,11 +615,11 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    hsl(0 0% 100% / 0.06) 50%,
+    hsl(var(--talos-foreground-hsl) / 0.06) 50%,
     transparent 100%
   );
   transform: translateX(-100%);
-  animation: talos-shimmer 1.6s var(--talos-ease-glass) infinite;
+  animation: talos-shimmer calc(var(--talos-dur-slow) * 2.5) var(--talos-ease-glass) infinite;
 }
 
 .talos-skeleton--text {
@@ -720,7 +720,7 @@
   border-radius: 50%;
   background: hsl(var(--_status-hsl));
   box-shadow: 0 0 8px hsl(var(--_status-hsl) / 0.8);
-  animation: talos-pulse 2.4s ease-in-out infinite;
+  animation: talos-pulse var(--talos-pulse-period) ease-in-out infinite;
 }
 
 .talos-status__item--online   { --_status-hsl: var(--talos-success-hsl); }
