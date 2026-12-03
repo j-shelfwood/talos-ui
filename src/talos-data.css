@@ -478,9 +478,9 @@
 }
 .talos-log__msg { color: var(--talos-text-primary); }
 .talos-log__row--info::before    { background: var(--talos-info); }
-.talos-log__row--warn::before    { background: var(--talos-warning); }
-.talos-log__row--error::before   { background: var(--talos-danger); }
-.talos-log__row--success::before { background: var(--talos-success); }
+.talos-log__row--warn::before, .talos-log__row--warning::before { background: var(--talos-warning); }
+.talos-log__row--error::before, .talos-log__row--critical::before { background: var(--talos-danger); }
+.talos-log__row--success::before, .talos-log__row--nominal::before { background: var(--talos-success); }
 
 /* Level for screen readers. The tick colour carries the level visually; a
    visually-hidden label carries it to assistive tech:
@@ -584,9 +584,9 @@
   background: var(--talos-muted-foreground);
   box-shadow: 0 0 0 2px var(--talos-surface-2);
 }
-.talos-avatar__status--online   { background: var(--talos-success); }
+.talos-avatar__status--online, .talos-avatar__status--nominal { background: var(--talos-success); }
 .talos-avatar__status--warning  { background: var(--talos-warning); }
-.talos-avatar__status--offline  { background: var(--talos-danger); }
+.talos-avatar__status--offline, .talos-avatar__status--critical { background: var(--talos-danger); }
 
 /* Distinct examples, not a collaborator stack — space them so each chamfer
    reads on its own rather than bleeding into its neighbour. */
@@ -621,9 +621,9 @@
     );
   transition: width var(--talos-dur-mid) var(--talos-ease-out);
 }
-.talos-meter--ok   { --_fill: var(--talos-success); }
-.talos-meter--warn { --_fill: var(--talos-warning); }
-.talos-meter--crit { --_fill: var(--talos-danger); }
+.talos-meter--ok, .talos-meter--nominal { --_fill: var(--talos-success); }
+.talos-meter--warn, .talos-meter--warning { --_fill: var(--talos-warning); }
+.talos-meter--crit, .talos-meter--critical { --_fill: var(--talos-danger); }
 
 /* --- Readout / telemetry block ---------------------------------------------- */
 /* Chamfered panel preset for a system-status widget. */
