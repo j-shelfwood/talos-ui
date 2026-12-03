@@ -1,0 +1,64 @@
+---
+/**
+ * Window — window chrome: a title bar over a body.
+ * Thin wrapper over `.talos-window`; requires
+ * "@j_shelfwood/talos-ui/talos-window.css" (all.css includes it).
+ *
+ * Dots are monochrome decoration. `status` colours the first dot with a band
+ * and labels it for assistive tech; leave it unset for a neutral window.
+ *
+ * Slots: default (body), `actions` (right of the title, e.g. an .anim-replay
+ * button), `tabs` (a row of .talos-window__tab under the bar).
+ *
+ * @example
+ *   <Window title="deploy.sh" status="nominal">
+ *     <Terminal lines={[{ type: "cmd", text: "bun run build" }]} />
+ *   </Window>
+ */
+import type { HTMLAttributes } from "astro/types";
+
+type Band = "nominal" | "warning" | "critical";
+
+interface Props extends HTMLAttributes<"section"> {
+  /** Text in the title bar. */
+  title?: string;
+  /** Band of the first dot; also sets an accessible status label. */
+  status?: Band;
+  /** Number of dots before the title (0 hides them). */
+  dots?: number;
+  /** "inset" for a window nested in a panel, "flush" for no frame of its own. */
+  variant?: "default" | "inset" | "flush";
+}
+
+const { title, status, dots = 3, variant = "default", class: className, ...rest } = Astro.props;
+const cls = [
+  "talos-window",
+  variant !== "flush" && "talos-chamfer",
+  variant !== "default" && `talos-window--${variant}`,
+  className,
+]
+  .filter(Boolean)
+  .join(" ");
+const count = Math.max(dots, status ? 1 : 0);
+const hasTabs = Astro.slots.has("tabs");
+const hasActions = Astro.slots.has("actions");
+---
+
+<section class={cls} {...rest}>
+  <header class="talos-window__bar">
+    {count > 0 && (
+      <span
+        class="talos-window__dots"
+        {...(status ? { role: "img", "aria-label": `Status: ${status}` } : { "aria-hidden": "true" })}
+      >
+        {Array.from({ length: count }, (_, i) => (
+          <span class={["talos-window__dot", i === 0 && status && `talos-window__dot--${status}`].filter(Boolean).join(" ")} />
+        ))}
+      </span>
+    )}
+    {title && <span class="talos-window__title">{title}</span>}
+    {hasActions && <span class="talos-window__actions"><slot name="actions" /></span>}
+  </header>
+  {hasTabs && <nav class="talos-window__tabs"><slot name="tabs" /></nav>}
+  <div class="talos-window__body"><slot /></div>
+</section>

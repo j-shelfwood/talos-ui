@@ -40,4 +40,44 @@ describe("package surface", () => {
     expect(css.trimStart().startsWith("@layer components.talos {")).toBe(true);
     for (const cls of ["", "__stage", "__toolbar", "__zoom", "__minimap", "__scrubber", "__time", "__panel", "__panel--start", "__panel-head"]) expect(css).toContain(`.talos-graph${cls} `);
   });
+
+  test("the window module styles the frame, bar, dots, tabs, body and tree", () => {
+    const css = readFileSync(join(ROOT, "src/talos-window.css"), "utf8");
+    expect(css.trimStart().startsWith("@layer components.talos {")).toBe(true);
+    for (const cls of ["", "--inset", "--flush", "__bar", "__title", "__actions", "__dots", "__dot", "__dot--nominal", "__dot--warning", "__dot--critical", "__tabs", "__tab", "__body"]) {
+      expect(css).toContain(`.talos-window${cls} `);
+    }
+    for (const cls of ["", "__dir", "__file"]) expect(css).toContain(`.talos-tree${cls}`);
+  });
+
+  test("window dots are monochrome unless a band modifier is set", () => {
+    const css = readFileSync(join(ROOT, "src/talos-window.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const base = css.match(/\.talos-window__dot\s*\{([^}]*)\}/)![1];
+    expect(base).not.toMatch(/--talos-(success|warning|danger|accent)/);
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+
+  test("the terminal module covers every line type, the cursor and wrap", () => {
+    const css = readFileSync(join(ROOT, "src/talos-terminal.css"), "utf8");
+    expect(css.trimStart().startsWith("@layer components.talos {")).toBe(true);
+    for (const t of ["cmd", "out", "ok", "warn", "err", "dim", "hl"]) expect(css).toContain(`.talos-terminal__line--${t} `);
+    expect(css).toMatch(/\.talos-terminal__line--cmd::before\s*\{[^}]*content:/);
+    expect(css).toContain(".talos-terminal--wrap");
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.talos-terminal__cursor\s*\{\s*animation: none/);
+  });
+
+  test("terminal colours come only from --talos-terminal-* tokens, each mapped onto an existing token", () => {
+    const css = readFileSync(join(ROOT, "src/talos-terminal.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    // mask-image stops are alpha (#000 = opaque), not paint colours.
+    const paint = css.replace(/mask-image:[^;]+;/g, "");
+    expect(paint).not.toMatch(/#[0-9a-f]{3,8}\b|hsl\(\d|rgb\(/i);
+    const tokens = readFileSync(join(ROOT, "src/tokens.css"), "utf8");
+    const used = [...new Set([...css.matchAll(/var\((--talos-terminal-[\w-]+)/g)].map((m) => m[1]))];
+    expect(used.length).toBeGreaterThan(8);
+    for (const name of used) {
+      const value = tokens.match(new RegExp(`^\\s*${name}\\s*:\\s*([^;]+);`, "m"))?.[1];
+      expect(value, name).toBeDefined();
+      if (name !== "--talos-terminal-glyph") expect(value!, name).toMatch(/^(var\(--talos-|hsl\(var\(--talos-)/);
+    }
+  });
 });

@@ -208,6 +208,21 @@
   --talos-scrollbar-size: 8px;
   /* Edge-fade depth for .talos-scroll--fade. */
   --talos-scroll-fade: 1.5rem;
+
+  /* --- Terminal surface (talos-terminal.css) ----------------------------- */
+  /* A mono transcript surface. Every value maps onto a surface, text or band
+     token, so a consumer with its own feed palette (bg, fg, dim, ok, bad,
+     wait) rebinds these instead of hard-coding hex in a component. */
+  --talos-terminal-bg: var(--talos-surface-1);
+  --talos-terminal-fg: var(--talos-text-primary);
+  --talos-terminal-out: var(--talos-text-secondary);
+  --talos-terminal-dim: var(--talos-text-tertiary);
+  --talos-terminal-prompt: var(--talos-text-tertiary);
+  --talos-terminal-ok: var(--talos-success);
+  --talos-terminal-warn: var(--talos-warning);
+  --talos-terminal-err: var(--talos-danger);
+  --talos-terminal-hl: hsl(var(--talos-foreground-hsl) / 0.07);
+  --talos-terminal-glyph: "$ ";
 }
 
 /* Density mode — set [data-talos-density="compact"] on a container/root. */

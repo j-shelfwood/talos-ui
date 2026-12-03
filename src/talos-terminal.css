@@ -1,0 +1,125 @@
+@layer components.talos {
+/* ============================================================================
+   @j_shelfwood/talos-ui — TALOS-TERMINAL.CSS
+   A terminal transcript: commands and their output, line by line, in mono.
+
+   Where it sits next to its neighbours in talos-data.css:
+     .talos-code      a source listing: syntax colours, copy bar, no prompts.
+     .talos-log       a timestamped event feed: level tick per row, live tail.
+     .talos-terminal  a shell session: prompt-led command lines, output lines
+                      coloured by outcome, a cursor. Nothing here is a level
+                      or a timestamp, and nothing is highlighted as code.
+
+     <div class="talos-terminal" role="region" aria-label="Deploy session" tabindex="0">
+       <div class="talos-terminal__line talos-terminal__line--cmd">bun run build</div>
+       <div class="talos-terminal__line talos-terminal__line--out">dist/wc/index.js  42 kB</div>
+       <div class="talos-terminal__line talos-terminal__line--ok">build complete</div>
+       <div class="talos-terminal__line talos-terminal__line--cmd"><span class="talos-terminal__cursor"></span></div>
+     </div>
+
+   Line types: --cmd (prompt glyph via ::before, so a copied selection holds
+   the command only), --out, --ok, --warn, --err, --dim, --hl (a highlighted
+   line: raised background plus a leading bar).
+   The prompt glyph is --talos-terminal-glyph ("$ " by default).
+
+   Lines do not wrap by default: long lines scroll horizontally and fade at the
+   overflowing edge (the scroll-driven `talos-code-fade` from talos-data.css,
+   which all.css loads; without that module the lines scroll without the fade).
+   --wrap wraps them instead, with a hanging indent under the prompt.
+
+   Colours are the --talos-terminal-* tokens (tokens.css), each mapped onto a
+   surface, text or band token, so a consumer re-skins the terminal by
+   rebinding them on any ancestor.
+   ========================================================================== */
+
+.talos-terminal {
+  --_code-fade-l: 0px;
+  --_code-fade-r: 2rem;
+  --_glyph: var(--talos-terminal-glyph, "$ ");
+  margin: 0;
+  padding: var(--talos-space-3) var(--talos-space-4);
+  overflow: auto;
+  font-family: var(--talos-font-mono);
+  font-size: var(--talos-text-sm);
+  line-height: 1.6;
+  color: var(--talos-terminal-fg);
+  background: var(--talos-terminal-bg);
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--_code-fade-l), #000 calc(100% - var(--_code-fade-r)), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 var(--_code-fade-l), #000 calc(100% - var(--_code-fade-r)), transparent);
+}
+@supports (animation-timeline: scroll()) {
+  .talos-terminal:not(.talos-terminal--wrap) {
+    --_code-fade-r: 0px;
+    animation: talos-code-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+.talos-terminal:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: calc(var(--talos-focus-ring-width) * -1);
+}
+
+.talos-terminal__line {
+  display: block;
+  box-sizing: border-box;
+  /* Lines size to their content so a long line scrolls, and a highlighted
+     line's background spans the full scroll width. */
+  width: max-content;
+  min-width: 100%;
+  min-height: 1.6em;
+  white-space: pre;
+  color: var(--talos-terminal-fg);
+}
+
+.talos-terminal--wrap { -webkit-mask-image: none; mask-image: none; }
+.talos-terminal--wrap .talos-terminal__line {
+  width: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Command: the prompt is generated content, so selecting and copying the line
+   yields the command alone. Wrapped commands hang under the glyph. */
+.talos-terminal__line--cmd { color: var(--talos-terminal-fg); }
+.talos-terminal__line--cmd::before {
+  content: var(--_glyph);
+  color: var(--talos-terminal-prompt);
+  user-select: none;
+}
+.talos-terminal--wrap .talos-terminal__line--cmd { padding-left: 2ch; text-indent: -2ch; }
+.talos-terminal__line + .talos-terminal__line--cmd { margin-top: var(--talos-space-2); }
+
+.talos-terminal__line--out  { color: var(--talos-terminal-out); }
+.talos-terminal__line--dim  { color: var(--talos-terminal-dim); }
+.talos-terminal__line--ok   { color: var(--talos-terminal-ok); }
+.talos-terminal__line--warn { color: var(--talos-terminal-warn); }
+.talos-terminal__line--err  { color: var(--talos-terminal-err); }
+.talos-terminal__line--hl {
+  color: var(--talos-terminal-fg);
+  background: var(--talos-terminal-hl);
+  box-shadow: inset 2px 0 0 var(--talos-terminal-fg);
+  margin-inline: calc(var(--talos-space-2) * -1);
+  padding-inline: var(--talos-space-2);
+  min-width: calc(100% + 2 * var(--talos-space-2));
+}
+
+/* Cursor: a block caret that blinks; reduced motion holds it on. */
+.talos-terminal__cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  background: var(--talos-terminal-fg);
+  animation: talos-terminal-blink 1.1s step-end infinite;
+}
+@keyframes talos-terminal-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talos-terminal__cursor { animation: none; opacity: 1; }
+}
+
+} /* @layer components.talos */
