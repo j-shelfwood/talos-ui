@@ -23,12 +23,15 @@
  *
  * Imperative API: el.update(value) — equivalent to setting the `value` attribute.
  */
-import { num } from "./bands";
+import { syncHiddenCaption } from "./render";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
+import { num, upgradeProps, writeValue, readValue } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosDelta extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "from", "good", "precision", "eps", "label"];
+    return ["value", "from", "good", "eps", "label", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -62,8 +65,21 @@ export class TalosDelta extends HTMLElement {
     this.text = this.root.querySelector(".mag")!;
   }
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.render();
+  }
+
+  disconnectedCallback(): void {
+    releaseState(this);
   }
 
   attributeChangedCallback(name: string, old: string | null): void {
@@ -76,35 +92,41 @@ export class TalosDelta extends HTMLElement {
 
   /** Imperative equivalent of setting `value`. */
   update(value: number): void {
-    this.setAttribute("value", String(value));
+    this.value = value;
   }
 
   private render(): void {
     const value = num(this, "value", NaN);
     const base = num(this, "from", this.prev ?? NaN);
-    const prec = Math.max(0, Math.round(num(this, "precision", 0)));
     const eps = num(this, "eps", 0);
     const goodDir = (this.getAttribute("good") ?? "up") === "down" ? "down" : "up";
+    const hasValue = Number.isFinite(value);
+    syncState(this, this.root, { hasData: hasValue, rerender: () => this.render() });
 
     // No value, or no previous reading yet: no change to report.
     const d = Number.isFinite(value) && Number.isFinite(base) ? value - base : 0;
     const mag = Math.abs(d);
+    const text = hasValue ? formatNumber(this, mag, { precision: 0 }) : NO_DATA;
 
     let word: string;
-    if (mag <= eps) {
+    if (!hasValue) {
+      this.setArrow("▬", "flat");
+      word = "no data";
+    } else if (mag <= eps) {
       this.setArrow("▬", "flat");
       word = "flat";
     } else if (d > 0) {
       this.setArrow("▲", goodDir === "up" ? "good" : "bad");
-      word = `up ${mag.toFixed(prec)}`;
+      word = `up ${text}`;
     } else {
       this.setArrow("▼", goodDir === "down" ? "good" : "bad");
-      word = `down ${mag.toFixed(prec)}`;
+      word = `down ${text}`;
     }
-    this.text.textContent = mag.toFixed(prec);
+    this.text.textContent = text;
 
     const dir = this.getAttribute("data-dir");
     const health = dir === "good" ? ", improving" : dir === "bad" ? ", worsening" : "";
+    syncHiddenCaption(this.root, this.getAttribute("label"));
     setImageA11y(this, { label: this.getAttribute("label"), summary: `${word}${health}` });
   }
 

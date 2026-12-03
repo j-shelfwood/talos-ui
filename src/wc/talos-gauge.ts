@@ -35,15 +35,14 @@
  * Bands are inclusive-from: value >= crit → critical; else value >= warn →
  * warning; else nominal. `warn`/`crit` may be omitted for a single-band gauge.
  */
-import {
-  BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
-} from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
-import { approach, FrameLoop } from "./loop";
+import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
 
-const NO_DATA = "\u2014";
 
 export class TalosGauge extends HTMLElement {
   // CONVENTION: every Talos web component declares observedAttributes as a
@@ -54,7 +53,7 @@ export class TalosGauge extends HTMLElement {
   // constructor before customElements.define() reads it, with no dependency on
   // how the bundler lowers static fields. Keep new components on the getter.
   static get observedAttributes(): string[] {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size"];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -66,7 +65,7 @@ export class TalosGauge extends HTMLElement {
   private shown = 0; // the currently-displayed (eased) value
   /** Eases `shown` toward the live value; stops once it arrives. */
   private ease = new FrameLoop(() => {
-    this.shown = approach(this.shown, num(this, "value", this.shown));
+    this.shown = approach(this.shown, num(this, "value", this.shown), 0.5, easeFactor(this));
     this.drawNeedle();
     return this.shown !== num(this, "value", this.shown);
   });
@@ -165,7 +164,16 @@ export class TalosGauge extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity via a filtered MutationObserver (not attributeChangedCallback).
@@ -179,20 +187,21 @@ export class TalosGauge extends HTMLElement {
     // an unfiltered observer would catch its own write-backs → infinite loop /
     // frozen renderer. Only observe the real inputs.
     this.observer.observe(this, {
-      attributeFilter: ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size"],
+      attributeFilter: TalosGauge.observedAttributes,
     });
   }
 
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true value (colour + readout + aria are exact
    *  at once), then ease the needle toward it. The ease loop reads the live
    *  attribute each frame, so a burst of updates retargets one running loop. */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = num(this, "value", this.shown);
+    if (motionOff(this)) this.shown = num(this, "value", this.shown);
     this.render();
     if (this.shown !== num(this, "value", this.shown)) this.ease.start();
   }
@@ -255,6 +264,8 @@ export class TalosGauge extends HTMLElement {
       this.shown = min;
     }
     const band = value === null ? "nominal" : this.band(value);
+    emitBand(this, value === null ? null : band, value ?? NaN);
+    syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
     markRange(this, range);
@@ -270,7 +281,7 @@ export class TalosGauge extends HTMLElement {
     this.arc.setAttribute("stroke-width", String(stroke));
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = value === null ? NO_DATA : Math.round(value).toString();
+    const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
     replaceTextWithUnit(this.readout, display, unit);
     this.readout.style.fontSize = `${size * 0.22}px`;
     this.readout.style.left = `${(textCx / size) * 100}%`;

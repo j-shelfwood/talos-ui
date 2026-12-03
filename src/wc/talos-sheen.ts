@@ -30,7 +30,8 @@
  * for free. Under prefers-reduced-motion we still set position but leave sheen
  * brightness at 0 — no glow pulse for users who opted out of motion.
  */
-import { prefersReducedMotion } from "./bands";
+import { coord } from "./format";
+import { motionOff } from "./bands";
 
 export class TalosSheen extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -96,11 +97,11 @@ export class TalosSheen extends HTMLElement {
     if (r.width === 0 || r.height === 0) return;
     const mx = ((e.clientX - r.left) / r.width) * 100;
     const my = ((e.clientY - r.top) / r.height) * 100;
-    target.style.setProperty("--talos-mx", `${mx.toFixed(2)}%`);
-    target.style.setProperty("--talos-my", `${my.toFixed(2)}%`);
+    target.style.setProperty("--talos-mx", `${coord(mx, 2)}%`);
+    target.style.setProperty("--talos-my", `${coord(my, 2)}%`);
     // Brightness is the affordance signal. Suppressed under reduced-motion: the
     // pointer position still tracks (cheap, no pulse), but no glow ramps up.
-    target.style.setProperty("--talos-sheen", prefersReducedMotion() ? "0" : "1");
+    target.style.setProperty("--talos-sheen", motionOff(this) ? "0" : "1");
   }
 
   private lit: HTMLElement | null = null;

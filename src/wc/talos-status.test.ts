@@ -36,7 +36,7 @@ describe("talos-status", () => {
   test("zero channels reads NO DATA, not NOMINAL", () => {
     const el = mount(`<talos-status channels=""></talos-status>`);
     expect(word(el)).toBe("NO DATA");
-    expect(el.getAttribute("data-state")).toBe("empty");
+    expect(el.getAttribute("data-state")).toBe("unknown");
     expect(el.hasAttribute("data-band")).toBe(false);
     expect(el.getAttribute("aria-label")).toBe("System: NO DATA — no channels reporting");
     expect(el.style.getPropertyValue("--_c")).not.toContain("--_nominal");
@@ -47,7 +47,7 @@ describe("talos-status", () => {
     expect(word(el)).toBe("NO DATA");
     el.setAttribute("channels", "ok,idle");
     expect(word(el)).toBe("NOMINAL");
-    expect(el.hasAttribute("data-state")).toBe(false);
+    expect(el.getAttribute("data-state")).toBe("live");
     expect(el.getAttribute("data-band")).toBe("nominal");
   });
 

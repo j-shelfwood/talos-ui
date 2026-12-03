@@ -1,4 +1,6 @@
-import { BAND_TOKENS_CSS, bandOf, num, prefersReducedMotion } from "./bands";
+import { formatNumber, formatValue, NO_DATA, FORMAT_ATTRS } from "./format";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { BAND_TOKENS_CSS, bandOf, num, motionOff, upgradeProps, writeValue, readValue, emitBand, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -26,11 +28,12 @@ import { setImageA11y } from "./a11y";
  *
  * Imperative API: el.set(value).
  */
-const NO_DATA = "\u2014";
+/** Stat shows whole numbers unless `precision` says otherwise. */
+const FMT = { precision: 0 };
 
 export class TalosStat extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "label", "unit", "precision", "warn", "crit", "invert", "duration"];
+    return ["value", "label", "unit", "warn", "crit", "invert", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -79,7 +82,7 @@ export class TalosStat extends HTMLElement {
         .support { display: flex; align-items: center; gap: 0.4rem; }
         .support:empty { display: none; }
       </style>
-      <span class="label" part="label"></span>
+      <span class="label" part="caption label"></span>
       <span class="row">
         <span class="num" part="num">0</span><span class="unit" part="unit"></span>
       </span>
@@ -89,11 +92,23 @@ export class TalosStat extends HTMLElement {
     this.unitEl = this.root.querySelector(".unit")!;
   }
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.render(true);
   }
 
-  disconnectedCallback(): void { cancelAnimationFrame(this.frame); }
+  disconnectedCallback(): void {
+    cancelAnimationFrame(this.frame);
+    releaseState(this);
+  }
 
   attributeChangedCallback(name: string): void {
     if (!this.isConnected) return; // connectedCallback renders once
@@ -101,8 +116,8 @@ export class TalosStat extends HTMLElement {
     this.render(name !== "value" && name !== "duration");
   }
 
-  /** Imperative setter. */
-  set(value: number): void { this.setAttribute("value", String(value)); }
+  /** Imperative setter; alias of the `value` property. */
+  set(value: number): void { this.value = value; }
 
   private paintStatic(): void {
     this.labelEl.textContent = this.getAttribute("label") ?? "";
@@ -120,8 +135,9 @@ export class TalosStat extends HTMLElement {
     this.paintStatic();
     const parsed = num(this, "value", NaN);
     const target = Number.isFinite(parsed) ? parsed : null;
-    const prec = Math.max(0, Math.round(num(this, "precision", 0)));
     const band = this.setBand(target);
+    emitBand(this, target === null ? null : (band as Band), target ?? NaN);
+    syncState(this, this.root, { hasData: target !== null, rerender: () => this.render(true) });
 
     if (target === null) {
       // No data is stated as such, never as a fabricated 0.
@@ -133,17 +149,16 @@ export class TalosStat extends HTMLElement {
     }
 
     // a11y: the true figure, never a counting frame; the band only when banded.
-    const unit = this.getAttribute("unit");
     const banded = this.hasAttribute("warn") || this.hasAttribute("crit");
     setImageA11y(this, {
       label: this.getAttribute("label"),
-      summary: `${target.toFixed(prec)}${unit ? ` ${unit}` : ""}${banded ? `, ${band}` : ""}`,
+      summary: `${formatValue(this, target, FMT)}${banded ? `, ${band}` : ""}`,
     });
 
-    if (immediate || prefersReducedMotion() || this.shown === target) {
+    if (immediate || motionOff(this) || this.shown === target) {
       cancelAnimationFrame(this.frame);
       this.shown = target;
-      this.numEl.textContent = target.toFixed(prec);
+      this.numEl.textContent = formatNumber(this, target, FMT);
       return;
     }
 
@@ -157,7 +172,7 @@ export class TalosStat extends HTMLElement {
       const p = Math.min((t - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
       this.shown = from + (target - from) * eased;
-      this.numEl.textContent = this.shown.toFixed(prec);
+      this.numEl.textContent = formatNumber(this, this.shown, FMT);
       if (p < 1) this.frame = requestAnimationFrame(step);
       else this.shown = target;
     };

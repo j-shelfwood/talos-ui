@@ -27,18 +27,17 @@
  * A value outside [min, max] fills to the end stop, but the readout and aria
  * still state the true value and the host carries `data-range="over|under"`.
  */
-import {
-  BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
-} from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord, formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
-import { approach, FrameLoop } from "./loop";
+import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
-const NO_DATA = "\u2014";
 
 export class TalosMeter extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact"];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -52,7 +51,7 @@ export class TalosMeter extends HTMLElement {
   private max = 100;
   /** Eases the fill toward the live value; stops once it arrives. */
   private ease = new FrameLoop(() => {
-    this.shown = approach(this.shown, num(this, "value", this.shown));
+    this.shown = approach(this.shown, num(this, "value", this.shown), 0.5, easeFactor(this));
     this.drawFill();
     return this.shown !== num(this, "value", this.shown);
   });
@@ -153,7 +152,16 @@ export class TalosMeter extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity is driven by a filtered MutationObserver (not
@@ -165,19 +173,20 @@ export class TalosMeter extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact"],
+      attributeFilter: TalosMeter.observedAttributes,
     });
   }
 
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true value (colour + readout exact at once),
    *  then ease the fill toward it (see talos-gauge). */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = num(this, "value", this.shown);
+    if (motionOff(this)) this.shown = num(this, "value", this.shown);
     this.render();
     if (this.shown !== num(this, "value", this.shown)) this.ease.start();
   }
@@ -205,6 +214,8 @@ export class TalosMeter extends HTMLElement {
       this.shown = min;
     }
     const band = value === null ? "nominal" : this.band(value);
+    emitBand(this, value === null ? null : band, value ?? NaN);
+    syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
     markRange(this, range);
@@ -219,14 +230,14 @@ export class TalosMeter extends HTMLElement {
         const t = max > min ? (v - min) / (max - min) : 0;
         const tick = document.createElement("div");
         tick.className = "tick";
-        tick.style.left = `${(t * 100).toFixed(2)}%`;
+        tick.style.left = `${coord(t * 100, 2)}%`;
         ticks.push(tick);
       }
     }
     this.ticksEl.replaceChildren(...ticks);
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = value === null ? NO_DATA : Math.round(value).toString();
+    const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
     replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 

@@ -317,13 +317,26 @@ Import: `@j_shelfwood/talos-ui/wc/talos-compass`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `heading` | number | `0` | current bearing in degrees, 0..360, wraps. |
+| `heading` | number |  | current bearing in degrees, 0..360, wraps; missing reads "—" (no data), needle parked north, no band. |
 | `target` | number |  | optional target/desired bearing marker. |
 | `warn` | number |  | \|heading-target\| at/after which band=warning. |
 | `crit` | number |  | \|heading-target\| at/after which band=critical. |
 | `invert` | boolean |  | low = bad: the band trips as the error FALLS. |
 | `label` | string |  | caption under the readout. |
 | `size` | number | `160` | px square. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `duration` | string |  |  |
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `caption`, `cardinals`, `dial`, `hub`, `needle`, `readout`, `ring`, `svg`, `target`, `ticks`
 
@@ -359,9 +372,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-delta`
 | `value` | number |  | current value; set it each tick and Δ is computed vs the last. |
 | `from` | number |  | previous value; when set, Δ = value − from (static use, SSR) |
 | `good` | string | `` | "up" \| "down" — which direction is the healthy one. |
-| `precision` | number | `0` | decimal places for the magnitude. |
 | `eps` | number | `0` | dead-zone; \|Δ\| below this reads as flat. |
 | `label` | string |  | names the metric in the accessible label. |
+| `format` | string |  |  |
+| `precision` | string | `0` | decimal places for the magnitude. |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
 
 Methods:
 
@@ -385,6 +408,18 @@ Import: `@j_shelfwood/talos-ui/wc/talos-dots`
 | `warn` | number |  | band thresholds on `value`. |
 | `crit` | number |  | band thresholds on `value`. |
 | `invert` | boolean |  | low = bad. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `label` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `wrap`
 
@@ -412,6 +447,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-flow`
 | `reverse` | boolean |  | reverse travel direction. |
 | `width` | number | `200` | viewBox px. |
 | `height` | number | `40` | viewBox px. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `label` | string |  |  |
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `base`, `chevrons`, `dash`, `svg`
 
@@ -434,6 +482,23 @@ Import: `@j_shelfwood/talos-ui/wc/talos-gauge`
 | `unit` | string |  | appended to the readout (e.g. "%") |
 | `sweep` | number | `240` | arc sweep in degrees (180–300) |
 | `size` | number | `160` | px square. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `duration` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `caption`, `dial`, `hub`, `needle`, `readout`, `svg`, `track`, `value-arc`
 
@@ -451,6 +516,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-groundtrack`
 | `inclination` | number | `53` | orbit inclination in degrees for the track lines. |
 | `tracks` | number | `6` | number of reference track sinusoids to draw. |
 | `label` | string |  | accessible label. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
 
 Properties:
 
@@ -477,6 +545,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-histogram`
 | `crit` | number |  | band thresholds for bar colour. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | accessible label. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
 
 Properties:
 
@@ -495,7 +566,6 @@ Import: `@j_shelfwood/talos-ui/wc/talos-led`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `state` | string | `ok` | ok \| warn \| crit \| idle, or nominal \| warning \| critical. |
 | `value` | number |  | numeric reading; banded by warn/crit. |
 | `warn` | number |  | band thresholds on `value`. |
 | `crit` | number |  | band thresholds on `value`. |
@@ -503,6 +573,18 @@ Import: `@j_shelfwood/talos-ui/wc/talos-led`
 | `live` | boolean |  | pulse to signal an actively-reporting channel. |
 | `label` | string |  | accessible label / state caption. |
 | `size` | number | `10` | px diameter. |
+| `state` | string | `ok` | ok \| warn \| crit \| idle, or nominal \| warning \| critical. |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `dot`
 
@@ -526,6 +608,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-matrix`
 | `terminator-width` | number | `0.35` | shadow-band width fraction. |
 | `gap` | number | `1` | px gap between cells. |
 | `label` | string |  | accessible label. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
 
 Properties:
 
@@ -560,6 +649,23 @@ Import: `@j_shelfwood/talos-ui/wc/talos-meter`
 | `width` | number | `200` | px; height tracks via --_h. |
 | `ticks` | boolean | `on when warn/crit set` | if present, draw warn/crit tick marks. |
 | `compact` | boolean |  | bare micro-bar, no caption/readout chrome. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `duration` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `caption`, `fill`, `rail`, `readout`, `ticks`
 
@@ -593,12 +699,24 @@ Import: `@j_shelfwood/talos-ui/wc/talos-odometer`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `0` | current total. |
+| `value` | number |  | current total; missing or non-numeric reads "—" (no data) |
 | `digits` | number | `0` | minimum digit count, zero-padded; else natural. |
 | `group` | boolean |  | if present, insert thousands separators. |
 | `label` | string |  | caption above the counter. |
 | `unit` | string |  | suffix after the number. |
 | `duration` | number | `400` | roll duration in ms. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
 
 Methods:
 
@@ -621,9 +739,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-orbital`
 | `warn` | number | `70` | band thresholds on node.value. |
 | `crit` | number | `90` | band thresholds on node.value. |
 | `size` | number | `520` | intrinsic size in px; host width is min(100%, size), square; CSS width overrides. |
-| `core-label` | string | `CORE` | text in the core. |
+| ~~`core-label`~~ | string |  | deprecated alias of `label` (warns once) |
 | `core-sub` | string | `counts` | sub-line in the core. |
 | `selected` | string |  | id of the selected node. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `label` | string | `CORE` | text in the core, part="caption". |
+| `invert` | boolean |  | low = bad: bands trip as value FALLS to warn/crit. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
 
 Properties:
 
@@ -637,6 +765,7 @@ Methods:
 
 Events:
 
+- `talos:band`: `CustomEvent<BandEventDetail>`
 - `talos:hover`: `CustomEvent<OrbitalEventDetail>`
 - `talos:select`: `CustomEvent<OrbitalEventDetail>`
 
@@ -658,8 +787,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-panel`
 | `fill` | string | `var(--talos-hud-fill)` | panel fill color. |
 | `edge` | string | `var(--talos-hud-edge)` | border color. |
 | `stroke-width` | number | `1` | border width px. |
+| `static` | string |  | no stroke-draw (the outline is drawn at once) |
+| `duration` | string | `800` | stroke-draw ms ; `animation-duration` is the deprecated alias (warns once) |
+| ~~`animation-duration`~~ | string |  | Deprecated alias of `duration`. |
 | `animate` | boolean |  | if present, stroke-draws the outline on first render. Read on render, not observed: set it before the element connects. |
-| `animation-duration` | number | `800` | ms. Read on render, not observed: set it before the element connects. |
 
 Parts: `outline`, `svg`
 
@@ -690,10 +821,23 @@ Import: `@j_shelfwood/talos-ui/wc/talos-percentile`
 | `label` | string |  | caption above the rail. |
 | `unit` | string |  | appended to the percentile labels. |
 | `width` | number | `240` | px. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `duration` | number |  |  |
 
 Properties:
 
 - `.stats: PercentileStats | null`
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `box`, `caption`, `marks`, `rail`, `svg`, `whiskers`
 
@@ -711,7 +855,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-plane`
 | `slots` | number | `22, 3..MAX_SLOTS` | satellites in the plane. |
 | `eclipse-from` | number |  | shadow span start, 0..1. |
 | `eclipse-to` | number |  | shadow span end, 0..1. |
-| `plane-label` | string |  | short text label. |
+| ~~`plane-label`~~ | string |  | deprecated alias of `label` (warns once) |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `label` | string |  | short text label, part="caption". |
 
 Properties:
 
@@ -721,7 +869,7 @@ Events:
 
 - `talos:sat`: `CustomEvent<{ slot }>`
 
-Parts: `svg`
+Parts: `caption`, `svg`
 
 </details>
 
@@ -767,7 +915,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-range`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `0` | current value. |
+| `value` | number |  | current value; missing or non-numeric reads "—" (no data), marker parked at min, no band. |
 | `min` | number | `0` | domain. |
 | `max` | number | `100` | domain. |
 | `low` | number |  | tolerance-band bounds; no band if absent. |
@@ -778,6 +926,24 @@ Import: `@j_shelfwood/talos-ui/wc/talos-range`
 | `label` | string |  | caption above the rail. |
 | `unit` | string |  | appended to the readout. |
 | `width` | number | `200` | px. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `duration` | string |  |  |
+| `invert` | boolean |  | the window is a keep-out zone: inside reads warning, outside nominal (off the rail stays critical) |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `band`, `caption`, `marker`, `rail`, `readout`, `setpoint`
 
@@ -790,13 +956,29 @@ Import: `@j_shelfwood/talos-ui/wc/talos-readout`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string | `` | the value to display (string or number) |
+| `value` | string |  | the value to display (string or number); missing reads "—". |
 | `warn` | number |  | numeric value at/after which band = warning. |
 | `crit` | number |  | numeric value at/after which band = critical. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |
 | `unit` | string |  | appended after the resolved value (e.g. "%") |
 | `label` | string |  | uppercase caption above the readout. |
 | `duration` | number | `420` | scramble length in ms. |
+| `format` | boolean |  |  |
+| `precision` | boolean |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+
+Properties:
+
+- `.value: string | null`: The displayed value (string or number); mirrors the `value` attribute.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `caption`, `readout`
 
@@ -826,6 +1008,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spacecraft`
 | `selected` | string |  | the highlighted part id. |
 | `eclipse` | boolean |  | solar wings dark (no sun) |
 | `label` | string |  | accessible label. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
 
 Properties:
 
@@ -848,7 +1037,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spark`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `data` | string |  | initial series, comma/space separated (`points` is accepted as a deprecated alias) |
+| `data` | string |  | initial series, comma/space separated (`points` is a deprecated alias; warns once) |
 | ~~`points`~~ | string |  | Deprecated alias of `data`. |
 | `cap` | number | `32` | max samples retained. |
 | `min` | number | `0` | domain for the y-scale. |
@@ -857,10 +1046,22 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spark`
 | `crit` | number |  | band thresholds on the current value. |
 | `invert` | boolean |  | low = bad (flips band direction) |
 | `fill` | boolean |  | if present, fill under the line. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `label` | string |  | accessible name, part="caption" (hidden) |
 
 Methods:
 
 - `push(value: number): void`: Append a sample and re-render (the streaming entry point).
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `area`, `line`, `svg`
 
@@ -878,17 +1079,32 @@ Import: `@j_shelfwood/talos-ui/wc/talos-stat`
 | `value` | number |  | the figure; missing or non-numeric reads "—" (no data) |
 | `label` | string |  | eyebrow caption. |
 | `unit` | string |  | appended after the number. |
-| `precision` | number | `0` | decimals for the displayed value. |
 | `warn` | number |  | band thresholds. |
 | `crit` | number |  | band thresholds. |
 | `invert` | boolean |  | low = bad. |
 | `duration` | number | `500` | count animation ms, at least 1. |
+| `format` | string |  |  |
+| `precision` | string | `0` | decimals for the displayed value. |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
 
 Methods:
 
-- `set(value: number): void`: Imperative setter.
+- `set(value: number): void`: Imperative setter; alias of the `value` property.
 
-Parts: `label`, `num`, `support`, `unit`
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+
+Parts: `caption`, `label`, `num`, `support`, `unit`
 
 Slots: `(default)`
 
@@ -906,8 +1122,12 @@ Import: `@j_shelfwood/talos-ui/wc/talos-status`
 | `channels` | string |  | comma-separated channel states (required for a rollup) |
 | `label` | string | `SYSTEM` | system name shown before the posture. |
 | `scan` | boolean |  | sweep while monitoring; speed scales w/ severity. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
 
-Parts: `bar`, `counts`, `label`, `word`
+Parts: `bar`, `caption`, `counts`, `label`, `word`
 
 </details>
 
@@ -922,6 +1142,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-ticker`
 |---|---|---|---|
 | `cap` | number | `8` | max rows retained/shown. |
 | `label` | string |  | caption. |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | string |  |  |
+| `duration` | number |  |  |
 
 Properties:
 
@@ -981,8 +1206,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-trend`
 |---|---|---|---|
 | `data` | string |  | initial series, comma/space separated. |
 | `value` | string | `0` | push this as the newest sample when it changes. |
-| `cap` | number | `48` | max samples kept in the window. |
-| ~~`points`~~ | number | `48` | deprecated alias of `cap` (warns once); in <talos-spark> `points` is the data series, so `cap` is the shared name. |
+| `cap` | string | `48` | max samples kept in the window. |
+| ~~`points`~~ | string |  | deprecated alias of `cap` (warns once); in <talos-spark> `points` is the data series, so `cap` is the shared name. |
 | `min` | number |  | vertical domain; "auto" tracks the buffer. |
 | `max` | number |  | vertical domain; "auto" tracks the buffer. |
 | `warn` | number |  | band thresholds on the CURRENT value. |
@@ -993,10 +1218,25 @@ Import: `@j_shelfwood/talos-ui/wc/talos-trend`
 | `fill` | boolean |  | if present, fills under the curve. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to the inline readout. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.value: number | null`: The current reading; mirrors the `value` attribute (null = no data).
 
 Methods:
 
 - `push(value: number): void`: Append a sample and scroll the window. Preferred entry for streams.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `area`, `baseline`, `caption`, `dot`, `line`, `readout`, `svg`
 

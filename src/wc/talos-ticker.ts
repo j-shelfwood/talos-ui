@@ -30,8 +30,9 @@
  *   label    caption (optional)
  *
  * Severity is per-event (a `level` field), not an attribute — so warn/crit
- * thresholds don't apply here. Canonical level names are nominal/warning/critical;
- * the short aliases ok/warn/crit map onto them.
+ * thresholds don't apply here. Levels take the shared severity words
+ * (nominal|warning|critical|idle, short forms ok|warn|crit); a missing level is
+ * nominal, an unknown one reads idle.
  *
  * Imperative API (primary — events are inherently imperative):
  *   el.push({ msg, level?, time? })  — prepend one row, drop the oldest past cap;
@@ -39,7 +40,8 @@
  *                                      log region announces only the addition.
  *   el.events = [ … ]                — seed/replace the whole window at once.
  */
-import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, upgradeProps } from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { BAND_TOKENS_CSS, num, upgradeProps, motionOff, severityOf, severityColor, type Severity } from "./bands";
 
 export interface TickerEvent {
   msg: string;
@@ -47,20 +49,10 @@ export interface TickerEvent {
   time?: string;
 }
 
-type Level = "nominal" | "warning" | "critical";
-
-/** Map canonical names AND the short aliases onto the three band tokens. */
-function levelOf(level?: string): Level {
-  switch ((level ?? "").toLowerCase()) {
-    case "critical":
-    case "crit":
-      return "critical";
-    case "warning":
-    case "warn":
-      return "warning";
-    default:
-      return "nominal";
-  }
+/** A missing level is a nominal event; any other word goes through the shared
+ *  severity vocabulary, so an unknown level reads idle (bands.ts severityOf). */
+function levelOf(level?: string): Severity {
+  return level === undefined || level.trim() === "" ? "nominal" : severityOf(level);
 }
 
 /** A short HH:MM:SS stamp for events that arrive without their own `time`. */
@@ -72,7 +64,7 @@ function stamp(): string {
 
 export class TalosTicker extends HTMLElement {
   static get observedAttributes() {
-    return ["cap", "label"];
+    return ["cap", "label", ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -146,7 +138,7 @@ export class TalosTicker extends HTMLElement {
           from { opacity: 0; transform: translateY(-0.4rem); }
           to   { opacity: 1; transform: none; }
         }
-        .row.arrive { animation: arrive 220ms ease-out; }
+        .row.arrive { animation: arrive var(--_dur, 220ms) ease-out; }
       </style>
       <span class="caption" part="caption"></span>
       <div class="list" part="list"></div>
@@ -170,11 +162,12 @@ export class TalosTicker extends HTMLElement {
     // matches the rest of the library, and the filter excludes the role/aria-*
     // we write back onto the host so the observer never loops on its own writes.
     this.observer = new MutationObserver(() => this.render());
-    this.observer.observe(this, { attributeFilter: ["cap", "label"] });
+    this.observer.observe(this, { attributeFilter: TalosTicker.observedAttributes });
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Append one event and scroll the window. Preferred entry for streams. */
@@ -188,7 +181,7 @@ export class TalosTicker extends HTMLElement {
     });
     while (this.buf.length > cap) this.buf.pop();
     const row = this.row(this.buf[0]);
-    if (!prefersReducedMotion()) row.classList.add("arrive");
+    if (!motionOff(this)) row.classList.add("arrive");
     this.list.prepend(row);
     this.trim();
   }
@@ -211,6 +204,10 @@ export class TalosTicker extends HTMLElement {
 
   /** Attribute change: caption, and a cap change can shrink the window. */
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
+    const dur = num(this, "duration", NaN);
+    if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
+    else this.style.removeProperty("--_dur");
     this.caption.textContent = this.getAttribute("label") ?? "";
     const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
     if (this.buf.length > cap) this.buf.length = cap;
@@ -228,7 +225,7 @@ export class TalosTicker extends HTMLElement {
     const row = document.createElement("div");
     row.className = "row";
     row.setAttribute("part", "row");
-    row.style.setProperty("--_c", `var(${bandColorVar(band)})`);
+    row.style.setProperty("--_c", severityColor(band));
 
     const time = document.createElement("span");
     time.className = "time";
@@ -245,7 +242,7 @@ export class TalosTicker extends HTMLElement {
     msg.setAttribute("part", "msg");
     // Carry the severity into the announced text so the AT hears what the
     // eye reads as colour (the dot itself is decorative / aria-hidden).
-    msg.textContent = band === "nominal" ? e.msg : `${band.toUpperCase()}: ${e.msg}`;
+    msg.textContent = band === "nominal" || band === "idle" ? e.msg : `${band.toUpperCase()}: ${e.msg}`;
 
     row.append(time, dot, msg);
     return row;

@@ -1,27 +1,21 @@
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, type Band } from "./bands";
+import { syncHiddenCaption } from "./render";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, upgradeProps, writeValue, readValue, emitBand, isSeverity, severityOf, type Severity } from "./bands";
 import { setStatusA11y } from "./a11y";
 
-type LedState = Band | "idle";
+type LedState = Severity;
 
-/** Qualitative `state` values: the short forms and the band names. */
-const STATES: Record<string, LedState> = {
-  ok: "nominal",
-  nominal: "nominal",
-  warn: "warning",
-  warning: "warning",
-  crit: "critical",
-  critical: "critical",
-  idle: "idle",
-};
+/** Data-state words (state.ts) the shared `state` attribute also takes: idle, no warning. */
+const DATA_WORDS: ReadonlySet<string> = new Set(["live", "loading", "stale", "offline", "unknown"]);
 
 const warned = new Set<string>();
 
-/** Resolve a `state` attribute; unknown values read idle (never a false green). */
+/** Resolve a `state` attribute through the shared severity words (bands.ts
+ *  severityOf); unknown values read idle (never a false green). */
 export function ledState(raw: string | null): LedState {
   const key = (raw ?? "ok").trim().toLowerCase();
-  const state = STATES[key];
-  if (state) return state;
-  if (!warned.has(key)) {
+  if (isSeverity(key)) return severityOf(key);
+  if (!DATA_WORDS.has(key) && !warned.has(key)) {
     warned.add(key);
     console.warn(
       `<talos-led> unknown state "${raw}"; showing idle. Use ok|warn|crit|idle or nominal|warning|critical.`,
@@ -62,7 +56,7 @@ export function ledState(raw: string | null): LedState {
  */
 export class TalosLed extends HTMLElement {
   static get observedAttributes() {
-    return ["state", "value", "warn", "crit", "invert", "live", "label", "size"];
+    return ["value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -106,14 +100,30 @@ export class TalosLed extends HTMLElement {
           /* honest fallback: hold the lit state, drop the pulse. */
           :host([live]) .dot { animation: none; opacity: 1; }
         }
+        :host([live][static]) .dot { animation: none; opacity: 1; }
       </style>
       <span class="dot" part="dot"></span>`;
   }
 
-  connectedCallback(): void { this.render(); }
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
+  connectedCallback(): void {
+    upgradeProps(this, ["value"]);
+    this.render();
+  }
+  disconnectedCallback(): void { releaseState(this); }
   attributeChangedCallback(): void { this.render(); }
 
   private render(): void {
+    // `state` doubles as the shared data state: loading/stale/offline/unknown
+    // drive data-state (and read idle below); the severity words drive colour.
+    syncState(this, this.root, { rerender: () => this.render() });
     const size = parseFloat(this.getAttribute("size") ?? "");
     this.style.setProperty("--_d", Number.isFinite(size) ? `${size}px` : "10px");
 
@@ -125,11 +135,14 @@ export class TalosLed extends HTMLElement {
         ? bandOf(this, parseFloat(valueAttr))
         : ledState(this.getAttribute("state"));
 
+    const numeric = valueAttr !== null && Number.isFinite(parseFloat(valueAttr));
+    emitBand(this, numeric && state !== "idle" ? state : null, numeric ? parseFloat(valueAttr!) : NaN);
     this.style.setProperty("--_c", `var(${state === "idle" ? "--_idle" : bandColorVar(state)})`);
 
     // Accessibility: the state must survive without colour or motion. A label
     // that already names the state is not repeated ("ok", not "ok: nominal").
     const lbl = this.getAttribute("label");
+    syncHiddenCaption(this.root, lbl);
     const live = this.hasAttribute("live") ? ", live" : "";
     const rawState = (this.getAttribute("state") ?? "").trim().toLowerCase();
     const named = lbl !== null && [state, rawState].includes(lbl.trim().toLowerCase());

@@ -81,6 +81,15 @@ export function prefersReducedMotion(): boolean {
   return mediaMatches(REDUCED_MOTION);
 }
 
+/**
+ * Whether `el` should hold still: its own `static` attribute (a per-element
+ * motion off switch: no tween, no scramble, no orbit) or the user's
+ * reduced-motion preference. Every animated instrument gates on this.
+ */
+export function motionOff(el: Element): boolean {
+  return el.hasAttribute("static") || prefersReducedMotion();
+}
+
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** The one `matchMedia` call site of the library. `null` where there is none (SSR). */
@@ -136,4 +145,92 @@ export function rangeState(value: number, min: number, max: number): RangeState 
 export function markRange(el: Element, state: RangeState): void {
   if (state) el.setAttribute("data-range", state);
   else el.removeAttribute("data-range");
+}
+
+/** The `value` attribute as a number; null when missing or non-finite (no data). */
+export function readValue(el: Element): number | null {
+  const v = parseFloat(el.getAttribute("value") ?? "");
+  return Number.isFinite(v) ? v : null;
+}
+
+/** Mirror a `value` property write onto the attribute; null/NaN removes it (no data). */
+export function writeValue(el: Element, v: number | string | null | undefined): void {
+  if (v === null || v === undefined || (typeof v === "number" && !Number.isFinite(v))) {
+    el.removeAttribute("value");
+  } else {
+    el.setAttribute("value", String(v));
+  }
+}
+
+/** Detail of the `talos:band` event. */
+export interface BandEventDetail {
+  from: Band;
+  to: Band;
+  value: number;
+}
+
+const lastBand = new WeakMap<Element, Band>();
+
+/**
+ * Record the band an instrument rendered and fire `talos:band` (composed,
+ * bubbling, detail {@link BandEventDetail}) when it differs from the last one.
+ * The first render only records. `null` (no data) records nothing, so the
+ * event after a gap compares with the band before it.
+ */
+export function emitBand(el: Element, band: Band | null, value: number): void {
+  if (band === null) return;
+  const from = lastBand.get(el);
+  lastBand.set(el, band);
+  if (from === undefined || from === band) return;
+  el.dispatchEvent(
+    new CustomEvent<BandEventDetail>("talos:band", {
+      detail: { from, to: band, value },
+      bubbles: true,
+      composed: true,
+    }),
+  );
+}
+
+/** A severity: one of the three bands, or `idle` (nothing to report). */
+export type Severity = Band | "idle";
+
+const SEVERITY_WORDS: Readonly<Record<string, Severity>> = {
+  nominal: "nominal",
+  ok: "nominal",
+  warning: "warning",
+  warn: "warning",
+  critical: "critical",
+  crit: "critical",
+  idle: "idle",
+};
+
+/**
+ * The one severity vocabulary of every state-word input (led `state`, status
+ * channels, ticker `level`, the 0-2 `band` of groundtrack/plane/spacecraft):
+ * `nominal|warning|critical|idle` and the short forms `ok|warn|crit`, plus
+ * the numbers 0, 1, 2 (also as strings). Anything else reads `idle`, never a
+ * false green.
+ */
+export function severityOf(raw: unknown): Severity {
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? BAND_ORDER[Math.max(0, Math.min(2, Math.trunc(raw)))] : "idle";
+  }
+  const key = String(raw ?? "").trim().toLowerCase();
+  if (/^[0-2]$/.test(key)) return BAND_ORDER[Number(key)];
+  return SEVERITY_WORDS[key] ?? "idle";
+}
+
+/** Whether `raw` is a word or number {@link severityOf} recognises. */
+export function isSeverity(raw: unknown): boolean {
+  if (typeof raw === "number") return Number.isFinite(raw);
+  const key = String(raw ?? "").trim().toLowerCase();
+  return /^[0-2]$/.test(key) || key in SEVERITY_WORDS;
+}
+
+/** Bands in rank order: index 0 nominal, 1 warning, 2 critical (the numeric `band`). */
+export const BAND_ORDER: readonly Band[] = ["nominal", "warning", "critical"];
+
+/** The CSS colour of a severity: the band token, or the muted foreground for idle. */
+export function severityColor(s: Severity): string {
+  return s === "idle" ? "var(--talos-muted-foreground, hsl(0 0% 60%))" : `var(${bandColorVar(s)})`;
 }

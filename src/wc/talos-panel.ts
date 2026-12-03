@@ -1,5 +1,6 @@
+import { renamedAttr } from "./attrs";
 import { PanelShapeBuilder, type Segment } from "./PanelShapeBuilder";
-import { num, prefersReducedMotion } from "./bands";
+import { num, motionOff } from "./bands";
 import { FrameLoop } from "./loop";
 
 /** Decorators whose definition reshapes the outline once they upgrade. */
@@ -17,14 +18,16 @@ const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
  *   edge        : border color       (default var(--talos-hud-edge))
  *   stroke-width: border width px     (default 1)
  *   animate     : if present, stroke-draws the outline on first render
- *   animation-duration : ms (default 800)
+ *   duration    : stroke-draw ms (default 800); `animation-duration` is the
+ *                 deprecated alias (warns once)
+ *   static      : no stroke-draw (the outline is drawn at once)
  *
  * The default (no decorators) is a plain rectangle, matching .glass-panel
  * geometry intent. Add decorators to cut corners or notch edges.
  */
 export class TalosPanel extends HTMLElement {
   static get observedAttributes() {
-    return ["panel-width", "panel-height", "fill", "edge", "stroke-width"];
+    return ["panel-width", "panel-height", "fill", "edge", "stroke-width", "static", "duration", "animation-duration"];
   }
 
   private root: ShadowRoot;
@@ -169,7 +172,7 @@ export class TalosPanel extends HTMLElement {
     // The stroke-draw is an entrance flourish; the outline is the same shape
     // either way, so under prefers-reduced-motion we mark it done and skip the
     // animation entirely (no offset trickery to unwind) — honesty clause.
-    if (this.hasAttribute("animate") && !this.animatedOnce && !prefersReducedMotion()) {
+    if (this.hasAttribute("animate") && !this.animatedOnce && !motionOff(this)) {
       this.animatedOnce = true;
       this.draw();
     }
@@ -229,7 +232,8 @@ export class TalosPanel extends HTMLElement {
   /** One stroke-draw frame, timed from the first frame's timestamp. */
   private drawStep(t: number): boolean {
     this.drawStart ??= t;
-    const duration = num(this, "animation-duration", 800);
+    const raw = parseFloat(renamedAttr(this, "duration", "animation-duration") ?? "");
+    const duration = Number.isFinite(raw) ? raw : 800;
     const p = duration > 0 ? Math.min((t - this.drawStart) / duration, 1) : 1;
     if (p < 1) {
       this.path.style.strokeDashoffset = String(this.drawLength * (1 - p));

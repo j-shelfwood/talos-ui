@@ -37,7 +37,7 @@
  * the roll is one transition per changed digit.
  *
  * Attributes (all reactive):
- *   value      current total                                   (default 0)
+ *   value      current total; missing or non-numeric reads "—" (no data)
  *   digits     minimum digit count, zero-padded; else natural  (optional)
  *   group      if present, insert thousands separators         (flag)
  *   label      caption above the counter                       (optional)
@@ -46,15 +46,17 @@
  *
  * Monochrome by design — a running total has no health band (it only ever goes
  * up; there is no "bad" reading), so the canonical band-token block is omitted
- * here rather than carried unused. `num`/`prefersReducedMotion` are the shared
+ * here rather than carried unused. `num`/`motionOff` are the shared
  * helpers; that is the only coupling to bands.ts.
  */
-import { num, prefersReducedMotion } from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { formatNumber, FORMAT_ATTRS } from "./format";
+import { num, motionOff, upgradeProps, writeValue, readValue } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosOdometer extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "digits", "group", "label", "unit", "duration"];
+    return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -146,7 +148,16 @@ export class TalosOdometer extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     this.shown = this.format(this.currentValue());
     this.build(this.shown, /* immediate */ true);
     this.paintStatic();
@@ -159,23 +170,25 @@ export class TalosOdometer extends HTMLElement {
     // into the microtask the observer fires on, which suits a fast counter.
     this.observer = new MutationObserver(() => this.onAttrs());
     this.observer.observe(this, {
-      attributeFilter: ["value", "digits", "group", "label", "unit", "duration"],
+      attributeFilter: TalosOdometer.observedAttributes,
     });
   }
 
   disconnectedCallback(): void {
     this.observer?.disconnect();
     this.settleAll();
+    releaseState(this);
   }
 
   /** Imperative setter. */
   set(value: number): void {
-    this.setAttribute("value", String(value));
+    this.value = value;
   }
 
   private currentValue(): number {
     // Integer total — odometers count whole events; round defensively.
-    return Math.round(num(this, "value", 0));
+    // Missing or non-numeric is NaN, which formats as "—" (no data).
+    return Math.round(num(this, "value", NaN));
   }
 
   private onAttrs(): void {
@@ -183,7 +196,7 @@ export class TalosOdometer extends HTMLElement {
     const next = this.format(this.currentValue());
     this.reflectAria();
     if (next === this.shown) return; // stable total → stable digits, no roll
-    const reduce = prefersReducedMotion();
+    const reduce = motionOff(this);
     // A change in width (digit count, separators, sign) can't be rolled cell-to-
     // cell, so rebuild the row; otherwise roll the changed digits in place.
     if (reduce || next.length !== this.shown.length) {
@@ -204,24 +217,23 @@ export class TalosOdometer extends HTMLElement {
    *  announce every tick; the current total is read when the user reaches it. */
   private reflectAria(): void {
     const n = this.currentValue();
+    syncState(this, this.root, { hasData: Number.isFinite(n), rerender: () => this.reflectAria() });
     const label = this.getAttribute("label") ?? "";
     const unit = this.getAttribute("unit") ?? "";
     setImageA11y(this, {
       label: label || null,
-      summary: `${this.format(n)}${unit ? ` ${unit}` : ""}`.trim(),
+      summary: Number.isFinite(n) ? `${this.format(n)}${unit ? ` ${unit}` : ""}`.trim() : "no data",
     });
   }
 
-  /** Present the integer: zero-pad to `digits`, optional thousands grouping. */
+  /** Present the integer: zero-pad to `digits`, thousands grouping with
+   *  `group` (in the element's locale), any `format` through the shared helper. */
   private format(n: number): string {
-    const neg = n < 0;
-    let body = String(Math.abs(n));
-    const min = Math.max(0, Math.round(num(this, "digits", 0)));
-    if (min > 0 && body.length < min) body = body.padStart(min, "0");
-    if (this.hasAttribute("group")) {
-      body = body.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    }
-    return (neg ? "-" : "") + body;
+    return formatNumber(this, n, {
+      precision: 0,
+      grouping: this.hasAttribute("group"),
+      minDigits: Math.max(0, Math.round(num(this, "digits", 0))),
+    });
   }
 
   /** Build the row from scratch: one .digit window per digit (strip 0..9,0), a

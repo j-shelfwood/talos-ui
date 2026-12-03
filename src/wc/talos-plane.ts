@@ -1,8 +1,10 @@
-import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
+import { renamedAttr } from "./attrs";
+import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
+import { coord } from "./format";
+import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, severityColor } from "./bands";
 
 /** Upper bound on `slots`: each slot is several SVG nodes, rebuilt per render. */
 export const MAX_SLOTS = 512;
-const BAND_NAMES = ["nominal", "warning", "critical"] as const;
 
 /**
  * <talos-plane> — one orbital PLANE as the train it actually is: the N satellites
@@ -33,17 +35,18 @@ const BAND_NAMES = ["nominal", "warning", "critical"] as const;
  *   slots         satellites in the plane            (default 22, 3..MAX_SLOTS)
  *   eclipse-from  shadow span start, 0..1                 (optional)
  *   eclipse-to    shadow span end, 0..1                   (optional)
- *   plane-label   short text label                        (optional)
+ *   label         short text label, part="caption"        (optional)
+ *   plane-label   deprecated alias of `label` (warns once)
  */
 export interface TrackSat {
-  band: number; // 0 nominal | 1 warning | 2 critical
+  band: number | string; // 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit)
   eclipse?: boolean;
   selected?: boolean;
 }
 
 export class TalosPlane extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["slots", "eclipse-from", "eclipse-to", "plane-label"];
+    return ["slots", "eclipse-from", "eclipse-to", "plane-label", ...STATE_ATTRS, "label"];
   }
 
   private root: ShadowRoot;
@@ -107,6 +110,7 @@ export class TalosPlane extends HTMLElement {
   }
   disconnectedCallback(): void {
     this.removeEventListener("keydown", this.onKeydown);
+    releaseState(this);
   }
   attributeChangedCallback(): void { this.render(); }
 
@@ -149,9 +153,9 @@ export class TalosPlane extends HTMLElement {
   }
 
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
     const n = this.slots();
     const NS = "http://www.w3.org/2000/svg";
-    const cols = ["var(--_nominal)", "var(--_warning)", "var(--_critical)"];
     while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
 
     // Eclipse shaded span (behind everything).
@@ -168,8 +172,8 @@ export class TalosPlane extends HTMLElement {
         for (let k = 0; k <= steps; k++) {
           const tt = a + (b - a) * (k / steps);
           const [x, y] = this.trackPt(tt);
-          top.push(`${x.toFixed(2)},${(y - 6).toFixed(2)}`);
-          bot.push(`${x.toFixed(2)},${(y + 6).toFixed(2)}`);
+          top.push(`${coord(x, 2)},${coord(y - 6, 2)}`);
+          bot.push(`${coord(x, 2)},${coord(y + 6, 2)}`);
         }
         const poly = document.createElementNS(NS, "polygon");
         poly.setAttribute("class", "shadow");
@@ -183,7 +187,7 @@ export class TalosPlane extends HTMLElement {
     const tSteps = 60;
     for (let k = 0; k <= tSteps; k++) {
       const [x, y] = this.trackPt(k / tSteps);
-      path.push(`${k === 0 ? "M" : "L"}${x.toFixed(2)} ${y.toFixed(2)}`);
+      path.push(`${k === 0 ? "M" : "L"}${coord(x, 2)} ${coord(y, 2)}`);
     }
     const track = document.createElementNS(NS, "path");
     track.setAttribute("class", "track");
@@ -198,8 +202,8 @@ export class TalosPlane extends HTMLElement {
       const [x1, y1] = this.trackPt(slotT(s + 1));
       const link = document.createElementNS(NS, "line");
       link.setAttribute("class", "link");
-      link.setAttribute("x1", x0.toFixed(2)); link.setAttribute("y1", y0.toFixed(2));
-      link.setAttribute("x2", x1.toFixed(2)); link.setAttribute("y2", y1.toFixed(2));
+      link.setAttribute("x1", coord(x0, 2)); link.setAttribute("y1", coord(y0, 2));
+      link.setAttribute("x2", coord(x1, 2)); link.setAttribute("y2", coord(y1, 2));
       this.svg.appendChild(link);
     }
 
@@ -209,8 +213,8 @@ export class TalosPlane extends HTMLElement {
       for (const dy of [-4, 4]) {
         const stub = document.createElementNS(NS, "line");
         stub.setAttribute("class", "stub");
-        stub.setAttribute("x1", x.toFixed(2)); stub.setAttribute("y1", y.toFixed(2));
-        stub.setAttribute("x2", x.toFixed(2)); stub.setAttribute("y2", (y + dy).toFixed(2));
+        stub.setAttribute("x1", coord(x, 2)); stub.setAttribute("y1", coord(y, 2));
+        stub.setAttribute("x2", coord(x, 2)); stub.setAttribute("y2", coord(y + dy, 2));
         this.svg.appendChild(stub);
       }
     }
@@ -220,25 +224,25 @@ export class TalosPlane extends HTMLElement {
       const sat = this._sats[s] ?? { band: 0 };
       const [x, y] = this.trackPt(slotT(s));
       const selected = sat.selected || s === this._focus;
-      const band = Math.max(0, Math.min(2, sat.band | 0));
+      const band = severityOf(sat.band ?? 0);
       if (selected) {
         const sel = document.createElementNS(NS, "circle");
         sel.setAttribute("class", "sel-ring");
-        sel.setAttribute("cx", x.toFixed(2)); sel.setAttribute("cy", y.toFixed(2)); sel.setAttribute("r", "2.6");
+        sel.setAttribute("cx", coord(x, 2)); sel.setAttribute("cy", coord(y, 2)); sel.setAttribute("r", "2.6");
         this.svg.appendChild(sel);
       }
       const dot = document.createElementNS(NS, "circle");
       dot.setAttribute("class", "sat" + (selected ? " sat--sel" : ""));
-      dot.setAttribute("cx", x.toFixed(2)); dot.setAttribute("cy", y.toFixed(2));
+      dot.setAttribute("cx", coord(x, 2)); dot.setAttribute("cy", coord(y, 2));
       dot.setAttribute("r", selected ? "1.7" : "1.3");
-      dot.setAttribute("fill", cols[band]);
+      dot.setAttribute("fill", severityColor(band));
       dot.setAttribute("opacity", sat.eclipse ? "0.55" : "1");
       dot.setAttribute("id", `slot-${s}`);
       dot.setAttribute("role", "option");
       dot.setAttribute("aria-selected", s === this._focus ? "true" : "false");
       dot.setAttribute(
         "aria-label",
-        `Satellite ${s + 1} of ${n}: ${BAND_NAMES[band]}${sat.eclipse ? ", in eclipse" : ""}`,
+        `Satellite ${s + 1} of ${n}: ${band}${sat.eclipse ? ", in eclipse" : ""}`,
       );
       dot.addEventListener("click", () =>
         this.dispatchEvent(new CustomEvent("talos:sat", { detail: { slot: s }, bubbles: true, composed: true })));
@@ -249,20 +253,21 @@ export class TalosPlane extends HTMLElement {
     const [lx, ly] = this.trackPt(slotT(n - 1));
     const arrow = document.createElementNS(NS, "polygon");
     arrow.setAttribute("class", "dir");
-    arrow.setAttribute("points", `${(lx + 2.5).toFixed(2)},${ly.toFixed(2)} ${(lx + 0.5).toFixed(2)},${(ly - 1.3).toFixed(2)} ${(lx + 0.5).toFixed(2)},${(ly + 1.3).toFixed(2)}`);
+    arrow.setAttribute("points", `${coord(lx + 2.5, 2)},${coord(ly, 2)} ${coord(lx + 0.5, 2)},${coord(ly - 1.3, 2)} ${coord(lx + 0.5, 2)},${coord(ly + 1.3, 2)}`);
     this.svg.appendChild(arrow);
 
-    const label = this.getAttribute("plane-label");
+    const label = renamedAttr(this, "label", "plane-label");
     if (label) {
       const t = document.createElementNS(NS, "text");
       t.setAttribute("class", "lbl");
+      t.setAttribute("part", "caption");
       t.setAttribute("aria-hidden", "true"); // the listbox label carries it
       t.setAttribute("x", "5"); t.setAttribute("y", "4");
       t.textContent = `${label} · ${n} SATS · ORBIT TRACK`;
       this.svg.appendChild(t);
     }
 
-    this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links`);
+    this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links${stateNote(this)}`);
     if (this._focus >= 0 && this._focus < n) this.svg.setAttribute("aria-activedescendant", `slot-${this._focus}`);
     else this.svg.removeAttribute("aria-activedescendant");
   }

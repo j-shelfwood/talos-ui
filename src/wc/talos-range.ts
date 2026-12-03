@@ -31,18 +31,23 @@
  *   and the marker reads nominal — the absence is the contract (see bands.ts).
  *
  * Attributes:
- *   value          current value                        (default 0)
+ *   value          current value; missing or non-numeric reads "—" (no data),
+ *                  marker parked at min, no band
  *   min / max      domain                               (default 0 / 100)
  *   low / high     tolerance-band bounds; no band if absent (optional)
  *   setpoint       target marker tick                   (optional)
  *   warn / crit    outer escalation thresholds          (optional)
+ *   invert         the window is a keep-out zone: inside reads warning,
+ *                  outside nominal (off the rail stays critical)
  *   label          caption above the rail               (optional)
  *   unit           appended to the readout              (optional)
  *   width          px                                   (default 200)
  */
-import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, type Band } from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
+import { BAND_TOKENS_CSS, bandColorVar, num, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
-import { approach, FrameLoop } from "./loop";
+import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
 export class TalosRange extends HTMLElement {
@@ -50,7 +55,7 @@ export class TalosRange extends HTMLElement {
     return [
       "value", "min", "max", "low", "high", "setpoint",
       "warn", "crit", "label", "unit", "width",
-    ];
+     ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration", "invert"];
   }
 
   private root: ShadowRoot;
@@ -62,7 +67,7 @@ export class TalosRange extends HTMLElement {
 
   /** Eases the marker toward the live value; stops once it arrives. */
   private ease = new FrameLoop(() => {
-    this.shown = approach(this.shown, num(this, "value", this.shown));
+    this.shown = approach(this.shown, num(this, "value", this.shown), 0.5, easeFactor(this));
     this.drawMarker();
     return this.shown !== num(this, "value", this.shown);
   });
@@ -166,8 +171,17 @@ export class TalosRange extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
-    this.shown = num(this, "value", 0);
+    upgradeProps(this, ["value"]);
+    this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity is driven by a filtered MutationObserver (not
     // attributeChangedCallback). render() writes role/aria-* back onto the host,
@@ -178,22 +192,20 @@ export class TalosRange extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: [
-        "value", "min", "max", "low", "high", "setpoint",
-        "warn", "crit", "label", "unit", "width",
-      ],
+      attributeFilter: TalosRange.observedAttributes,
     });
   }
 
   disconnectedCallback(): void {
     this.ease.stop();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Render immediately from the true value (colour + readout exact at once),
    *  then ease the marker toward it (see talos-gauge). */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = num(this, "value", this.shown);
+    if (motionOff(this)) this.shown = num(this, "value", this.shown);
     this.render();
     if (this.shown !== num(this, "value", this.shown)) this.ease.start();
   }
@@ -205,14 +217,22 @@ export class TalosRange extends HTMLElement {
    *   the outer warn/crit thresholds or off the rail → critical.
    */
   private band(value: number, min: number, max: number): Band {
+    // Off the rail is always critical — the reading has left the depicted world.
+    if (value < min || value > max) return "critical";
+    // `invert`: the window is a keep-out zone (a resonance band, a forbidden
+    // range). Inside it reads warning, outside nominal.
+    if (this.hasAttribute("invert")) {
+      const lo = parseFloat(this.getAttribute("low") ?? "");
+      const hi = parseFloat(this.getAttribute("high") ?? "");
+      if (!Number.isFinite(lo) || !Number.isFinite(hi)) return "nominal";
+      return value >= Math.min(lo, hi) && value <= Math.max(lo, hi) ? "warning" : "nominal";
+    }
     const low = this.getAttribute("low");
     const high = this.getAttribute("high");
     const lo = low !== null ? parseFloat(low) : NaN;
     const hi = high !== null ? parseFloat(high) : NaN;
     const hasBand = Number.isFinite(lo) && Number.isFinite(hi);
 
-    // Off the rail is always critical — the reading has left the depicted world.
-    if (value < min || value > max) return "critical";
     // No band declared → no window to violate (absence is the contract).
     if (!hasBand) return "nominal";
     // Inside the tolerance window → nominal.
@@ -245,8 +265,16 @@ export class TalosRange extends HTMLElement {
 
     // POSITION uses the tweening `shown`; COLOUR + readout use the true value so
     // the band never lags the data (see talos-gauge for the rationale).
-    const target = num(this, "value", this.shown);
-    const band = this.band(target, min, max);
+    // No data: park at min, unbanded; the next real value eases up from min.
+    const parsed = num(this, "value", NaN);
+    const value = Number.isFinite(parsed) ? parsed : null;
+    if (value === null) {
+      this.ease.stop();
+      this.shown = min;
+    }
+    const band = value === null ? "nominal" : this.band(value, min, max);
+    emitBand(this, value === null ? null : band, value ?? NaN);
+    syncState(this, this.root, { hasData: value !== null, rerender: () => this.render() });
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // The tolerance band — drawn only when both bounds are present.
@@ -258,8 +286,8 @@ export class TalosRange extends HTMLElement {
       const a = this.frac(Math.min(lo, hi), min, max);
       const b = this.frac(Math.max(lo, hi), min, max);
       this.bandEl.classList.add("on");
-      this.bandEl.style.left = `${(a * 100).toFixed(2)}%`;
-      this.bandEl.style.right = `${((1 - b) * 100).toFixed(2)}%`;
+      this.bandEl.style.left = `${coord(a * 100, 2)}%`;
+      this.bandEl.style.right = `${coord((1 - b) * 100, 2)}%`;
     } else {
       this.bandEl.classList.remove("on");
     }
@@ -271,23 +299,26 @@ export class TalosRange extends HTMLElement {
     const spv = sp !== null ? parseFloat(sp) : NaN;
     if (Number.isFinite(spv)) {
       this.setpointEl.classList.add("on");
-      this.setpointEl.style.left = `${(this.frac(spv, min, max) * 100).toFixed(2)}%`;
+      this.setpointEl.style.left = `${coord(this.frac(spv, min, max) * 100, 2)}%`;
     } else {
       this.setpointEl.classList.remove("on");
     }
 
     const unit = this.getAttribute("unit") ?? "";
-    replaceTextWithUnit(this.readout, Math.round(target).toString(), unit);
+    const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
+    replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 
     // Text alternative: caption plus the band verdict, so the meaning survives
     // for AT (the colour-as-state carried in words).
     const lbl = this.getAttribute("label");
-    const verdict = band === "nominal" ? "in band" : band === "warning" ? "out of band" : "critical";
+    const verdict = this.hasAttribute("invert")
+      ? band === "nominal" ? "clear of band" : band === "warning" ? "in band" : "critical"
+      : band === "nominal" ? "in band" : band === "warning" ? "out of band" : "critical";
     setMeterA11y(this, {
       label: lbl,
-      summary: `${Math.round(target)}${unit} — ${verdict}`,
-      value: Math.round(num(this, "value", 0)),
+      summary: value === null ? "no data" : `${display}${unit} — ${verdict}`,
+      value: value === null ? min : Math.round(value),
       min,
       max,
     });
@@ -297,6 +328,6 @@ export class TalosRange extends HTMLElement {
   private drawMarker(): void {
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
-    this.marker.style.left = `${(this.frac(this.shown, min, max) * 100).toFixed(2)}%`;
+    this.marker.style.left = `${coord(this.frac(this.shown, min, max) * 100, 2)}%`;
   }
 }

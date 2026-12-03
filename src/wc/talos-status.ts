@@ -1,5 +1,6 @@
+import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { setStatusA11y } from "./a11y";
-import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, type Band, severityOf } from "./bands";
 
 /**
  * <talos-status> — the system-mood rollup. The aggregate of many channels shown
@@ -18,7 +19,7 @@ import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
  *              band shown is the worst present (critical > warning > nominal);
  *              idle channels are "nothing to report" and never raise the mood.
  *              With no reporting channel the posture is NO DATA
- *              (`data-state="empty"`, no `data-band`), never a false NOMINAL.
+ *              (`data-state="unknown"`, no `data-band`), never a false NOMINAL.
  *   - SCAN     `scan` adds a sweep whose presence means "actively monitoring"
  *              and whose speed rises with severity — motion is telemetry, not a
  *              flourish. A degraded system scans faster; an alarmed one fastest.
@@ -40,16 +41,13 @@ const POSTURE: Record<Band, { word: string }> = {
 
 /** Normalise a loose channel token to a Band, or null for idle/unknown. */
 function tokenToBand(raw: string): Band | null {
-  const t = raw.trim().toLowerCase();
-  if (t === "crit" || t === "critical") return "critical";
-  if (t === "warn" || t === "warning") return "warning";
-  if (t === "ok" || t === "nominal") return "nominal";
-  return null; // idle / blank / unknown — nothing to report
+  const s = severityOf(raw);
+  return s === "idle" ? null : s; // idle / blank / unknown — nothing to report
 }
 
 export class TalosStatus extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["channels", "label", "scan"];
+    return ["channels", "label", "scan", ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -109,6 +107,7 @@ export class TalosStatus extends HTMLElement {
           /* honest fallback: drop the sweep, keep colour + word + counts. */
           :host([scan]) .bar::after { animation: none; opacity: 0; }
         }
+        :host([scan][static]) .bar::after { animation: none; opacity: 0; }
         .label {
           font-size: 0.62rem;
           letter-spacing: var(--talos-tracking-hud, 0.18em);
@@ -136,7 +135,7 @@ export class TalosStatus extends HTMLElement {
         .counts b { color: var(--talos-foreground, #e7e9ec); font-weight: 500; }
       </style>
       <div class="bar" part="bar">
-        <span class="label" part="label"></span>
+        <span class="label" part="caption label"></span>
         <span class="word" part="word"></span>
         <span class="counts" part="counts"></span>
       </div>`;
@@ -147,6 +146,9 @@ export class TalosStatus extends HTMLElement {
 
   connectedCallback(): void {
     this.render();
+  }
+  disconnectedCallback(): void {
+    releaseState(this);
   }
   attributeChangedCallback(): void {
     this.render();
@@ -171,13 +173,9 @@ export class TalosStatus extends HTMLElement {
     const empty = nCrit + nWarn + nNominal === 0;
     const band: Band = nCrit > 0 ? "critical" : nWarn > 0 ? "warning" : "nominal";
     const word = empty ? "NO DATA" : POSTURE[band].word;
-    if (empty) {
-      this.setAttribute("data-state", "empty");
-      this.removeAttribute("data-band");
-    } else {
-      this.removeAttribute("data-state");
-      this.setAttribute("data-band", band);
-    }
+    syncState(this, this.root, { hasData: !empty, rerender: () => this.render() });
+    if (empty) this.removeAttribute("data-band");
+    else this.setAttribute("data-band", band);
 
     // Colour + scan severity bound to the band; the scan tint derives from --_c.
     this.style.setProperty(

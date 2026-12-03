@@ -1,3 +1,5 @@
+import { stateNote } from "./state";
+
 interface LabelledSummary {
   label?: string | null;
   summary: string;
@@ -9,8 +11,9 @@ interface MeterA11y extends LabelledSummary {
   max: number;
 }
 
-function withLabel(label: string | null | undefined, summary: string): string {
-  return label ? `${label}: ${summary}` : summary;
+/** "label: summary", plus the host's data state when it is not live (state.ts). */
+function withLabel(el: Element, label: string | null | undefined, summary: string): string {
+  return (label ? `${label}: ${summary}` : summary) + stateNote(el);
 }
 
 function clearValueAttrs(el: Element): void {
@@ -24,7 +27,7 @@ export function setImageA11y(el: Element, { label, summary }: LabelledSummary): 
   clearValueAttrs(el);
   el.removeAttribute("aria-live");
   el.setAttribute("role", "img");
-  el.setAttribute("aria-label", withLabel(label, summary));
+  el.setAttribute("aria-label", withLabel(el, label, summary));
 }
 
 export function setStatusA11y(
@@ -36,7 +39,7 @@ export function setStatusA11y(
   el.setAttribute("role", "status");
   if (live) el.setAttribute("aria-live", live);
   else el.removeAttribute("aria-live");
-  el.setAttribute("aria-label", withLabel(label, summary));
+  el.setAttribute("aria-label", withLabel(el, label, summary));
 }
 
 export function setMeterA11y(
@@ -48,7 +51,7 @@ export function setMeterA11y(
   el.setAttribute("aria-valuenow", String(value));
   el.setAttribute("aria-valuemin", String(min));
   el.setAttribute("aria-valuemax", String(max));
-  const text = withLabel(label, summary);
+  const text = withLabel(el, label, summary);
   el.setAttribute("aria-label", text);
   el.setAttribute("aria-valuetext", text);
 }

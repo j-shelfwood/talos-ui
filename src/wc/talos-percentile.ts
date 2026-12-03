@@ -45,7 +45,9 @@
  *   unit              appended to the percentile labels          (optional)
  *   width             px (default 240)
  */
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, upgradeProps, type Band } from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -74,7 +76,7 @@ const LABEL_GAP = 1.5;
 
 export class TalosPercentile extends HTMLElement {
   static get observedAttributes(): string[] {
-    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width"];
+    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -130,7 +132,7 @@ export class TalosPercentile extends HTMLElement {
         .lbl.median { fill: var(--_nominal); }
         :host(:not([reduced])) .mark,
         :host(:not([reduced])) .lbl {
-          transition: transform var(--talos-dur-mid, 320ms) var(--talos-ease-out, ease),
+          transition: transform var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
                       stroke 180ms ease, fill 180ms ease;
         }
       </style>
@@ -162,12 +164,12 @@ export class TalosPercentile extends HTMLElement {
   }
 
   connectedCallback(): void {
-    // Reflect the reduced-motion preference onto the host so the CSS guard can
-    // strip the position transition — the honesty clause: the slide is removed,
-    // the position survives.
-    if (prefersReducedMotion()) this.setAttribute("reduced", "");
     upgradeProps(this, ["stats"]);
     this.render();
+  }
+
+  disconnectedCallback(): void {
+    releaseState(this);
   }
 
   attributeChangedCallback(): void {
@@ -194,6 +196,12 @@ export class TalosPercentile extends HTMLElement {
   }
 
   private render(): void {
+    // `reduced` strips the slide (the static position carries the value);
+    // `duration` sets its length.
+    this.toggleAttribute("reduced", motionOff(this));
+    const dur = num(this, "duration", NaN);
+    if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
+    else this.style.removeProperty("--_dur");
     const width = num(this, "width", 240);
     this.style.width = `${width}px`;
 
@@ -203,6 +211,7 @@ export class TalosPercentile extends HTMLElement {
       const v = this.pct(k);
       if (v !== null) present.set(k, v);
     }
+    syncState(this, this.root, { hasData: present.size > 0, rerender: () => this.render() });
 
     // Domain: explicit min/max, else auto-fit to the supplied values with a
     // small headroom pad so the far tail is never pinned to the edge.
@@ -216,7 +225,7 @@ export class TalosPercentile extends HTMLElement {
     const X = (v: number) => ((Math.max(min, Math.min(max, v)) - min) / span) * 100;
 
     const unit = this.getAttribute("unit") ?? "";
-    const fmt = (v: number) => `${Math.round(v)}${unit}`;
+    const fmt = (v: number) => `${formatNumber(this, v, { precision: 0 })}${unit}`;
 
     // --- Box: the interquartile body (p25 → p75), only when both present. -----
     this.gBox.innerHTML = "";
@@ -227,9 +236,9 @@ export class TalosPercentile extends HTMLElement {
       const x1 = X(Math.max(p25, p75));
       const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
       rect.setAttribute("class", "box");
-      rect.setAttribute("x", x0.toFixed(2));
+      rect.setAttribute("x", coord(x0, 2));
       rect.setAttribute("y", "8");
-      rect.setAttribute("width", Math.max(0, x1 - x0).toFixed(2));
+      rect.setAttribute("width", coord(Math.max(0, x1 - x0), 2));
       rect.setAttribute("height", "10");
       this.gBox.appendChild(rect);
     }
@@ -241,9 +250,9 @@ export class TalosPercentile extends HTMLElement {
     const whisker = (a: number, b: number) => {
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       line.setAttribute("class", "whisker");
-      line.setAttribute("x1", X(a).toFixed(2));
+      line.setAttribute("x1", coord(X(a), 2));
       line.setAttribute("y1", "13");
-      line.setAttribute("x2", X(b).toFixed(2));
+      line.setAttribute("x2", coord(X(b), 2));
       line.setAttribute("y2", "13");
       this.gWhisker.appendChild(line);
     };
@@ -259,6 +268,7 @@ export class TalosPercentile extends HTMLElement {
     // accent; p90 sits in the muted middle.
     const p99 = present.get("p99");
     const p99Band: Band = p99 !== undefined ? this.band(p99) : "nominal";
+    emitBand(this, p99 !== undefined ? p99Band : null, p99 ?? NaN);
     const p99Var =
       bandColorVar(p99Band);
 
@@ -299,7 +309,7 @@ export class TalosPercentile extends HTMLElement {
         this.gMarks.append(line, text);
       }
       const { line, text } = node;
-      const shift = `translate(${x.toFixed(2)}px, 0)`;
+      const shift = `translate(${coord(x, 2)}px, 0)`;
       line.setAttribute("class", `mark ${m.cls}`);
       line.style.transform = shift;
       if (m.colour) line.setAttribute("stroke", m.colour);

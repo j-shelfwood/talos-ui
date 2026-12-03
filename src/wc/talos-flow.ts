@@ -29,13 +29,16 @@
  * invert semantics to gauge/meter/trend; a starved link (low throughput as a
  * symptom) reads red via `invert`.
  */
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
+import { syncHiddenCaption } from "./render";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { FrameLoop, watchVisibility } from "./loop";
 
 export class TalosFlow extends HTMLElement {
   static get observedAttributes() {
-    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height"];
+    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "label"];
   }
 
   private root: ShadowRoot;
@@ -113,7 +116,7 @@ export class TalosFlow extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height"],
+      attributeFilter: TalosFlow.observedAttributes,
     });
   }
 
@@ -121,11 +124,12 @@ export class TalosFlow extends HTMLElement {
     this.travel.stop();
     this.unwatch?.();
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Whether the dash should be travelling right now. */
   private moving(): boolean {
-    return this.isConnected && this.visible && num(this, "rate", 0) > 0 && !prefersReducedMotion();
+    return this.isConnected && this.visible && num(this, "rate", 0) > 0 && !motionOff(this);
   }
 
   private syncTravel(): void {
@@ -156,6 +160,7 @@ export class TalosFlow extends HTMLElement {
   }
 
   private render(): void {
+    syncState(this, this.root, { rerender: () => this.render() });
     const w = num(this, "width", 200);
     const h = num(this, "height", 40);
     const svg = this.root.querySelector("svg")!;
@@ -169,13 +174,14 @@ export class TalosFlow extends HTMLElement {
 
     const rate = Math.max(0, num(this, "rate", 0));
     const band = this.band(rate);
+    emitBand(this, band, rate);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // Idle (rate 0) → no travelling stroke at all; the base hairline alone says
     // "connected, nothing flowing".
     this.dash.style.opacity = rate <= 0 ? "0" : "1";
 
-    if (prefersReducedMotion()) {
+    if (motionOff(this)) {
       // Static honest fallback: directional chevrons instead of travel.
       this.dash.style.opacity = "0";
       this.chevrons.style.display = rate > 0 ? "block" : "none";
@@ -185,9 +191,11 @@ export class TalosFlow extends HTMLElement {
     }
     this.syncTravel();
 
+    syncHiddenCaption(this.root, this.getAttribute("label"));
     setImageA11y(this, {
+      label: this.getAttribute("label"),
       summary:
-        `flow ${rate > 0 ? rate.toFixed(0) + "/" + num(this, "max", 100).toFixed(0) : "idle"}` +
+        `flow ${rate > 0 ? formatNumber(this, rate, { precision: 0 }) + "/" + formatNumber(this, num(this, "max", 100), { precision: 0 }) : "idle"}` +
         ` ${this.hasAttribute("reverse") ? "reverse" : "forward"}, ${band}`,
     });
   }
@@ -209,7 +217,7 @@ export class TalosFlow extends HTMLElement {
       const a1y = p.y - Math.sin(ang - 0.5) * s;
       const a2x = p.x - Math.cos(ang + 0.5) * s;
       const a2y = p.y - Math.sin(ang + 0.5) * s;
-      g += `<polyline class="chevron" points="${a1x.toFixed(1)},${a1y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)} ${a2x.toFixed(1)},${a2y.toFixed(1)}"></polyline>`;
+      g += `<polyline class="chevron" points="${coord(a1x, 1)},${coord(a1y, 1)} ${coord(p.x, 1)},${coord(p.y, 1)} ${coord(a2x, 1)},${coord(a2y, 1)}"></polyline>`;
     }
     this.chevrons.innerHTML = g;
   }

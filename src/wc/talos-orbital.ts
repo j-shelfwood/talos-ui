@@ -47,11 +47,16 @@
  *   warn/crit   band thresholds on node.value                  (default 70 / 90)
  *   size        intrinsic size in px; host width is            (default 520)
  *               min(100%, size), square; CSS width overrides
- *   core-label  text in the core                               (default CORE)
+ *   label       text in the core, part="caption"               (default CORE)
+ *   core-label  deprecated alias of `label` (warns once)
+ *   invert      low = bad: bands trip as value FALLS to warn/crit
  *   core-sub    sub-line in the core                           (default: counts)
  *   selected    id of the selected node
  */
-import { BAND_TOKENS_CSS, num, prefersReducedMotion, upgradeProps, watchReducedMotion, type Band } from "./bands";
+import { renamedAttr } from "./attrs";
+import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
+import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
 
 export interface OrbitalNode {
   id: string;
@@ -106,7 +111,7 @@ function svg<K extends keyof SVGElementTagNameMap>(
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-const f1 = (v: number) => v.toFixed(1);
+const f1 = (v: number) => coord(v, 1);
 
 const STYLE = /* css */ `
   :host {
@@ -182,11 +187,13 @@ const STYLE = /* css */ `
     .arc, .particle, .node, .dot, .sel, .focus, .core-band, .core-halo { transition: none; }
     .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
   }
+  :host([static]) :is(.arc, .particle, .node, .dot, .sel, .focus, .core-band, .core-halo) { transition: none; }
+  :host([static]) .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
 `;
 
 export class TalosOrbital extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected"];
+    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS, "static", "label", "invert", ...FORMAT_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -241,7 +248,7 @@ export class TalosOrbital extends HTMLElement {
     this.coreFill = svg("circle", { class: "core-fill" });
     this.coreBand = svg("circle", { class: "core-band" });
     this.coreInner = svg("circle", { class: "core-ring" });
-    this.coreLabel = svg("text", { class: "core-label" });
+    this.coreLabel = svg("text", { class: "core-label", part: "caption" });
     this.coreSub = svg("text", { class: "core-sub" });
     this.gCore.append(this.coreHalo, this.coreFill, this.coreBand, this.coreInner, this.coreLabel, this.coreSub);
     const gAxes = svg("g", { class: "axes" });
@@ -299,6 +306,7 @@ export class TalosOrbital extends HTMLElement {
     this.unwatchMotion?.();
     this.unwatchMotion = undefined;
     clearTimeout(this.announceTimer);
+    releaseState(this);
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, value: string | null): void {
@@ -385,8 +393,13 @@ export class TalosOrbital extends HTMLElement {
     return inner + ((outer - inner) * (r - 0.5)) / this.ringCount;
   }
   private bandOf(value: number): Band {
-    if (value >= num(this, "crit", 90)) return "critical";
-    if (value >= num(this, "warn", 70)) return "warning";
+    // Defaulted thresholds (70 / 90), so not the shared bandOf(); `invert`
+    // flips the comparison exactly as there.
+    const trips = this.hasAttribute("invert")
+      ? (t: number) => value <= t
+      : (t: number) => value >= t;
+    if (trips(num(this, "crit", 90))) return "critical";
+    if (trips(num(this, "warn", 70))) return "warning";
     return "nominal";
   }
   private isLive(id: string): boolean {
@@ -394,7 +407,7 @@ export class TalosOrbital extends HTMLElement {
     return !!v && v.exit < 0;
   }
   private reduced(): boolean {
-    return prefersReducedMotion();
+    return motionOff(this);
   }
 
   // ── static frame: viewBox, rings, axes, core geometry ──────────────────────
@@ -505,12 +518,14 @@ export class TalosOrbital extends HTMLElement {
   /** Data → per-node attributes that do not change per frame: band, size,
    *  label, aria, halo period, particle count, core aggregate, summary. */
   private reconcile(): void {
+    syncState(this, this.root, { rerender: () => this.reconcile() });
     if (this.reduced()) {
       for (const [id, v] of this.views) if (v.exit >= 0) this.removeView(id);
     }
     const s = this.sizePx;
     const crit = num(this, "crit", 90);
     let worst: Band = "nominal";
+    let worstValue: number | null = null; // the value of the node that set `worst`
     const counts: Record<Band, number> = { nominal: 0, warning: 0, critical: 0 };
     let maxRing = 0;
 
@@ -529,7 +544,7 @@ export class TalosOrbital extends HTMLElement {
       v.halo.setAttribute("r", f1(v.dotR + 3));
       if (band === "critical") {
         const period = clamp(1.6 - (value - crit) * 0.08, 0.5, 1.6);
-        v.halo.style.animationDuration = `${period.toFixed(2)}s`;
+        v.halo.style.animationDuration = `${coord(period, 2)}s`;
       }
       const text = n.label ?? "";
       if (v.label.textContent !== text) v.label.textContent = text;
@@ -537,7 +552,7 @@ export class TalosOrbital extends HTMLElement {
 
       const rate = clamp(Number(n.rate) || 0, 0, 100);
       const flowing = rate > 0;
-      v.arc.setAttribute("opacity", flowing ? (0.12 + (rate / 100) * 0.5).toFixed(2) : "0");
+      v.arc.setAttribute("opacity", flowing ? coord(0.12 + (rate / 100) * 0.5, 2) : "0");
       if (flowing) v.arc.removeAttribute("display");
       else v.arc.setAttribute("display", "none");
       const want = flowing && !this.reduced() ? clamp(Math.ceil(rate / 25), 1, 4) : 0;
@@ -550,15 +565,20 @@ export class TalosOrbital extends HTMLElement {
 
       if (v.exit < 0) {
         counts[band]++;
-        if (BAND_RANK[band] > BAND_RANK[worst]) worst = band;
+        if (worstValue === null || BAND_RANK[band] > BAND_RANK[worst]) {
+          worst = band;
+          worstValue = value;
+        }
         maxRing = Math.max(maxRing, this.ringOf(n));
       }
     }
 
     // Core aggregate: worst band; sub-line shows counts unless overridden.
     this.gCore.setAttribute("data-band", worst);
+    // The core band is the instrument's band: an empty mesh has none.
+    emitBand(this, worstValue === null ? null : worst, worstValue ?? NaN);
     const total = this.order.length;
-    const label = this.getAttribute("core-label") ?? "CORE";
+    const label = renamedAttr(this, "label", "core-label") ?? "CORE";
     this.coreLabel.textContent = label;
     const sub = this.getAttribute("core-sub");
     const alarms = [counts.warning ? `${counts.warning}W` : "", counts.critical ? `${counts.critical}C` : ""]
@@ -570,7 +590,7 @@ export class TalosOrbital extends HTMLElement {
     // Accessibility: a listbox when there is something to choose, else an image.
     const summary =
       `System mesh ${label}: ${total} node${total === 1 ? "" : "s"} across ${maxRing} ring${maxRing === 1 ? "" : "s"}. ` +
-      `${counts.nominal} nominal, ${counts.warning} warning, ${counts.critical} critical.`;
+      `${counts.nominal} nominal, ${counts.warning} warning, ${counts.critical} critical${stateNote(this)}.`;
     this.svgRoot.setAttribute("aria-label", summary);
     if (total > 0) {
       this.svgRoot.setAttribute("role", "listbox");
@@ -588,10 +608,15 @@ export class TalosOrbital extends HTMLElement {
     this.paint(0);
   }
 
+  /** A node figure as display text: whole numbers unless `precision` is set. */
+  private fmt(v: unknown): string {
+    return formatNumber(this, Number(v) || 0, { precision: 0 });
+  }
+
   private describe(n: OrbitalNode, band: Band): string {
     const name = n.label || String(n.id);
-    const load = Math.round(clamp(Number(n.load) || 0, 0, 1) * 100);
-    return `${name}: value ${Math.round(Number(n.value) || 0)}, load ${load}%, rate ${Math.round(Number(n.rate) || 0)}, ${band}, ring ${this.ringOf(n)}`;
+    const load = clamp(Number(n.load) || 0, 0, 1) * 100;
+    return `${name}: value ${this.fmt(n.value)}, load ${this.fmt(load)}%, rate ${this.fmt(n.rate)}, ${band}, ring ${this.ringOf(n)}`;
   }
 
   /** Throttled polite announcement of the summary (at most once per ANNOUNCE_MS). */
@@ -703,9 +728,9 @@ export class TalosOrbital extends HTMLElement {
     const n = v.data;
     const rows: [string, string][] = [
       ["b", n.label || String(n.id)],
-      ["span", `value ${Math.round(Number(n.value) || 0)}`],
-      ["span", `load ${Math.round(clamp(Number(n.load) || 0, 0, 1) * 100)}%`],
-      ["span", `rate ${Math.round(Number(n.rate) || 0)}`],
+      ["span", `value ${this.fmt(n.value)}`],
+      ["span", `load ${this.fmt(clamp(Number(n.load) || 0, 0, 1) * 100)}%`],
+      ["span", `rate ${this.fmt(n.rate)}`],
       ["span", v.band],
     ];
     this.tip.replaceChildren(
@@ -775,8 +800,8 @@ export class TalosOrbital extends HTMLElement {
       const x = c + r * Math.cos(v.angle);
       const y = c + r * Math.sin(v.angle);
       const scale = 0.2 + 0.8 * grow;
-      v.g.setAttribute("transform", `translate(${f1(x)} ${f1(y)}) scale(${scale.toFixed(3)})`);
-      v.g.setAttribute("opacity", (grow * fade).toFixed(3));
+      v.g.setAttribute("transform", `translate(${f1(x)} ${f1(y)}) scale(${coord(scale, 3)})`);
+      v.g.setAttribute("opacity", coord(grow * fade, 3));
       const left = x < c - 1;
       v.label.setAttribute("x", f1(left ? -(v.dotR + 9) : v.dotR + 9));
       v.label.setAttribute("y", "3");
@@ -786,20 +811,20 @@ export class TalosOrbital extends HTMLElement {
         const mx = c + r * 0.5 * Math.cos(v.angle - 0.25);
         const my = c + r * 0.5 * Math.sin(v.angle - 0.25);
         v.arc.setAttribute("d", `M ${f1(c)} ${f1(c)} Q ${f1(mx)} ${f1(my)} ${f1(x)} ${f1(y)}`);
-        v.link.setAttribute("opacity", (grow * fade).toFixed(3));
+        v.link.setAttribute("opacity", coord(grow * fade, 3));
         const count = v.particles.length;
         v.particles.forEach((p, k) => {
           const t = (v.phase + k / count) % 1;
           const u = 1 - t;
           p.setAttribute("cx", f1(u * u * c + 2 * u * t * mx + t * t * x));
           p.setAttribute("cy", f1(u * u * c + 2 * u * t * my + t * t * y));
-          p.setAttribute("opacity", Math.sin(Math.PI * t).toFixed(2));
+          p.setAttribute("opacity", coord(Math.sin(Math.PI * t), 2));
         });
       }
 
       if (id === this.tipFor) {
-        this.tip.style.left = `${((x / s) * 100).toFixed(2)}%`;
-        this.tip.style.top = `${((y / s) * 100).toFixed(2)}%`;
+        this.tip.style.left = `${coord((x / s) * 100, 2)}%`;
+        this.tip.style.top = `${coord((y / s) * 100, 2)}%`;
         this.tip.setAttribute("data-side", x > c + s * 0.2 ? "left" : "right");
       }
     }

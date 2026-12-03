@@ -23,7 +23,7 @@
  *                        same convention as <talos-gauge>/<talos-meter>.
  *
  * Attributes (all reactive):
- *   value     the value to display (string or number)        (default "")
+ *   value     the value to display (string or number); missing reads "—"
  *   warn      numeric value at/after which band = warning     (optional)
  *   crit      numeric value at/after which band = critical    (optional)
  *   invert    low = bad (band trips as value FALLS)           (flag)
@@ -35,13 +35,15 @@
  * nominal. Nominal text is foreground (monochrome); warning/critical tint it. Banding uses the shared bandOf() helper (bands.ts), so warn/crit are
  * inclusive-from and `invert` works identically to the other instruments.
  */
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, upgradeProps, writeValue, emitBand } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
+import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 
 export class TalosReadout extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "warn", "crit", "invert", "unit", "label", "duration"];
+    return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -105,8 +107,17 @@ export class TalosReadout extends HTMLElement {
 
   private observer?: MutationObserver;
 
+  /** The displayed value (string or number); mirrors the `value` attribute. */
+  get value(): string | null {
+    return this.getAttribute("value");
+  }
+  set value(v: string | number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
-    this.lastValue = this.getAttribute("value") ?? "";
+    upgradeProps(this, ["value"]);
+    this.lastValue = this.displayText();
     this.toText = this.lastValue;
     this.paint(this.toText);
     this.renderCaption();
@@ -117,17 +128,18 @@ export class TalosReadout extends HTMLElement {
     // handles inputs without looping on its own writes.
     this.observer = new MutationObserver(() => this.onAttrs());
     this.observer.observe(this, {
-      attributeFilter: ["value", "warn", "crit", "invert", "unit", "label", "duration"],
+      attributeFilter: TalosReadout.observedAttributes,
     });
   }
 
   disconnectedCallback(): void {
     cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   private onAttrs(): void {
-    const next = this.getAttribute("value") ?? "";
+    const next = this.displayText();
     const changed = next !== this.lastValue;
     this.toText = next;
     this.lastValue = next;
@@ -143,12 +155,22 @@ export class TalosReadout extends HTMLElement {
     // Reduced motion: show the value, skip the scramble. A change sooner than a
     // scramble lasts: a scramble would never finish before the next one, so
     // the real value would never show; paint it directly instead.
-    if (prefersReducedMotion() || sincePrev < Math.max(0, num(this, "duration", 420))) {
+    if (motionOff(this) || sincePrev < Math.max(0, num(this, "duration", 420))) {
       cancelAnimationFrame(this.frame);
       this.paint(this.toText);
       return;
     }
     this.startScramble();
+  }
+
+  /** The text to show: the value as given, or, when `format` or `precision`
+   *  is set and the value is numeric, the value through the shared formatter. */
+  private displayText(): string {
+    const raw = this.getAttribute("value");
+    if (raw === null || raw.trim() === "") return NO_DATA;
+    if (!this.hasAttribute("format") && !this.hasAttribute("precision")) return raw;
+    const n = raw.trim() === "" ? NaN : Number(raw);
+    return Number.isFinite(n) ? formatNumber(this, n) : raw;
   }
 
   /** The band of a numeric value with warn/crit set; null when unbanded. */
@@ -163,19 +185,27 @@ export class TalosReadout extends HTMLElement {
    *  (DESIGN.md: monochrome, accent rare); only warning/critical tint it. */
   private renderBand(): void {
     const band = this.band();
+    emitBand(this, band, parseFloat(this.getAttribute("value") ?? ""));
     const v =
       band && band !== "nominal" ? `var(${bandColorVar(band)})` : "var(--talos-foreground, #e7e9ec)";
     this.style.setProperty("--_c", v);
   }
 
   private renderCaption(): void {
+    syncState(this, this.root, {
+      hasData: (this.getAttribute("value") ?? "").trim() !== "",
+      rerender: () => this.renderCaption(),
+    });
     this.caption.textContent = this.getAttribute("label") ?? "";
     // a11y: expose the true value with its unit and band, never a scrambled frame.
     const unit = this.getAttribute("unit");
     const band = this.band();
     setStatusA11y(this, {
       label: this.getAttribute("label"),
-      summary: `${this.toText}${unit ? ` ${unit}` : ""}${band ? `, ${band}` : ""}`,
+      summary:
+        this.toText === NO_DATA
+          ? "no data"
+          : `${this.toText}${unit ? ` ${unit}` : ""}${band ? `, ${band}` : ""}`,
     });
   }
 

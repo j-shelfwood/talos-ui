@@ -36,15 +36,17 @@
  * Banding on the current value uses the shared bandOf() helper (bands.ts) —
  * same threshold + invert semantics as gauge/meter.
  */
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band } from "./bands";
+import { renamedAttr } from "./attrs";
+import { setImageA11y } from "./a11y";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
 
-let pointsWarned = false;
-
 export class TalosTrend extends HTMLElement {
   static get observedAttributes() {
-    return ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit"];
+    return ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -141,14 +143,8 @@ export class TalosTrend extends HTMLElement {
 
   /** The window size: `cap`, else the deprecated `points` alias. */
   private cap(): number {
-    if (!this.hasAttribute("cap") && this.hasAttribute("points")) {
-      if (!pointsWarned) {
-        pointsWarned = true;
-        console.warn('<talos-trend> `points` is deprecated; use `cap` (the window size).');
-      }
-      return Math.max(2, num(this, "points", 48));
-    }
-    return Math.max(2, num(this, "cap", 48));
+    const v = parseFloat(renamedAttr(this, "cap", "points") ?? "");
+    return Math.max(2, Number.isFinite(v) ? v : 48);
   }
 
   private capBuffer(): void {
@@ -170,7 +166,16 @@ export class TalosTrend extends HTMLElement {
     this.buf = [];
   }
 
+  /** The current reading; mirrors the `value` attribute (null = no data). */
+  get value(): number | null {
+    return readValue(this);
+  }
+  set value(v: number | null) {
+    writeValue(this, v);
+  }
+
   connectedCallback(): void {
+    upgradeProps(this, ["value"]);
     // Declarative seed: `data="40 52 48 …"` fills the window so a static trend
     // draws a real curve (a lone `value` would render a single dot). Mirrors
     // <talos-spark>'s `data=` series. push()/value still drive live updates.
@@ -205,13 +210,14 @@ export class TalosTrend extends HTMLElement {
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
     this.observer.observe(this, {
-      attributeFilter: ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit"],
+      attributeFilter: TalosTrend.observedAttributes,
     });
   }
 
   disconnectedCallback(): void {
     cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
+    releaseState(this);
   }
 
   /** Append a sample and scroll the window. Preferred entry for streams. */
@@ -254,18 +260,21 @@ export class TalosTrend extends HTMLElement {
     base.setAttribute("y2", String(h - pad));
 
     const data = this.buf;
-    const current = data.length ? data[data.length - 1] : num(this, "value", 0);
+    const current = data.length ? data[data.length - 1] : num(this, "value", NaN);
+    const hasData = Number.isFinite(current);
+    syncState(this, this.root, { hasData, rerender: () => this.render() });
 
     // Vertical domain: explicit min/max, else auto-fit the buffer with headroom.
     const minAttr = this.getAttribute("min");
     const maxAttr = this.getAttribute("max");
-    let lo = minAttr !== null ? parseFloat(minAttr) : Math.min(...data, current);
-    let hi = maxAttr !== null ? parseFloat(maxAttr) : Math.max(...data, current);
+    let lo = minAttr !== null ? parseFloat(minAttr) : Math.min(...data, hasData ? current : 0);
+    let hi = maxAttr !== null ? parseFloat(maxAttr) : Math.max(...data, hasData ? current : 0);
     if (!Number.isFinite(lo)) lo = 0;
     if (!Number.isFinite(hi)) hi = 1;
     if (hi - lo < 1e-6) hi = lo + 1;
 
-    const band = this.band(current);
+    const band = hasData ? this.band(current) : "nominal";
+    emitBand(this, hasData ? band : null, current);
     const bandVar =
       bandColorVar(band);
     this.style.setProperty("--_c", `var(${bandVar})`);
@@ -287,7 +296,7 @@ export class TalosTrend extends HTMLElement {
       this.area.setAttribute("points", "");
     } else {
       const pts = data.map((v, i) => toXY(i, v));
-      const lineStr = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+      const lineStr = pts.map(([x, y]) => `${coord(x, 1)},${coord(y, 1)}`).join(" ");
       this.line.setAttribute("points", lineStr);
 
       if (this.hasAttribute("fill")) {
@@ -295,28 +304,27 @@ export class TalosTrend extends HTMLElement {
         const [xn] = pts[pts.length - 1];
         this.area.setAttribute(
           "points",
-          `${x0.toFixed(1)},${h - pad} ${lineStr} ${xn.toFixed(1)},${h - pad}`,
+          `${coord(x0, 1)},${h - pad} ${lineStr} ${coord(xn, 1)},${h - pad}`,
         );
       } else {
         this.area.setAttribute("points", "");
       }
 
       const [dx, dy] = pts[pts.length - 1];
-      this.dot.setAttribute("cx", dx.toFixed(1));
-      this.dot.setAttribute("cy", dy.toFixed(1));
+      this.dot.setAttribute("cx", coord(dx, 1));
+      this.dot.setAttribute("cy", coord(dy, 1));
     }
 
     const unit = this.getAttribute("unit") ?? "";
     this.readout.style.fontSize = `${Math.max(14, h * 0.3)}px`;
-    replaceTextWithUnit(this.readout, Math.round(current).toString(), unit);
+    const display = hasData ? formatNumber(this, current, { precision: 0 }) : NO_DATA;
+    replaceTextWithUnit(this.readout, display, unit);
     this.caption.textContent = this.getAttribute("label") ?? "";
 
-    this.setAttribute("role", "img");
-    const lbl = this.getAttribute("label");
-    this.setAttribute(
-      "aria-label",
-      `${lbl ? lbl + ": " : ""}${Math.round(current)}${unit}, trend ${this.trendWord()}`,
-    );
+    setImageA11y(this, {
+      label: this.getAttribute("label"),
+      summary: hasData ? `${display}${unit}, trend ${this.trendWord()}` : "no data",
+    });
   }
 
   /** A word for the recent direction, so the static a11y label carries the

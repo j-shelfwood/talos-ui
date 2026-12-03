@@ -66,7 +66,7 @@ describe("custom-elements.json", () => {
   });
 
   test("events dispatched by interactive elements are listed", () => {
-    expect(byTag.get("talos-orbital")?.events.map((e) => e.name)).toEqual(["talos:hover", "talos:select"]);
+    expect(byTag.get("talos-orbital")?.events.map((e) => e.name)).toEqual(["talos:band", "talos:hover", "talos:select"]);
     expect(byTag.get("talos-toggle")?.events.map((e) => e.name)).toEqual(["talos:change"]);
     expect(byTag.get("talos-ticker")?.cssParts.map((p) => p.name)).toContain("row");
   });

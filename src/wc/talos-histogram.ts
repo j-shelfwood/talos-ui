@@ -1,3 +1,6 @@
+import { syncHiddenCaption } from "./render";
+import { STATE_ATTRS, syncState, releaseState } from "./state";
+import { coord } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
 import { setImageA11y } from "./a11y";
 
@@ -32,7 +35,7 @@ export const MAX_BINS = 512;
 
 export class TalosHistogram extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["bins", "min", "max", "warn", "crit", "invert", "label"];
+    return ["bins", "min", "max", "warn", "crit", "invert", "label", ...STATE_ATTRS];
   }
 
   private root: ShadowRoot;
@@ -74,6 +77,9 @@ export class TalosHistogram extends HTMLElement {
     upgradeProps(this, ["values"]);
     this.render();
   }
+  disconnectedCallback(): void {
+    releaseState(this);
+  }
   attributeChangedCallback(): void {
     this.render();
   }
@@ -87,6 +93,7 @@ export class TalosHistogram extends HTMLElement {
     // Bucket the population.
     const counts = new Array(bins).fill(0);
     const vals = this._values;
+    syncState(this, this.root, { hasData: vals.length > 0, rerender: () => this.render() });
     for (let i = 0; i < vals.length; i++) {
       const t = (vals[i] - min) / span;
       const b = Math.max(0, Math.min(bins - 1, Math.floor(t * bins)));
@@ -111,16 +118,17 @@ export class TalosHistogram extends HTMLElement {
       }
       const hBar = (counts[i] / peak) * H;
       const centreValue = min + ((i + 0.5) / bins) * span;
-      rect.setAttribute("x", (i * slot + pad).toFixed(2));
-      rect.setAttribute("y", (H - hBar).toFixed(2));
-      rect.setAttribute("width", barW.toFixed(2));
-      rect.setAttribute("height", hBar.toFixed(2));
+      rect.setAttribute("x", coord(i * slot + pad, 2));
+      rect.setAttribute("y", coord(H - hBar, 2));
+      rect.setAttribute("width", coord(barW, 2));
+      rect.setAttribute("height", coord(hBar, 2));
       rect.setAttribute("fill", `var(${bandColorVar(bandOf(this, centreValue))})`);
     }
     // Drop any extra rects if bins shrank.
     for (let i = bins; i < rects.length; i++) rects[i].remove();
 
     const lbl = this.getAttribute("label");
+    syncHiddenCaption(this.root, lbl);
     setImageA11y(this, {
       label: lbl,
       summary: `distribution of ${vals.length} values across ${bins} buckets`,
