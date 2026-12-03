@@ -50,7 +50,7 @@ function tokenToBand(raw: string): Band | null {
 
 export class TalosStatus extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["channels", "label", "scan", ...STATE_ATTRS];
+    return ["channels", "label", "scan", ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -110,6 +110,7 @@ export class TalosStatus extends HTMLElement {
           /* honest fallback: drop the sweep, keep colour + word + counts. */
           :host([scan]) .bar::after { animation: none; opacity: 0; }
         }
+        :host([scan][static]) .bar::after { animation: none; opacity: 0; }
         .label {
           font-size: 0.62rem;
           letter-spacing: var(--talos-tracking-hud, 0.18em);
@@ -137,7 +138,7 @@ export class TalosStatus extends HTMLElement {
         .counts b { color: var(--talos-foreground, #e7e9ec); font-weight: 500; }
       </style>
       <div class="bar" part="bar">
-        <span class="label" part="label"></span>
+        <span class="label" part="caption label"></span>
         <span class="word" part="word"></span>
         <span class="counts" part="counts"></span>
       </div>`;

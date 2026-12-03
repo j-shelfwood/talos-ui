@@ -40,7 +40,7 @@
  *   el.events = [ … ]                — seed/replace the whole window at once.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, upgradeProps } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, num, upgradeProps, motionOff } from "./bands";
 
 export interface TickerEvent {
   msg: string;
@@ -73,7 +73,7 @@ function stamp(): string {
 
 export class TalosTicker extends HTMLElement {
   static get observedAttributes() {
-    return ["cap", "label", ...STATE_ATTRS];
+    return ["cap", "label", ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -147,7 +147,7 @@ export class TalosTicker extends HTMLElement {
           from { opacity: 0; transform: translateY(-0.4rem); }
           to   { opacity: 1; transform: none; }
         }
-        .row.arrive { animation: arrive 220ms ease-out; }
+        .row.arrive { animation: arrive var(--_dur, 220ms) ease-out; }
       </style>
       <span class="caption" part="caption"></span>
       <div class="list" part="list"></div>
@@ -190,7 +190,7 @@ export class TalosTicker extends HTMLElement {
     });
     while (this.buf.length > cap) this.buf.pop();
     const row = this.row(this.buf[0]);
-    if (!prefersReducedMotion()) row.classList.add("arrive");
+    if (!motionOff(this)) row.classList.add("arrive");
     this.list.prepend(row);
     this.trim();
   }
@@ -214,6 +214,9 @@ export class TalosTicker extends HTMLElement {
   /** Attribute change: caption, and a cap change can shrink the window. */
   private render(): void {
     syncState(this, this.root, { rerender: () => this.render() });
+    const dur = num(this, "duration", NaN);
+    if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
+    else this.style.removeProperty("--_dur");
     this.caption.textContent = this.getAttribute("label") ?? "";
     const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
     if (this.buf.length > cap) this.buf.length = cap;

@@ -37,15 +37,17 @@
  *   low / high     tolerance-band bounds; no band if absent (optional)
  *   setpoint       target marker tick                   (optional)
  *   warn / crit    outer escalation thresholds          (optional)
+ *   invert         the window is a keep-out zone: inside reads warning,
+ *                  outside nominal (off the rail stays critical)
  *   label          caption above the rail               (optional)
  *   unit           appended to the readout              (optional)
  *   width          px                                   (default 200)
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, num, type Band, motionOff } from "./bands";
 import { setMeterA11y } from "./a11y";
-import { approach, FrameLoop } from "./loop";
+import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
 export class TalosRange extends HTMLElement {
@@ -53,7 +55,7 @@ export class TalosRange extends HTMLElement {
     return [
       "value", "min", "max", "low", "high", "setpoint",
       "warn", "crit", "label", "unit", "width",
-     ...FORMAT_ATTRS, ...STATE_ATTRS];
+     ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration", "invert"];
   }
 
   private root: ShadowRoot;
@@ -65,7 +67,7 @@ export class TalosRange extends HTMLElement {
 
   /** Eases the marker toward the live value; stops once it arrives. */
   private ease = new FrameLoop(() => {
-    this.shown = approach(this.shown, num(this, "value", this.shown));
+    this.shown = approach(this.shown, num(this, "value", this.shown), 0.5, easeFactor(this));
     this.drawMarker();
     return this.shown !== num(this, "value", this.shown);
   });
@@ -194,7 +196,7 @@ export class TalosRange extends HTMLElement {
   /** Render immediately from the true value (colour + readout exact at once),
    *  then ease the marker toward it (see talos-gauge). */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = num(this, "value", this.shown);
+    if (motionOff(this)) this.shown = num(this, "value", this.shown);
     this.render();
     if (this.shown !== num(this, "value", this.shown)) this.ease.start();
   }
@@ -206,14 +208,22 @@ export class TalosRange extends HTMLElement {
    *   the outer warn/crit thresholds or off the rail → critical.
    */
   private band(value: number, min: number, max: number): Band {
+    // Off the rail is always critical — the reading has left the depicted world.
+    if (value < min || value > max) return "critical";
+    // `invert`: the window is a keep-out zone (a resonance band, a forbidden
+    // range). Inside it reads warning, outside nominal.
+    if (this.hasAttribute("invert")) {
+      const lo = parseFloat(this.getAttribute("low") ?? "");
+      const hi = parseFloat(this.getAttribute("high") ?? "");
+      if (!Number.isFinite(lo) || !Number.isFinite(hi)) return "nominal";
+      return value >= Math.min(lo, hi) && value <= Math.max(lo, hi) ? "warning" : "nominal";
+    }
     const low = this.getAttribute("low");
     const high = this.getAttribute("high");
     const lo = low !== null ? parseFloat(low) : NaN;
     const hi = high !== null ? parseFloat(high) : NaN;
     const hasBand = Number.isFinite(lo) && Number.isFinite(hi);
 
-    // Off the rail is always critical — the reading has left the depicted world.
-    if (value < min || value > max) return "critical";
     // No band declared → no window to violate (absence is the contract).
     if (!hasBand) return "nominal";
     // Inside the tolerance window → nominal.
@@ -292,7 +302,9 @@ export class TalosRange extends HTMLElement {
     // Text alternative: caption plus the band verdict, so the meaning survives
     // for AT (the colour-as-state carried in words).
     const lbl = this.getAttribute("label");
-    const verdict = band === "nominal" ? "in band" : band === "warning" ? "out of band" : "critical";
+    const verdict = this.hasAttribute("invert")
+      ? band === "nominal" ? "clear of band" : band === "warning" ? "in band" : "critical"
+      : band === "nominal" ? "in band" : band === "warning" ? "out of band" : "critical";
     setMeterA11y(this, {
       label: lbl,
       summary: value === null ? "no data" : `${display}${unit} — ${verdict}`,

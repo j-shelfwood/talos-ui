@@ -46,17 +46,17 @@
  *
  * Monochrome by design — a running total has no health band (it only ever goes
  * up; there is no "bad" reading), so the canonical band-token block is omitted
- * here rather than carried unused. `num`/`prefersReducedMotion` are the shared
+ * here rather than carried unused. `num`/`motionOff` are the shared
  * helpers; that is the only coupling to bands.ts.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS } from "./format";
-import { num, prefersReducedMotion } from "./bands";
+import { num, motionOff } from "./bands";
 import { setImageA11y } from "./a11y";
 
 export class TalosOdometer extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -187,7 +187,7 @@ export class TalosOdometer extends HTMLElement {
     const next = this.format(this.currentValue());
     this.reflectAria();
     if (next === this.shown) return; // stable total → stable digits, no roll
-    const reduce = prefersReducedMotion();
+    const reduce = motionOff(this);
     // A change in width (digit count, separators, sign) can't be rolled cell-to-
     // cell, so rebuild the row; otherwise roll the changed digits in place.
     if (reduce || next.length !== this.shown.length) {

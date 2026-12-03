@@ -29,17 +29,15 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
-import {
-  BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
-} from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff } from "./bands";
 import { setMeterA11y } from "./a11y";
-import { approach, FrameLoop } from "./loop";
+import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
 
 export class TalosMeter extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -53,7 +51,7 @@ export class TalosMeter extends HTMLElement {
   private max = 100;
   /** Eases the fill toward the live value; stops once it arrives. */
   private ease = new FrameLoop(() => {
-    this.shown = approach(this.shown, num(this, "value", this.shown));
+    this.shown = approach(this.shown, num(this, "value", this.shown), 0.5, easeFactor(this));
     this.drawFill();
     return this.shown !== num(this, "value", this.shown);
   });
@@ -179,7 +177,7 @@ export class TalosMeter extends HTMLElement {
   /** Render immediately from the true value (colour + readout exact at once),
    *  then ease the fill toward it (see talos-gauge). */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = num(this, "value", this.shown);
+    if (motionOff(this)) this.shown = num(this, "value", this.shown);
     this.render();
     if (this.shown !== num(this, "value", this.shown)) this.ease.start();
   }

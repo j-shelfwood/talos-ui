@@ -37,11 +37,9 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
-import {
-  BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, prefersReducedMotion, rangeState, type Band,
-} from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff } from "./bands";
 import { setMeterA11y } from "./a11y";
-import { approach, FrameLoop } from "./loop";
+import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
 
@@ -55,7 +53,7 @@ export class TalosGauge extends HTMLElement {
   // constructor before customElements.define() reads it, with no dependency on
   // how the bundler lowers static fields. Keep new components on the getter.
   static get observedAttributes(): string[] {
-    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -67,7 +65,7 @@ export class TalosGauge extends HTMLElement {
   private shown = 0; // the currently-displayed (eased) value
   /** Eases `shown` toward the live value; stops once it arrives. */
   private ease = new FrameLoop(() => {
-    this.shown = approach(this.shown, num(this, "value", this.shown));
+    this.shown = approach(this.shown, num(this, "value", this.shown), 0.5, easeFactor(this));
     this.drawNeedle();
     return this.shown !== num(this, "value", this.shown);
   });
@@ -194,7 +192,7 @@ export class TalosGauge extends HTMLElement {
    *  at once), then ease the needle toward it. The ease loop reads the live
    *  attribute each frame, so a burst of updates retargets one running loop. */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = num(this, "value", this.shown);
+    if (motionOff(this)) this.shown = num(this, "value", this.shown);
     this.render();
     if (this.shown !== num(this, "value", this.shown)) this.ease.start();
   }

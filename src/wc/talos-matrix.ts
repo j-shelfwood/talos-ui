@@ -1,3 +1,4 @@
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber } from "./format";
 import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } from "./bands";
@@ -301,6 +302,7 @@ export class TalosMatrix extends HTMLElement {
   }
 
   private reflectA11y(cols: number, rows: number): void {
+    syncHiddenCaption(this.root, this.getAttribute("label"));
     this.grid.setAttribute("aria-label", this.summary(cols, rows));
     this.reflectFocus();
   }

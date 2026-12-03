@@ -1,3 +1,4 @@
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, type Band } from "./bands";
 import { setStatusA11y } from "./a11y";
@@ -63,7 +64,7 @@ export function ledState(raw: string | null): LedState {
  */
 export class TalosLed extends HTMLElement {
   static get observedAttributes() {
-    return ["state", "value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS];
+    return ["state", "value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -107,6 +108,7 @@ export class TalosLed extends HTMLElement {
           /* honest fallback: hold the lit state, drop the pulse. */
           :host([live]) .dot { animation: none; opacity: 1; }
         }
+        :host([live][static]) .dot { animation: none; opacity: 1; }
       </style>
       <span class="dot" part="dot"></span>`;
   }
@@ -135,6 +137,7 @@ export class TalosLed extends HTMLElement {
     // Accessibility: the state must survive without colour or motion. A label
     // that already names the state is not repeated ("ok", not "ok: nominal").
     const lbl = this.getAttribute("label");
+    syncHiddenCaption(this.root, lbl);
     const live = this.hasAttribute("live") ? ", live" : "";
     const rawState = (this.getAttribute("state") ?? "").trim().toLowerCase();
     const named = lbl !== null && [state, rawState].includes(lbl.trim().toLowerCase());

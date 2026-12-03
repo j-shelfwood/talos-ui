@@ -36,14 +36,13 @@
  * Banding on the current value uses the shared bandOf() helper (bands.ts) —
  * same threshold + invert semantics as gauge/meter.
  */
+import { renamedAttr } from "./attrs";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
-
-let pointsWarned = false;
 
 export class TalosTrend extends HTMLElement {
   static get observedAttributes() {
@@ -144,14 +143,8 @@ export class TalosTrend extends HTMLElement {
 
   /** The window size: `cap`, else the deprecated `points` alias. */
   private cap(): number {
-    if (!this.hasAttribute("cap") && this.hasAttribute("points")) {
-      if (!pointsWarned) {
-        pointsWarned = true;
-        console.warn('<talos-trend> `points` is deprecated; use `cap` (the window size).');
-      }
-      return Math.max(2, num(this, "points", 48));
-    }
-    return Math.max(2, num(this, "cap", 48));
+    const v = parseFloat(renamedAttr(this, "cap", "points") ?? "");
+    return Math.max(2, Number.isFinite(v) ? v : 48);
   }
 
   private capBuffer(): void {

@@ -30,12 +30,27 @@ export class FrameLoop {
   };
 }
 
+/** The per-frame approach factor the eased instruments default to (~320 ms to settle). */
+export const DEFAULT_EASE = 0.18;
+
+/**
+ * The per-frame approach factor for an element's `duration` (ms): the gap
+ * closes to 2% in `duration` at 60 fps. Absent → {@link DEFAULT_EASE};
+ * 0 or less → 1 (snap).
+ */
+export function easeFactor(el: Element): number {
+  const d = parseFloat(el.getAttribute("duration") ?? "");
+  if (!Number.isFinite(d)) return DEFAULT_EASE;
+  if (d <= 0) return 1;
+  return Math.min(1, 1 - Math.pow(0.02, 16 / d));
+}
+
 /**
  * One exponential-approach step of an eased display value toward its target.
  * Returns the target exactly once the gap is within `snap`, which is how an
  * ease loop knows it has settled (`next === target`).
  */
-export function approach(shown: number, target: number, snap = 0.5, k = 0.18): number {
+export function approach(shown: number, target: number, snap = 0.5, k = DEFAULT_EASE): number {
   const diff = target - shown;
   return Math.abs(diff) > snap ? shown + diff * k : target;
 }

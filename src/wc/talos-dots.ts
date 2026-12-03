@@ -1,3 +1,4 @@
+import { syncHiddenCaption } from "./render";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
@@ -25,7 +26,7 @@ export const MAX_DOTS = 256;
 
 export class TalosDots extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "total", "warn", "crit", "invert", ...STATE_ATTRS];
+    return ["value", "total", "warn", "crit", "invert", ...STATE_ATTRS, "label"];
   }
 
   private root: ShadowRoot;
@@ -89,6 +90,7 @@ export class TalosDots extends HTMLElement {
 
     // Text alternative for assistive tech. role/aria-label are not in
     // observedAttributes, so writing them never re-enters attributeChangedCallback.
-    setImageA11y(this, { summary: hasValue ? `${on} of ${total}, ${band}` : `no data, ${total} slots` });
+    syncHiddenCaption(this.root, this.getAttribute("label"));
+    setImageA11y(this, { label: this.getAttribute("label"), summary: hasValue ? `${on} of ${total}, ${band}` : `no data, ${total} slots` });
   }
 }

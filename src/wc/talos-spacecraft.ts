@@ -42,6 +42,7 @@ const PART_NAMES: Record<(typeof PART_IDS)[number], string> = {
 };
 const BAND_NAMES = ["nominal", "warning", "critical"] as const;
 
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber } from "./format";
 import { BAND_TOKENS_CSS, upgradeProps } from "./bands";
@@ -240,6 +241,7 @@ export class TalosSpacecraft extends HTMLElement {
     }
 
     const lbl = this.getAttribute("label");
+    syncHiddenCaption(this.root, lbl);
     this.svg.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna${stateNote(this)}`);
     if (sel && (PART_IDS as readonly string[]).includes(sel)) this.svg.setAttribute("aria-activedescendant", `part-${sel}`);
     else this.svg.removeAttribute("aria-activedescendant");

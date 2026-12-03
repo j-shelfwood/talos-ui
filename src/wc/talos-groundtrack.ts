@@ -1,3 +1,4 @@
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
 
@@ -206,6 +207,7 @@ export class TalosGroundtrack extends HTMLElement {
     }
 
     const lbl = this.getAttribute("label");
+    syncHiddenCaption(this.root, lbl);
     const active = this._gateways.filter((g) => g.active).length;
     setImageA11y(this, {
       label: lbl,

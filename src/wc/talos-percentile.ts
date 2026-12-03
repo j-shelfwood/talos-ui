@@ -47,7 +47,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, upgradeProps, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, type Band, motionOff } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -76,7 +76,7 @@ const LABEL_GAP = 1.5;
 
 export class TalosPercentile extends HTMLElement {
   static get observedAttributes(): string[] {
-    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -132,7 +132,7 @@ export class TalosPercentile extends HTMLElement {
         .lbl.median { fill: var(--_nominal); }
         :host(:not([reduced])) .mark,
         :host(:not([reduced])) .lbl {
-          transition: transform var(--talos-dur-mid, 320ms) var(--talos-ease-out, ease),
+          transition: transform var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
                       stroke 180ms ease, fill 180ms ease;
         }
       </style>
@@ -164,10 +164,6 @@ export class TalosPercentile extends HTMLElement {
   }
 
   connectedCallback(): void {
-    // Reflect the reduced-motion preference onto the host so the CSS guard can
-    // strip the position transition — the honesty clause: the slide is removed,
-    // the position survives.
-    if (prefersReducedMotion()) this.setAttribute("reduced", "");
     upgradeProps(this, ["stats"]);
     this.render();
   }
@@ -200,6 +196,12 @@ export class TalosPercentile extends HTMLElement {
   }
 
   private render(): void {
+    // `reduced` strips the slide (the static position carries the value);
+    // `duration` sets its length.
+    this.toggleAttribute("reduced", motionOff(this));
+    const dur = num(this, "duration", NaN);
+    if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
+    else this.style.removeProperty("--_dur");
     const width = num(this, "width", 240);
     this.style.width = `${width}px`;
 

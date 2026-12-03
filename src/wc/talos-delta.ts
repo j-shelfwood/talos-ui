@@ -23,6 +23,7 @@
  *
  * Imperative API: el.update(value) — equivalent to setting the `value` attribute.
  */
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { num } from "./bands";
@@ -116,6 +117,7 @@ export class TalosDelta extends HTMLElement {
 
     const dir = this.getAttribute("data-dir");
     const health = dir === "good" ? ", improving" : dir === "bad" ? ", worsening" : "";
+    syncHiddenCaption(this.root, this.getAttribute("label"));
     setImageA11y(this, { label: this.getAttribute("label"), summary: `${word}${health}` });
   }
 

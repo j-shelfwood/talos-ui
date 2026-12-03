@@ -46,8 +46,8 @@
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion } from "./bands";
-import { FrameLoop } from "./loop";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, motionOff } from "./bands";
+import { easeFactor, FrameLoop } from "./loop";
 
 /** Normalise any angle into [0, 360). */
 function norm360(deg: number): number {
@@ -65,7 +65,7 @@ export class TalosCompass extends HTMLElement {
   // is unambiguously evaluated before customElements.define() reads it, with no
   // dependency on how the bundler lowers static fields. Keep new components here.
   static get observedAttributes(): string[] {
-    return ["heading", "target", "warn", "crit", "invert", "label", "size", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["heading", "target", "warn", "crit", "invert", "label", "size", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
@@ -83,7 +83,7 @@ export class TalosCompass extends HTMLElement {
   private ease = new FrameLoop(() => {
     const target = norm360(num(this, "heading", this.shown));
     const delta = shortestDelta(this.shown, target);
-    this.shown = Math.abs(delta) > 0.5 ? norm360(this.shown + delta * 0.18) : target;
+    this.shown = Math.abs(delta) > 0.5 ? norm360(this.shown + delta * easeFactor(this)) : target;
     this.drawNeedle();
     return this.shown !== target;
   });
@@ -212,7 +212,7 @@ export class TalosCompass extends HTMLElement {
   /** Render immediately from the true heading (colour + readout are exact at
    *  once), then ease the needle toward it. */
   private update(): void {
-    if (prefersReducedMotion()) this.shown = norm360(num(this, "heading", this.shown));
+    if (motionOff(this)) this.shown = norm360(num(this, "heading", this.shown));
     this.render();
     if (this.shown !== norm360(num(this, "heading", this.shown))) this.ease.start();
   }

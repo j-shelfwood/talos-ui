@@ -29,15 +29,16 @@
  * invert semantics to gauge/meter/trend; a starved link (low throughput as a
  * symptom) reads red via `invert`.
  */
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff } from "./bands";
 import { setImageA11y } from "./a11y";
 import { FrameLoop, watchVisibility } from "./loop";
 
 export class TalosFlow extends HTMLElement {
   static get observedAttributes() {
-    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "label"];
   }
 
   private root: ShadowRoot;
@@ -128,7 +129,7 @@ export class TalosFlow extends HTMLElement {
 
   /** Whether the dash should be travelling right now. */
   private moving(): boolean {
-    return this.isConnected && this.visible && num(this, "rate", 0) > 0 && !prefersReducedMotion();
+    return this.isConnected && this.visible && num(this, "rate", 0) > 0 && !motionOff(this);
   }
 
   private syncTravel(): void {
@@ -179,7 +180,7 @@ export class TalosFlow extends HTMLElement {
     // "connected, nothing flowing".
     this.dash.style.opacity = rate <= 0 ? "0" : "1";
 
-    if (prefersReducedMotion()) {
+    if (motionOff(this)) {
       // Static honest fallback: directional chevrons instead of travel.
       this.dash.style.opacity = "0";
       this.chevrons.style.display = rate > 0 ? "block" : "none";
@@ -189,7 +190,9 @@ export class TalosFlow extends HTMLElement {
     }
     this.syncTravel();
 
+    syncHiddenCaption(this.root, this.getAttribute("label"));
     setImageA11y(this, {
+      label: this.getAttribute("label"),
       summary:
         `flow ${rate > 0 ? formatNumber(this, rate, { precision: 0 }) + "/" + formatNumber(this, num(this, "max", 100), { precision: 0 }) : "idle"}` +
         ` ${this.hasAttribute("reverse") ? "reverse" : "forward"}, ${band}`,

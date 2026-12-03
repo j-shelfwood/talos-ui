@@ -1,3 +1,4 @@
+import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
@@ -127,6 +128,7 @@ export class TalosHistogram extends HTMLElement {
     for (let i = bins; i < rects.length; i++) rects[i].remove();
 
     const lbl = this.getAttribute("label");
+    syncHiddenCaption(this.root, lbl);
     setImageA11y(this, {
       label: lbl,
       summary: `distribution of ${vals.length} values across ${bins} buckets`,

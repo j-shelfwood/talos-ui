@@ -81,6 +81,15 @@ export function prefersReducedMotion(): boolean {
   return mediaMatches(REDUCED_MOTION);
 }
 
+/**
+ * Whether `el` should hold still: its own `static` attribute (a per-element
+ * motion off switch: no tween, no scramble, no orbit) or the user's
+ * reduced-motion preference. Every animated instrument gates on this.
+ */
+export function motionOff(el: Element): boolean {
+  return el.hasAttribute("static") || prefersReducedMotion();
+}
+
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /** The one `matchMedia` call site of the library. `null` where there is none (SSR). */

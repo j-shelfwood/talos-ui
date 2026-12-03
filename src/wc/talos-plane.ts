@@ -1,3 +1,4 @@
+import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
@@ -35,7 +36,8 @@ const BAND_NAMES = ["nominal", "warning", "critical"] as const;
  *   slots         satellites in the plane            (default 22, 3..MAX_SLOTS)
  *   eclipse-from  shadow span start, 0..1                 (optional)
  *   eclipse-to    shadow span end, 0..1                   (optional)
- *   plane-label   short text label                        (optional)
+ *   label         short text label, part="caption"        (optional)
+ *   plane-label   deprecated alias of `label` (warns once)
  */
 export interface TrackSat {
   band: number; // 0 nominal | 1 warning | 2 critical
@@ -45,7 +47,7 @@ export interface TrackSat {
 
 export class TalosPlane extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["slots", "eclipse-from", "eclipse-to", "plane-label", ...STATE_ATTRS];
+    return ["slots", "eclipse-from", "eclipse-to", "plane-label", ...STATE_ATTRS, "label"];
   }
 
   private root: ShadowRoot;
@@ -256,10 +258,11 @@ export class TalosPlane extends HTMLElement {
     arrow.setAttribute("points", `${coord(lx + 2.5, 2)},${coord(ly, 2)} ${coord(lx + 0.5, 2)},${coord(ly - 1.3, 2)} ${coord(lx + 0.5, 2)},${coord(ly + 1.3, 2)}`);
     this.svg.appendChild(arrow);
 
-    const label = this.getAttribute("plane-label");
+    const label = renamedAttr(this, "label", "plane-label");
     if (label) {
       const t = document.createElementNS(NS, "text");
       t.setAttribute("class", "lbl");
+      t.setAttribute("part", "caption");
       t.setAttribute("aria-hidden", "true"); // the listbox label carries it
       t.setAttribute("x", "5"); t.setAttribute("y", "4");
       t.textContent = `${label} · ${n} SATS · ORBIT TRACK`;

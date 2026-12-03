@@ -47,13 +47,16 @@
  *   warn/crit   band thresholds on node.value                  (default 70 / 90)
  *   size        intrinsic size in px; host width is            (default 520)
  *               min(100%, size), square; CSS width overrides
- *   core-label  text in the core                               (default CORE)
+ *   label       text in the core, part="caption"               (default CORE)
+ *   core-label  deprecated alias of `label` (warns once)
+ *   invert      low = bad: bands trip as value FALLS to warn/crit
  *   core-sub    sub-line in the core                           (default: counts)
  *   selected    id of the selected node
  */
+import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber } from "./format";
-import { BAND_TOKENS_CSS, num, prefersReducedMotion, upgradeProps, watchReducedMotion, type Band } from "./bands";
+import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff } from "./bands";
 
 export interface OrbitalNode {
   id: string;
@@ -184,11 +187,13 @@ const STYLE = /* css */ `
     .arc, .particle, .node, .dot, .sel, .focus, .core-band, .core-halo { transition: none; }
     .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
   }
+  :host([static]) :is(.arc, .particle, .node, .dot, .sel, .focus, .core-band, .core-halo) { transition: none; }
+  :host([static]) .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
 `;
 
 export class TalosOrbital extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS];
+    return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS, "static", "label", "invert"];
   }
 
   private root: ShadowRoot;
@@ -243,7 +248,7 @@ export class TalosOrbital extends HTMLElement {
     this.coreFill = svg("circle", { class: "core-fill" });
     this.coreBand = svg("circle", { class: "core-band" });
     this.coreInner = svg("circle", { class: "core-ring" });
-    this.coreLabel = svg("text", { class: "core-label" });
+    this.coreLabel = svg("text", { class: "core-label", part: "caption" });
     this.coreSub = svg("text", { class: "core-sub" });
     this.gCore.append(this.coreHalo, this.coreFill, this.coreBand, this.coreInner, this.coreLabel, this.coreSub);
     const gAxes = svg("g", { class: "axes" });
@@ -388,8 +393,13 @@ export class TalosOrbital extends HTMLElement {
     return inner + ((outer - inner) * (r - 0.5)) / this.ringCount;
   }
   private bandOf(value: number): Band {
-    if (value >= num(this, "crit", 90)) return "critical";
-    if (value >= num(this, "warn", 70)) return "warning";
+    // Defaulted thresholds (70 / 90), so not the shared bandOf(); `invert`
+    // flips the comparison exactly as there.
+    const trips = this.hasAttribute("invert")
+      ? (t: number) => value <= t
+      : (t: number) => value >= t;
+    if (trips(num(this, "crit", 90))) return "critical";
+    if (trips(num(this, "warn", 70))) return "warning";
     return "nominal";
   }
   private isLive(id: string): boolean {
@@ -397,7 +407,7 @@ export class TalosOrbital extends HTMLElement {
     return !!v && v.exit < 0;
   }
   private reduced(): boolean {
-    return prefersReducedMotion();
+    return motionOff(this);
   }
 
   // ── static frame: viewBox, rings, axes, core geometry ──────────────────────
@@ -562,7 +572,7 @@ export class TalosOrbital extends HTMLElement {
     // Core aggregate: worst band; sub-line shows counts unless overridden.
     this.gCore.setAttribute("data-band", worst);
     const total = this.order.length;
-    const label = this.getAttribute("core-label") ?? "CORE";
+    const label = renamedAttr(this, "label", "core-label") ?? "CORE";
     this.coreLabel.textContent = label;
     const sub = this.getAttribute("core-sub");
     const alarms = [counts.warning ? `${counts.warning}W` : "", counts.critical ? `${counts.critical}C` : ""]

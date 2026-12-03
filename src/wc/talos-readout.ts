@@ -36,14 +36,14 @@
  * inclusive-from and `invert` works identically to the other instruments.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 
 export class TalosReadout extends HTMLElement {
   static get observedAttributes(): string[] {
-    return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -146,7 +146,7 @@ export class TalosReadout extends HTMLElement {
     // Reduced motion: show the value, skip the scramble. A change sooner than a
     // scramble lasts: a scramble would never finish before the next one, so
     // the real value would never show; paint it directly instead.
-    if (prefersReducedMotion() || sincePrev < Math.max(0, num(this, "duration", 420))) {
+    if (motionOff(this) || sincePrev < Math.max(0, num(this, "duration", 420))) {
       cancelAnimationFrame(this.frame);
       this.paint(this.toText);
       return;

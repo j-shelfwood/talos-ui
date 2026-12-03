@@ -1,3 +1,5 @@
+import { syncHiddenCaption } from "./render";
+import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandOf, num } from "./bands";
@@ -19,7 +21,8 @@ import { parseNumberList } from "./parse";
  *
  * Attributes:
  *   data          initial series, comma/space separated   (optional)
- *                 (`points` is accepted as a deprecated alias)
+ *                 (`points` is a deprecated alias; warns once)
+ *   label         accessible name, part="caption" (hidden) (optional)
  *   min / max     domain for the y-scale                  (default 0 / 100)
  *   warn / crit   band thresholds on the current value    (optional)
  *   invert        low = bad (flips band direction)        (optional)
@@ -30,12 +33,12 @@ import { parseNumberList } from "./parse";
  */
 export class TalosSpark extends HTMLElement {
   static get observedAttributes() {
-    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS, ...STATE_ATTRS, "label"];
   }
 
-  /** The seed series: canonical `data=`, with `points=` as a deprecated alias. */
+  /** The seed series: canonical `data=`, with `points=` as a deprecated alias (warns once). */
   private seedAttr(): string | null {
-    return this.getAttribute("data") ?? this.getAttribute("points");
+    return renamedAttr(this, "data", "points");
   }
 
   private root: ShadowRoot;
@@ -117,6 +120,8 @@ export class TalosSpark extends HTMLElement {
   private render(): void {
     const n = this.buf.length;
     syncState(this, this.root, { hasData: n > 0, rerender: () => this.render() });
+    const label = this.getAttribute("label");
+    syncHiddenCaption(this.root, label);
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
     const span = max - min || 1;
@@ -128,6 +133,7 @@ export class TalosSpark extends HTMLElement {
       this.line.setAttribute("points", "");
       this.area.setAttribute("points", "");
       setImageA11y(this, {
+        label,
         summary: n === 1 ? `Sparkline, 1 point, current ${formatNumber(this, this.buf[0])}` : "Sparkline, no data",
       });
       return;
@@ -156,6 +162,7 @@ export class TalosSpark extends HTMLElement {
 
     // Live description reuses the current value + its band (computed above).
     setImageA11y(this, {
+      label,
       summary: `Sparkline, ${n} points, current ${formatNumber(this, this.buf[n - 1])}, ${band}`,
     });
   }

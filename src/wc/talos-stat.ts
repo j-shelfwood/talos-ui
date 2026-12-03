@@ -1,6 +1,6 @@
 import { formatNumber, formatValue, NO_DATA, FORMAT_ATTRS } from "./format";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandOf, num, prefersReducedMotion } from "./bands";
+import { BAND_TOKENS_CSS, bandOf, num, motionOff } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -33,7 +33,7 @@ const FMT = { precision: 0 };
 
 export class TalosStat extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "label", "unit", "warn", "crit", "invert", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS];
+    return ["value", "label", "unit", "warn", "crit", "invert", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
 
   private root: ShadowRoot;
@@ -82,7 +82,7 @@ export class TalosStat extends HTMLElement {
         .support { display: flex; align-items: center; gap: 0.4rem; }
         .support:empty { display: none; }
       </style>
-      <span class="label" part="label"></span>
+      <span class="label" part="caption label"></span>
       <span class="row">
         <span class="num" part="num">0</span><span class="unit" part="unit"></span>
       </span>
@@ -145,7 +145,7 @@ export class TalosStat extends HTMLElement {
       summary: `${formatValue(this, target, FMT)}${banded ? `, ${band}` : ""}`,
     });
 
-    if (immediate || prefersReducedMotion() || this.shown === target) {
+    if (immediate || motionOff(this) || this.shown === target) {
       cancelAnimationFrame(this.frame);
       this.shown = target;
       this.numEl.textContent = formatNumber(this, target, FMT);
