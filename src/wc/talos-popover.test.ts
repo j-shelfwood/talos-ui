@@ -264,6 +264,17 @@ describe("<talos-popover> element", async () => {
     expect(p.getAttribute("data-side")).not.toBeNull();
   });
 
+  test("open set as a property before upgrade still opens", () => {
+    const { t1 } = mount();
+    const p = document.createElement("talos-popover") as Pop;
+    // what a pre-define() assignment leaves: an own data property shadowing the class setter
+    Object.defineProperty(p, "open", { value: true, writable: true, configurable: true, enumerable: true });
+    t1.after(p);
+    expect(Object.prototype.hasOwnProperty.call(p, "open")).toBe(false);
+    expect(p.hasAttribute("open")).toBe(true);
+    expect(t1.getAttribute("aria-expanded")).toBe("true");
+  });
+
   test("uses the native popover API when the browser has it", () => {
     const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
     const calls: string[] = [];

@@ -38,7 +38,7 @@
  * Parts:    panel (the chamfered box), arrow (the pointer at the trigger).
  * A11y:     role="dialog"; aria-labelledby the first heading in the content.
  */
-import { num, prefersReducedMotion } from "./bands";
+import { num, prefersReducedMotion, upgradeProps } from "./bands";
 import { computePlacement, parsePlacement, sideOf, type Placement, type Side } from "./place";
 
 const GAP = 8;
@@ -168,6 +168,7 @@ export class TalosPopover extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProps(this, ["open"]);
     if (!this.id) this.id = `talos-popover-${++seq}`;
     if (supportsPopover() && !this.hasAttribute("popover")) this.setAttribute("popover", "auto");
     this.setAttribute("role", "dialog");
