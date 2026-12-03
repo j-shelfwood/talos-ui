@@ -1,0 +1,48 @@
+---
+/**
+ * Terminal — a terminal transcript.
+ * Thin wrapper over `.talos-terminal`; requires
+ * "@j_shelfwood/talos-ui/talos-terminal.css" (all.css includes it).
+ *
+ * Pass `lines` for a static transcript, or put .talos-terminal__line elements
+ * in the default slot (e.g. lines a script appends). Command lines get the
+ * prompt glyph as generated content, so copying a command yields only the
+ * command.
+ *
+ * @example
+ *   <Terminal label="Build" cursor lines={[
+ *     { type: "cmd", text: "bun run build" },
+ *     { type: "out", text: "dist/wc/index.js  42 kB" },
+ *     { type: "ok", text: "build complete" },
+ *   ]} />
+ */
+import type { HTMLAttributes } from "astro/types";
+
+export type TerminalLineType = "cmd" | "out" | "ok" | "warn" | "err" | "dim" | "hl";
+export interface TerminalLine {
+  type: TerminalLineType;
+  text: string;
+}
+
+interface Props extends HTMLAttributes<"div"> {
+  lines?: TerminalLine[];
+  /** Wrap long lines instead of scrolling them horizontally. */
+  wrap?: boolean;
+  /** Append a blinking cursor on a trailing prompt line. */
+  cursor?: boolean;
+  /** Accessible name of the transcript region. */
+  label?: string;
+}
+
+const { lines, wrap = false, cursor = false, label = "Terminal", class: className, ...rest } = Astro.props;
+const cls = ["talos-terminal", wrap && "talos-terminal--wrap", className].filter(Boolean).join(" ");
+---
+
+<div class={cls} role="region" aria-label={label} tabindex="0" {...rest}>
+  {lines
+    ? lines.map((l) => <div class={`talos-terminal__line talos-terminal__line--${l.type}`}>{l.text}</div>)
+    : <slot />}
+  {cursor && (
+    <div class="talos-terminal__line talos-terminal__line--cmd"><span class="talos-terminal__cursor" aria-hidden="true" /></div>
+  )}
+</div>

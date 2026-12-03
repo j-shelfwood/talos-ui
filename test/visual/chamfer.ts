@@ -143,6 +143,76 @@ async function styleChecks(page: Page) {
   check("engine elements carry a real 1px border", () => assert.equal(s.btnBorder, "1px"));
 }
 
+/** talos-window.css + talos-terminal.css: the behaviour the surfaces promise consumers. */
+async function windowTerminalChecks(page: Page) {
+  const s = await page.evaluate(() => {
+    const el = (id: string) => document.getElementById(id)!;
+    const cs = (id: string, pseudo?: string) => getComputedStyle(el(id), pseudo);
+    const probe = document.createElement("div");
+    probe.style.color = "var(--talos-surface-1)";
+    document.body.append(probe);
+    const surface1 = getComputedStyle(probe).color;
+    probe.style.color = "var(--talos-success)";
+    const success = getComputedStyle(probe).color;
+    probe.remove();
+    const copied = (id: string) => {
+      const r = document.createRange();
+      r.selectNodeContents(el(id));
+      const sel = getSelection()!;
+      sel.removeAllRanges();
+      sel.addRange(r);
+      const text = sel.toString();
+      sel.removeAllRanges();
+      return text;
+    };
+    const term = el("term");
+    const wrap = el("term-wrap");
+    return {
+      surface1,
+      success,
+      prompt: cs("term-cmd", "::before").content,
+      copied: copied("term-cmd"),
+      termBg: cs("term").backgroundColor,
+      noWrap: { ws: cs("term-cmd").whiteSpace, overflows: term.scrollWidth > term.clientWidth },
+      hl: { right: el("term-hl").getBoundingClientRect().right - term.getBoundingClientRect().left, cmdRight: el("term-cmd").getBoundingClientRect().right - term.getBoundingClientRect().left },
+      wrap: { ws: cs("term-wrap-cmd").whiteSpace, overflows: wrap.scrollWidth > wrap.clientWidth },
+      cursorAnim: cs("term-cursor").animationName,
+      cursorOpacity: cs("term-cursor").opacity,
+      dot: cs("win-dot").backgroundColor,
+      bandDot: cs("win-dot-band").backgroundColor,
+      hostedTermBg: cs("win-term").backgroundColor,
+      winBg: cs("win").backgroundColor,
+      winClip: cs("win").clipPath,
+      treeActive: cs("tree-active").boxShadow,
+    };
+  });
+  check("terminal command lines show the prompt glyph", () => assert.equal(s.prompt, '"$ "'));
+  check("copying a command line yields the command without the prompt", () => assert.ok(s.copied.startsWith("echo "), JSON.stringify(s.copied)));
+  check("terminal surface is --talos-terminal-bg (surface-1 by default)", () => assert.equal(s.termBg, s.surface1));
+  check("terminal lines do not wrap by default and scroll horizontally", () => {
+    assert.equal(s.noWrap.ws, "pre");
+    assert.ok(s.noWrap.overflows, "no horizontal overflow");
+  });
+  check("a short --hl line spans the full scroll width of a wide terminal", () =>
+    assert.ok(s.hl.right >= s.hl.cmdRight, `hl ends at ${s.hl.right}px, longest line at ${s.hl.cmdRight}px`));
+  check("--wrap wraps lines with no horizontal overflow", () => {
+    assert.equal(s.wrap.ws, "pre-wrap");
+    assert.ok(!s.wrap.overflows, "still overflows");
+  });
+  check("cursor holds still under reduced motion", () => {
+    assert.equal(s.cursorAnim, "none");
+    assert.equal(s.cursorOpacity, "1");
+  });
+  check("window dots are monochrome (hollow) without a band", () => assert.equal(s.dot, "rgba(0, 0, 0, 0)"));
+  check("a band dot takes the band colour", () => assert.equal(s.bandDot, s.success));
+  check("a hosted terminal hands its fill to the window", () => {
+    assert.equal(s.hostedTermBg, "rgba(0, 0, 0, 0)");
+    assert.equal(s.winBg, s.surface1);
+  });
+  check("window + talos-chamfer rides the engine clip", () => assert.match(s.winClip, /^polygon/));
+  check("active tree item carries the leading bar", () => assert.match(s.treeActive, /inset/));
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: DPR });
@@ -153,6 +223,8 @@ try {
   await cornerChecks(page);
   console.log("styles");
   await styleChecks(page);
+  console.log("window + terminal");
+  await windowTerminalChecks(page);
 } finally {
   await browser.close();
 }

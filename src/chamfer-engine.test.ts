@@ -18,7 +18,10 @@ const sheets = readdirSync(SRC)
 const BARE = [".talos-chamfer"];
 
 // Elements that combine an engine class with their own geometry class.
-const COMPOSED = [".talos-navbar-pill"]; // always rendered as .glass-panel.talos-navbar-pill
+const COMPOSED = [
+  ".talos-navbar-pill", // always rendered as .glass-panel.talos-navbar-pill
+  ".talos-window", // rendered as .talos-window.talos-chamfer (Window.astro adds it); square without it
+];
 
 const CORNER_VAR = /--_(tl|tr|br|bl)\s*:/;
 

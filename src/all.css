@@ -28,6 +28,8 @@
 @import "./talos-console.css"; /* T1 the instrument console: zoned non-doc shell */
 @import "./talos-timeline.css"; /* T1 swimlane timeline: lanes, bars, marks, edges, drawer */
 @import "./talos-graph.css";  /* T1 graph canvas chrome: stage, zoom, minimap, scrubber, panel */
+@import "./talos-window.css"; /* T2 window chrome: title bar, dots, tabs, body; file tree */
+@import "./talos-terminal.css"; /* T2 terminal transcript: prompt lines, outcomes, cursor */
 
 /* PROSE remains out of scope: a static long-form module contradicts the
    "live, not static" thesis. Consumers needing prose styling bring their own.

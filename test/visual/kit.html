@@ -10,6 +10,7 @@
   body { margin: 0; padding: 24px; background: rgb(24, 56, 96); color: #ddd; font-family: var(--talos-font-body); display: flex; flex-direction: column; gap: 20px; width: 760px; }
   .row { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
   .glass-panel, .talos-chamfer, .talos-alert, .talos-stat { padding: 20px; min-width: 160px; }
+  .talos-window.talos-chamfer { padding: 0; }
 </style>
 
 <div class="row">
@@ -54,4 +55,37 @@
   <span id="hud" class="talos-hud">HUD label</span>
   <a id="tab-link" class="talos-tab" href="#">Link tab</a>
   <span id="hud-tight" class="talos-hud talos-hud--tight">Tight</span>
+</div>
+<div class="row">
+  <section id="win" class="talos-window talos-chamfer" data-cuts="tr:14,bl:14" style="width:420px">
+    <header class="talos-window__bar">
+      <span class="talos-window__dots" aria-hidden="true"><span id="win-dot" class="talos-window__dot"></span><span class="talos-window__dot"></span><span id="win-dot-band" class="talos-window__dot talos-window__dot--nominal"></span></span>
+      <span class="talos-window__title">deploy.sh</span>
+      <span class="talos-window__actions"><button class="anim-replay" aria-label="Replay">R</button></span>
+    </header>
+    <div class="talos-window__body">
+      <div id="win-term" class="talos-terminal">
+        <div class="talos-terminal__line talos-terminal__line--cmd">bun run build</div>
+        <div class="talos-terminal__line talos-terminal__line--ok">build complete</div>
+      </div>
+    </div>
+  </section>
+  <section id="win-inset" class="talos-window talos-window--inset talos-chamfer" data-cuts="tr:8,bl:8" style="width:220px">
+    <header class="talos-window__bar"><span class="talos-window__title">tree</span></header>
+    <div class="talos-window__body">
+      <ul class="talos-tree"><li><span class="talos-tree__dir">src</span><ul><li><a id="tree-active" class="talos-tree__file" aria-current="page" href="#">main.ts</a></li></ul></li></ul>
+    </div>
+  </section>
+</div>
+<div class="row">
+  <div id="term" class="talos-terminal" style="width:300px" tabindex="0">
+    <div id="term-cmd" class="talos-terminal__line talos-terminal__line--cmd">echo a-very-long-command-line-that-runs-well-past-the-right-edge-of-the-box</div>
+    <div class="talos-terminal__line talos-terminal__line--out">out</div>
+    <div id="term-hl" class="talos-terminal__line talos-terminal__line--hl">hl</div>
+    <div class="talos-terminal__line talos-terminal__line--err">err</div>
+    <div class="talos-terminal__line talos-terminal__line--cmd"><span id="term-cursor" class="talos-terminal__cursor"></span></div>
+  </div>
+  <div id="term-wrap" class="talos-terminal talos-terminal--wrap" style="width:300px">
+    <div id="term-wrap-cmd" class="talos-terminal__line talos-terminal__line--cmd">echo a-very-long-command-line-that-runs-well-past-the-right-edge-of-the-box</div>
+  </div>
 </div>
