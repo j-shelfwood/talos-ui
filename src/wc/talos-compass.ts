@@ -32,6 +32,7 @@
  *   target           optional target/desired bearing marker      (optional)
  *   warn             |heading-target| at/after which band=warning (optional)
  *   crit             |heading-target| at/after which band=critical(optional)
+ *   invert           low = bad: the band trips as the error FALLS  (flag)
  *   label            caption under the readout                    (optional)
  *   size             px square                                    (default 160)
  *
@@ -41,7 +42,7 @@
  * arithmetic the operator has to do in their head. With no target the needle is
  * always nominal — a bearing alone has no "wrong".
  */
-import { BAND_TOKENS_CSS, num, prefersReducedMotion } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion } from "./bands";
 import { FrameLoop } from "./loop";
 
 /** Normalise any angle into [0, 360). */
@@ -60,11 +61,13 @@ export class TalosCompass extends HTMLElement {
   // is unambiguously evaluated before customElements.define() reads it, with no
   // dependency on how the bundler lowers static fields. Keep new components here.
   static get observedAttributes(): string[] {
-    return ["heading", "target", "warn", "crit", "label", "size"];
+    return ["heading", "target", "warn", "crit", "invert", "label", "size"];
   }
 
   private root: ShadowRoot;
   private needle!: SVGGElement;
+  private needleHead!: SVGLineElement;
+  private needleTail!: SVGLineElement;
   private targetMark!: SVGGElement;
   private readout!: HTMLElement;
   private caption!: HTMLElement;
@@ -161,7 +164,10 @@ export class TalosCompass extends HTMLElement {
           <g class="ticks" part="ticks"></g>
           <g class="cardinals" part="cardinals"></g>
           <g class="target" part="target"></g>
-          <g class="needle" part="needle"></g>
+          <g class="needle" part="needle">
+            <line class="head"></line>
+            <line class="tail"></line>
+          </g>
           <circle class="hub" part="hub"></circle>
         </svg>
         <div class="readout" part="readout"></div>
@@ -169,6 +175,8 @@ export class TalosCompass extends HTMLElement {
       <div class="caption" part="caption"></div>
     `;
     this.needle = this.root.querySelector(".needle")!;
+    this.needleHead = this.needle.querySelector(".head")!;
+    this.needleTail = this.needle.querySelector(".tail")!;
     this.targetMark = this.root.querySelector(".target")!;
     this.readout = this.root.querySelector(".readout")!;
     this.caption = this.root.querySelector(".caption")!;
@@ -187,7 +195,7 @@ export class TalosCompass extends HTMLElement {
     // the pattern the animated instruments share.
     this.observer = new MutationObserver(() => this.update());
     this.observer.observe(this, {
-      attributeFilter: ["heading", "target", "warn", "crit", "label", "size"],
+      attributeFilter: ["heading", "target", "warn", "crit", "invert", "label", "size"],
     });
   }
 
@@ -271,16 +279,10 @@ export class TalosCompass extends HTMLElement {
     const headingTrue = norm360(num(this, "heading", 0));
     const targetAttr = this.getAttribute("target");
     const hasTarget = targetAttr !== null && Number.isFinite(parseFloat(targetAttr));
-    let bandVar = "--_nominal";
-    if (hasTarget) {
-      const targetDeg = norm360(parseFloat(targetAttr!));
-      const error = Math.abs(shortestDelta(headingTrue, targetDeg));
-      const crit = this.getAttribute("crit");
-      const warn = this.getAttribute("warn");
-      if (crit !== null && error >= parseFloat(crit)) bandVar = "--_critical";
-      else if (warn !== null && error >= parseFloat(warn)) bandVar = "--_warning";
-    }
-    this.style.setProperty("--_c", `var(${bandVar})`);
+    const band = hasTarget
+      ? bandOf(this, Math.abs(shortestDelta(headingTrue, norm360(parseFloat(targetAttr!)))))
+      : "nominal";
+    this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // ── Target marker on the FIXED dial at the desired bearing (a steer-toward
     //    cue). A small triangle just inside the ring; hidden when no target. ─────
@@ -298,6 +300,7 @@ export class TalosCompass extends HTMLElement {
     }
 
     this.geo = { cx, cy, r, size };
+    this.layoutNeedle();
     this.drawNeedle();
 
     const hub = this.root.querySelector(".hub")!;
@@ -325,17 +328,31 @@ export class TalosCompass extends HTMLElement {
     this.setAttribute("aria-label", `${lbl ? `${lbl}: ` : ""}${headingWord}${targetWord}`);
   }
 
-  /** Per-frame draw: the needle rotated to the EASED `shown` angle. Its colour
-   *  comes from --_c, set by render() from the TRUE heading's band, so state
-   *  never lags the pointer. A hub-anchored pointer with a short opposing tail,
-   *  so it reads as a compass needle rather than a single ray. */
-  private drawNeedle(): void {
+  /** Needle geometry pointing NORTH, set on attribute change only. A
+   *  hub-anchored pointer with a short opposing tail, so it reads as a compass
+   *  needle rather than a single ray. */
+  private layoutNeedle(): void {
     const { cx, cy, r, size } = this.geo;
-    const angle = this.shown;
-    const [tipX, tipY] = this.point(cx, cy, r - size * 0.12, angle);
-    const [tailX, tailY] = this.point(cx, cy, r * 0.42, angle + 180);
-    this.needle.innerHTML =
-      `<line class="head" x1="${cx}" y1="${cy}" x2="${tipX}" y2="${tipY}" stroke-width="${Math.max(2, size * 0.022)}"></line>` +
-      `<line class="tail" x1="${cx}" y1="${cy}" x2="${tailX}" y2="${tailY}" stroke-width="${Math.max(1.5, size * 0.016)}"></line>`;
+    const [tipX, tipY] = this.point(cx, cy, r - size * 0.12, 0);
+    const [tailX, tailY] = this.point(cx, cy, r * 0.42, 180);
+    for (const [line, x2, y2, w] of [
+      [this.needleHead, tipX, tipY, Math.max(2, size * 0.022)],
+      [this.needleTail, tailX, tailY, Math.max(1.5, size * 0.016)],
+    ] as const) {
+      line.setAttribute("x1", String(cx));
+      line.setAttribute("y1", String(cy));
+      line.setAttribute("x2", String(x2));
+      line.setAttribute("y2", String(y2));
+      line.setAttribute("stroke-width", String(w));
+    }
+  }
+
+  /** Per-frame draw: rotate the persistent needle to the EASED `shown` angle
+   *  (SVG rotate is clockwise on screen, the compass direction). Its colour
+   *  comes from --_c, set by render() from the TRUE heading's band, so state
+   *  never lags the pointer. */
+  private drawNeedle(): void {
+    const { cx, cy } = this.geo;
+    this.needle.setAttribute("transform", `rotate(${this.shown} ${cx} ${cy})`);
   }
 }

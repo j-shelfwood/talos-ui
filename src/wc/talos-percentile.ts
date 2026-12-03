@@ -23,7 +23,10 @@
  *              in any static frame. Markers CSS-transition to new positions when
  *              they move, but the transition is suppressed under
  *              prefers-reduced-motion — the position is information, the slide is
- *              not.
+ *              not. Marker nodes persist across renders and are placed by a CSS
+ *              transform, so the slide has a start and an end to tween between.
+ *   - LABELS   labels that would collide go on alternate rows (above / below
+ *              the rail), so close percentiles stay legible.
  *
  * Input comes two ways, mirroring the rest of the library (matrix has `.cells`,
  * histogram has `.values`):
@@ -42,7 +45,7 @@
  *   unit              appended to the percentile labels          (optional)
  *   width             px (default 240)
  */
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, type Band } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, prefersReducedMotion, upgradeProps, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -63,6 +66,11 @@ export interface PercentileStats {
  *  attribute reflection and the imperative setter. */
 const PCTS = ["p05", "p25", "p50", "p75", "p90", "p99"] as const;
 type PctKey = (typeof PCTS)[number];
+
+const SVG = "http://www.w3.org/2000/svg";
+/** Estimated label advance per character in viewBox units (7px tabular font). */
+const LABEL_CHAR_W = 3.9;
+const LABEL_GAP = 1.5;
 
 export class TalosPercentile extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -139,6 +147,9 @@ export class TalosPercentile extends HTMLElement {
     this.gMarks = this.root.querySelector(".marks")!;
   }
 
+  /** The persistent marker nodes, keyed by percentile; patched in place. */
+  private markNodes = new Map<PctKey, { line: SVGLineElement; text: SVGTextElement }>();
+
   /** Imperative override for the live case. Attributes still render when no
    *  override is set; calling `.stats = …` takes precedence. */
   private _stats: PercentileStats | null = null;
@@ -155,6 +166,7 @@ export class TalosPercentile extends HTMLElement {
     // strip the position transition — the honesty clause: the slide is removed,
     // the position survives.
     if (prefersReducedMotion()) this.setAttribute("reduced", "");
+    upgradeProps(this, ["stats"]);
     this.render();
   }
 
@@ -250,7 +262,6 @@ export class TalosPercentile extends HTMLElement {
     const p99Var =
       bandColorVar(p99Band);
 
-    this.gMarks.innerHTML = "";
     const marks: { key: PctKey; cls: string; text: string; colour?: string }[] = [];
     if (present.has("p50"))
       marks.push({ key: "p50", cls: "median", text: `p50 ${fmt(present.get("p50")!)}` });
@@ -259,28 +270,57 @@ export class TalosPercentile extends HTMLElement {
     if (p99 !== undefined)
       marks.push({ key: "p99", cls: "p99", text: `p99 ${fmt(p99)}`, colour: `var(${p99Var})` });
 
-    for (const m of marks) {
-      const x = X(present.get(m.key)!);
-      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-      line.setAttribute("class", `mark ${m.cls}`);
-      line.setAttribute("x1", x.toFixed(2));
-      line.setAttribute("y1", "5");
-      line.setAttribute("x2", x.toFixed(2));
-      line.setAttribute("y2", "21");
-      if (m.colour) line.setAttribute("stroke", m.colour);
-      this.gMarks.appendChild(line);
+    for (const [key, node] of this.markNodes) {
+      if (marks.some((m) => m.key === key)) continue;
+      node.line.remove();
+      node.text.remove();
+      this.markNodes.delete(key);
+    }
 
-      const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      text.setAttribute("class", `lbl ${m.cls}`);
-      // Keep edge labels inside the field: clamp the anchored x and flip the
-      // text-anchor near the rails so the readout never clips.
+    // Label rows: left to right, each label takes the first row whose last
+    // label ends before it starts (row 0 above the rail, row 1 below).
+    const rowEnds = [-Infinity, -Infinity];
+    const ordered = marks
+      .map((m) => ({ m, x: X(present.get(m.key)!) }))
+      .sort((p, q) => p.x - q.x);
+    for (const { m, x } of ordered) {
+      let node = this.markNodes.get(m.key);
+      if (!node) {
+        const line = document.createElementNS(SVG, "line");
+        line.setAttribute("x1", "0");
+        line.setAttribute("y1", "5");
+        line.setAttribute("x2", "0");
+        line.setAttribute("y2", "21");
+        const text = document.createElementNS(SVG, "text");
+        text.setAttribute("x", "0");
+        node = { line, text };
+        this.markNodes.set(m.key, node);
+        // Appended once: re-inserting a live node would cancel its transition.
+        this.gMarks.append(line, text);
+      }
+      const { line, text } = node;
+      const shift = `translate(${x.toFixed(2)}px, 0)`;
+      line.setAttribute("class", `mark ${m.cls}`);
+      line.style.transform = shift;
+      if (m.colour) line.setAttribute("stroke", m.colour);
+      else line.removeAttribute("stroke");
+
+      // Keep edge labels inside the field: flip the text-anchor near the rails
+      // so the readout never clips.
       const anchor = x < 12 ? "start" : x > 88 ? "end" : "middle";
+      const w = m.text.length * LABEL_CHAR_W;
+      const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      let row = rowEnds.findIndex((end) => end <= left);
+      if (row < 0) row = rowEnds[0] <= rowEnds[1] ? 0 : 1;
+      rowEnds[row] = left + w + LABEL_GAP;
+
+      text.setAttribute("class", `lbl ${m.cls}`);
       text.setAttribute("text-anchor", anchor);
-      text.setAttribute("x", x.toFixed(2));
-      text.setAttribute("y", "3");
+      text.setAttribute("y", row === 0 ? "3" : "27");
+      text.style.transform = shift;
       if (m.colour) text.setAttribute("fill", m.colour);
+      else text.removeAttribute("fill");
       text.textContent = m.text;
-      this.gMarks.appendChild(text);
     }
 
     // --- ARIA: the text alternative is the full summary. ---------------------

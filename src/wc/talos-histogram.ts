@@ -1,4 +1,4 @@
-import { BAND_TOKENS_CSS, num } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -21,12 +21,15 @@ import { setImageA11y } from "./a11y";
  *              is no motion-only information here.
  *
  * Attributes (reactive):
- *   bins        number of buckets                       (default 24)
+ *   bins        number of buckets                (default 24, 1..MAX_BINS)
  *   min / max   value range to bucket across            (default 0 / 100)
  *   warn / crit band thresholds for bar colour          (optional)
  *   invert      low = bad                               (flag)
  *   label       accessible label                        (optional)
  */
+/** Upper bound on `bins`: one <rect> per bucket, far past any readable width. */
+export const MAX_BINS = 512;
+
 export class TalosHistogram extends HTMLElement {
   static get observedAttributes(): string[] {
     return ["bins", "min", "max", "warn", "crit", "invert", "label"];
@@ -68,6 +71,7 @@ export class TalosHistogram extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProps(this, ["values"]);
     this.render();
   }
   attributeChangedCallback(): void {
@@ -75,12 +79,9 @@ export class TalosHistogram extends HTMLElement {
   }
 
   private render(): void {
-    const bins = Math.max(1, Math.round(num(this, "bins", 24)));
+    const bins = Math.min(MAX_BINS, Math.max(1, Math.round(num(this, "bins", 24))));
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
-    const warn = this.getAttribute("warn");
-    const crit = this.getAttribute("crit");
-    const invert = this.hasAttribute("invert");
     const span = max - min || 1;
 
     // Bucket the population.
@@ -92,14 +93,6 @@ export class TalosHistogram extends HTMLElement {
       counts[b]++;
     }
     const peak = Math.max(1, ...counts);
-
-    const bandColour = (centreValue: number): string => {
-      const trips = (t: string | null) =>
-        t !== null && (invert ? centreValue <= parseFloat(t) : centreValue >= parseFloat(t));
-      if (trips(crit)) return "var(--_critical)";
-      if (trips(warn)) return "var(--_warning)";
-      return "var(--_nominal)";
-    };
 
     const W = 100;
     const H = 40;
@@ -122,7 +115,7 @@ export class TalosHistogram extends HTMLElement {
       rect.setAttribute("y", (H - hBar).toFixed(2));
       rect.setAttribute("width", barW.toFixed(2));
       rect.setAttribute("height", hBar.toFixed(2));
-      rect.setAttribute("fill", bandColour(centreValue));
+      rect.setAttribute("fill", `var(${bandColorVar(bandOf(this, centreValue))})`);
     }
     // Drop any extra rects if bins shrank.
     for (let i = bins; i < rects.length; i++) rects[i].remove();

@@ -1,4 +1,4 @@
-import { BAND_TOKENS_CSS, num } from "./bands";
+import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } from "./bands";
 
 /**
  * <talos-matrix> — a dense N×M cell grid where each cell's COLOUR is a banded
@@ -25,7 +25,12 @@ import { BAND_TOKENS_CSS, num } from "./bands";
  *   - HONEST     under prefers-reduced-motion the cells still carry full colour;
  *                the consumer simply stops advancing `terminator` (the band holds
  *                at its last position — a valid static reading of who is in
- *                shadow). aria-label summarises the band counts.
+ *                shadow).
+ *   - A11Y       the grid is a listbox (focusable, inside the shadow root) whose
+ *                aria-label summarises the band counts. Arrow keys move an
+ *                aria-activedescendant onto a visually hidden option naming the
+ *                focused cell (column, row, value, band). One option element is
+ *                re-identified per move instead of one node per cell.
  *
  * Attributes (reactive):
  *   cols / rows        grid dimensions                      (default 72 / 22)
@@ -43,6 +48,8 @@ export class TalosMatrix extends HTMLElement {
 
   private root: ShadowRoot;
   private canvas: HTMLCanvasElement;
+  private grid: HTMLElement;
+  private option: HTMLElement;
   private ctx: CanvasRenderingContext2D;
   private _cells: ArrayLike<number> = [];
   private _highlight: { col?: number; index?: number } | null = null;
@@ -66,9 +73,14 @@ export class TalosMatrix extends HTMLElement {
           line-height: 0;
         }
         canvas { display: block; width: 100%; height: 100%; }
+        .grid { position: relative; outline-offset: 2px; }
+        .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+              clip-path: inset(50%); white-space: nowrap; }
       </style>
-      <canvas part="canvas"></canvas>`;
+      <div class="grid" role="listbox" tabindex="0"><canvas part="canvas"></canvas><div class="sr" role="option" aria-selected="true"></div></div>`;
     this.canvas = this.root.querySelector("canvas")!;
+    this.grid = this.root.querySelector(".grid")!;
+    this.option = this.root.querySelector(".sr")!;
     this.ctx = this.canvas.getContext("2d")!;
   }
 
@@ -96,11 +108,11 @@ export class TalosMatrix extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProps(this, ["cells", "highlight"]);
     this.ro = new ResizeObserver(() => this.draw());
     this.ro.observe(this);
     this.canvas.addEventListener("click", this.onClick);
     this.canvas.style.cursor = "pointer";
-    if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
     this.addEventListener("keydown", this.onKeydown);
     this.draw();
   }
@@ -132,8 +144,29 @@ export class TalosMatrix extends HTMLElement {
     e.preventDefault();
     this._focus = f;
     this._highlight = { index: f };
+    this.reflectFocus();
     this.schedule();
   };
+
+  /** Point the listbox's active descendant at the focused cell, named in words. */
+  private reflectFocus(): void {
+    const f = this._focus;
+    const { cols, rows } = this._layout;
+    if (f < 0 || f >= cols * rows) {
+      this.grid.removeAttribute("aria-activedescendant");
+      this.option.removeAttribute("id");
+      this.option.removeAttribute("aria-label");
+      return;
+    }
+    const v = f < this._cells.length ? this._cells[f] : NaN;
+    const state = Number.isFinite(v) ? `${v}, ${bandOf(this, v)}` : "no data";
+    // A new id per cell makes the active-descendant change, which is what a
+    // screen reader announces.
+    const id = `cell-${f}`;
+    this.option.id = id;
+    this.option.setAttribute("aria-label", `Column ${(f % cols) + 1}, row ${((f / cols) | 0) + 1}: ${state}`);
+    this.grid.setAttribute("aria-activedescendant", id);
+  }
 
   /** Invert a click's px → (col,row,index) and emit talos:cell. */
   private onClick = (e: MouseEvent): void => {
@@ -174,15 +207,22 @@ export class TalosMatrix extends HTMLElement {
     const cols = Math.max(1, Math.round(num(this, "cols", 72)));
     const rows = Math.max(1, Math.round(num(this, "rows", 22)));
     const gap = num(this, "gap", 1);
-    const warn = this.getAttribute("warn");
-    const crit = this.getAttribute("crit");
-    const invert = this.hasAttribute("invert");
 
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
-    const cssW = this.clientWidth || 1;
+    const cssW = Math.max(0, this.clientWidth);
     // Cell is square; height derives from the column width so the grid keeps its
     // aspect (cols are the long axis — planes; rows are slots in a plane).
     const cell = (cssW - (cols - 1) * gap) / cols;
+    // Too narrow (or not laid out yet) for even one pixel per cell: draw nothing
+    // rather than a negative-size canvas. The ResizeObserver redraws on growth.
+    if (!(cell > 0)) {
+      this.canvas.width = 0;
+      this.canvas.height = 0;
+      this.canvas.style.height = "0px";
+      this._layout = { cols, rows, cell: 0, gap };
+      this.reflectA11y(cols, rows);
+      return;
+    }
     const cssH = rows * cell + (rows - 1) * gap;
 
     this.canvas.width = Math.round(cssW * dpr);
@@ -192,18 +232,12 @@ export class TalosMatrix extends HTMLElement {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
 
-    const ok = this.colour("--_nominal");
-    const cWarn = this.colour("--_warning");
-    const cCrit = this.colour("--_critical");
-    const empty = this.colour("--_empty");
-
-    const band = (v: number): string => {
-      const trips = (t: string | null) =>
-        t !== null && (invert ? v <= parseFloat(t) : v >= parseFloat(t));
-      if (trips(crit)) return cCrit;
-      if (trips(warn)) return cWarn;
-      return ok;
+    const bandColour: Record<Band, string> = {
+      nominal: this.colour(bandColorVar("nominal")),
+      warning: this.colour(bandColorVar("warning")),
+      critical: this.colour(bandColorVar("critical")),
     };
+    const empty = this.colour("--_empty");
 
     // Terminator band (in grid-fraction along the cols axis).
     const hasTerm = this.hasAttribute("terminator");
@@ -226,7 +260,7 @@ export class TalosMatrix extends HTMLElement {
       const x = col * (cell + gap);
       const y = rowIdx * (cell + gap);
       const v = i < cells.length ? cells[i] : NaN;
-      let fill = Number.isFinite(v) ? band(v) : empty;
+      const fill = Number.isFinite(v) ? bandColour[bandOf(this, v)] : empty;
       // Dim the cell if it's under the terminator (eclipse) — darker, same hue.
       const colFrac = (col + 0.5) / cols;
       if (inShadow(colFrac)) {
@@ -259,19 +293,21 @@ export class TalosMatrix extends HTMLElement {
       }
     }
 
-    this.setAttribute("role", "img");
-    this.setAttribute("aria-label", this.summary(cols, rows, warn, crit, invert));
+    this.reflectA11y(cols, rows);
   }
 
-  private summary(cols: number, rows: number, warn: string | null, crit: string | null, invert: boolean): string {
+  private reflectA11y(cols: number, rows: number): void {
+    this.grid.setAttribute("aria-label", this.summary(cols, rows));
+    this.reflectFocus();
+  }
+
+  private summary(cols: number, rows: number): string {
     const cells = this._cells;
     let nWarn = 0, nCrit = 0;
-    const trips = (t: string | null, v: number) =>
-      t !== null && (invert ? v <= parseFloat(t) : v >= parseFloat(t));
     for (let i = 0; i < cells.length; i++) {
-      const v = cells[i];
-      if (trips(crit, v)) nCrit++;
-      else if (trips(warn, v)) nWarn++;
+      const band = bandOf(this, cells[i]);
+      if (band === "critical") nCrit++;
+      else if (band === "warning") nWarn++;
     }
     const lbl = this.getAttribute("label");
     return `${lbl ? lbl + ": " : ""}${cols}×${rows} grid, ${nCrit} critical, ${nWarn} warning`;

@@ -17,6 +17,8 @@ import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
  *              of ok | nominal | warn | warning | crit | critical | idle. The
  *              band shown is the worst present (critical > warning > nominal);
  *              idle channels are "nothing to report" and never raise the mood.
+ *              With no reporting channel the posture is NO DATA
+ *              (`data-state="empty"`, no `data-band`), never a false NOMINAL.
  *   - SCAN     `scan` adds a sweep whose presence means "actively monitoring"
  *              and whose speed rises with severity — motion is telemetry, not a
  *              flourish. A degraded system scans faster; an alarmed one fastest.
@@ -30,12 +32,10 @@ import { BAND_TOKENS_CSS, bandColorVar, type Band } from "./bands";
  *   scan       sweep while monitoring; speed scales w/ severity (flag)
  */
 
-type Posture = { band: Band; word: string };
-
-const POSTURE: Record<Band, Posture> = {
-  nominal: { band: "nominal", word: "NOMINAL" },
-  warning: { band: "warning", word: "DEGRADED" },
-  critical: { band: "critical", word: "ALARMED" },
+const POSTURE: Record<Band, { word: string }> = {
+  nominal: { word: "NOMINAL" },
+  warning: { word: "DEGRADED" },
+  critical: { word: "ALARMED" },
 };
 
 /** Normalise a loose channel token to a Band, or null for idle/unknown. */
@@ -92,7 +92,7 @@ export class TalosStatus extends HTMLElement {
           background: linear-gradient(
             90deg,
             transparent 0%,
-            hsl(var(--_c-hsl, 0 0% 100%) / 0.10) 50%,
+            color-mix(in srgb, var(--_c) 10%, transparent) 50%,
             transparent 100%
           );
           transform: translateX(-100%);
@@ -166,23 +166,30 @@ export class TalosStatus extends HTMLElement {
       else if (b === "nominal") nNominal++;
     }
 
-    // Worst-of rollup: critical > warning > nominal.
+    // Worst-of rollup: critical > warning > nominal. No reporting channel
+    // (none listed, or only idle ones) is NO DATA, never a false NOMINAL.
+    const empty = nCrit + nWarn + nNominal === 0;
     const band: Band = nCrit > 0 ? "critical" : nWarn > 0 ? "warning" : "nominal";
-    const posture = POSTURE[band];
+    const word = empty ? "NO DATA" : POSTURE[band].word;
+    if (empty) {
+      this.setAttribute("data-state", "empty");
+      this.removeAttribute("data-band");
+    } else {
+      this.removeAttribute("data-state");
+      this.setAttribute("data-band", band);
+    }
 
-    // Colour + scan severity bound to the band.
-    const varName =
-      bandColorVar(band);
-    const hsl =
-      band === "critical" ? "0 80% 62%" : band === "warning" ? "38 92% 60%" : "140 90% 60%";
-    this.style.setProperty("--_c", `var(${varName})`);
-    this.style.setProperty("--_c-hsl", hsl);
+    // Colour + scan severity bound to the band; the scan tint derives from --_c.
+    this.style.setProperty(
+      "--_c",
+      empty ? "var(--talos-muted-foreground, hsl(0 0% 60%))" : `var(${bandColorVar(band)})`,
+    );
     // Severity → scan speed: nominal slow, alarmed fast. Motion is telemetry.
     const dur = band === "critical" ? "1.2s" : band === "warning" ? "2.1s" : "3.4s";
     this.style.setProperty("--_scan-dur", dur);
 
     this.labelEl.textContent = this.getAttribute("label") ?? "SYSTEM";
-    this.wordEl.textContent = posture.word;
+    this.wordEl.textContent = word;
 
     // Auditable counts: show only the bands that are present, worst first.
     const parts: Array<{ count: string; label: string }> = [];
@@ -200,7 +207,9 @@ export class TalosStatus extends HTMLElement {
     // Honesty: the posture survives without colour or motion.
     setStatusA11y(this, {
       label: this.getAttribute("label") ?? "System",
-      summary: `${posture.word} — ${nCrit} critical, ${nWarn} warning, ${nNominal} nominal`,
+      summary: empty
+        ? "NO DATA — no channels reporting"
+        : `${word} — ${nCrit} critical, ${nWarn} warning, ${nNominal} nominal`,
     });
   }
 }

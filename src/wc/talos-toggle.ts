@@ -20,10 +20,16 @@
  *   value        the selected option value            (default: first option)
  *   label        accessible group label               (optional)
  *   disabled     no selection by click or keyboard; segments dimmed (flag)
+ *   name         form field name                       (optional)
  *
  * Property: el.value (string) — get/set; setting reflects to the attribute.
  * Event:    talos:change — detail = { value } — fired on user selection.
+ *
+ * Form-associated: inside a <form> it submits `name=value`, resets to its
+ * initial `value` attribute, and a disabled <fieldset>/<form> disables it like
+ * its own `disabled` attribute. Engines without ElementInternals skip this.
  */
+import { upgradeProps } from "./bands";
 import { parseToggleOptions } from "./parse";
 
 export interface ToggleOption {
@@ -32,6 +38,8 @@ export interface ToggleOption {
 }
 
 export class TalosToggle extends HTMLElement {
+  static formAssociated = true;
+
   static get observedAttributes() {
     return ["options", "value", "label", "disabled"];
   }
@@ -40,9 +48,15 @@ export class TalosToggle extends HTMLElement {
   private group!: HTMLElement;
   /** The options string the current buttons were built from. */
   private built: string | null = null;
+  private internals: ElementInternals | null;
+  /** The `value` attribute at first connect, restored by a form reset. */
+  private initialValue: string | null | undefined;
+  /** Disabled by an ancestor <fieldset disabled> or form. */
+  private formDisabled = false;
 
   constructor() {
     super();
+    this.internals = typeof this.attachInternals === "function" ? this.attachInternals() : null;
     this.root = this.attachShadow({ mode: "open" });
     this.root.innerHTML = /* html */ `
       <style>
@@ -96,13 +110,39 @@ export class TalosToggle extends HTMLElement {
     this.group = this.root.querySelector(".group")!;
     this.group.addEventListener("click", (e) => {
       const btn = (e.target as HTMLElement).closest("button");
-      if (btn?.dataset.value != null && !this.disabled) this.select(btn.dataset.value);
+      if (btn?.dataset.value != null && !this.blocked()) this.select(btn.dataset.value);
     });
     this.group.addEventListener("keydown", this.onKeydown);
   }
 
-  connectedCallback(): void { this.render(); }
-  attributeChangedCallback(): void { this.render(); }
+  connectedCallback(): void {
+    if (this.initialValue === undefined) this.initialValue = this.getAttribute("value");
+    upgradeProps(this, ["value"]);
+    this.render();
+  }
+
+  attributeChangedCallback(): void {
+    // Before connect the attributes may still be arriving (parser order):
+    // rendering here would default `value` before its own attribute is set.
+    if (this.isConnected) this.render();
+  }
+
+  formResetCallback(): void {
+    if (this.initialValue == null) this.removeAttribute("value");
+    else this.setAttribute("value", this.initialValue);
+  }
+
+  formStateRestoreCallback(state: unknown): void {
+    if (typeof state === "string") this.value = state;
+  }
+
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
+    this.render();
+  }
+
+  get name(): string { return this.getAttribute("name") ?? ""; }
+  set name(v: string) { this.setAttribute("name", v); }
 
   get value(): string {
     return this.getAttribute("value") ?? this.parseOptions()[0]?.value ?? "";
@@ -111,6 +151,9 @@ export class TalosToggle extends HTMLElement {
 
   get disabled(): boolean { return this.hasAttribute("disabled"); }
   set disabled(v: boolean) { this.toggleAttribute("disabled", v); }
+
+  /** Own `disabled` attribute or a disabled form ancestor. */
+  private blocked(): boolean { return this.disabled || this.formDisabled; }
 
   private parseOptions(): ToggleOption[] {
     return parseToggleOptions(this.getAttribute("options") ?? "");
@@ -123,7 +166,7 @@ export class TalosToggle extends HTMLElement {
   }
 
   private onKeydown = (e: KeyboardEvent): void => {
-    if (this.disabled) return;
+    if (this.blocked()) return;
     const options = this.parseOptions();
     if (!options.length) return;
     const currentIndex = Math.max(0, options.findIndex((o) => o.value === this.value));
@@ -176,6 +219,7 @@ export class TalosToggle extends HTMLElement {
     if (!options.length) {
       this.group.replaceChildren();
       this.built = null;
+      this.internals?.setFormValue(null);
       return;
     }
 
@@ -187,6 +231,7 @@ export class TalosToggle extends HTMLElement {
       this.setAttribute("value", current);
       return;
     }
+    this.internals?.setFormValue(current);
 
     // Rebuild the buttons only when the option list changes. A value change
     // updates the existing buttons in place, so the colour transition runs and
@@ -206,7 +251,7 @@ export class TalosToggle extends HTMLElement {
         }),
       );
     }
-    const disabled = this.disabled;
+    const disabled = this.blocked();
     for (const btn of this.group.querySelectorAll<HTMLButtonElement>("button")) {
       const selected = btn.dataset.value === current;
       btn.setAttribute("aria-checked", selected ? "true" : "false");
