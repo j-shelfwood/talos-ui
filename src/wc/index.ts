@@ -31,8 +31,9 @@ import { TalosCompass } from "./talos-compass";
 import { TalosPercentile } from "./talos-percentile";
 import { TalosTicker } from "./talos-ticker";
 import { TalosOdometer } from "./talos-odometer";
+import { TalosPopover } from "./talos-popover";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover };
 export type { Band } from "./bands";
 export type { OrbitalNode, OrbitalEventDetail } from "./talos-orbital";
 export type { PercentileStats } from "./talos-percentile";
@@ -41,6 +42,7 @@ export type { GroundSat, Gateway } from "./talos-groundtrack";
 export type { TrackSat } from "./talos-plane";
 export type { Parts, PartState } from "./talos-spacecraft";
 export type { ToggleOption } from "./talos-toggle";
+export type { Placement } from "./place";
 export { PanelShapeBuilder } from "./PanelShapeBuilder";
 export type { Segment, Edge, CornerEdge, PanelShapeOptions } from "./PanelShapeBuilder";
 
@@ -74,4 +76,5 @@ if (typeof customElements !== "undefined") {
   define("talos-percentile", TalosPercentile);
   define("talos-ticker", TalosTicker);
   define("talos-odometer", TalosOdometer);
+  define("talos-popover", TalosPopover);
 }

@@ -34,10 +34,12 @@
  * the short aliases ok/warn/crit map onto them.
  *
  * Imperative API (primary — events are inherently imperative):
- *   el.push({ msg, level?, time? })  — append one event, scroll the window.
+ *   el.push({ msg, level?, time? })  — prepend one row, drop the oldest past cap;
+ *                                      existing rows stay the same nodes, so the
+ *                                      log region announces only the addition.
  *   el.events = [ … ]                — seed/replace the whole window at once.
  */
-import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, num, prefersReducedMotion, upgradeProps } from "./bands";
 
 export interface TickerEvent {
   msg: string;
@@ -78,8 +80,6 @@ export class TalosTicker extends HTMLElement {
   private list!: HTMLElement;
 
   private buf: TickerEvent[] = [];
-  /** Whether the next render() should animate the top row in (a fresh push). */
-  private animateNext = false;
 
   constructor() {
     super();
@@ -164,6 +164,7 @@ export class TalosTicker extends HTMLElement {
     this.setAttribute("aria-live", "polite");
     this.setAttribute("aria-relevant", "additions");
 
+    upgradeProps(this, ["events"]);
     this.render();
     // Reactivity via a filtered MutationObserver (not attributeChangedCallback):
     // matches the rest of the library, and the filter excludes the role/aria-*
@@ -186,8 +187,10 @@ export class TalosTicker extends HTMLElement {
       time: event.time ?? stamp(),
     });
     while (this.buf.length > cap) this.buf.pop();
-    this.animateNext = true;
-    this.render();
+    const row = this.row(this.buf[0]);
+    if (!prefersReducedMotion()) row.classList.add("arrive");
+    this.list.prepend(row);
+    this.trim();
   }
 
   /** Seed or replace the whole window at once (declarative-ish convenience). */
@@ -198,8 +201,7 @@ export class TalosTicker extends HTMLElement {
       .map((e) => ({ msg: e.msg, level: e.level, time: e.time ?? stamp() }))
       .reverse()
       .slice(0, cap);
-    this.animateNext = false;
-    this.render();
+    this.list.replaceChildren(...this.buf.map((e) => this.row(e)));
   }
 
   get events(): TickerEvent[] {
@@ -207,48 +209,45 @@ export class TalosTicker extends HTMLElement {
     return this.buf.slice().reverse();
   }
 
+  /** Attribute change: caption, and a cap change can shrink the window. */
   private render(): void {
     this.caption.textContent = this.getAttribute("label") ?? "";
-
-    // A cap change can shrink the retained window between pushes.
     const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
     if (this.buf.length > cap) this.buf.length = cap;
+    this.trim();
+  }
 
-    const animateTop = this.animateNext && !prefersReducedMotion();
-    this.animateNext = false;
+  /** Drop rendered rows past the retained window, oldest (bottom) first. */
+  private trim(): void {
+    while (this.list.children.length > this.buf.length) this.list.lastElementChild!.remove();
+  }
 
-    this.list.replaceChildren(
-      ...this.buf.map((e, i) => {
-        const band = levelOf(e.level);
-        const bandVar =
-          bandColorVar(band);
+  private row(e: TickerEvent): HTMLElement {
+    const band = levelOf(e.level);
 
-        const row = document.createElement("div");
-        row.className = i === 0 && animateTop ? "row arrive" : "row";
-        row.setAttribute("part", "row");
-        row.style.setProperty("--_c", `var(${bandVar})`);
+    const row = document.createElement("div");
+    row.className = "row";
+    row.setAttribute("part", "row");
+    row.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
-        const time = document.createElement("span");
-        time.className = "time";
-        time.setAttribute("part", "time");
-        time.textContent = e.time ?? "";
+    const time = document.createElement("span");
+    time.className = "time";
+    time.setAttribute("part", "time");
+    time.textContent = e.time ?? "";
 
-        const dot = document.createElement("span");
-        dot.className = "dot";
-        dot.setAttribute("part", "dot");
-        dot.setAttribute("aria-hidden", "true");
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    dot.setAttribute("part", "dot");
+    dot.setAttribute("aria-hidden", "true");
 
-        const msg = document.createElement("span");
-        msg.className = "msg";
-        msg.setAttribute("part", "msg");
-        // Carry the severity into the announced text so the AT hears what the
-        // eye reads as colour (the dot itself is decorative / aria-hidden).
-        msg.textContent =
-          band === "nominal" ? e.msg : `${band.toUpperCase()}: ${e.msg}`;
+    const msg = document.createElement("span");
+    msg.className = "msg";
+    msg.setAttribute("part", "msg");
+    // Carry the severity into the announced text so the AT hears what the
+    // eye reads as colour (the dot itself is decorative / aria-hidden).
+    msg.textContent = band === "nominal" ? e.msg : `${band.toUpperCase()}: ${e.msg}`;
 
-        row.append(time, dot, msg);
-        return row;
-      }),
-    );
+    row.append(time, dot, msg);
+    return row;
   }
 }

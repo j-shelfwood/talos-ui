@@ -57,33 +57,61 @@ export class PanelShapeBuilder {
       }
     }
 
-    const tl = corners["top-left"]?.radius ?? 0;
-    const tr = corners["top-right"]?.radius ?? 0;
-    const br = corners["bottom-right"]?.radius ?? 0;
-    const bl = corners["bottom-left"]?.radius ?? 0;
+    const w = clamp(this.width, 0, Infinity);
+    const h = clamp(this.height, 0, Infinity);
 
-    const { width: w, height: h } = this;
+    // A chamfer never exceeds half the short side, so opposite corners on one
+    // edge can meet but never cross.
+    const maxR = Math.min(w, h) / 2;
+    const radius = (c: CornerEdge) => clamp(corners[c]?.radius ?? 0, 0, maxR);
+    const tl = radius("top-left");
+    const tr = radius("top-right");
+    const br = radius("bottom-right");
+    const bl = radius("bottom-left");
+
+    // A notch plunges at most half the perpendicular side (so opposite notches
+    // never cross), and its centred mouth stays between the corner chamfers and
+    // clear of the neighbouring edges' notch depths (so adjacent notches never
+    // overlap). A notch with no room left is dropped.
+    const depth = (e: Edge, span: number) => clamp(notches[e]?.depth ?? 0, 0, span / 2);
+    const dT = depth("top", h);
+    const dB = depth("bottom", h);
+    const dL = depth("left", w);
+    const dR = depth("right", w);
+    const fit = (e: Edge, span: number, d: number, ...keepOut: number[]): Segment | null => {
+      const seg = notches[e];
+      if (!seg || d <= 0) return null;
+      const width = clamp(seg.width ?? 0, 0, span - 2 * Math.max(0, ...keepOut));
+      return width > 0 ? { ...seg, width, depth: d } : null;
+    };
+    const fitted: Record<Edge, Segment | null> = {
+      top: fit("top", w, dT, tl, tr, dL, dR),
+      right: fit("right", h, dR, tr, br, dT, dB),
+      bottom: fit("bottom", w, dB, bl, br, dL, dR),
+      left: fit("left", h, dL, tl, bl, dT, dB),
+    };
+
     const cmds: string[] = [];
     const push = (cmd: string, ...pts: number[]) => cmds.push(`${cmd}${pts.join(",")}`);
 
     // Top edge
     push("M", tl, 0);
-    this.notch(cmds, notches.top, "top", w, h);
+    this.notch(cmds, fitted.top, "top", w, h);
     push("L", w - tr, 0);
     push("L", w, tr || 0);
 
     // Right edge
-    this.notch(cmds, notches.right, "right", w, h);
+    this.notch(cmds, fitted.right, "right", w, h);
     push("L", w, h - br);
     push("L", br ? w - br : w, h);
 
     // Bottom edge
-    this.notch(cmds, notches.bottom, "bottom", w, h);
+    this.notch(cmds, fitted.bottom, "bottom", w, h);
     push("L", bl, h);
     push("L", 0, bl ? h - bl : h);
 
     // Left edge
-    this.notch(cmds, notches.left, "left", w, h);
+    this.notch(cmds, fitted.left, "left", w, h);
     push("L", 0, tl);
     if (tl) push("L", tl, 0);
 
@@ -129,4 +157,9 @@ export class PanelShapeBuilder {
       push("L", 0, s);
     }
   }
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  if (!Number.isFinite(v)) return lo;
+  return Math.min(Math.max(v, lo), Math.max(lo, hi));
 }

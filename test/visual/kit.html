@@ -11,6 +11,8 @@
   .row { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
   .glass-panel, .talos-chamfer, .talos-alert, .talos-stat { padding: 20px; min-width: 160px; }
   .talos-window.talos-chamfer { padding: 0; }
+  /* integer chip boxes: a fractional edge shifts the screenshot off the diagonal the analyzer samples */
+  .chips .talos-chip { line-height: 16px; width: 120px; }
 </style>
 
 <div class="row">
@@ -89,6 +91,23 @@
     <div id="term-wrap-cmd" class="talos-terminal__line talos-terminal__line--cmd">echo a-very-long-command-line-that-runs-well-past-the-right-edge-of-the-box</div>
   </div>
 </div>
+<div class="row chips">
+  <span id="chip" class="talos-chip" data-cuts="tr:8"><span class="talos-chip__kind">Run</span><span class="talos-chip__title">nightly backup</span><span class="talos-chip__meta">4m</span></span>
+  <a id="chip-link" class="talos-chip talos-chip--warning" href="#run" data-cuts="tr:8"><span class="talos-chip__dot"></span><span class="talos-chip__kind">PR</span><span class="talos-chip__title">#20 instrument contract</span></a>
+  <span id="chip-critical" class="talos-chip talos-chip--critical" data-cuts="tr:8"><span class="talos-chip__kind">Host</span><span class="talos-chip__title">db-1</span></span>
+  <span id="chip-sm" class="talos-chip talos-chip--sm talos-chip--info" data-cuts="tr:6"><span class="talos-chip__kind">Mail</span><span class="talos-chip__title">invoice</span></span>
+  <span id="chip-solid" class="talos-chip talos-chip--solid talos-chip--nominal" data-cuts="tr:8" data-edge="same-as-fill"><span class="talos-chip__kind">Live</span></span>
+  <button id="chip-toggle" class="talos-chip talos-chip--muted" aria-pressed="true" data-cuts="tr:8"><span class="talos-chip__kind">Notes</span></button>
+</div>
+<ul id="chip-list" class="talos-chip-list" style="width:220px">
+  <li><span class="talos-chip">alpha</span></li><li><span class="talos-chip">bravo</span></li><li><span class="talos-chip">charlie</span></li><li><span class="talos-chip">delta</span></li>
+</ul>
+<!-- Popovers: triggers sit right of the 760px body, over the bare page background, so
+     the panel's cuts can be measured. The second sits at the viewport bottom and must flip. -->
+<button id="pop-trigger" class="talos-chip" style="position:fixed;left:840px;top:24px">open</button>
+<talos-popover id="pop" placement="bottom-start"><h3 style="margin:0">Run 42</h3><p>nightly backup, 4m</p><button id="pop-inner">act</button></talos-popover>
+<button id="pop-low-trigger" class="talos-chip" style="position:fixed;left:840px;bottom:8px">low</button>
+<talos-popover id="pop-low"><p>flipped above</p></talos-popover>
 <!-- Focus fixtures: each must show a visible outline when keyboard-focused. -->
 <div class="row" id="focus-row">
   <button id="focus-util" class="talos-button talos-focus-ring">Util</button>

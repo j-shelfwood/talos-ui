@@ -51,7 +51,7 @@
  *   core-sub    sub-line in the core                           (default: counts)
  *   selected    id of the selected node
  */
-import { BAND_TOKENS_CSS, num, prefersReducedMotion, type Band } from "./bands";
+import { BAND_TOKENS_CSS, num, prefersReducedMotion, upgradeProps, watchReducedMotion, type Band } from "./bands";
 
 export interface OrbitalNode {
   id: string;
@@ -214,7 +214,7 @@ export class TalosOrbital extends HTMLElement {
   private connected = false;
   private intersecting = true;
   private io?: IntersectionObserver;
-  private mql?: MediaQueryList;
+  private unwatchMotion?: () => void;
   private hovered: string | null = null;
   private active: string | null = null; // roving focus target
   private focused = false;
@@ -272,6 +272,7 @@ export class TalosOrbital extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProps(this, ["nodes", "selected"]);
     this.connected = true;
     this.layout();
     this.reconcile();
@@ -285,10 +286,7 @@ export class TalosOrbital extends HTMLElement {
     if (typeof document !== "undefined" && document.addEventListener) {
       document.addEventListener("visibilitychange", this.onVisibility);
     }
-    if (typeof matchMedia !== "undefined") {
-      this.mql = matchMedia("(prefers-reduced-motion: reduce)");
-      this.mql.addEventListener?.("change", this.onMotionPref);
-    }
+    this.unwatchMotion = watchReducedMotion(this.onMotionPref);
     this.kick();
   }
 
@@ -298,7 +296,8 @@ export class TalosOrbital extends HTMLElement {
     this.io?.disconnect();
     this.io = undefined;
     document.removeEventListener?.("visibilitychange", this.onVisibility);
-    this.mql?.removeEventListener?.("change", this.onMotionPref);
+    this.unwatchMotion?.();
+    this.unwatchMotion = undefined;
     clearTimeout(this.announceTimer);
   }
 

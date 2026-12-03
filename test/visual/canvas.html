@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>talos-ui canvas demo</title>
+<link rel="stylesheet" href="../../src/all.css" />
+<!-- Fixture for test/visual/canvas.ts: a static scene (four lanes, a compressed time axis, edges of every default kind,
+     a legend and the minimap) drawn by src/canvas on the .talos-graph chrome. The runner bundles canvas-demo.ts and
+     injects it, so this page shows the empty chrome when opened alone. -->
+<style>
+  html, body { margin: 0; height: 100%; background: var(--talos-surface-0); }
+  #graph { height: 100vh; }
+  .demo-node { box-sizing: border-box; height: 100%; padding: 6px 8px; border: 1px solid var(--talos-edge-default); background: var(--talos-surface-2);
+    font: var(--talos-text-xs) var(--talos-font-display); color: var(--talos-text-primary); overflow: hidden; }
+  .talos-graph__node.is-selected .demo-node { border-color: var(--talos-foreground); }
+  .demo-node small { display: block; color: var(--talos-text-secondary); }
+</style>
+<main id="graph"></main>

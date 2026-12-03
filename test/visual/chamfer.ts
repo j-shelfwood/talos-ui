@@ -101,8 +101,8 @@ const check = (name: string, fn: () => void) => {
   }
 };
 
-async function cornerChecks(page: Page) {
-  const ids = await page.$$eval("[data-cuts]", (els) => els.map((e) => [e.id, e.getAttribute("data-cuts")!, e.getAttribute("data-edge") ?? ""]));
+async function cornerChecks(page: Page, selector = "[data-cuts]") {
+  const ids = await page.$$eval(selector, (els) => els.map((e) => [e.id, e.getAttribute("data-cuts")!, e.getAttribute("data-edge") ?? ""]));
   for (const [id, spec, edge] of ids) {
     const cuts = parseCuts(spec);
     const png = await page.locator(`#${id}`).screenshot({ animations: "disabled" });
@@ -225,6 +225,84 @@ async function windowTerminalChecks(page: Page) {
   check("active tree item carries the leading bar", () => assert.match(s.treeActive, /inset/));
 }
 
+async function chipChecks(page: Page) {
+  const s = await page.evaluate(() => {
+    const cs = (id: string) => getComputedStyle(document.getElementById(id)!);
+    const list = [...document.querySelectorAll("#chip-list .talos-chip")].map((c) => c.getBoundingClientRect().top);
+    const title = document.querySelector("#chip .talos-chip__title")!;
+    return {
+      linkDecoration: cs("chip-link").textDecorationLine,
+      clip: cs("chip").clipPath,
+      rows: new Set(list.map(Math.round)).size,
+      titleEllipsis: getComputedStyle(title).textOverflow,
+      solidColor: cs("chip-solid").color,
+      warnKind: getComputedStyle(document.querySelector("#chip-link .talos-chip__kind")!).color,
+      warnToken: (() => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = "var(--talos-warning)";
+        const c = getComputedStyle(probe).color;
+        probe.remove();
+        return c;
+      })(),
+    };
+  });
+  check("a chip link has no text-decoration", () => assert.equal(s.linkDecoration, "none"));
+  check("a chip is cut by the chamfer engine", () => assert.match(s.clip, /^polygon/));
+  check(".talos-chip-list wraps chips onto rows", () => assert.ok(s.rows >= 2, `${s.rows} row(s)`));
+  check("a chip title truncates with an ellipsis", () => assert.equal(s.titleEllipsis, "ellipsis"));
+  check("a solid chip's text is the on-accent colour", () => assert.equal(s.solidColor, "rgb(0, 0, 0)"));
+  check("a --warning chip's kind is the warning token", () => assert.equal(s.warnKind, s.warnToken));
+}
+
+async function popoverChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-popover.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-popover") !== undefined);
+  await page.click("#pop-trigger");
+  const open = await page.evaluate(() => {
+    const pop = document.getElementById("pop")!;
+    const t = document.getElementById("pop-trigger")!.getBoundingClientRect();
+    const r = pop.getBoundingClientRect();
+    return {
+      native: pop.matches(":popover-open"),
+      expanded: document.getElementById("pop-trigger")!.getAttribute("aria-expanded"),
+      side: pop.getAttribute("data-side"),
+      gap: r.top - t.bottom,
+      dx: r.left - t.left,
+      labelled: pop.getAttribute("aria-labelledby") === pop.querySelector("h3")!.id,
+      active: document.activeElement === pop,
+    };
+  });
+  check("popover: a trigger click opens it in the top layer", () => assert.ok(open.native && open.expanded === "true", JSON.stringify(open)));
+  check("popover: bottom-start sits 8px under the trigger, start edges aligned", () => {
+    assert.equal(open.side, "bottom");
+    assert.ok(Math.abs(open.gap - 8) <= 1 && Math.abs(open.dx) <= 1, `gap ${open.gap}, dx ${open.dx}`);
+  });
+  check("popover: named by its heading, focus moved into it", () => assert.ok(open.labelled && open.active, JSON.stringify(open)));
+  await page.evaluate(() => document.getElementById("pop")!.setAttribute("data-cuts", "tr:14,bl:14"));
+  await page.mouse.move(0, 0);
+  await cornerChecks(page, "#pop");
+  await page.keyboard.press("Escape");
+  const closed = await page.evaluate(() => ({
+    open: document.getElementById("pop")!.matches(":popover-open"),
+    attr: document.getElementById("pop")!.hasAttribute("open"),
+    focus: document.activeElement?.id,
+  }));
+  check("popover: Esc closes it and returns focus to the trigger", () => assert.deepEqual(closed, { open: false, attr: false, focus: "pop-trigger" }));
+  await page.click("#pop-trigger");
+  await page.click("#pop-low-trigger");
+  const low = await page.evaluate(() => {
+    const t = document.getElementById("pop-low-trigger")!.getBoundingClientRect();
+    const pop = document.getElementById("pop-low")!;
+    return { first: document.getElementById("pop")!.hasAttribute("open"), side: pop.getAttribute("data-side"), above: pop.getBoundingClientRect().bottom <= t.top };
+  });
+  check("popover: opening a second closes the first", () => assert.equal(low.first, false));
+  check("popover: flips above a trigger at the viewport bottom", () => assert.ok(low.side === "top" && low.above, JSON.stringify(low)));
+  await page.mouse.click(5, 5);
+  const dismissed = await page.evaluate(() => document.getElementById("pop-low")!.hasAttribute("open"));
+  check("popover: a click outside closes it", () => assert.equal(dismissed, false));
+}
+
 async function focusChecks(page: Page) {
   const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
   for (const id of ids) {
@@ -322,7 +400,7 @@ async function sizeChecks(page: Page) {
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
-  const page = await browser.newPage({ viewport: { width: 900, height: 1200 }, deviceScaleFactor: DPR });
+  const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(kit);
   await page.evaluate(() => document.fonts.ready);
@@ -332,6 +410,10 @@ try {
   await styleChecks(page);
   console.log("window + terminal");
   await windowTerminalChecks(page);
+  console.log("chips");
+  await chipChecks(page);
+  console.log("popover");
+  await popoverChecks(page);
   console.log("focus");
   await focusChecks(page);
   console.log("motion");

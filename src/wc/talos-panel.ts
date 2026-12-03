@@ -1,5 +1,9 @@
 import { PanelShapeBuilder, type Segment } from "./PanelShapeBuilder";
-import { prefersReducedMotion } from "./bands";
+import { num, prefersReducedMotion } from "./bands";
+import { FrameLoop } from "./loop";
+
+/** Decorators whose definition reshapes the outline once they upgrade. */
+const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
 
 /**
  * <talos-panel> — chamfered/notched panel rendered as an SVG outline, with
@@ -30,6 +34,12 @@ export class TalosPanel extends HTMLElement {
   private observer?: MutationObserver;
   private frame = 0;
   private animatedOnce = false;
+  /** Bumped on every connect and disconnect; async work from an older one is dropped. */
+  private generation = 0;
+  private drawStart: number | null = null;
+  private drawLength = 0;
+  private readonly drawLoop = new FrameLoop((t) => this.drawStep(t));
+  private readonly onDecoratorChanged = (): void => this.scheduleRender();
 
   constructor() {
     super();
@@ -82,41 +92,52 @@ export class TalosPanel extends HTMLElement {
   }
 
   connectedCallback(): void {
-    Promise.all([
-      customElements.whenDefined("talos-corner"),
-      customElements.whenDefined("talos-notch"),
-    ]).then(() => {
-      this.observer = new MutationObserver(() => this.scheduleRender());
-      this.observer.observe(this, { childList: true, subtree: true });
-      this.addEventListener("talos:decorator-changed", () => this.scheduleRender());
-      this.render();
-    });
+    const generation = ++this.generation;
+    this.observer = new MutationObserver(() => this.scheduleRender());
+    this.observer.observe(this, { childList: true, subtree: true });
+    this.addEventListener("talos:decorator-changed", this.onDecoratorChanged);
+    this.render();
+    // Decorators defined later (the per-component entries, or a lazy import)
+    // upgrade in place and gain toSegment(); redraw when that happens.
+    for (const tag of DECORATOR_TAGS) {
+      if (customElements.get(tag)) continue;
+      customElements.whenDefined(tag).then(() => {
+        if (generation === this.generation) this.scheduleRender();
+      });
+    }
   }
 
   disconnectedCallback(): void {
+    this.generation++;
     this.observer?.disconnect();
+    this.observer = undefined;
+    this.removeEventListener("talos:decorator-changed", this.onDecoratorChanged);
     cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    if (this.drawLoop.running) {
+      // An interrupted entrance draw would leave the outline half-drawn.
+      this.drawLoop.stop();
+      this.path.style.strokeDashoffset = "0";
+    }
   }
 
   attributeChangedCallback(): void {
-    this.scheduleRender();
+    if (this.isConnected) this.scheduleRender();
   }
 
   /** Coalesce bursts of mutations into one render per frame. */
   private scheduleRender(): void {
     cancelAnimationFrame(this.frame);
-    this.frame = requestAnimationFrame(() => this.render());
-  }
-
-  private dim(attr: string, fallback: number): number {
-    const v = parseFloat(this.getAttribute(attr) ?? "");
-    return Number.isFinite(v) ? v : fallback;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.render();
+    });
   }
 
   private render(): void {
-    const width = this.dim("panel-width", 400);
-    const height = this.dim("panel-height", 200);
-    const strokeWidth = this.dim("stroke-width", 1);
+    const width = num(this, "panel-width", 400);
+    const height = num(this, "panel-height", 200);
+    const strokeWidth = num(this, "stroke-width", 1);
 
     const fill = this.getAttribute("fill");
     const edge = this.getAttribute("edge");
@@ -198,17 +219,23 @@ export class TalosPanel extends HTMLElement {
 
 
   private draw(): void {
-    const duration = this.dim("animation-duration", 800);
-    const len = this.path.getTotalLength();
-    this.path.style.strokeDasharray = String(len);
-    this.path.style.strokeDashoffset = String(len);
-    const start = performance.now();
-    const step = (t: number) => {
-      const p = Math.min((t - start) / duration, 1);
-      this.path.style.strokeDashoffset = String(len * (1 - p));
-      if (p < 1) requestAnimationFrame(step);
-      else this.path.style.strokeDashoffset = "0";
-    };
-    requestAnimationFrame(step);
+    this.drawLength = this.path.getTotalLength();
+    this.path.style.strokeDasharray = String(this.drawLength);
+    this.path.style.strokeDashoffset = String(this.drawLength);
+    this.drawStart = null;
+    this.drawLoop.start();
+  }
+
+  /** One stroke-draw frame, timed from the first frame's timestamp. */
+  private drawStep(t: number): boolean {
+    this.drawStart ??= t;
+    const duration = num(this, "animation-duration", 800);
+    const p = duration > 0 ? Math.min((t - this.drawStart) / duration, 1) : 1;
+    if (p < 1) {
+      this.path.style.strokeDashoffset = String(this.drawLength * (1 - p));
+      return true;
+    }
+    this.path.style.strokeDashoffset = "0";
+    return false;
   }
 }

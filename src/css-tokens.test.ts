@@ -26,8 +26,9 @@ const TIME_ALLOW: Record<string, string> = {
   "talos-terminal.css 1.1s": "cursor blink period: a terminal convention that must not retime with the chrome motion tokens",
 };
 
-/** Highest numeric z-index a module may write: stacking inside one component's own context. */
-const LOCAL_Z_MAX = 4;
+/** Highest numeric z-index a module may write: single digits order layers inside one
+ *  component's own stacking context; the page ladder starts at --talos-z-sticky (100). */
+const LOCAL_Z_MAX = 9;
 
 /** Tokens no file in this package reads, kept because consumers do. */
 const PUBLIC_ONLY: Record<string, string> = {

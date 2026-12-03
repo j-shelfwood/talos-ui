@@ -1,0 +1,179 @@
+@layer components.talos {
+/* ============================================================================
+   @j_shelfwood/talos-ui — TALOS-CHIP.CSS  (Tier 2)
+   An entity chip: a compact reference to one thing (a run, a PR, a person, a
+   host) that reads as one unit and, as an <a> or <button>, is one target.
+
+     <link rel="stylesheet" href=".../talos-ui/talos.css" />
+     <link rel="stylesheet" href=".../talos-ui/talos-chip.css" />
+
+     <a class="talos-chip talos-chip--warning" href="/runs/42">
+       <span class="talos-chip__dot"></span>        (or svg.talos-chip__icon)
+       <span class="talos-chip__kind">Run</span>
+       <span class="talos-chip__title">nightly backup</span>
+       <span class="talos-chip__meta">4m</span>
+     </a>
+
+   Every part is optional; the title truncates, nothing else shrinks.
+   Geometry is the flag chamfer (top-right cut) through the chamfer engine.
+   Tones rebind one channel triplet, --_tone-hsl:
+     --nominal --warning --critical   the canonical band names (bands.ts)
+     --info                           informational, not a band
+     --muted                          de-emphasised, neutral
+   Modifiers: --solid (filled, loud), --sm (dense rows).
+   Interactive when the chip is an <a> or a <button>: hover lifts the edge,
+   :focus-visible paints the edge in the focus colour (the clip-path hides an
+   outline), and a <button aria-pressed> is a filter toggle.
+   .talos-chip-list wraps a row of chips.
+   ========================================================================== */
+
+.talos-chip {
+  --_tone-hsl: var(--talos-foreground-hsl);
+  --_edge: hsl(var(--_tone-hsl) / 0.28);
+  --_fill: hsl(var(--_tone-hsl) / 0.04);
+  --_tl: 0px;
+  --_tr: var(--talos-chamfer-flag);
+  --_br: 0px;
+  --_bl: 0px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--talos-space-2);
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.25rem 0.6rem;
+  font-family: var(--talos-font-body);
+  font-size: var(--talos-text-xs);
+  line-height: 1.3;
+  color: var(--talos-text-primary);
+  text-decoration: none;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* --- Parts ----------------------------------------------------------------- */
+.talos-chip__kind {
+  flex: none;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: hsl(var(--_tone-hsl));
+}
+.talos-chip__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.talos-chip__meta {
+  flex: none;
+  font-size: var(--talos-text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--talos-text-tertiary);
+}
+.talos-chip__dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: hsl(var(--_tone-hsl));
+}
+.talos-chip__icon {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  fill: currentColor;
+  color: hsl(var(--_tone-hsl));
+}
+
+/* --- Tones ----------------------------------------------------------------- */
+.talos-chip--nominal  { --_tone-hsl: var(--talos-success-hsl); }
+.talos-chip--warning  { --_tone-hsl: var(--talos-warning-hsl); }
+.talos-chip--critical { --_tone-hsl: var(--talos-danger-hsl); }
+.talos-chip--info     { --_tone-hsl: var(--talos-info-hsl); }
+.talos-chip--nominal, .talos-chip--warning, .talos-chip--critical, .talos-chip--info {
+  --_edge: hsl(var(--_tone-hsl) / 0.4);
+  --_fill: hsl(var(--_tone-hsl) / 0.08);
+}
+.talos-chip--muted {
+  --_edge: var(--talos-edge-subtle);
+  --_fill: transparent;
+  color: var(--talos-text-tertiary);
+}
+.talos-chip--muted .talos-chip__kind,
+.talos-chip--muted .talos-chip__icon { color: var(--talos-text-tertiary); }
+.talos-chip--muted .talos-chip__dot { background: var(--talos-text-tertiary); }
+
+/* --- Emphasis + size ------------------------------------------------------- */
+/* Solid: the loud variant. Filled with the tone, text in the page colour. The
+   neutral solid stays monochrome (white fill, black text). */
+.talos-chip--solid {
+  --_edge: hsl(var(--_tone-hsl));
+  --_fill: hsl(var(--_tone-hsl));
+  color: var(--talos-text-on-accent);
+}
+.talos-chip--solid :is(.talos-chip__kind, .talos-chip__meta, .talos-chip__icon) { color: inherit; }
+.talos-chip--solid .talos-chip__dot { background: currentColor; }
+
+.talos-chip--sm {
+  --_tr: calc(var(--talos-chamfer-flag) * 0.75);
+  gap: var(--talos-space-1);
+  padding: 0.1rem 0.45rem;
+  font-size: var(--talos-text-2xs);
+}
+.talos-chip--sm .talos-chip__dot { width: 5px; height: 5px; }
+
+/* --- Interactive ----------------------------------------------------------- */
+:is(a, button).talos-chip {
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+  font-family: var(--talos-font-body);
+  font-size: var(--talos-text-xs);
+  transition: color var(--talos-dur-fast) var(--talos-ease-out);
+}
+:is(a, button).talos-chip--sm { font-size: var(--talos-text-2xs); }
+:is(a, button).talos-chip:hover {
+  --_edge: hsl(var(--_tone-hsl) / 0.7);
+  --_fill: hsl(var(--_tone-hsl) / 0.1);
+}
+:is(a, button).talos-chip--solid:hover { --_edge: var(--talos-foreground); --_fill: hsl(var(--_tone-hsl)); }
+:is(a, button).talos-chip:focus-visible {
+  outline: none;
+  --_edge: var(--talos-focus-ring);
+}
+.talos-chip[aria-current],
+.talos-chip[aria-expanded="true"] { --_edge: var(--talos-edge-strong); }
+
+/* A chip that toggles (a filter): <button class="talos-chip" aria-pressed>. */
+.talos-chip[aria-pressed="true"] {
+  --_edge: hsl(var(--_tone-hsl) / 0.7);
+  --_fill: hsl(var(--_tone-hsl) / 0.14);
+  color: var(--talos-foreground);
+}
+.talos-chip[aria-pressed="false"] {
+  --_edge: var(--talos-edge-subtle);
+  --_fill: transparent;
+  color: var(--talos-text-disabled);
+}
+.talos-chip[aria-pressed="false"] :is(.talos-chip__kind, .talos-chip__meta, .talos-chip__icon) { color: inherit; }
+.talos-chip[aria-pressed="false"] .talos-chip__dot { background: currentColor; }
+.talos-chip:is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* --- List ------------------------------------------------------------------ */
+.talos-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--talos-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-chip-list > li { display: contents; }
+
+} /* @layer components.talos */

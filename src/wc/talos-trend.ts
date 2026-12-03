@@ -216,6 +216,7 @@ export class TalosTrend extends HTMLElement {
 
   /** Append a sample and scroll the window. Preferred entry for streams. */
   push(value: number): void {
+    if (!Number.isFinite(value)) return;
     const cap = this.cap();
     this.buf.push(value);
     while (this.buf.length > cap) this.buf.shift();
@@ -278,6 +279,9 @@ export class TalosTrend extends HTMLElement {
       return [x, y];
     };
 
+    // No samples, no end dot: a dot left at the last position would claim a
+    // current value the buffer no longer holds.
+    this.dot.style.display = n === 0 ? "none" : "";
     if (n === 0) {
       this.line.setAttribute("points", "");
       this.area.setAttribute("points", "");

@@ -16,6 +16,9 @@
  *              attribute (a part id) outlines that part.
  *   - ECLIPSE  the `eclipse` flag dims the solar wings — they make no power in
  *              shadow, an honest state, not a style.
+ *   - A11Y     the svg is a focusable listbox, each part an option; arrow keys
+ *              move `selected` and aria-activedescendant with it, so the focused
+ *              part (name, value, band) is announced.
  *
  * Attributes (reactive):
  *   selected   the highlighted part id            (optional)
@@ -27,7 +30,19 @@ export type Parts = Record<string, PartState>;
 
 const PART_IDS = ["bus", "gpu", "solarL", "solarR", "radL", "radR", "antenna"] as const;
 
-import { BAND_TOKENS_CSS } from "./bands";
+/** Spoken name of each part, for its option label. */
+const PART_NAMES: Record<(typeof PART_IDS)[number], string> = {
+  bus: "bus",
+  gpu: "GPU payload",
+  solarL: "left solar wing",
+  solarR: "right solar wing",
+  radL: "left radiator",
+  radR: "right radiator",
+  antenna: "antenna",
+};
+const BAND_NAMES = ["nominal", "warning", "critical"] as const;
+
+import { BAND_TOKENS_CSS, upgradeProps } from "./bands";
 
 export class TalosSpacecraft extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -79,7 +94,9 @@ export class TalosSpacecraft extends HTMLElement {
   }
 
   connectedCallback(): void {
-    if (!this.hasAttribute("tabindex")) this.setAttribute("tabindex", "0");
+    upgradeProps(this, ["parts"]);
+    this.svg.setAttribute("role", "listbox");
+    this.svg.setAttribute("tabindex", "0");
     this.addEventListener("keydown", this.onKeydown);
     this.render();
   }
@@ -143,8 +160,17 @@ export class TalosSpacecraft extends HTMLElement {
       for (const k in attrs) e.setAttribute(k, attrs[k]);
       return e;
     };
-    const group = (id: string): SVGGElement => {
-      const g = mk("g", { class: "part", "data-part": id }) as SVGGElement;
+    const group = (id: (typeof PART_IDS)[number]): SVGGElement => {
+      const st = this._parts[id];
+      const value = typeof st?.value === "number" ? `${st.value}, ` : "";
+      const g = mk("g", {
+        class: "part",
+        "data-part": id,
+        id: `part-${id}`,
+        role: "option",
+        "aria-selected": sel === id ? "true" : "false",
+        "aria-label": `${PART_NAMES[id]}: ${value}${BAND_NAMES[Math.max(0, Math.min(2, (st?.band ?? 0) | 0))]}`,
+      }) as SVGGElement;
       const band = this.bandColour(this._parts[id]?.band);
       g.style.setProperty("--_band", band);
       g.addEventListener("click", () =>
@@ -209,9 +235,10 @@ export class TalosSpacecraft extends HTMLElement {
       this.svg.appendChild(mk("rect", { x: "88", y: "88", width: "24", height: "24", class: "sel-outline" }));
     }
 
-    this.setAttribute("role", "img");
     const lbl = this.getAttribute("label");
-    this.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna${sel ? `; ${sel} selected` : ""}`);
+    this.svg.setAttribute("aria-label", `${lbl ? lbl + ": " : ""}satellite schematic — bus, GPU payload, solar wings, radiators, antenna`);
+    if (sel && (PART_IDS as readonly string[]).includes(sel)) this.svg.setAttribute("aria-activedescendant", `part-${sel}`);
+    else this.svg.removeAttribute("aria-activedescendant");
   }
 }
 

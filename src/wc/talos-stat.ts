@@ -16,19 +16,21 @@ import { setImageA11y } from "./a11y";
  *               only warning/critical tint it.
  *
  * Attributes:
- *   value        the figure                              (default 0)
+ *   value        the figure; missing or non-numeric reads "—" (no data)
  *   label        eyebrow caption                         (optional)
  *   unit         appended after the number               (optional)
  *   precision    decimals for the displayed value        (default 0)
  *   warn / crit  band thresholds                         (optional)
  *   invert       low = bad                               (optional)
- *   duration     count animation ms                      (default 500)
+ *   duration     count animation ms, at least 1          (default 500)
  *
  * Imperative API: el.set(value).
  */
+const NO_DATA = "\u2014";
+
 export class TalosStat extends HTMLElement {
   static get observedAttributes() {
-    return ["value", "label", "unit", "precision", "warn", "crit", "invert"];
+    return ["value", "label", "unit", "precision", "warn", "crit", "invert", "duration"];
   }
 
   private root: ShadowRoot;
@@ -88,7 +90,6 @@ export class TalosStat extends HTMLElement {
   }
 
   connectedCallback(): void {
-    this.shown = num(this, "value", 0);
     this.render(true);
   }
 
@@ -96,7 +97,8 @@ export class TalosStat extends HTMLElement {
 
   attributeChangedCallback(name: string): void {
     if (!this.isConnected) return; // connectedCallback renders once
-    this.render(name !== "value");
+    // value and duration (re)start the count; everything else repaints at once.
+    this.render(name !== "value" && name !== "duration");
   }
 
   /** Imperative setter. */
@@ -107,8 +109,8 @@ export class TalosStat extends HTMLElement {
     this.unitEl.textContent = this.getAttribute("unit") ?? "";
   }
 
-  private setBand(value: number): string {
-    const band = bandOf(this, value);
+  private setBand(value: number | null): string {
+    const band = value === null ? "nominal" : bandOf(this, value);
     if (band === "nominal") this.removeAttribute("data-band");
     else this.setAttribute("data-band", band);
     return band;
@@ -116,9 +118,19 @@ export class TalosStat extends HTMLElement {
 
   private render(immediate: boolean): void {
     this.paintStatic();
-    const target = num(this, "value", 0);
+    const parsed = num(this, "value", NaN);
+    const target = Number.isFinite(parsed) ? parsed : null;
     const prec = Math.max(0, Math.round(num(this, "precision", 0)));
     const band = this.setBand(target);
+
+    if (target === null) {
+      // No data is stated as such, never as a fabricated 0.
+      cancelAnimationFrame(this.frame);
+      this.shown = 0;
+      this.numEl.textContent = NO_DATA;
+      setImageA11y(this, { label: this.getAttribute("label"), summary: "no data" });
+      return;
+    }
 
     // a11y: the true figure, never a counting frame; the band only when banded.
     const unit = this.getAttribute("unit");
@@ -128,7 +140,7 @@ export class TalosStat extends HTMLElement {
       summary: `${target.toFixed(prec)}${unit ? ` ${unit}` : ""}${banded ? `, ${band}` : ""}`,
     });
 
-    if (immediate || prefersReducedMotion()) {
+    if (immediate || prefersReducedMotion() || this.shown === target) {
       cancelAnimationFrame(this.frame);
       this.shown = target;
       this.numEl.textContent = target.toFixed(prec);
@@ -138,9 +150,10 @@ export class TalosStat extends HTMLElement {
     // Count to the new figure — motion depicts the magnitude transition.
     cancelAnimationFrame(this.frame);
     const from = this.shown;
-    const duration = num(this, "duration", 500);
-    const start = performance.now();
+    const duration = Math.max(1, num(this, "duration", 500));
+    let start: number | null = null; // the first frame's timestamp
     const step = (t: number) => {
+      start ??= t;
       const p = Math.min((t - start) / duration, 1);
       const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
       this.shown = from + (target - from) * eased;

@@ -1,4 +1,4 @@
-import { BAND_TOKENS_CSS, num } from "./bands";
+import { BAND_TOKENS_CSS, num, upgradeProps } from "./bands";
 
 /**
  * <talos-groundtrack> — an equirectangular world strip showing where a
@@ -90,6 +90,7 @@ export class TalosGroundtrack extends HTMLElement {
   }
 
   connectedCallback(): void {
+    upgradeProps(this, ["sats", "gateways"]);
     this.ro = new ResizeObserver(() => this.draw());
     this.ro.observe(this);
     this.draw();

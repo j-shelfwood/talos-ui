@@ -4,8 +4,11 @@
    The chrome of a pannable, zoomable node-graph canvas: the void with its
    ambient dot grid, a toolbar, a zoom cluster, a minimap, a time scrubber and
    a collapsible side panel. The graph itself (frames, node cards, edges) is
-   drawn by the consumer on a <canvas> or <svg> inside .talos-graph__stage,
-   reading the talos tokens with getComputedStyle so it stays on palette.
+   either drawn by the consumer on a <canvas> or <svg> inside
+   .talos-graph__stage, reading the talos tokens with getComputedStyle so it
+   stays on palette, or by the canvas module (`@j_shelfwood/talos-ui/canvas`,
+   createCanvas), which builds the stage, nodes, edges, lanes, time axis,
+   minimap and legend below and writes the zoom and pan variables itself.
 
      <link rel="stylesheet" href=".../talos-ui/talos.css" />
      <link rel="stylesheet" href=".../talos-ui/talos-forms.css" />   (.talos-range, .talos-input)
@@ -183,6 +186,271 @@
 .talos-graph__panel-head > .talos-hud { flex: 1; font-size: var(--talos-text-xs); }
 .talos-graph__panel-head:focus-visible { outline: 1px solid var(--talos-foreground); outline-offset: -3px; }
 .talos-graph__panel[data-collapsed] > .talos-graph__panel-head { border-bottom: 0; }
+
+/* --- Canvas module (src/canvas, createCanvas) ---------------------------------
+     .talos-graph.talos-graph--canvas     the root; --horizontal / --vertical
+       .talos-graph__stage                  the pan/zoom surface
+         .talos-graph__world                transformed by the pan and zoom
+           .talos-graph__lanes > .talos-graph__lane (.is-odd), .talos-graph__break
+           .talos-graph__edges > .talos-graph__edge (--strong/--normal/--faint, .is-lit)
+           .talos-graph__nodes > .talos-graph__node (.is-selected, .is-lit), .talos-graph__cluster
+       .talos-graph__axis                   sticky time ruler: __tick (.is-major), __gap, __now
+       .talos-graph__lane-heads > .talos-graph__lane-head
+       .talos-graph__minimap--live          the scene's minimap (drag pans, scroll zooms)
+       .talos-graph__legend                 a <details> key in the bottom-left corner
+   States on the root: .is-tracing (a node is selected), .is-panning,
+   .talos-graph--timed (the scene has a time axis), [data-level] (semantic zoom).
+   The app styles a node's content; the canvas styles the box, its selection
+   and tracing. Counter-scale text with var(--talos-graph-zoom). */
+.talos-graph--canvas {
+  --talos-graph-axis: 0px;
+  --talos-graph-head: 11rem;
+  outline: none;
+}
+.talos-graph--canvas.talos-graph--timed { --talos-graph-axis: 26px; }
+.talos-graph--canvas.talos-graph--vertical.talos-graph--timed { --talos-graph-axis: 68px; }
+/* the focus ring sits over the axis, heads and minimap, which would hide an inset shadow on the root */
+.talos-graph--canvas:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  box-shadow: inset 0 0 0 var(--talos-focus-ring-width) var(--talos-focus-ring);
+  pointer-events: none;
+}
+.talos-graph--canvas > .talos-graph__stage { inset: var(--talos-graph-axis) 0 0 0; width: auto; height: auto; }
+.talos-graph--vertical > .talos-graph__stage { inset: 0 0 0 var(--talos-graph-axis); }
+.talos-graph__world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.talos-graph__lanes { position: absolute; inset: 0; }
+.talos-graph__lane {
+  position: absolute;
+  left: -100000px;
+  right: -100000px;
+  border-top: 1px solid var(--talos-edge-subtle);
+}
+.talos-graph__lane.is-odd { background: hsl(var(--talos-foreground-hsl) / 0.018); }
+.talos-graph--vertical .talos-graph__lane {
+  left: auto;
+  right: auto;
+  top: -100000px;
+  bottom: -100000px;
+  border-top: none;
+  border-left: 1px solid var(--talos-edge-subtle);
+}
+.talos-graph__edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.talos-graph__nodes { position: absolute; left: 0; top: 0; }
+.talos-graph__node,
+.talos-graph__cluster { position: absolute; left: 0; top: 0; box-sizing: border-box; cursor: pointer; }
+.talos-graph.is-tracing .talos-graph__node:not(.is-lit) { opacity: 0.35; }
+
+/* edges: three tones, a lit path when an end is selected */
+.talos-graph__edge path { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.talos-graph__edge--strong path { stroke: hsl(var(--talos-foreground-hsl) / 0.85); stroke-width: 1.8; }
+.talos-graph__edge--normal path { stroke: hsl(var(--talos-foreground-hsl) / 0.55); }
+.talos-graph__edge--faint path { stroke: hsl(var(--talos-foreground-hsl) / 0.3); }
+.talos-graph.is-tracing .talos-graph__edge:not(.is-lit) { opacity: 0.18; }
+.talos-graph__edge.is-lit path { stroke: var(--talos-foreground); stroke-width: 2.2; }
+
+/* a collapsed quiet stretch (timeScale): a hatched strip across the world */
+.talos-graph__break {
+  position: absolute;
+  background: repeating-linear-gradient(135deg, hsl(var(--talos-foreground-hsl) / 0.07) 0 2px, transparent 2px 7px);
+  border-top: 1px dashed var(--talos-edge-default);
+  border-bottom: 1px dashed var(--talos-edge-default);
+}
+.talos-graph--horizontal .talos-graph__break {
+  border: none;
+  border-left: 1px dashed var(--talos-edge-default);
+  border-right: 1px dashed var(--talos-edge-default);
+}
+
+/* the sticky time axis */
+.talos-graph__axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  height: var(--talos-graph-axis);
+  overflow: hidden;
+  background: var(--talos-surface-1);
+  border-bottom: 1px solid var(--talos-edge-default);
+}
+.talos-graph--canvas:not(.talos-graph--timed) .talos-graph__axis { display: none; }
+.talos-graph__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 6px 0 0 4px;
+  border-left: 1px solid hsl(var(--talos-foreground-hsl) / 0.18);
+  font: var(--talos-text-2xs) var(--talos-font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--talos-text-secondary);
+  white-space: nowrap;
+}
+.talos-graph__tick.is-major { border-left-color: hsl(var(--talos-foreground-hsl) / 0.5); color: var(--talos-text-primary); }
+.talos-graph__now { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--talos-success); }
+.talos-graph__gap {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 5px;
+  font: var(--talos-text-2xs) var(--talos-font-display);
+  color: var(--talos-text-secondary);
+  white-space: nowrap;
+  background: repeating-linear-gradient(135deg, hsl(var(--talos-foreground-hsl) / 0.1) 0 2px, transparent 2px 7px);
+}
+
+/* the lane heads, sticky at the left (along the top when vertical) */
+.talos-graph__lane-heads {
+  position: absolute;
+  left: 0;
+  top: var(--talos-graph-axis);
+  bottom: 0;
+  z-index: 2;
+  width: var(--talos-graph-head);
+  pointer-events: none;
+}
+.talos-graph__lane-head {
+  all: unset;
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: var(--talos-graph-head);
+  padding: 0 10px 0 8px;
+  overflow: hidden;
+  background: var(--talos-surface-1);
+  border: 1px solid var(--talos-edge-subtle);
+  border-left: none;
+  font: var(--talos-text-xs) var(--talos-font-display);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.talos-graph__lane-head:hover { color: var(--talos-foreground); }
+.talos-graph__lane-head:focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: -2px; }
+.talos-graph__lane-head small { color: var(--talos-text-secondary); font-variant-numeric: tabular-nums; }
+
+/* vertical: time runs down, the axis down the left edge, lanes as columns with their heads along the top */
+.talos-graph--vertical .talos-graph__axis {
+  right: auto;
+  bottom: 0;
+  width: var(--talos-graph-axis);
+  height: auto;
+  border-bottom: none;
+  border-right: 1px solid var(--talos-edge-default);
+}
+.talos-graph--vertical .talos-graph__tick {
+  left: 0;
+  right: 0;
+  bottom: auto;
+  padding: 1px 0 0 5px;
+  border-left: none;
+  border-top: 1px solid hsl(var(--talos-foreground-hsl) / 0.18);
+}
+.talos-graph--vertical .talos-graph__tick.is-major { border-top-color: hsl(var(--talos-foreground-hsl) / 0.5); }
+.talos-graph--vertical .talos-graph__now { left: 0; right: 0; bottom: auto; border-left: none; border-top: 2px solid var(--talos-success); }
+.talos-graph--vertical .talos-graph__gap { top: auto; bottom: auto; left: 0; right: 0; }
+.talos-graph--vertical .talos-graph__lane-heads { left: var(--talos-graph-axis); right: 0; top: 0; bottom: auto; width: auto; height: 26px; }
+.talos-graph--vertical .talos-graph__lane-head { top: 0; max-width: none; border: 1px solid var(--talos-edge-subtle); border-top: none; }
+/* a column too narrow on screen for its name (far zoom): the mark alone, the name in the tooltip */
+.talos-graph--vertical .talos-graph__lane-head.is-narrow { justify-content: center; padding: 0; }
+.talos-graph--vertical .talos-graph__lane-head.is-narrow > :not(:first-child) { display: none; }
+
+/* the scene's minimap: the chamfered minimap frame, sized by the world's shape */
+.talos-graph__minimap--live {
+  --_fill: var(--talos-surface-1);
+  width: auto;
+  height: auto;
+  z-index: 4;
+  line-height: 0;
+  cursor: default;
+}
+.talos-graph__minimap--live svg { display: block; cursor: grab; }
+.talos-graph__minimap-toggle {
+  all: unset;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  padding: 3px 8px;
+  line-height: 1.3;
+  font: var(--talos-text-xs) var(--talos-font-display);
+  color: var(--talos-text-secondary);
+  border-bottom: 1px solid var(--talos-edge-subtle);
+  cursor: pointer;
+}
+.talos-graph__minimap-toggle::before { content: "▾ "; }
+.talos-graph__minimap-toggle:hover { color: var(--talos-text-primary); }
+.talos-graph__minimap-toggle:focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: -2px; }
+.talos-graph__minimap--live.is-folded .talos-graph__minimap-toggle { border-bottom: none; }
+.talos-graph__minimap--live.is-folded .talos-graph__minimap-toggle::before { content: "▸ "; }
+.talos-graph__minimap--live.is-folded .talos-graph__minimap-body { display: none; }
+.talos-graph__minimap-body { position: relative; }
+.talos-graph__minimap-heads { position: relative; overflow: hidden; line-height: 0; border-bottom: 1px solid var(--talos-edge-subtle); }
+.talos-graph__minimap-heads--horizontal { position: absolute; left: 0; top: 0; border-bottom: none; border-right: 1px solid var(--talos-edge-subtle); }
+.talos-graph__minimap-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-left: 1px solid var(--talos-edge-subtle);
+}
+.talos-graph__minimap-heads--horizontal .talos-graph__minimap-head { left: 0; right: 0; border-left: none; border-top: 1px solid var(--talos-edge-subtle); }
+.talos-graph__minimap-head > * { width: 12px; height: 12px; font-size: var(--talos-text-2xs); }
+.talos-graph__minimap-lane { fill: transparent; }
+.talos-graph__minimap-lane.is-odd { fill: hsl(var(--talos-foreground-hsl) / 0.07); }
+.talos-graph__minimap-break { fill: hsl(var(--talos-foreground-hsl) / 0.12); }
+.talos-graph__minimap-node { fill: hsl(var(--talos-foreground-hsl) / 0.55); }
+.talos-graph__minimap-node[data-tone="info"] { fill: var(--talos-info); }
+.talos-graph__minimap-node[data-tone="success"] { fill: var(--talos-success); }
+.talos-graph__minimap-node[data-tone="warning"] { fill: var(--talos-warning); }
+.talos-graph__minimap-node[data-tone="danger"] { fill: var(--talos-danger); }
+.talos-graph__minimap-node[data-tone="accent"] { fill: var(--talos-accent); }
+.talos-graph__minimap-frame { fill: hsl(var(--talos-foreground-hsl) / 0.06); stroke: var(--talos-foreground); }
+
+/* the legend */
+.talos-graph__legend {
+  position: absolute;
+  left: var(--talos-space-3);
+  bottom: var(--talos-space-3);
+  z-index: 4;
+  max-width: min(34rem, 60%);
+  background: var(--talos-surface-1);
+  border: 1px solid var(--talos-edge-default);
+  font-size: var(--talos-text-xs);
+  color: var(--talos-text-secondary);
+}
+.talos-graph--vertical .talos-graph__legend { left: calc(var(--talos-graph-axis) + var(--talos-space-3)); }
+.talos-graph__legend summary {
+  padding: 4px 10px;
+  font-family: var(--talos-font-display);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  cursor: pointer;
+}
+.talos-graph__legend summary:focus-visible { outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring); outline-offset: -2px; }
+.talos-graph__legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 10px; }
+.talos-graph__legend-group b { min-width: 4.5rem; font-weight: 400; color: var(--talos-text-primary); }
+.talos-graph__legend-entry { display: inline-flex; align-items: center; gap: 5px; }
+.talos-graph__legend-line { stroke-width: 1.6; }
+.talos-graph__legend-line--strong { stroke: hsl(var(--talos-foreground-hsl) / 0.85); }
+.talos-graph__legend-line--normal { stroke: hsl(var(--talos-foreground-hsl) / 0.55); }
+.talos-graph__legend-line--faint { stroke: hsl(var(--talos-foreground-hsl) / 0.35); }
+.talos-graph__legend-head { fill: hsl(var(--talos-foreground-hsl) / 0.85); }
+.talos-graph__legend-open { fill: none; stroke: hsl(var(--talos-foreground-hsl) / 0.6); stroke-width: 1.4; }
 
 /* --- Narrow: re-dock the chrome by the graph's own width ---------------------- */
 @container talos-graph (max-width: 640px) {

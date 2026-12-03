@@ -23,6 +23,7 @@
 @import "./talos-layout.css"; /* T2 grid + spans, padding, flex, eyebrow, dot   */
 @import "./talos-forms.css";  /* T2 inputs, select, checkbox/radio/switch, range*/
 @import "./talos-feedback.css"; /* T2 badges, alerts, toasts, progress, spinner */
+@import "./talos-chip.css";   /* T2 entity chips: kind, title, meta, tones     */
 @import "./talos-data.css";   /* T2 tables, stats, code, log, avatar, meter     */
 @import "./talos-nav.css";    /* T2 tabs, breadcrumbs, menu, sidebar, stepper   */
 @import "./talos-console.css"; /* T1 the instrument console: zoned non-doc shell */

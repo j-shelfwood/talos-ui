@@ -18,7 +18,8 @@
  *                        understood would be decoration wearing a function coat.
  *
  * Attributes (all reactive):
- *   value            current value                        (default 0)
+ *   value            current value; missing or non-numeric reads "—" (no data),
+ *                    needle parked at min, no band
  *   min / max        domain range                         (default 0 / 100)
  *   warn             value at/after which band = warning   (optional)
  *   crit             value at/after which band = critical  (optional)
@@ -41,6 +42,8 @@ import { setMeterA11y } from "./a11y";
 import { approach, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 
+
+const NO_DATA = "\u2014";
 
 export class TalosGauge extends HTMLElement {
   // CONVENTION: every Talos web component declares observedAttributes as a
@@ -163,7 +166,7 @@ export class TalosGauge extends HTMLElement {
   private observer?: MutationObserver;
 
   connectedCallback(): void {
-    this.shown = num(this, "value", 0);
+    this.shown = num(this, "value", num(this, "min", 0));
     this.render();
     // Reactivity via a filtered MutationObserver (not attributeChangedCallback).
     // render() writes role/aria-* back onto the host on each render; the observe()
@@ -244,9 +247,15 @@ export class TalosGauge extends HTMLElement {
     // the needle may still be sweeping toward 80 while the colour already says
     // "warning", which is correct, the state changed the moment the value did.
     // An out-of-domain value is shown as-is and flagged, never silently clamped.
-    const value = num(this, "value", this.shown);
-    const band = this.band(value);
-    const range = rangeState(value, min, max);
+    // No data: park at min, unbanded; the next real value eases up from min.
+    const parsed = num(this, "value", NaN);
+    const value = Number.isFinite(parsed) ? parsed : null;
+    if (value === null) {
+      this.ease.stop();
+      this.shown = min;
+    }
+    const band = value === null ? "nominal" : this.band(value);
+    const range = value === null ? null : rangeState(value, min, max);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
     markRange(this, range);
 
@@ -261,7 +270,7 @@ export class TalosGauge extends HTMLElement {
     this.arc.setAttribute("stroke-width", String(stroke));
 
     const unit = this.getAttribute("unit") ?? "";
-    const display = Math.round(value).toString();
+    const display = value === null ? NO_DATA : Math.round(value).toString();
     replaceTextWithUnit(this.readout, display, unit);
     this.readout.style.fontSize = `${size * 0.22}px`;
     this.readout.style.left = `${(textCx / size) * 100}%`;
@@ -289,8 +298,10 @@ export class TalosGauge extends HTMLElement {
     const over = range ? `, ${range} range` : "";
     setMeterA11y(this, {
       label: this.getAttribute("label"),
-      summary: `${display}${unit} — ${band}${over}`,
-      value: Math.round(value),
+      // aria-valuenow is required on role=meter: min stands in, and the
+      // valuetext (what is announced) says there is no data.
+      summary: value === null ? "no data" : `${display}${unit} — ${band}${over}`,
+      value: value === null ? min : Math.round(value),
       min,
       max,
     });

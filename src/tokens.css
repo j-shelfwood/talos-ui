@@ -151,6 +151,7 @@
      Disabled stays below AA on purpose (WCAG exempts inactive controls). */
   --talos-text-tertiary: hsl(0 0% 100% / 0.5);
   --talos-text-disabled: hsl(0 0% 100% / 0.28);
+  --talos-text-on-accent: hsl(0 0% 0%);
 
   /* --- Edge roles ------------------------------------------------------- */
   /* edge-default is the resting edge of a control (input, select, button
@@ -195,6 +196,7 @@
   --talos-z-sticky: 100;
   --talos-z-overlay: 1000;
   --talos-z-modal: 1100;
+  --talos-z-popover: 1150; /* above a modal it opens from, below toasts */
   --talos-z-toast: 1200;
   --talos-z-tooltip: 1300;
 

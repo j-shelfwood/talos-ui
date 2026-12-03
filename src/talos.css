@@ -135,7 +135,7 @@
    :focus-visible edge instead.
    -------------------------------------------------------------------------- */
 :where(
-  .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-alert,
+  .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-chip, .talos-alert,
   .talos-toast, .talos-stat, .talos-readout, .talos-avatar,
   .talos-input, .talos-textarea, .talos-select, .talos-input-group,
   .talos-toc-content, .talos-tabs--segmented,

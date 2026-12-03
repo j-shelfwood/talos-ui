@@ -64,6 +64,17 @@ should import, never re-implement:
 - `num(el, attr, fallback)` — the attribute-number parser (never write a private
   `this.num`).
 - `prefersReducedMotion()` — the reduced-motion check (never inline `matchMedia`).
+  `watchReducedMotion(cb)` / `watchMedia(query, cb)` subscribe to changes and
+  return the unsubscribe (call it in `disconnectedCallback`); `mediaMatches(q)`
+  reads any other query. `bands.ts` is the only `matchMedia` call site
+  (`rg matchMedia src/wc src/ambient.ts` hits it and `test-dom.ts` only).
+- `upgradeProps(this, [...names])` — first line of `connectedCallback` in every
+  component with a property API (`.nodes`, `.sats`, `.values`, …): a property
+  set before `define()` is an own data property that shadows the class setter.
+- Missing or non-finite `value` is no data: the readout shows `—`, the graphic
+  parks at `min`, no band; never render a fabricated `0`.
+- Counts from attributes (`bins`, `total`, `slots`) are clamped to a named
+  `MAX_*` constant in the component.
 - `bandOf(el, value)` / `Band` / `bandColorVar(band)` — the warn/crit band model.
 - `BAND_TOKENS_CSS` — the canonical band-token block. The local CSS names are
   `--_nominal` / `--_warning` / `--_critical` (mirroring the `Band` union). The
@@ -80,7 +91,10 @@ edit. Export any imperative-input type from `index.ts`.
 
 **Event + a11y contract.** Interactive instruments emit `composed`, bubbling
 `talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`) and are keyboard
-operable (tabindex + arrows + Enter/Space). Read-only instruments set
+operable (tabindex + arrows + Enter/Space). A keyboard-operable instrument is
+never `role="img"`: orbital, matrix, plane and spacecraft put a `role="listbox"`
+in the shadow root with `aria-activedescendant` (or a selected option) naming the
+focused item. Read-only instruments set
 `role="img"` + a live `aria-label` rebuilt each render — safe because role/aria
 are never in `observedAttributes`/the MutationObserver `attributeFilter`, so the
 write-back can't loop.
@@ -98,7 +112,14 @@ bun run build   # tsup → dist/ (gitignored; `npm publish` and `publish.yml` bu
 bun run test    # bun test: unit tests + the chamfer engine registry guard
 bun run test:visual  # real-browser contract for the chamfer engine (test/visual); needs Chromium
 bun run dev     # tsup --watch
+bun run generate  # scripts/manifest → custom-elements.json, talos-classes.json (gitignored),
+                  # llms.txt and the README reference block (committed). Run after changing any
+                  # observed attribute, part, event, public method, CSS class or token: the
+                  # staleness test fails until llms.txt and the README block match the source.
 ```
+
+`llms.txt` and `custom-elements.json` are how agents discover what talos already ships.
+Before writing CSS or a component in a consumer, check them.
 
 ## Publishing — OIDC trusted publishing (no token, no OTP)
 
