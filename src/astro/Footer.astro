@@ -28,6 +28,7 @@
  *     <Icon slot="icon-email" name="lucide:mail" />
  *   </Footer>
  */
+import type { HTMLAttributes } from "astro/types";
 import GlassPanel from "./GlassPanel.astro";
 import BrandMark from "./BrandMark.astro";
 
@@ -45,7 +46,7 @@ export interface FooterContact {
   location?: string;
 }
 
-interface Props {
+interface Props extends HTMLAttributes<"footer"> {
   /** Nav links for the left column. Same shape as Navbar's `links` so one
    *  array can feed both ({ label, href }). */
   links?: FooterNavLink[];
@@ -62,8 +63,6 @@ interface Props {
   tagline?: string;
   /** Home link the brand points at. */
   homeHref?: string;
-  class?: string;
-  [key: string]: any;
 }
 
 const {

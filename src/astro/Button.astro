@@ -10,16 +10,18 @@
  *   loading  aria-busy="true" + .talos-button--loading: the label keeps its
  *            width under a spinner. Pair with `disabled` to block re-submits.
  */
-interface Props {
+import type { HTMLAttributes } from "astro/types";
+
+interface Own {
   variant?: "primary" | "secondary" | "ghost" | "solid";
   size?: "xs" | "sm" | "md" | "lg";
   href?: string;
   type?: "button" | "submit" | "reset";
   disabled?: boolean;
   loading?: boolean;
-  class?: string;
-  [key: string]: any;
 }
+/** Link or button attributes pass through (target/rel, or form/name/value). */
+type Props = Own & Omit<HTMLAttributes<"a"> & HTMLAttributes<"button">, keyof Own>;
 
 const {
   variant = "primary",
@@ -42,7 +44,7 @@ const cls = [
   .filter(Boolean)
   .join(" ");
 const busy = loading ? { "aria-busy": "true" } : {};
-const elementProps = href
+const elementProps: Record<string, unknown> = href
   ? disabled
     ? { role: "link", "aria-disabled": "true", ...busy, ...rest }
     : { href, ...busy, ...rest }

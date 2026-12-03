@@ -26,6 +26,7 @@
  *     <a slot="right" class="talos-button" href="/contact">Contact</a>
  *   </Navbar>
  */
+import type { HTMLAttributes } from "astro/types";
 import BrandMark from "./BrandMark.astro";
 
 export interface NavLink {
@@ -42,7 +43,7 @@ export interface TocHeading {
   depth: number;
 }
 
-interface Props {
+interface Props extends HTMLAttributes<"header"> {
   links?: NavLink[];
   /** key (or href) of the current page, for active styling. */
   active?: string;
@@ -60,9 +61,6 @@ interface Props {
    *  (back · brand · TOC). Leave off for the default brand-left marketing nav
    *  (brand · links). */
   centered?: boolean;
-  /** Extra classes on the <header>. */
-  class?: string;
-  [key: string]: any;
 }
 
 const {

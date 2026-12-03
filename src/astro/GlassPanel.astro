@@ -4,28 +4,36 @@
  * Requires the consumer to import "@j_shelfwood/talos-ui/talos.css" once.
  * Pointer-sheen binding ships inline (idempotent, view-transition aware).
  */
-interface Props {
-  class?: string;
-  as?: "div" | "button" | "a";
-  href?: string;
+import type { HTMLAttributes } from "astro/types";
+
+interface Own {
   /** Render HUD viewfinder corner brackets (hover-revealed). Requires
    *  "@j_shelfwood/talos-ui/talos-motion.css". Defaults to true for
    *  interactive panels (as="a"/"button"), false otherwise; pass an explicit
    *  boolean to override. */
   brackets?: boolean;
-  [key: string]: any;
 }
+/** The element's own attributes follow `as`; as="button" defaults type="button". */
+type Props = Own &
+  (
+    | ({ as?: "div" } & HTMLAttributes<"div">)
+    | ({ as: "button" } & HTMLAttributes<"button">)
+    | ({ as: "a" } & HTMLAttributes<"a">)
+  );
 
 const { as: Element = "div", class: className, brackets, ...rest } =
   Astro.props;
 const isInteractive = Element === "a" || Element === "button";
+// A <button> inside a <form> submits by default; a panel never should unless asked.
+const attrs: Record<string, unknown> =
+  Element === "button" ? { type: "button", ...rest } : { ...rest };
 const showBrackets = brackets ?? isInteractive;
 const cls = ["glass-panel", isInteractive && "interactive-panel", className]
   .filter(Boolean)
   .join(" ");
 ---
 
-<Element class={cls} {...rest}>
+<Element class={cls} {...attrs}>
   {showBrackets && (
     <>
       <span class="hud-bracket hud-bracket--tl" aria-hidden="true"></span>
