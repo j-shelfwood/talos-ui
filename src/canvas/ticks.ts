@@ -73,7 +73,8 @@ export function ticks(range: readonly [number, number], pxPerMs: number, o: Tick
   const off = (t: number) => tzOffset(t, tz), mid = (t: number) => localMidnight(t, tz);
   const out: Tick[] = [];
   let t: number;
-  if (s.ms < HOUR) t = Math.floor(t0 / s.ms) * s.ms;
+  // sub-hour steps align to local time too (a zone may be offset by :30 or :45)
+  if (s.ms < HOUR) { const o0 = off(t0); t = Math.floor((t0 + o0) / s.ms) * s.ms - o0; }
   else if (s.scale === "week") { const m = mid(t0); const dow = (new Date(m + off(m)).getUTCDay() + 6) % 7; t = mid(m - dow * DAY + 2 * HOUR); }
   else t = mid(t0);
   for (let i = 0; t <= t1 && i < 2000; i++) {

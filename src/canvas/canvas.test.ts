@@ -105,6 +105,27 @@ describe("createCanvas", () => {
     c.destroy();
   });
 
+  test("with no viewport, a pane laid out later is fitted on its first size", () => {
+    const RO = globalThis.ResizeObserver, observers: { cb: () => void; on: boolean }[] = [];
+    globalThis.ResizeObserver = class { r: { cb: () => void; on: boolean }; constructor(cb: () => void) { this.r = { cb, on: false }; observers.push(this.r); } observe() { this.r.on = true; } unobserve() {} disconnect() { this.r.on = false; } } as unknown as typeof ResizeObserver;
+    const sized = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function () { return { x: 0, y: 0, left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, toJSON() {} } as DOMRect; };
+    try {
+      const el = host();
+      const c = createCanvas(el, { scene: scene(3), renderNode });
+      expect(c.viewport()).toEqual({ x: 0, y: 0, zoom: 1 });
+      HTMLElement.prototype.getBoundingClientRect = sized;
+      for (const o of observers) if (o.on) (o.cb as (e: unknown[]) => void)([]);
+      expect(c.viewport().zoom).not.toBe(1);
+      expect(observers.filter((o) => o.on).length).toBe(2); // the fit observer let go; the canvas's and xyflow's remain
+      c.destroy();
+      expect(observers.filter((o) => o.on).length).toBe(0);
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = sized;
+      globalThis.ResizeObserver = RO;
+    }
+  });
+
   test("culling keeps only boxes near the viewport in the DOM", async () => {
     const el = host();
     const far: CanvasScene<N> = { nodes: [{ id: "near", x: 10, y: 10, w: 50, h: 50, label: "near" }, { id: "far", x: 50_000, y: 10, w: 50, h: 50, label: "far" }], edges: [], lanes: [] };

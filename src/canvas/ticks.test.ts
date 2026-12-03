@@ -52,6 +52,14 @@ describe("ticks", () => {
     expect(ny.ticks.find((x) => x.major)!.label).toBe("Tue 17-11");
   });
 
+  test("sub-hour ticks sit on local time in a :45 zone, with a major tick at local midnight", () => {
+    const a = Date.UTC(2026, 10, 19, 15), b = a + 6 * H; // Kathmandu is UTC+5:45
+    const k = ticks([a, b], 1200 / (6 * H), { tz: "Asia/Kathmandu", locale: "en-GB" });
+    expect(k.step).toBe(30 * 60_000);
+    for (const t of k.ticks.filter((x) => !x.major)) expect(t.label).toMatch(/:(00|30)$/);
+    expect(k.ticks.find((x) => x.major)?.label).toBe("Fri 20-11");
+  });
+
   test("minPx sets the least tick spacing", () => {
     expect(ticks([since, until], 1200 / (24 * H), { ...AMS, minPx: 300 }).step).toBe(6 * H);
   });

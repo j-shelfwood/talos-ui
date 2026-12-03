@@ -33,8 +33,14 @@ export function createCanvas<N extends CanvasNode = CanvasNode, C extends Canvas
   if (onLane) c.on("lane", onLane);
   if (onHover) c.on("hover", onHover);
   c.setScene(scene);
+  // without a starting viewport, fit once the pane has a size (now, or on its first layout)
+  let pending: ResizeObserver | null = null;
+  const fitWhenSized = () => { if (!c.size().width || !c.size().height) return false; c.fit(null, 0); return true; };
   if (viewport) c.setViewport(viewport);
-  else c.fit(null, 0);
+  else if (!fitWhenSized() && typeof ResizeObserver !== "undefined") {
+    pending = new ResizeObserver(() => { if (fitWhenSized()) { pending?.disconnect(); pending = null; } });
+    pending.observe(el);
+  }
   let alive = true;
   return {
     update: (s) => c.setScene(s),
@@ -42,7 +48,7 @@ export function createCanvas<N extends CanvasNode = CanvasNode, C extends Canvas
     fit: (ids) => (ids?.length ? c.fitNodes(ids) : c.fit()),
     select: (id) => c.select(id),
     viewport: () => c.viewport(),
-    destroy: () => { if (alive) { alive = false; c.destroy(); } },
+    destroy: () => { if (alive) { alive = false; pending?.disconnect(); pending = null; c.destroy(); } },
     canvas: c,
   };
 }
