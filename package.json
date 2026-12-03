@@ -76,7 +76,10 @@
     "DESIGN.md",
     "PHILOSOPHY.md",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "custom-elements.json",
+    "talos-classes.json",
+    "llms.txt"
   ],
   "exports": {
     ".": {
@@ -114,14 +117,19 @@
     },
     "./astro/*": "./src/astro/*",
     "./brand/*": "./src/brand/*",
-    "./fonts/*": "./src/fonts/*"
+    "./fonts/*": "./src/fonts/*",
+    "./custom-elements.json": "./custom-elements.json",
+    "./talos-classes.json": "./talos-classes.json",
+    "./llms.txt": "./llms.txt"
   },
+  "customElements": "custom-elements.json",
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && bun scripts/generate-manifest.ts",
     "dev": "tsup --watch",
     "test": "bun test",
     "test:visual": "bun test/visual/chamfer.ts",
-    "prepublishOnly": "tsup"
+    "prepublishOnly": "bun run build",
+    "generate": "bun scripts/generate-manifest.ts"
   },
   "peerDependencies": {
     "astro": ">=5"

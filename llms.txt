@@ -1,0 +1,522 @@
+# @j_shelfwood/talos-ui
+
+> Dark-monochrome HUD design system — chamfered panels, Oxanium type, ambient grid, and composable notched-panel web components. Framework-agnostic CSS + opt-in web components + Astro wrappers.
+
+Before writing CSS or a component for a project that uses talos-ui, check this list. When a class, token or element below covers the need, use it and do not re-implement it; extend through the documented modifiers, attributes, parts and `--talos-*` custom properties instead of new selectors. Every value here is generated from the package source at build time.
+
+## Files
+
+- [custom-elements.json](./custom-elements.json): Custom Elements Manifest (schema 2.1.0) for every `<talos-*>` element: attributes with type, default and description, public properties and methods, `talos:*` events with their detail shape, CSS parts, slots and the `--talos-*` properties each element reads
+- [talos-classes.json](./talos-classes.json): every CSS class block per module with its elements, modifiers and state classes, each module's custom-property knobs, and every token in tokens.css with its value
+- [README.md](./README.md): usage per framework and the generated per-component reference
+- [DESIGN.md](./DESIGN.md): visual specification; [PHILOSOPHY.md](./PHILOSOPHY.md): why instruments bind state, not decoration
+
+## Import paths
+
+- `@j_shelfwood/talos-ui`: registers every element (idempotent)
+- `@j_shelfwood/talos-ui/all.css`: every CSS module in all.css import order (not marketing, motion, prose)
+- `@j_shelfwood/talos-ui/tokens.css`: the `--talos-*` tokens and the Oxanium font only
+- `@j_shelfwood/talos-ui/tailwind.css`: Tailwind v4 theme mapping onto the tokens
+- `@j_shelfwood/talos-ui/talos.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-layout.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-forms.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-feedback.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-data.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-nav.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-console.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-timeline.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-graph.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-window.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-terminal.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-marketing.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-motion.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-prose.css`: one CSS module
+- `@j_shelfwood/talos-ui/wc`: registers every element (idempotent)
+- `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
+- `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
+- `@j_shelfwood/talos-ui/astro/*`: Astro wrapper source, e.g. `/astro/GlassPanel.astro`
+- `@j_shelfwood/talos-ui/brand/*`: brand assets
+- `@j_shelfwood/talos-ui/fonts/*`: self-hosted Oxanium woff2
+- `@j_shelfwood/talos-ui/custom-elements.json`: Custom Elements Manifest
+- `@j_shelfwood/talos-ui/talos-classes.json`: CSS class and token catalogue
+- `@j_shelfwood/talos-ui/llms.txt`: this file
+
+## Do not re-implement
+
+Consumers rebuilt these although the package ships them:
+
+- Eyebrow / kicker label above a heading or value: `.talos-eyebrow`, `.talos-hud`
+- Hairline rule / divider: `.talos-rule`
+- Status dot: `.talos-dot`, `<talos-led>`
+- Form field with label, help, error and counter: `.talos-field`, `.talos-field__help`, `.talos-field__error`, `.talos-field__counter`, `.talos-label`
+- Text input, select, textarea, input with addon: `.talos-input`, `.talos-select`, `.talos-textarea`, `.talos-input-group`, `.talos-input-addon`
+- Empty state: `.talos-empty`, `.talos-empty--compact`
+- Skeleton placeholder: `.talos-skeleton`, `.talos-skeleton--text`, `.talos-skeleton--circle`
+- Badge / count: `.talos-badge`, `.talos-badge--dot`
+- Flag / chip / toggle pill: `.talos-flag`, `.talos-flag--active`
+- Table with sortable header, empty row and loading row: `.talos-table`, `.talos-table__sort`, `.talos-table__empty`, `.talos-table__loading`, `.talos-table__num`, `.talos-table-wrap`
+- Tooltip: `.talos-has-tooltip`, `.talos-tooltip`
+- Toast / notification stack: `.talos-toast`, `.talos-toast-region`
+- Alert / callout: `.talos-alert`
+- Spinner / busy indicator: `.talos-spinner`, `.talos-button--loading`
+- Keyboard key: `.talos-kbd`
+- Log feed, including a tail that follows the newest line: `.talos-log`, `.talos-log--tail`, `.talos-log--feed`, `<talos-ticker>`
+- Definition list / spec sheet: `.talos-dl`, `.talos-dl--inline`
+- KPI / statistic cell: `.talos-stat`, `<talos-stat>`
+- Inline sparkline: `<talos-spark>`, `<talos-trend>`
+- Zoned full-viewport console grid (rail, scope, aside, status): `.talos-console`, `.console-rail`, `.console-scope`, `.console-aside`, `.console-status`, `.console-cell`
+- Code block and syntax colours: `.talos-code`, `.talos-inline-code`, `--talos-code-*`
+- Corner radius, type scale and monospace stack: `--talos-radius-*`, `--talos-text-*`, `--talos-font-mono`
+
+## Web components
+
+27 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+
+| tag | what | attributes | JS API and events |
+|---|---|---|---|
+| `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, label, size |  |
+| `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
+| `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, precision, eps, label | update(value) |
+| `<talos-dots>` | A dot-matrix: a discrete COUNT shown as filled-of-total marks. | value, total, warn, crit, invert |  |
+| `<talos-flow>` | An edge/connection that shows THROUGHPUT as motion. | rate, max, warn, crit, invert, x1, y1, x2, y2, curve, reverse, width, height |  |
+| `<talos-gauge>` | A radial gauge that renders a VALUE'S MEANING, not a value. | value, min, max, warn, crit, invert, label, unit, sweep, size |  |
+| `<talos-groundtrack>` | An equirectangular world strip showing where a constellation IS. | inclination, tracks, label | .sats, .gateways |
+| `<talos-histogram>` | The DISTRIBUTION of one value across many units. | bins, min, max, warn, crit, invert, label | .values |
+| `<talos-led>` | A single status light. | state, value, warn, crit, invert, live, label, size |  |
+| `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label | .cells, .highlight, talos:cell |
+| `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact |  |
+| `<talos-notch>` | Declarative edge cut-out. | edge, width, depth | toSegment() |
+| `<talos-odometer>` | A rolling big-number total where the DIGIT MOTION is the throughput. | value, digits, group, label, unit, duration | set(value) |
+| `<talos-orbital>` | A radial system instrument. | rings, warn, crit, size, core-label, core-sub, selected | .nodes, .selected, update(), .running (read-only), talos:hover, talos:select |
+| `<talos-panel>` | Chamfered/notched panel rendered as an SVG outline, with slotted content on top. | panel-width, panel-height, fill, edge, stroke-width, animate, animation-duration |  |
+| `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width | .stats |
+| `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, plane-label | .sats, talos:sat |
+| `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width |  |
+| `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration |  |
+| `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
+| `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label | .parts, talos:part |
+| `<talos-spark>` | A compact inline sparkline. | data, min, max, warn, crit, invert, fill, cap | push(value) |
+| `<talos-stat>` | A labelled statistic cell. | value, label, unit, precision, warn, crit, invert, duration | set(value) |
+| `<talos-status>` | The system-mood rollup. | channels, label, scan |  |
+| `<talos-ticker>` | A live event stream. | cap, label | push(event), .events |
+| `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled | .value, .disabled, talos:change |
+| `<talos-trend>` | A live trend line / sparkline. | data, value, cap, min, max, warn, crit, invert, width, height, fill, label, unit | push(value) |
+
+## CSS classes by need
+
+Class names follow BEM: `.block`, `.block__element`, `.block--modifier`. State classes (`.is-*`) are toggled by the consumer.
+
+### Core: tokens, panels, buttons, flags, rules, focus: `talos.css`
+
+The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Link it directly in any Astro page, Blade view, or plain HTML document.
+
+- `.activity-edge`
+- `.ambient-overlay`
+- `.glass-panel`: modifiers `--navbar-dense` `--reading`
+- `.glass-panel-content`
+- `.interactive-panel`
+- `.talos-button`: elements `__label`; modifiers `--ghost` `--lg` `--loading` `--secondary` `--sm` `--solid` `--xs`
+- `.talos-chamfer`: modifiers `--btn` `--flag` `--md` `--sm`
+- `.talos-flag`: modifiers `--active` `--danger` `--muted` `--warning`
+- `.talos-rule`
+- `.talos-scroll`: modifiers `--fade` `--hidden`
+- `.talos-slug`
+- `.talos-focus-ring`
+- Knobs: `--talos-angle` `--talos-cursor-x` `--talos-cursor-y` `--talos-edge-w` `--talos-lift` `--talos-mx` `--talos-my` `--talos-rate` `--talos-rate-period` `--talos-sheen`
+
+### Layout: `talos-layout.css`
+
+Layout utilities: bento grid + spans, panel padding, flex primitives, and the HUD eyebrow / status-dot vocabulary. Extracted from talos.css (which now holds components only) and the showcase app layouts (which used to hand-roll unprefixed .grid/.row/.stack/.muted/.eyebrow/.dot). All exported as .talos-* so snippets copied from the docs work as-is against the published package.
+
+- `.anim-replay`
+- `.col-span-1` `.col-span-2` `.col-span-3` `.col-span-4` `.col-span-12` `.col-span-full`
+- `.noise-overlay-subtle`
+- `.talos-dot`
+- `.talos-eyebrow`
+- `.talos-grid`
+- `.talos-grid-auto`
+- `.talos-hud`: modifiers `--tight`
+- `.talos-muted`
+- `.talos-pad`
+- `.talos-pad-lg`
+- `.talos-row`
+- `.talos-stack`
+- `lg:` responsive variants: `col-span-12` `col-span-3` `col-span-4` `col-span-6` `col-span-8` `col-span-9` `row-span-2`
+- `md:` responsive variants: `col-span-2` `col-span-3` `col-span-4` `col-span-6` `col-span-8`
+
+### Data: `talos-data.css`
+
+Data-display chrome for dashboards & content: tables, stat/KPI cards, definition lists, code blocks + kbd, log feeds, avatars, meters, telemetry readouts. Plain CSS; import AFTER talos.css. Numbers are tabular throughout; status colour is the only chroma (deltas / levels), never a large fill.
+
+- `.talos-avatar`: elements `__status`; modifiers `--lg` `--ring` `--sm` `__status--offline` `__status--online` `__status--warning`
+- `.talos-avatar-group`
+- `.talos-code`: elements `__bar` `__body` `__copy`
+- `.talos-dl`: modifiers `--inline`
+- `.talos-inline-code`
+- `.talos-kbd`
+- `.talos-log`: elements `__level` `__msg` `__row` `__ts`; modifiers `--feed` `--tail` `__level--visible` `__row--error` `__row--info` `__row--success` `__row--warn`
+- `.talos-meter`: elements `__fill`; modifiers `--crit` `--ok` `--warn`
+- `.talos-readout`: elements `__head` `__live` `__row` `__rows`
+- `.talos-stat`: elements `__delta` `__label` `__sub` `__value`; modifiers `__delta--down` `__delta--up`
+- `.talos-table`: elements `__empty` `__loading` `__num` `__sort`; modifiers `--dense` `--sticky` `--zebra`
+- `.talos-table-wrap`: modifiers `--scroll`
+- Knobs: `--talos-avatar-size` `--talos-table-head-bg` `--talos-table-max-h` `--talos-value`
+
+### Feedback: `talos-feedback.css`
+
+HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skeleton, empty state, and the status legend. Plain CSS so it works in Blade / plain HTML as well as Astro. Import AFTER talos.css.
+
+- `.talos-alert`: elements `__body` `__close` `__icon` `__title`; modifiers `--animated` `--bare` `--danger` `--info` `--success` `--warning`
+- `.talos-badge`: modifiers `--danger` `--dot` `--info` `--neutral` `--sm` `--solid` `--success` `--warning`
+- `.talos-empty`: elements `__actions` `__body` `__icon` `__title`; modifiers `--compact`
+- `.talos-has-tooltip`: modifiers `--bottom` `--end` `--start`
+- `.talos-progress`: elements `__bar`; modifiers `--crit` `--indeterminate` `--lg` `--ok` `--sm` `--warn`
+- `.talos-skeleton`: modifiers `--circle` `--text`
+- `.talos-spinner`: modifiers `--lg` `--md` `--sm`
+- `.talos-status`: elements `__item`; modifiers `__item--degraded` `__item--idle` `__item--offline` `__item--online`
+- `.talos-toast`: elements `__body` `__close` `__icon` `__title`; modifiers `--danger` `--info` `--success` `--warning`
+- `.talos-toast-region`
+- `.talos-tooltip`
+- Knobs: `--talos-spinner-size` `--talos-toast-width` `--talos-tooltip-delay` `--talos-tooltip-max-width` `--talos-value`
+
+### Forms: `talos-forms.css`
+
+HUD form chrome: field wrapper, uppercase HUD label, chamfered text inputs and textareas, and a bordered fieldset divider. Plain CSS so it works in Blade / plain HTML as well as Astro. Import AFTER talos.css.
+
+- `.talos-check-row`
+- `.talos-checkbox`
+- `.talos-field`: elements `__counter` `__error` `__help`; modifiers `--error` `--success`
+- `.talos-field-grid`
+- `.talos-field-row`
+- `.talos-fieldset`: elements `__legend`
+- `.talos-input`: modifiers `--error` `--lg` `--md` `--sm` `--success`
+- `.talos-input-addon`: modifiers `--leading` `--trailing`
+- `.talos-input-group`: modifiers `--lg` `--md` `--sm`
+- `.talos-label`: modifiers `--required`
+- `.talos-radio`
+- `.talos-range`
+- `.talos-search`: elements `__clear` `__icon`
+- `.talos-select`: modifiers `--error` `--lg` `--md` `--sm` `--success`
+- `.talos-switch`
+- `.talos-textarea`: modifiers `--error` `--success`
+
+### Navigation: `talos-nav.css`
+
+App/site navigation chrome: tabs, breadcrumbs, pagination, menus, sidebar nav, stepper, toolbar. Plain CSS; import AFTER talos.css. This is the application* navigation surface — instrument-console nav. Marketing-site chrome (a fixed navbar pill, footer) is intentionally NOT in the pack; sites own that themselves.
+
+- `.talos-breadcrumb`
+- `.talos-breadcrumbs`
+- `.talos-menu`: elements `__item` `__label` `__sep` `__shortcut`; modifiers `__item--danger`
+- `.talos-nav-group`: elements `__label`
+- `.talos-nav-item`: elements `__icon` `__label`; modifiers `--active`
+- `.talos-page`: modifiers `--active` `--ellipsis` `--nav`
+- `.talos-pagination`
+- `.talos-sidebar`: modifiers `--collapsed`
+- `.talos-step`: elements `__index` `__label`; modifiers `--blocked` `--current` `--done` `--error`
+- `.talos-steps`: modifiers `--vertical`
+- `.talos-tab`: elements `__count`
+- `.talos-tabpanel`
+- `.talos-tabs`: modifiers `--segmented`
+- `.talos-toolbar`: elements `__sep` `__spacer`
+
+### Timeline: `talos-timeline.css`
+
+A swimlane timeline: runs of work as bars on a shared time axis, one chamfered lane per group, edges between runs drawn as curves, plus the side drawer that opens one run's detail. Form encodes function without hue: the WHO of a bar (what started it) is its fill pattern, the RESULT is a marker at its end, and only status markers carry a status token.
+
+- `.talos-drawer`: elements `__body` `__head` `__title`; states `.is-open`
+- `.talos-timeline`: elements `__axis` `__axis-head` `__bar` `__edges` `__event` `__head` `__heads` `__lane` `__mark` `__meta` `__swatch` `__tick` `__tip` `__title` `__tracks` `__viewport`; modifiers `__bar--dotted` `__bar--hatched` `__bar--muted` `__bar--outline` `__bar--solid` `__event--faint` `__event--solid` `__head--events` `__lane--events` `__mark--decision` `__mark--failed` `__mark--live` `__mark--merged` `__mark--opened` `__mark--posted`; states `.is-lit` `.is-tracing`
+- Knobs: `--talos-timeline-axis` `--talos-timeline-bar` `--talos-timeline-dim` `--talos-timeline-edge` `--talos-timeline-edge-lit` `--talos-timeline-gap` `--talos-timeline-hour` `--talos-timeline-hour0` `--talos-timeline-label` `--talos-timeline-label-narrow` `--talos-timeline-rule` `--talos-timeline-width`
+
+### Console: `talos-console.css`
+
+The non-document layout. PHILOSOPHY.md principle 1: reject the web's lazy default — the single tall portrait column you scroll top-to-bottom. A console fills the viewport and is divided into ZONES; it does not scroll as a page. Content that overflows scrolls WITHIN its zone, so the frame (rail, status bar, side telemetry) stays fixed and always visible — the way an instrument panel stays put while one readout updates.
+
+- `.console-aside`: elements `__label`
+- `.console-cell`: elements `__head` `__meta` `__title`; modifiers `--full` `--live` `--wide`
+- `.console-rail`: elements `__brand` `__meta` `__spacer`
+- `.console-scope`: modifiers `--free`
+- `.console-status`: elements `__spacer` `__stat`; modifiers `__stat--live`
+- `.talos-console`: modifiers `--no-aside` `--viewport`
+- Knobs: `--talos-console-aside-max` `--talos-console-fade`
+
+### Graph canvas: `talos-graph.css`
+
+The chrome of a pannable, zoomable node-graph canvas: the void with its ambient dot grid, a toolbar, a zoom cluster, a minimap, a time scrubber and a collapsible side panel. The graph itself (frames, node cards, edges) is drawn by the consumer on a <canvas> or <svg> inside .talos-graph__stage, reading the talos tokens with getComputedStyle so it stays on palette.
+
+- `.talos-graph`: elements `__minimap` `__panel` `__panel-body` `__panel-head` `__readout` `__scrubber` `__stage` `__time` `__toolbar` `__zoom`; modifiers `__panel--start`; states `.is-panning` `.is-pointing`
+- Knobs: `--talos-graph-panel-top` `--talos-graph-x` `--talos-graph-y` `--talos-graph-zoom`
+
+### Window chrome: `talos-window.css`
+
+Window chrome: a framed surface with a title bar, for terminal transcripts, editor panes, file trees and any demo that reads as "an application window". Plus .talos-tree, the minimal file-tree list that sits in such a pane.
+
+- `.talos-tree`: elements `__dir` `__file`
+- `.talos-window`: elements `__actions` `__bar` `__body` `__dot` `__dots` `__tab` `__tabs` `__title`; modifiers `--flush` `--inset` `__dot--critical` `__dot--nominal` `__dot--warning`
+
+### Terminal: `talos-terminal.css`
+
+A terminal transcript: commands and their output, line by line, in mono.
+
+- `.talos-terminal`: elements `__cursor` `__line`; modifiers `--wrap` `__line--cmd` `__line--dim` `__line--err` `__line--hl` `__line--ok` `__line--out` `__line--warn`
+
+### Prose: `talos-prose.css` (opt-in, not in all.css)
+
+Article/long-form typography, tinted to the talos palette.
+
+- `.prose`
+
+### Motion: `talos-motion.css` (opt-in, not in all.css)
+
+The decorative-motion layer: a staggered grid entrance and the HUD viewfinder brackets. Pairs with the `BentoGrid.astro` `stagger` prop and the `GlassPanel.astro` `brackets` prop.
+
+- `.bento-stagger`
+- `.cascade-in`
+- `.hud-bracket`: modifiers `--bl` `--br` `--tl` `--tr`
+
+### Marketing: `talos-marketing.css` (opt-in, not in all.css)
+
+The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a data-driven footer. Pairs with the `Navbar.astro` / `Footer.astro` wrappers.
+
+- `.talos-backbtn`: elements `__arrow` `__label`
+- `.talos-brand`
+- `.talos-brand-word`
+- `.talos-footer`
+- `.talos-footer-col`: modifiers `--brand` `--contact` `--links`
+- `.talos-footer-contact`
+- `.talos-footer-copy`
+- `.talos-footer-copy-sep`
+- `.talos-footer-grid`
+- `.talos-footer-heading`
+- `.talos-footer-link`
+- `.talos-nav-brand`
+- `.talos-nav-link`
+- `.talos-nav-text`
+- `.talos-navbar`: modifiers `--centered` `--menu-open` `--toc-open`
+- `.talos-navbar-inner`
+- `.talos-navbar-links`
+- `.talos-navbar-menu`
+- `.talos-navbar-menu-button`
+- `.talos-navbar-menu-glyph`
+- `.talos-navbar-menu-link`
+- `.talos-navbar-menu-list`
+- `.talos-navbar-pill`
+- `.talos-navbar-sep`
+- `.talos-toc`
+- `.talos-toc-button`
+- `.talos-toc-content`
+- `.talos-toc-glyph`
+- `.talos-toc-list`
+- Knobs: `--talos-navbar-centered-w` `--talos-navbar-chamfer` `--talos-navbar-compact-w` `--talos-navbar-gap` `--talos-navbar-notch-d` `--talos-navbar-notch-w` `--talos-navbar-z`
+
+## Tokens
+
+All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme.
+
+### Typography
+
+- `--talos-font-display`: `"Oxanium", "Eurostile", "Bank Gothic", system-ui, sans-serif`
+- `--talos-font-body`: `system-ui, -apple-system, "Segoe UI", sans-serif`
+- `--talos-font-mono`: `ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace`
+- `--talos-tracking-hud`: `0.18em`
+- `--talos-tracking-hud-tight`: `0.08em`
+
+### Color system
+
+- `--talos-background-hsl`: `0 0% 0%`
+- `--talos-foreground-hsl`: `0 0% 100%`
+- `--talos-primary-hsl`: `0 0% 100%`
+- `--talos-primary-foreground-hsl`: `0 0% 0%`
+- `--talos-muted-hsl`: `0 0% 10%`
+- `--talos-muted-foreground-hsl`: `0 0% 60%`
+- `--talos-border-hsl`: `0 0% 20%`
+- `--talos-accent-hsl`: `140 90% 60%`
+- `--talos-background`: `hsl(var(--talos-background-hsl))`
+- `--talos-foreground`: `hsl(var(--talos-foreground-hsl))`
+- `--talos-primary`: `hsl(var(--talos-primary-hsl))`
+- `--talos-primary-foreground`: `hsl(var(--talos-primary-foreground-hsl))`
+- `--talos-muted`: `hsl(var(--talos-muted-hsl))`
+- `--talos-muted-foreground`: `hsl(var(--talos-muted-foreground-hsl))`
+- `--talos-border`: `hsl(var(--talos-border-hsl))`
+- `--talos-accent`: `hsl(var(--talos-accent-hsl))`
+
+### HUD chrome
+
+- `--talos-hud-fill`: `hsl(0 0% 5%)`
+- `--talos-hud-edge`: `hsl(0 0% 100% / 0.28)`
+- `--talos-hud-edge-hot`: `hsl(0 0% 100% / 0.7)`
+- `--talos-glass-bg`: `hsl(var(--talos-foreground-hsl) / 0.03)`
+- `--talos-glass-border`: `hsl(var(--talos-foreground-hsl) / 0.12)`
+
+### Chamfer geometry
+
+- `--talos-chamfer`: `14px`
+- `--talos-chamfer-btn`: `10px`
+- `--talos-chamfer-flag`: `8px`
+
+### Surfaces & shadows
+
+- `--talos-shadow`: `0 8px 32px hsl(0 0% 0% / 0.28)`
+- `--talos-shadow-float`: `0 18px 48px hsl(0 0% 0% / 0.36), 0 4px 16px hsl(0 0% 0% / 0.2)`
+
+### Motion
+
+- `--talos-ease-glass`: `cubic-bezier(0.22, 0.68, 0, 1.2)`
+- `--talos-ease-liquid`: `cubic-bezier(0.34, 1.4, 0.64, 1)`
+- `--talos-ease-out`: `cubic-bezier(0, 0, 0.2, 1)`
+- `--talos-dur-fast`: `180ms`
+- `--talos-dur-mid`: `360ms`
+- `--talos-dur-slow`: `600ms`
+
+### Ambient grid
+
+- `--talos-grid-cell`: `32px`
+- `--talos-ambient-hsl`: `0 0% 100%`
+- `--talos-grid-dot`: `hsl(var(--talos-ambient-hsl) / 0.07)`
+- `--talos-crosshair`: `hsl(var(--talos-ambient-hsl) / 0.22)`
+
+### Status channels (HSL channels for opacity composition)
+
+- `--talos-success-hsl`: `140 90% 60%`
+- `--talos-warning-hsl`: `38 92% 60%`
+- `--talos-danger-hsl`: `0 80% 62%`
+- `--talos-info-hsl`: `205 90% 62%`
+- `--talos-success`: `hsl(var(--talos-success-hsl))`
+- `--talos-warning`: `hsl(var(--talos-warning-hsl))`
+- `--talos-danger`: `hsl(var(--talos-danger-hsl))`
+- `--talos-info`: `hsl(var(--talos-info-hsl))`
+
+### Surface elevation ladder
+
+- `--talos-surface-0`: `hsl(0 0% 0%)`
+- `--talos-surface-1`: `hsl(0 0% 4%)`
+- `--talos-surface-2`: `hsl(0 0% 7%)`
+- `--talos-surface-3`: `hsl(0 0% 10%)`
+- `--talos-surface-4`: `hsl(0 0% 14%)`
+- `--talos-overlay-scrim`: `hsl(0 0% 0% / 0.66)`
+
+### Text roles
+
+- `--talos-text-primary`: `hsl(0 0% 100% / 0.92)`
+- `--talos-text-secondary`: `hsl(0 0% 100% / 0.62)`
+- `--talos-text-tertiary`: `hsl(0 0% 100% / 0.5)`
+- `--talos-text-disabled`: `hsl(0 0% 100% / 0.28)`
+- `--talos-text-on-accent`: `hsl(0 0% 0%)`
+
+### Edge roles
+
+- `--talos-edge-subtle`: `hsl(0 0% 100% / 0.12)`
+- `--talos-edge-default`: `hsl(0 0% 100% / 0.36)`
+- `--talos-edge-strong`: `hsl(0 0% 100% / 0.55)`
+
+### Focus ring (one system for every interactive)
+
+- `--talos-focus-ring`: `hsl(0 0% 100%)`
+- `--talos-focus-ring-width`: `2px`
+- `--talos-focus-ring-offset`: `2px`
+
+### Radius scale (chamfer is the brand; radius for non-cut elements)
+
+- `--talos-radius-sm`: `2px`
+- `--talos-radius-md`: `4px`
+- `--talos-radius-lg`: `8px`
+
+### Spacing scale (density-aware)
+
+- `--talos-space-1`: `0.25rem`
+- `--talos-space-2`: `0.5rem`
+- `--talos-space-3`: `0.75rem`
+- `--talos-space-4`: `1rem`
+- `--talos-space-5`: `1.5rem`
+- `--talos-space-6`: `2rem`
+- `--talos-space-8`: `3rem`
+
+### Type scale
+
+- `--talos-text-2xs`: `0.625rem`
+- `--talos-text-xs`: `0.7rem`
+- `--talos-text-sm`: `0.8rem`
+- `--talos-text-base`: `0.9rem`
+- `--talos-text-md`: `1rem`
+- `--talos-text-lg`: `1.25rem`
+- `--talos-text-xl`: `1.75rem`
+- `--talos-text-2xl`: `2.5rem`
+
+### z-index ladder
+
+- `--talos-z-base`: `0`
+- `--talos-z-sticky`: `100`
+- `--talos-z-overlay`: `1000`
+- `--talos-z-modal`: `1100`
+- `--talos-z-toast`: `1200`
+- `--talos-z-tooltip`: `1300`
+
+### Control sizing (density-aware via --talos-density-scale)
+
+- `--talos-density-scale`: `1`
+- `--talos-control-h-sm`: `calc(2.25rem * var(--talos-density-scale))`
+- `--talos-control-h-md`: `calc(2.5rem * var(--talos-density-scale))`
+- `--talos-control-h-lg`: `calc(3rem * var(--talos-density-scale))`
+
+### Scrollbars
+
+- `--talos-scrollbar-thumb`: `hsl(var(--talos-foreground-hsl) / 0.18)`
+- `--talos-scrollbar-thumb-hover`: `hsl(var(--talos-foreground-hsl) / 0.32)`
+- `--talos-scrollbar-track`: `transparent`
+- `--talos-scrollbar-size`: `8px`
+- `--talos-scroll-fade`: `1.5rem`
+
+### Terminal surface (talos-terminal.css)
+
+- `--talos-terminal-bg`: `var(--talos-surface-1)`
+- `--talos-terminal-fg`: `var(--talos-text-primary)`
+- `--talos-terminal-out`: `var(--talos-text-secondary)`
+- `--talos-terminal-dim`: `var(--talos-text-tertiary)`
+- `--talos-terminal-prompt`: `var(--talos-text-tertiary)`
+- `--talos-terminal-ok`: `var(--talos-success)`
+- `--talos-terminal-warn`: `var(--talos-warning)`
+- `--talos-terminal-err`: `var(--talos-danger)`
+- `--talos-terminal-hl`: `hsl(var(--talos-foreground-hsl) / 0.07)`
+- `--talos-terminal-glyph`: `"$ "`
+
+### Declared by `talos-data.css`
+
+- `--talos-code-bg`: `var(--talos-surface-1)`
+- `--talos-code-fg`: `hsl(var(--talos-foreground-hsl) / 0.86)`
+- `--talos-code-comment`: `hsl(var(--talos-foreground-hsl) / 0.38)`
+- `--talos-code-punctuation`: `hsl(var(--talos-foreground-hsl) / 0.45)`
+- `--talos-code-keyword`: `hsl(var(--talos-info-hsl) / 0.95)`
+- `--talos-code-tag`: `var(--talos-accent)`
+- `--talos-code-attribute`: `hsl(var(--talos-accent-hsl) / 0.6)`
+- `--talos-code-string`: `hsl(var(--talos-warning-hsl) / 0.9)`
+- `--talos-code-constant`: `hsl(var(--talos-danger-hsl) / 0.85)`
+- `--talos-code-function`: `var(--talos-text-primary)`
+- `--talos-code-type`: `hsl(var(--talos-info-hsl) / 0.75)`
+- `--talos-code-property`: `hsl(var(--talos-foreground-hsl) / 0.72)`
+- `--talos-code-deleted`: `var(--talos-danger)`
+
+### Declared by `talos-prose.css`
+
+- `--talos-prose-body`: `hsl(var(--talos-foreground-hsl) / 0.9)`
+- `--talos-prose-headings`: `hsl(var(--talos-foreground-hsl))`
+- `--talos-prose-lead`: `hsl(var(--talos-foreground-hsl) / 0.8)`
+- `--talos-prose-links`: `hsl(var(--talos-primary-hsl))`
+- `--talos-prose-bold`: `hsl(var(--talos-foreground-hsl))`
+- `--talos-prose-counters`: `hsl(var(--talos-muted-foreground-hsl))`
+- `--talos-prose-bullets`: `hsl(var(--talos-muted-foreground-hsl) / 0.5)`
+- `--talos-prose-hr`: `hsl(var(--talos-border-hsl))`
+- `--talos-prose-quotes`: `hsl(var(--talos-foreground-hsl) / 0.8)`
+- `--talos-prose-quote-borders`: `hsl(var(--talos-primary-hsl) / 0.2)`
+- `--talos-prose-captions`: `hsl(var(--talos-muted-foreground-hsl) / 0.7)`
+- `--talos-prose-code`: `hsl(var(--talos-primary-hsl))`
+- `--talos-prose-pre-code`: `hsl(var(--talos-foreground-hsl) / 0.85)`
+- `--talos-prose-pre-bg`: `var(--talos-surface-3)`
+- `--talos-prose-th-borders`: `hsl(var(--talos-border-hsl))`
+- `--talos-prose-td-borders`: `hsl(var(--talos-border-hsl) / 0.5)`
+
+### Declared by `talos-marketing.css`
+
+- `--talos-nav-h`: `5.5rem`
+
+## Astro wrappers
+
+Shipped as source under `@j_shelfwood/talos-ui/astro/*`: `BackButton.astro`, `BentoGrid.astro`, `BrandMark.astro`, `Button.astro`, `Footer.astro`, `GlassPanel.astro`, `LinkCard.astro`, `Navbar.astro`, `Tag.astro`, `Terminal.astro`, `Window.astro`.
