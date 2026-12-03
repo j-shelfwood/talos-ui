@@ -174,6 +174,7 @@ async function windowTerminalChecks(page: Page) {
       copied: copied("term-cmd"),
       termBg: cs("term").backgroundColor,
       noWrap: { ws: cs("term-cmd").whiteSpace, overflows: term.scrollWidth > term.clientWidth },
+      hl: { right: el("term-hl").getBoundingClientRect().right - term.getBoundingClientRect().left, cmdRight: el("term-cmd").getBoundingClientRect().right - term.getBoundingClientRect().left },
       wrap: { ws: cs("term-wrap-cmd").whiteSpace, overflows: wrap.scrollWidth > wrap.clientWidth },
       cursorAnim: cs("term-cursor").animationName,
       cursorOpacity: cs("term-cursor").opacity,
@@ -192,6 +193,8 @@ async function windowTerminalChecks(page: Page) {
     assert.equal(s.noWrap.ws, "pre");
     assert.ok(s.noWrap.overflows, "no horizontal overflow");
   });
+  check("a short --hl line spans the full scroll width of a wide terminal", () =>
+    assert.ok(s.hl.right >= s.hl.cmdRight, `hl ends at ${s.hl.right}px, longest line at ${s.hl.cmdRight}px`));
   check("--wrap wraps lines with no horizontal overflow", () => {
     assert.equal(s.wrap.ws, "pre-wrap");
     assert.ok(!s.wrap.overflows, "still overflows");

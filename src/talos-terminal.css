@@ -36,6 +36,12 @@
   --_code-fade-l: 0px;
   --_code-fade-r: 2rem;
   --_glyph: var(--talos-terminal-glyph, "$ ");
+  /* One shared column as wide as the longest line (and never narrower than
+     the box), so a long line scrolls and every line, a highlighted one
+     included, spans the full scroll width. */
+  display: grid;
+  grid-template-columns: minmax(100%, max-content);
+  align-content: start;
   margin: 0;
   padding: var(--talos-space-3) var(--talos-space-4);
   overflow: auto;
@@ -63,18 +69,15 @@
 .talos-terminal__line {
   display: block;
   box-sizing: border-box;
-  /* Lines size to their content so a long line scrolls, and a highlighted
-     line's background spans the full scroll width. */
-  width: max-content;
-  min-width: 100%;
+  min-width: 0;
   min-height: 1.6em;
   white-space: pre;
   color: var(--talos-terminal-fg);
 }
 
 .talos-terminal--wrap { -webkit-mask-image: none; mask-image: none; }
+.talos-terminal--wrap { grid-template-columns: minmax(0, 1fr); }
 .talos-terminal--wrap .talos-terminal__line {
-  width: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -101,7 +104,6 @@
   box-shadow: inset 2px 0 0 var(--talos-terminal-fg);
   margin-inline: calc(var(--talos-space-2) * -1);
   padding-inline: var(--talos-space-2);
-  min-width: calc(100% + 2 * var(--talos-space-2));
 }
 
 /* Cursor: a block caret that blinks; reduced motion holds it on. */
