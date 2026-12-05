@@ -6,6 +6,11 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.13.2] — 2026-12-05
+
+### Fixed
+- Canvas: panning and zooming no longer restyle every box each frame. The canvas wrote `--talos-graph-x/-y/-zoom` on its root per frame; custom properties are inherited, so each frame recalculated the style of the whole world (with 351 boxes in view zoomed out: frames of 50-150 ms, measured in Chrome). The dot grid is now its own layer (`.talos-graph__grid`, moved by a transform, resized on a zoom change), and `--talos-graph-zoom` is written once a zoom holds for `ZOOM_SETTLE_MS` (120 ms); until then counter-scaled strokes scale with the world. The canvas no longer writes `--talos-graph-x/-y`. Same scene after the change: p50 16.7 ms, p95 17 ms, no long tasks.
+
 ## [0.13.1] — 2026-12-03
 
 ### Fixed

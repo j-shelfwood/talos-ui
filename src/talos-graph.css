@@ -26,6 +26,10 @@
 
    Set --talos-graph-zoom (the current scale) on .talos-graph to keep the dot
    grid in world space; --talos-graph-x / --talos-graph-y shift it with the pan.
+   These are inherited: writing them per frame restyles every element inside,
+   so the canvas module (canvas/canvas.ts) draws the grid on its own layer
+   (.talos-graph__grid, moved by a transform) and writes --talos-graph-zoom
+   only once a zoom settles.
    --talos-graph-panel-top is where the side panels start (default 4rem, one
    toolbar row plus a gap).
 
@@ -220,6 +224,8 @@
 }
 .talos-graph--canvas > .talos-graph__stage { inset: var(--talos-graph-axis) 0 0 0; width: auto; height: auto; }
 .talos-graph--vertical > .talos-graph__stage { inset: 0 0 0 var(--talos-graph-axis); }
+.talos-graph--canvas { background-image: none; }
+.talos-graph__grid { position: absolute; inset: 0; pointer-events: none; will-change: transform; background-image: radial-gradient(circle at 1px 1px, var(--talos-grid-dot) 1px, transparent 1.5px); background-size: var(--talos-grid-cell) var(--talos-grid-cell); }
 .talos-graph__world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .talos-graph__lanes { position: absolute; inset: 0; }
 .talos-graph__lane {
