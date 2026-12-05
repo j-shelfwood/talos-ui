@@ -1,7 +1,11 @@
 // Canvas: an infinite, pannable and zoomable plane of boxes (nodes), the edges between them, horizontal bands (lanes) and
 // a time axis, for any view that lays its things out in world coordinates. Generic: it knows boxes, not what they are; the
-// view hands it render functions. Drawn on the .talos-graph chrome (talos-graph.css): the root becomes a .talos-graph, and
-// the pan and zoom are written to --talos-graph-x / -y / -zoom so the dot grid follows the world.
+// view hands it render functions. Drawn on the .talos-graph chrome (talos-graph.css): the root becomes a .talos-graph. The
+// dot grid is its own layer (.talos-graph__grid), moved by a transform of less than one cell per frame and resized only
+// when the zoom changes, so a pan repaints nothing; --talos-graph-zoom (for counter-scaled strokes and text in the boxes) is
+// written once a zoom settles (ZOOM_SETTLE_MS). A custom property on the root is inherited by every box and the root's
+// background repaints under the world, so writing either per frame cost 50-150 ms a pan frame with a few hundred boxes
+// in view (zoomed out).
 //
 //   pan, zoom     @xyflow/system XYPanZoom (d3-zoom): drag or two-finger scroll pans, pinch or Ctrl/⌘+scroll zooms,
 //                 double-click zooms in; keys: arrows pan, + and - zoom, 0 fits everything, f fits the selection
@@ -74,11 +78,13 @@ type Listeners<L extends string> = {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const ROOT_CLASSES = ["talos-graph", "talos-graph--canvas"];
+/* how long the zoom must hold before --talos-graph-zoom follows it (until then the boxes' strokes scale with the world) */
+export const ZOOM_SETTLE_MS = 120;
 let instances = 0;
 
 export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = CanvasNode, L extends string = string> {
   private pane: HTMLElement; private world: HTMLElement; private bands: HTMLElement; private edgesSvg: SVGSVGElement; private edgeLayer: SVGGElement; private nodesEl: HTMLElement;
-  private axis: HTMLElement; private heads: HTMLElement; private minimap: Minimap | null = null;
+  private axis: HTMLElement; private heads: HTMLElement; private grid: HTMLElement; private cell: number; private gridZoom = 0; private minimap: Minimap | null = null;
   private panZoom: PanZoomInstance;
   private scene: Required<Pick<CanvasScene<N, C>, "nodes" | "edges" | "lanes" | "width" | "height">> & CanvasScene<N, C> = { width: 0, height: 0, nodes: [], edges: [], lanes: [] };
   private byId = new Map<string, N>();
@@ -91,6 +97,8 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
   private clustered = false;
   private cull: (b: Box) => boolean = () => true;
   private raf = 0;
+  private zoomVar: number | null = null;
+  private zoomTimer: ReturnType<typeof setTimeout> | 0 = 0;
   private ns = `talos-graph-${++instances}`;
   private abort = new AbortController();
   private resize: ResizeObserver | null = null;
@@ -104,12 +112,13 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
   constructor(private root: HTMLElement, private o: CanvasOptions<N, C, L>) {
     root.classList.add(...ROOT_CLASSES, `talos-graph--${this.orientation}`);
     root.tabIndex = 0;
-    root.innerHTML = `<div class="talos-graph__stage"><div class="talos-graph__world"><div class="talos-graph__lanes"></div><svg class="talos-graph__edges" aria-hidden="true">${edgeMarkers(this.ns)}<g class="talos-graph__edge-layer"></g></svg><div class="talos-graph__nodes"></div></div></div>
+    root.innerHTML = `<div class="talos-graph__grid" aria-hidden="true"></div><div class="talos-graph__stage"><div class="talos-graph__world"><div class="talos-graph__lanes"></div><svg class="talos-graph__edges" aria-hidden="true">${edgeMarkers(this.ns)}<g class="talos-graph__edge-layer"></g></svg><div class="talos-graph__nodes"></div></div></div>
       <div class="talos-graph__axis nopan nowheel" aria-hidden="true"></div><div class="talos-graph__lane-heads nowheel"></div>${o.minimap === false ? "" : `<div class="talos-graph__minimap talos-graph__minimap--live nopan nowheel"></div>`}${o.legend?.length ? legendHtml(o.legend) : ""}`;
     const q = <E extends Element>(s: string) => root.querySelector<E>(s)!;
     this.pane = q(".talos-graph__stage"); this.world = q(".talos-graph__world"); this.bands = q(".talos-graph__lanes");
     this.edgesSvg = q(".talos-graph__edges"); this.edgeLayer = q(".talos-graph__edge-layer"); this.nodesEl = q(".talos-graph__nodes");
-    this.axis = q(".talos-graph__axis"); this.heads = q(".talos-graph__lane-heads");
+    this.axis = q(".talos-graph__axis"); this.heads = q(".talos-graph__lane-heads"); this.grid = q(".talos-graph__grid");
+    this.cell = parseFloat(getComputedStyle(root).getPropertyValue("--talos-grid-cell")) || 32;
     this.level = this.levelOf(1);
     this.panZoom = XYPanZoom({
       domNode: this.pane, minZoom: this.minZoom, maxZoom: this.maxZoom, viewport: this.vp,
@@ -196,9 +205,8 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
   private draw(force: boolean) {
     const { x, y, zoom } = this.vp;
     this.world.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
-    this.root.style.setProperty("--talos-graph-zoom", String(zoom));
-    this.root.style.setProperty("--talos-graph-x", `${x}px`);
-    this.root.style.setProperty("--talos-graph-y", `${y}px`);
+    this.drawGrid(x, y, zoom);
+    this.writeZoom(zoom);
     const level = this.levelOf(zoom);
     if (level !== this.level) { this.level = level; force = true; }
     this.root.dataset.level = level;
@@ -230,6 +238,24 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     this.heads.innerHTML = laneHeadsHtml(this.scene.lanes, this.vp, v ? width : height, this.orientation);
     this.minimap?.viewport();
     for (const f of this.listeners.viewport) f(this.viewport(), level);
+  }
+
+  /* The dot grid: a layer one cell larger on every side, shifted by the pan modulo a cell (a compositor move); its cell
+     size, and so a repaint, only when the zoom changes. */
+  private drawGrid(x: number, y: number, zoom: number) {
+    const c = this.cell * zoom;
+    if (zoom !== this.gridZoom) { this.gridZoom = zoom; this.grid.style.inset = `${-c}px`; this.grid.style.backgroundSize = `${c}px ${c}px`; }
+    const m = (v: number) => ((v % c) + c) % c;
+    this.grid.style.transform = `translate3d(${m(x)}px, ${m(y)}px, 0)`;
+  }
+
+  /* --talos-graph-zoom restyles every box: the first value at once, a change once it has held ZOOM_SETTLE_MS */
+  private writeZoom(zoom: number) {
+    if (zoom === this.zoomVar) { if (this.zoomTimer) { clearTimeout(this.zoomTimer); this.zoomTimer = 0; } return; }
+    const set = () => { this.zoomTimer = 0; this.zoomVar = this.vp.zoom; this.root.style.setProperty("--talos-graph-zoom", String(this.vp.zoom)); };
+    if (this.zoomVar === null) return set();
+    if (this.zoomTimer) clearTimeout(this.zoomTimer);
+    this.zoomTimer = setTimeout(set, ZOOM_SETTLE_MS);
   }
 
   private lastEdges = "";
@@ -295,11 +321,13 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     this.resize?.disconnect();
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
+    if (this.zoomTimer) clearTimeout(this.zoomTimer);
+    this.zoomTimer = 0;
     this.panZoom.destroy(); this.minimap?.destroy();
     // d3-zoom keeps its own listeners on the pane and the minimap svg; both leave the document with the root's children
     for (const k of Object.keys(this.listeners) as (keyof Listeners<L>)[]) this.listeners[k] = [];
     this.root.classList.remove(...ROOT_CLASSES, `talos-graph--${this.orientation}`, "talos-graph--timed", "is-tracing", "is-panning");
-    for (const p of ["--talos-graph-zoom", "--talos-graph-x", "--talos-graph-y"]) this.root.style.removeProperty(p);
+    this.root.style.removeProperty("--talos-graph-zoom");
     delete this.root.dataset.level;
     this.root.removeAttribute("tabindex");
     this.root.innerHTML = "";

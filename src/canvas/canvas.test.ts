@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { createCanvas, type CanvasScene, type Viewport } from "./index";
+import { ZOOM_SETTLE_MS } from "./canvas";
 
 /* happy-dom has no layout: give every element an 800 x 600 box so fit, culling and the lane heads have a pane. */
 const rect = HTMLElement.prototype.getBoundingClientRect;
@@ -86,9 +87,14 @@ describe("createCanvas", () => {
     expect(c.viewport()).toEqual({ x: 30, y: -40, zoom: 2 });
     await frame(); await frame();
     expect(seen.at(-1)).toEqual({ x: 30, y: -40, zoom: 2 });
+    // the grid layer follows at once (pan modulo a cell, a 64 px cell at zoom 2); the inherited zoom variable once the zoom holds
+    const grid = el.querySelector(".talos-graph__grid") as HTMLElement;
+    expect(grid.style.transform).toBe("translate3d(30px, 24px, 0)");
+    expect(grid.style.backgroundSize).toBe("64px 64px");
+    expect(el.style.getPropertyValue("--talos-graph-x")).toBe("");
+    expect(el.style.getPropertyValue("--talos-graph-zoom")).toBe("1");
+    await new Promise((r) => setTimeout(r, ZOOM_SETTLE_MS + 30));
     expect(el.style.getPropertyValue("--talos-graph-zoom")).toBe("2");
-    expect(el.style.getPropertyValue("--talos-graph-x")).toBe("30px");
-    expect(el.style.getPropertyValue("--talos-graph-y")).toBe("-40px");
     expect((el.querySelector(".talos-graph__world") as HTMLElement).style.transform).toBe("translate(30px, -40px) scale(2)");
     // zoom is clamped to the canvas's range
     c.setViewport({ x: 0, y: 0, zoom: 99 });
