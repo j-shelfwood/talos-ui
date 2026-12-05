@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { createCanvas, type CanvasScene, type Viewport } from "./index";
-import { ZOOM_SETTLE_MS } from "./canvas";
+import { type PaintState, ZOOM_SETTLE_MS } from "./canvas";
 
 /* happy-dom has no layout: give every element an 800 x 600 box so fit, culling and the lane heads have a pane. */
 const rect = HTMLElement.prototype.getBoundingClientRect;
@@ -142,6 +142,101 @@ describe("createCanvas", () => {
     await frame(); await frame();
     expect([...el.querySelectorAll(".talos-graph__node")].map((n) => n.getAttribute("data-id"))).toEqual(["far"]);
     c.destroy();
+  });
+
+  describe("paint mode", () => {
+    type Call = { id: string; t: number[]; s: PaintState };
+    /* a recording 2D context: happy-dom's getContext returns null */
+    const fakeCtx = (calls: Call[]) => {
+      let t = [1, 0, 0, 1, 0, 0];
+      return { setTransform: (...m: number[]) => { t = m; }, clearRect() {}, save() {}, restore() {}, fillRect() {}, __t: () => t, calls } as unknown as CanvasRenderingContext2D & { __t: () => number[] };
+    };
+    const painted = (el: HTMLElement) => (el.querySelector(".talos-graph__paint") as HTMLElement).style.display !== "none";
+    const ids = (el: HTMLElement) => [...el.querySelectorAll(".talos-graph__node")].map((n) => n.getAttribute("data-id"));
+    const at = (el: Element, type: string, x: number, y: number) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX: x, clientY: y }));
+
+    test("crossing `below` swaps the DOM nodes and the paint layer in one frame, both ways", async () => {
+      const el = host(), calls: Call[] = [];
+      const get = HTMLCanvasElement.prototype.getContext;
+      let ctx: ReturnType<typeof fakeCtx> | null = null;
+      HTMLCanvasElement.prototype.getContext = function () { return (ctx = fakeCtx(calls)); } as typeof get;
+      try {
+        const c = createCanvas(el, { scene: scene(3), renderNode, viewport: { x: 0, y: 0, zoom: 1 }, paint: { below: 0.5, node: (cx, n, s) => calls.push({ id: n.id, t: (cx as typeof ctx & {}).__t(), s }) } });
+        await frame();
+        expect(ids(el)).toEqual(["n0", "n1", "n2"]);
+        expect(painted(el)).toBe(false);
+        expect(calls).toEqual([]);
+        c.setViewport({ x: 10, y: 20, zoom: 0.4 });
+        await frame(); await frame();
+        expect(ids(el)).toEqual([]);
+        expect(painted(el)).toBe(true);
+        expect(el.querySelectorAll(".talos-graph__edge").length).toBe(2); // edges stay SVG
+        const last = calls.slice(-3);
+        expect(last.map((k) => k.id)).toEqual(["n0", "n1", "n2"]);
+        const dpr = devicePixelRatio || 1;
+        expect(last[0].t).toEqual([dpr * 0.4, 0, 0, dpr * 0.4, dpr * 10, dpr * 20]);
+        expect(last[0].s).toEqual({ zoom: 0.4, selected: false, lit: false, tracing: false, hovered: false });
+        // select repaints with the selection's state
+        calls.length = 0;
+        c.select("n1");
+        await frame();
+        expect(calls.map((k) => [k.id, k.s.selected, k.s.lit, k.s.tracing])).toEqual([["n0", false, true, true], ["n1", true, true, true], ["n2", false, true, true]]);
+        calls.length = 0;
+        c.setViewport({ x: 0, y: 0, zoom: 0.5 }); // at `below`: DOM again
+        await frame(); await frame();
+        expect(ids(el)).toEqual(["n0", "n1", "n2"]);
+        expect(painted(el)).toBe(false);
+        expect(calls).toEqual([]);
+        c.destroy();
+      } finally { HTMLCanvasElement.prototype.getContext = get; }
+    });
+
+    test("without a 2D context nothing is painted, and a click hit-tests the node boxes: topmost wins, empty space is null", async () => {
+      const el = host(), seen: (string | null)[] = [];
+      // n0 (40,20 120x40) and "top" over it (100,30), later in scene order
+      const s = scene(3);
+      s.nodes.push({ id: "top", x: 100, y: 30, w: 100, h: 40, label: "top" });
+      const c = createCanvas(el, { scene: s, renderNode, viewport: { x: 0, y: 0, zoom: 0.25 }, onSelect: (id) => seen.push(id), paint: { below: 0.5, node: () => { throw new Error("painted without a context"); } } });
+      await frame();
+      expect(ids(el)).toEqual([]);
+      const stage = el.querySelector(".talos-graph__stage")!;
+      at(stage, "click", 50 * 0.25, 25 * 0.25); // world (50, 25): n0 only
+      at(stage, "click", 150 * 0.25, 50 * 0.25); // world (150, 50): n0 and top
+      at(stage, "click", 700, 500); // empty
+      expect(seen).toEqual(["n0", "top", null]);
+      // a pan (drag past 4 px) is not a click
+      stage.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true, clientX: 0, clientY: 0 }));
+      at(stage, "click", 50 * 0.25, 25 * 0.25);
+      expect(seen).toEqual(["n0", "top", null]);
+      c.destroy();
+    });
+
+    test("hover hit-tests too: fires hover with the id, toggles is-pointing, traces quiet edges", async () => {
+      const el = host(), hovers: (string | null)[] = [];
+      const s = scene(3);
+      s.edges = [{ id: "q", from: "n0", to: "n1", kind: "mentions", quiet: true }];
+      const c = createCanvas(el, { scene: s, renderNode, viewport: { x: 0, y: 0, zoom: 0.25 }, onHover: (id) => hovers.push(id), paint: { below: 0.5, node: () => {} } });
+      await frame();
+      const stage = el.querySelector(".talos-graph__stage")!;
+      expect(el.querySelectorAll(".talos-graph__edge").length).toBe(0);
+      at(stage, "pointermove", 50 * 0.25, 25 * 0.25);
+      expect(hovers).toEqual(["n0"]);
+      expect(el.classList.contains("is-pointing")).toBe(true);
+      expect(el.querySelector(".talos-graph__edge")?.getAttribute("data-edge")).toBe("q");
+      at(stage, "pointermove", 700, 500);
+      expect(hovers).toEqual(["n0", null]);
+      expect(el.classList.contains("is-pointing")).toBe(false);
+      expect(el.querySelectorAll(".talos-graph__edge").length).toBe(0);
+      c.destroy();
+    });
+
+    test("without `paint` there is no paint layer", () => {
+      const el = host();
+      const c = createCanvas(el, { scene: scene(3), renderNode, viewport: { x: 0, y: 0, zoom: 0.1 } });
+      expect(el.querySelector(".talos-graph__paint")).toBeNull();
+      expect(ids(el)).toEqual(["n0", "n1", "n2"]);
+      c.destroy();
+    });
   });
 
   test("destroy removes every listener it added to live targets, the observers, and empties the root", async () => {

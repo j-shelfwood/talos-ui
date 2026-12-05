@@ -198,6 +198,7 @@
            .talos-graph__lanes > .talos-graph__lane (.is-odd), .talos-graph__break
            .talos-graph__edges > .talos-graph__edge (--strong/--normal/--faint, .is-lit)
            .talos-graph__nodes > .talos-graph__node (.is-selected, .is-lit), .talos-graph__cluster
+         .talos-graph__paint                the nodes, painted below the canvas's `paint.below` zoom
        .talos-graph__axis                   sticky time ruler: __tick (.is-major), __gap, __now
        .talos-graph__lane-heads > .talos-graph__lane-head
        .talos-graph__minimap--live          the scene's minimap (drag pans, scroll zooms)
@@ -245,6 +246,8 @@
 }
 .talos-graph__edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .talos-graph__nodes { position: absolute; left: 0; top: 0; }
+/* paint mode (canvas.ts `paint`): the nodes drawn on one 2D canvas over the stage, above lanes and edges as the node layer is */
+.talos-graph__paint { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .talos-graph__node,
 .talos-graph__cluster { position: absolute; left: 0; top: 0; box-sizing: border-box; cursor: pointer; }
 .talos-graph.is-tracing .talos-graph__node:not(.is-lit) { opacity: 0.35; }

@@ -1,6 +1,6 @@
 {
   "name": "@j_shelfwood/talos-ui",
-  "version": "0.13.2",
+  "version": "0.14.0",
   "description": "Dark-monochrome HUD design system — chamfered panels, Oxanium type, ambient grid, and composable notched-panel web components. Framework-agnostic CSS + opt-in web components + Astro wrappers.",
   "license": "MIT",
   "author": "Joris Schelfhout <joris@shelfwood.co>",
@@ -136,6 +136,7 @@
     "test": "bun test",
     "test:visual": "bun test/visual/chamfer.ts",
     "test:visual:canvas": "bun test/visual/canvas.ts",
+    "test:perf:canvas": "bun test/visual/canvas-perf.ts",
     "prepublishOnly": "bun run build",
     "generate": "bun scripts/generate-manifest.ts"
   },

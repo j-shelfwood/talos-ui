@@ -6,6 +6,15 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-12-05
+
+### Added
+- Canvas paint mode: `CanvasOptions.paint = { below, node }`. Below the zoom `below` the canvas draws the nodes in view on one 2D `<canvas class="talos-graph__paint">` over the stage (backing store = pane size x devicePixelRatio) instead of mounting them, so no `.talos-graph__node` exists; above it, DOM as before. Crossing `below` swaps the two in one frame. `node(ctx, n, state)` draws in world coordinates (the canvas sets `ctx.setTransform(dpr*zoom, 0, 0, dpr*zoom, dpr*x, dpr*y)` and saves and restores around the call). `PaintState` (`zoom`, `selected`, `lit`, `tracing`, `hovered`) is exported. While painting, a click selects the topmost node whose box holds the point (null on empty space), a hover fires `hover` with that id, toggles `.is-pointing` on the root and traces `quiet` edges; select and hover changes repaint. Lanes, breaks and edges stay DOM/SVG; the paint layer sits above them as the node layer does. Without a 2D context (happy-dom) nothing is painted and hit testing still works. Without `paint` nothing changes. For WKWebView, which tiled the scaled world of a few hundred SVG boxes (17.8k elements) and flickered while panning.
+- `bun run test:perf:canvas`: DOM vs paint frame cost at a fit of a 400-box world (Chromium and WebKit).
+
+### Fixed
+- `test:visual:canvas` checks the dot grid layer of 0.13.2 (it still read `--talos-graph-x` and the root's background size) and covers paint mode.
+
 ## [0.13.2] — 2026-12-05
 
 ### Fixed

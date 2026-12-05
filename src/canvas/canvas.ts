@@ -11,6 +11,9 @@
 //                 double-click zooms in; keys: arrows pan, + and - zoom, 0 fits everything, f fits the selection
 //   semantic zoom `levels` maps the zoom to a level the render functions receive; a level change redraws every box
 //   culling       only the boxes inside the viewport (plus a margin) are in the DOM, so thousands stay cheap
+//   paint mode    with `paint`, below `paint.below` the nodes in view are drawn on one 2D <canvas> covering the stage
+//                 (.talos-graph__paint, above the world as the node layer is above lanes and edges) instead of mounted;
+//                 crossing it swaps the two in one frame. Clicks and hovers hit-test the scene's node boxes in world coords
 //   time axis     sticky at the top (or the left edge when `orientation` is vertical), ticks from `time.tOf` (time-axis.ts)
 //   lanes         bands in the world, their heads sticky at the left (or along the top when vertical) (lane.ts)
 //   minimap       @xyflow/system XYMinimap: the world's boxes and the viewport; drag it to pan, scroll it to zoom; a toggle
@@ -43,6 +46,9 @@ export type CanvasScene<N extends CanvasNode = CanvasNode, C extends CanvasNode 
   time?: AxisTime;
 };
 export type Viewport = { x: number; y: number; zoom: number };
+/* What a painted node is drawn as: `lit` is the selection and its neighbours, `tracing` that a node is selected (the DOM
+   dims the unlit nodes then, .is-tracing); the painter draws these states itself. */
+export type PaintState = { zoom: number; selected: boolean; lit: boolean; tracing: boolean; hovered: boolean };
 export type CanvasOptions<N extends CanvasNode = CanvasNode, C extends CanvasNode = CanvasNode, L extends string = string> = {
   /* the node's inner HTML at a level; the canvas positions and sizes its box */
   renderNode: (n: N, level: L, selected: boolean) => string;
@@ -68,6 +74,9 @@ export type CanvasOptions<N extends CanvasNode = CanvasNode, C extends CanvasNod
   minimap?: boolean;
   /* where time runs: across (lanes are rows, the axis on top) or down (lanes are columns, the axis at the left) */
   orientation?: Orientation;
+  /* below `below` (a zoom) the nodes are painted, not mounted: no .talos-graph__node exists. `node` draws one node in
+     WORLD coordinates; the canvas has applied devicePixelRatio, pan and zoom to ctx and saves and restores around it. */
+  paint?: { below: number; node: (ctx: CanvasRenderingContext2D, n: N, s: PaintState) => void };
 };
 type Listeners<L extends string> = {
   select: ((id: string | null) => void)[];
@@ -95,6 +104,10 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
   private lit = new Set<string>();
   private hovered: string | null = null;
   private clustered = false;
+  private painting = false;
+  private paintEl: HTMLCanvasElement | null = null;
+  private ctx: CanvasRenderingContext2D | null = null;
+  private paintRaf = 0;
   private cull: (b: Box) => boolean = () => true;
   private raf = 0;
   private zoomVar: number | null = null;
@@ -112,11 +125,16 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
   constructor(private root: HTMLElement, private o: CanvasOptions<N, C, L>) {
     root.classList.add(...ROOT_CLASSES, `talos-graph--${this.orientation}`);
     root.tabIndex = 0;
-    root.innerHTML = `<div class="talos-graph__grid" aria-hidden="true"></div><div class="talos-graph__stage"><div class="talos-graph__world"><div class="talos-graph__lanes"></div><svg class="talos-graph__edges" aria-hidden="true">${edgeMarkers(this.ns)}<g class="talos-graph__edge-layer"></g></svg><div class="talos-graph__nodes"></div></div></div>
+    root.innerHTML = `<div class="talos-graph__grid" aria-hidden="true"></div><div class="talos-graph__stage"><div class="talos-graph__world"><div class="talos-graph__lanes"></div><svg class="talos-graph__edges" aria-hidden="true">${edgeMarkers(this.ns)}<g class="talos-graph__edge-layer"></g></svg><div class="talos-graph__nodes"></div></div>${o.paint ? `<canvas class="talos-graph__paint" aria-hidden="true" style="display:none"></canvas>` : ""}</div>
       <div class="talos-graph__axis nopan nowheel" aria-hidden="true"></div><div class="talos-graph__lane-heads nowheel"></div>${o.minimap === false ? "" : `<div class="talos-graph__minimap talos-graph__minimap--live nopan nowheel"></div>`}${o.legend?.length ? legendHtml(o.legend) : ""}`;
     const q = <E extends Element>(s: string) => root.querySelector<E>(s)!;
     this.pane = q(".talos-graph__stage"); this.world = q(".talos-graph__world"); this.bands = q(".talos-graph__lanes");
     this.edgesSvg = q(".talos-graph__edges"); this.edgeLayer = q(".talos-graph__edge-layer"); this.nodesEl = q(".talos-graph__nodes");
+    if (o.paint) {
+      this.paintEl = q<HTMLCanvasElement>(".talos-graph__paint");
+      // a DOM without a 2D context (happy-dom) paints nothing; hit testing still works
+      try { this.ctx = this.paintEl.getContext?.("2d") ?? null; } catch { this.ctx = null; }
+    }
     this.axis = q(".talos-graph__axis"); this.heads = q(".talos-graph__lane-heads"); this.grid = q(".talos-graph__grid");
     this.cell = parseFloat(getComputedStyle(root).getPropertyValue("--talos-grid-cell")) || 32;
     this.level = this.levelOf(1);
@@ -198,6 +216,7 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     this.root.classList.toggle("is-tracing", !!id);
     for (const [k, el] of this.shown) { el.classList.toggle("is-selected", k === id); el.classList.toggle("is-lit", this.lit.has(k)); }
     this.drawEdges();
+    this.repaint();
   }
 
   private schedule() { if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.draw(false); }); }
@@ -210,15 +229,17 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     const level = this.levelOf(zoom);
     if (level !== this.level) { this.level = level; force = true; }
     this.root.dataset.level = level;
+    const clustered = !!this.scene.clusters && !!this.o.renderCluster && (this.o.clusterLevels ?? []).includes(level);
+    const painting = !!this.o.paint && zoom < this.o.paint.below && !clustered;
+    if (painting !== this.painting) { this.painting = painting; force = true; if (!painting) this.root.classList.remove("is-pointing"); }
     if (force) { for (const el of this.shown.values()) el.remove(); this.shown.clear(); }
     const { width, height } = this.size(), m = (this.o.margin ?? 200) / zoom;
     const vx0 = -x / zoom - m, vy0 = -y / zoom - m, vx1 = (width - x) / zoom + m, vy1 = (height - y) / zoom + m;
     // a pane with no size yet (not laid out, or a DOM without layout) culls nothing
     const inView = !width || !height ? () => true : (b: Box) => b.x + b.w >= vx0 && b.x <= vx1 && b.y + b.h >= vy0 && b.y <= vy1;
-    const clustered = !!this.scene.clusters && !!this.o.renderCluster && (this.o.clusterLevels ?? []).includes(level);
     const boxes: (N | C)[] = clustered ? this.scene.clusters! : this.scene.nodes;
     const want = new Set<string>();
-    for (const b of boxes) if (inView(b)) want.add(b.id);
+    if (!painting) for (const b of boxes) if (inView(b)) want.add(b.id);
     for (const [id, el] of this.shown) if (!want.has(id)) { el.remove(); this.shown.delete(id); }
     const frag = document.createDocumentFragment();
     for (const b of boxes) {
@@ -232,6 +253,7 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     }
     this.nodesEl.append(frag);
     this.clustered = clustered; this.cull = inView;
+    this.paint(width, height);
     this.drawEdges();
     const v = this.orientation === "vertical";
     this.axis.innerHTML = this.scene.time ? timeAxisHtml(this.scene.time, this.vp, v ? height : width, this.orientation, this.o.timeAxis) : "";
@@ -256,6 +278,45 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     if (this.zoomVar === null) return set();
     if (this.zoomTimer) clearTimeout(this.zoomTimer);
     this.zoomTimer = setTimeout(set, ZOOM_SETTLE_MS);
+  }
+
+  /* The paint layer: shown only while painting (so the swap with the DOM nodes is one frame), its backing store the
+     pane's size in device pixels; each call clears it and draws the nodes in view in scene order (the last on top). */
+  private paint(width = this.size().width, height = this.size().height) {
+    const el = this.paintEl;
+    if (!el) return;
+    el.style.display = this.painting ? "" : "none";
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const dpr = (typeof devicePixelRatio === "number" && devicePixelRatio) || 1, bw = Math.round(width * dpr), bh = Math.round(height * dpr);
+    if (el.width !== bw || el.height !== bh) { el.width = bw; el.height = bh; } // resizing clears it
+    else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, bw, bh); }
+    if (!this.painting) return;
+    const { x, y, zoom } = this.vp, node = this.o.paint!.node, inView = this.cull, tracing = !!this.selected;
+    for (const n of this.scene.nodes) {
+      if (!inView(n)) continue;
+      ctx.save();
+      ctx.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * x, dpr * y);
+      try { node(ctx, n, { zoom, selected: n.id === this.selected, lit: this.lit.has(n.id), tracing, hovered: n.id === this.hovered }); } finally { ctx.restore(); }
+    }
+  }
+  /* repaint on the next frame (a selection or hover change), without the rest of draw() */
+  private repaint() {
+    if (!this.painting || this.paintRaf) return;
+    this.paintRaf = requestAnimationFrame(() => { this.paintRaf = 0; this.paint(); });
+  }
+  /* The id of the topmost painted node under a client point (the last in scene order whose box holds it), or null. */
+  private hit(cx: number, cy: number): string | null {
+    const r = this.pane.getBoundingClientRect(), { x, y, zoom } = this.vp;
+    const wx = (cx - r.left - x) / zoom, wy = (cy - r.top - y) / zoom, ns = this.scene.nodes;
+    for (let i = ns.length - 1; i >= 0; i--) { const n = ns[i]; if (wx >= n.x && wx <= n.x + n.w && wy >= n.y && wy <= n.y + n.h) return n.id; }
+    return null;
+  }
+  /* the node a pointer event is on: from the DOM when mounted, from a hit test while painting (only over the stage) */
+  private nodeAt(e: MouseEvent, sel: string): string | null {
+    const t = e.target as Element;
+    if (this.painting) return t.closest?.(".talos-graph__stage") ? this.hit(e.clientX, e.clientY) : null;
+    return t.closest?.<HTMLElement>(sel)?.dataset.id ?? null;
   }
 
   private lastEdges = "";
@@ -290,15 +351,19 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
       }
       const cl = t.closest<HTMLElement>(".talos-graph__cluster");
       if (cl) { const c = this.scene.clusters?.find((x) => x.id === cl.dataset.id); if (c) this.fit({ x: c.x, y: c.y, w: c.w, h: c.h }); return; }
-      const id = t.closest<HTMLElement>(".talos-graph__node")?.dataset.id ?? null;
+      const id = this.nodeAt(e, ".talos-graph__node");
       for (const f of this.listeners.select) f(id);
     }, { signal });
     this.root.addEventListener("pointermove", (e) => {
-      const id = (e.target as Element).closest?.<HTMLElement>(".talos-graph__node, .talos-graph__cluster")?.dataset.id ?? null;
-      if (id !== this.hovered) { this.hovered = id; this.drawEdges(); }
+      const id = this.nodeAt(e, ".talos-graph__node, .talos-graph__cluster");
+      if (id !== this.hovered) { this.hovered = id; this.drawEdges(); this.repaint(); }
+      if (this.painting) this.root.classList.toggle("is-pointing", id !== null);
       for (const f of this.listeners.hover) f(id, e);
     }, { signal });
-    this.root.addEventListener("pointerleave", (e) => { for (const f of this.listeners.hover) f(null, e); }, { signal });
+    this.root.addEventListener("pointerleave", (e) => {
+      if (this.painting) { this.root.classList.remove("is-pointing"); if (this.hovered !== null) { this.hovered = null; this.drawEdges(); this.repaint(); } }
+      for (const f of this.listeners.hover) f(null, e);
+    }, { signal });
     this.root.addEventListener("keydown", (e) => {
       if (e.target !== this.root || e.metaKey || e.ctrlKey || e.altKey) return;
       const step = 90, { x, y, zoom } = this.vp, { width, height } = this.size();
@@ -320,13 +385,14 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     this.abort.abort();
     this.resize?.disconnect();
     if (this.raf) cancelAnimationFrame(this.raf);
-    this.raf = 0;
+    if (this.paintRaf) cancelAnimationFrame(this.paintRaf);
+    this.raf = 0; this.paintRaf = 0;
     if (this.zoomTimer) clearTimeout(this.zoomTimer);
     this.zoomTimer = 0;
     this.panZoom.destroy(); this.minimap?.destroy();
     // d3-zoom keeps its own listeners on the pane and the minimap svg; both leave the document with the root's children
     for (const k of Object.keys(this.listeners) as (keyof Listeners<L>)[]) this.listeners[k] = [];
-    this.root.classList.remove(...ROOT_CLASSES, `talos-graph--${this.orientation}`, "talos-graph--timed", "is-tracing", "is-panning");
+    this.root.classList.remove(...ROOT_CLASSES, `talos-graph--${this.orientation}`, "talos-graph--timed", "is-tracing", "is-panning", "is-pointing");
     this.root.style.removeProperty("--talos-graph-zoom");
     delete this.root.dataset.level;
     this.root.removeAttribute("tabindex");
