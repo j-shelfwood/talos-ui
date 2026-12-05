@@ -4,8 +4,10 @@
  *
  * Bundles test/visual/canvas-demo.ts (with @xyflow/system), injects it into canvas.html, and checks:
  *   - the scene renders: nodes, edge paths, lanes and their heads, axis ticks, minimap blocks, legend
- *   - a mouse drag on the stage pans the world and moves the dot grid (--talos-graph-x)
- *   - the dot grid scales with the zoom (--talos-graph-zoom drives background-size)
+ *   - a mouse drag on the stage pans the world and moves the dot grid layer (pan modulo a cell)
+ *   - the dot grid layer scales with the zoom
+ *   - paint mode: below `paint.below` the nodes are painted on .talos-graph__paint (no DOM nodes), a click on a painted
+ *     box selects it, empty space clears it, and zooming back in mounts the DOM nodes again
  *   - a click on a node selects it and traces its edges
  *   - destroy empties the root
  * and writes a screenshot to $TMPDIR/talos-canvas.png.
@@ -62,16 +64,17 @@ try {
     const before = await page.evaluate(() => (window as any).__canvas.viewport());
     await page.mouse.move(700, 600); await page.mouse.down(); await page.mouse.move(600, 550, { steps: 6 }); await page.mouse.up();
     await page.waitForTimeout(50);
-    const after = await page.evaluate(() => ({ v: (window as any).__canvas.viewport(), x: getComputedStyle(document.getElementById("graph")!).getPropertyValue("--talos-graph-x").trim(), t: document.querySelector<HTMLElement>(".talos-graph__world")!.style.transform }));
+    const after = await page.evaluate(() => ({ v: (window as any).__canvas.viewport(), grid: document.querySelector<HTMLElement>(".talos-graph__grid")!.style.transform, t: document.querySelector<HTMLElement>(".talos-graph__world")!.style.transform }));
     assert.equal(Math.round(after.v.x - before.x), -100); assert.equal(Math.round(after.v.y - before.y), -50);
-    assert.equal(after.x, `${after.v.x}px`);
+    const mod = (v: number) => ((v % 32) + 32) % 32;
+    assert.equal(after.grid, `translate3d(${mod(after.v.x)}px, ${mod(after.v.y)}px, 0px)`);
     assert.match(after.t, /^translate\(-100px, -50px\) scale\(1\)$/);
   });
 
   await check("the dot grid scales with the zoom", async () => {
     await page.evaluate(() => (window as any).__canvas.setViewport({ x: 0, y: 0, zoom: 1.5 }));
     await page.waitForTimeout(50);
-    const bs = await page.evaluate(() => getComputedStyle(document.getElementById("graph")!).backgroundSize);
+    const bs = await page.evaluate(() => getComputedStyle(document.querySelector(".talos-graph__grid")!).backgroundSize);
     assert.equal(bs, "48px 48px"); // --talos-grid-cell 32px x 1.5
   });
 
@@ -96,6 +99,55 @@ try {
     const html = await page.evaluate(() => { (window as any).__canvas.destroy(); return document.getElementById("graph")!.outerHTML; });
     assert.equal(html, '<main id="graph" class="" style=""></main>');
   });
+
+  const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const state = () => page.evaluate(() => {
+    const p = document.querySelector<HTMLCanvasElement>(".talos-graph__paint")!, stage = document.querySelector(".talos-graph__stage")!.getBoundingClientRect();
+    return { nodes: document.querySelectorAll(".talos-graph__node").length, shown: getComputedStyle(p).display !== "none", w: p.width, h: p.height, paneW: Math.round(stage.width * devicePixelRatio), paneH: Math.round(stage.height * devicePixelRatio), edges: document.querySelectorAll(".talos-graph__edge").length, sel: (window as any).__canvas.canvas.selection() };
+  });
+  await check("paint mode: below `below` the nodes are painted, not mounted, and swap back above it", async () => {
+    await page.evaluate(() => { (window as any).__canvas = (window as any).__mount(true); });
+    await frames();
+    let s = await state();
+    assert.equal(s.nodes, 7); assert.equal(s.shown, false);
+    await page.evaluate(() => (window as any).__canvas.setViewport({ x: 0, y: 0, zoom: 0.5 }));
+    await frames();
+    s = await state();
+    assert.equal(s.nodes, 0); assert.equal(s.shown, true); assert.equal(s.edges, 7);
+    assert.deepEqual([s.w, s.h], [s.paneW, s.paneH]);
+    // the painted box of n1 holds ink: the pixel at its centre is not transparent
+    const ink = await page.evaluate(() => {
+      const p = document.querySelector<HTMLCanvasElement>(".talos-graph__paint")!, n = (window as any).__canvas.canvas["byId"].get("n1");
+      const d = p.getContext("2d")!.getImageData(Math.round((n.x + 4) * 0.5 * devicePixelRatio), Math.round((n.y + 4) * 0.5 * devicePixelRatio), 1, 1).data;
+      return d[3];
+    });
+    assert.ok(ink > 0, `alpha ${ink}`);
+    await page.screenshot({ path: join(tmpdir(), "talos-canvas-paint.png") });
+    console.log(`  shot ${join(tmpdir(), "talos-canvas-paint.png")}`);
+  });
+  await check("paint mode: a click on a painted box selects it, empty space clears it", async () => {
+    const pt = await page.evaluate(() => {
+      const n = (window as any).__canvas.canvas["byId"].get("n1"), r = document.querySelector(".talos-graph__stage")!.getBoundingClientRect();
+      return { x: r.left + (n.x + n.w / 2) * 0.5, y: r.top + (n.y + n.h / 2) * 0.5 };
+    });
+    await page.mouse.click(pt.x, pt.y);
+    await frames();
+    let s = await state();
+    assert.equal(s.sel, "n1");
+    assert.equal(await page.evaluate(() => document.getElementById("graph")!.classList.contains("is-tracing")), true);
+    await page.mouse.move(pt.x, pt.y + 1);
+    assert.equal(await page.evaluate(() => document.getElementById("graph")!.classList.contains("is-pointing")), true);
+    await page.mouse.click(1200, 690);
+    s = await state();
+    assert.equal(s.sel, null);
+  });
+  await check("paint mode: zooming back above `below` mounts the nodes and hides the paint layer", async () => {
+    await page.evaluate(() => (window as any).__canvas.setViewport({ x: 0, y: 0, zoom: 1 }));
+    await frames();
+    const s = await state();
+    assert.equal(s.nodes, 7); assert.equal(s.shown, false);
+  });
+  await check("no page errors in paint mode", async () => assert.deepEqual(errors, []));
 } finally {
   await browser.close();
 }

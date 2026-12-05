@@ -2,7 +2,7 @@
 // legend, drawn on the .talos-graph chrome (talos-graph.css). Needs the optional peer @xyflow/system; the CSS chrome
 // alone does not. `ticks` and `timeScale` are pure and usable by any time ruler.
 export { createCanvas, type CanvasHandle, type CreateCanvasOptions } from "./create";
-export { Canvas, type CanvasEdge, type CanvasNode, type CanvasOptions, type CanvasScene, type Viewport } from "./canvas";
+export { Canvas, type CanvasEdge, type CanvasNode, type CanvasOptions, type CanvasScene, type PaintState, type Viewport } from "./canvas";
 export { EDGE_STYLES, edgePath, edgeStyle, edgeSvg, type Box, type EdgeEnd, type EdgeStyle, type EdgeTone } from "./edge";
 export { bandsHtml, laneHeadsHtml, type LaneBand, type Orientation } from "./lane";
 export { edgeLegend, legendHtml, type LegendGroup } from "./legend";

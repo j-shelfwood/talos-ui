@@ -1325,6 +1325,18 @@ set the cursor. The minimap, scrubber and panel ride the chamfer engine. No live
 `trace/src/layouts/Page.astro` in `j-shelfwood/fleet-ui` imports the stylesheet, but no view renders the graph
 chrome since the fleet canvas view was deleted.
 
+The canvas module (`@j_shelfwood/talos-ui/canvas`, `createCanvas`) mounts the boxes in view as DOM. With many
+boxes zoomed out, give it `paint`: below `paint.below` (a zoom) it draws the boxes in view on one 2D canvas
+(`.talos-graph__paint`, over the stage, above lanes and edges like the node layer) and mounts none; crossing
+`below` swaps the two in one frame. `paint.node(ctx, node, state)` draws one node in world coordinates (the canvas
+has applied devicePixelRatio, pan and zoom, and saves and restores around it); `state` is a `PaintState`
+(`zoom`, `selected`, `lit`, `tracing`, `hovered`), so the painter draws the selection and the tracing dim itself.
+Clicks and hovers hit-test the scene's node boxes, the topmost (last in `nodes`) winning.
+
+```ts
+createCanvas(el, { scene, renderNode, paint: { below: 0.25, node: (ctx, n, s) => { ctx.fillStyle = s.selected ? "#fff" : "#222"; ctx.fillRect(n.x, n.y, n.w, n.h); } } });
+```
+
 ## Use — Laravel / Blade
 
 The CSS layer is class-based, so Blade needs only the stylesheet (and a
