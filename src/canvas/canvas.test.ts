@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { createCanvas, type CanvasScene, type Viewport } from "./index";
-import { type PaintState, ZOOM_SETTLE_MS } from "./canvas";
+import { type PaintState, RASTER_DROP, ZOOM_SETTLE_MS } from "./canvas";
 
 /* happy-dom has no layout: give every element an 800 x 600 box so fit, culling and the lane heads have a pane. */
 const rect = HTMLElement.prototype.getBoundingClientRect;
@@ -99,6 +99,35 @@ describe("createCanvas", () => {
     // zoom is clamped to the canvas's range
     c.setViewport({ x: 0, y: 0, zoom: 99 });
     expect(c.viewport().zoom).toBe(2.5);
+    c.destroy();
+  });
+
+  test("the world's layer is made again at a new zoom: at once on a steep zoom-out, else once the zoom settles", async () => {
+    const el = host(), c = createCanvas(el, { scene: scene(3), renderNode, viewport: { x: 0, y: 0, zoom: 1 } });
+    const world = el.querySelector(".talos-graph__world") as HTMLElement, seen: string[] = [];
+    const settle = async () => { for (let i = 0; i < 6; i++) await frame(); };
+    await settle();
+    new MutationObserver(() => seen.push(world.style.willChange || "-")).observe(world, { attributeFilter: ["style"] });
+    const changes = () => seen.filter((v, i) => v !== (seen[i - 1] ?? "-"));
+    // under RASTER_DROP of the raster scale: dropped within the frames of the move, then the stylesheet's value again
+    c.setViewport({ x: 0, y: 0, zoom: RASTER_DROP * 0.8 });
+    await settle();
+    expect(changes()).toEqual(["auto", "-"]);
+    expect(world.style.willChange).toBe("");
+    // a small change keeps the layer while it moves and remakes it once the zoom has held
+    seen.length = 0;
+    c.setViewport({ x: 0, y: 0, zoom: RASTER_DROP * 0.7 });
+    await settle();
+    expect(changes()).toEqual([]);
+    await new Promise((r) => setTimeout(r, ZOOM_SETTLE_MS + 30));
+    await settle();
+    expect(changes()).toEqual(["auto", "-"]);
+    // a pan at a held zoom never touches it
+    seen.length = 0;
+    c.setViewport({ x: 300, y: 40, zoom: RASTER_DROP * 0.7 });
+    await settle();
+    await new Promise((r) => setTimeout(r, ZOOM_SETTLE_MS + 30));
+    expect(changes()).toEqual([]);
     c.destroy();
   });
 
