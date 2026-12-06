@@ -279,7 +279,11 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
 
   /* --talos-graph-zoom restyles every box: the first value at once, a change once it has held ZOOM_SETTLE_MS */
   private writeZoom(zoom: number) {
-    if (zoom === this.zoomVar) { if (this.zoomTimer) { clearTimeout(this.zoomTimer); this.zoomTimer = 0; } return; }
+    if (zoom === this.zoomVar) {
+      if (this.zoomTimer) { clearTimeout(this.zoomTimer); this.zoomTimer = 0; }
+      if (this.rasterZoom !== null && zoom !== this.rasterZoom) this.reraster(zoom);
+      return;
+    }
     const set = () => {
       this.zoomTimer = 0; this.zoomVar = this.vp.zoom; this.root.style.setProperty("--talos-graph-zoom", String(this.vp.zoom));
       if (this.rasterZoom !== null && this.vp.zoom !== this.rasterZoom) this.reraster(this.vp.zoom);

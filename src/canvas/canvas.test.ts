@@ -128,7 +128,20 @@ describe("createCanvas", () => {
     await settle();
     await new Promise((r) => setTimeout(r, ZOOM_SETTLE_MS + 30));
     expect(changes()).toEqual([]);
+    // back to the held zoom before it settles: the layer drawn at the steep zoom-out is made again at once
+    c.setViewport({ x: 300, y: 40, zoom: RASTER_DROP * 0.2 });
+    await frame();
+    seen.length = 0;
+    c.setViewport({ x: 300, y: 40, zoom: RASTER_DROP * 0.7 });
+    await settle();
+    expect(changes()).toEqual(["auto", "-"]);
+    // destroy cancels a pending remake: will-change stays as destroy found it
+    c.setViewport({ x: 0, y: 0, zoom: RASTER_DROP * 0.1 });
+    await frame();
+    expect(world.style.willChange).toBe("auto");
     c.destroy();
+    await settle();
+    expect(world.style.willChange).toBe("auto");
   });
 
   test("fit with no viewport frames the scene", () => {
