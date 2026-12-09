@@ -6,6 +6,11 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.14.1] — 2026-12-06
+
+### Fixed
+- Canvas: zoomed far out, Chrome painted black blocks over the canvas and the page's header after a pan. The world (`will-change: transform`) kept the raster scale it had when its layer was made, so the tiles in view at a low zoom ran past the GPU budget. The canvas now makes the layer again at the new scale once a zoom settles (`ZOOM_SETTLE_MS`) and at once when the zoom drops under `RASTER_DROP` (0.5) of it: two frames without `will-change`, then the stylesheet's value. A pan at a held zoom keeps the layer.
+
 ## [0.14.0] — 2026-12-05
 
 ### Added

@@ -89,6 +89,8 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const ROOT_CLASSES = ["talos-graph", "talos-graph--canvas"];
 /* how long the zoom must hold before --talos-graph-zoom follows it (until then the boxes' strokes scale with the world) */
 export const ZOOM_SETTLE_MS = 120;
+/* the world's layer is made again at once when the zoom falls under this share of the scale it was rasterized at */
+export const RASTER_DROP = 0.5;
 let instances = 0;
 
 export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = CanvasNode, L extends string = string> {
@@ -112,6 +114,8 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
   private raf = 0;
   private zoomVar: number | null = null;
   private zoomTimer: ReturnType<typeof setTimeout> | 0 = 0;
+  private rasterZoom: number | null = null;
+  private rasterRaf = 0;
   private ns = `talos-graph-${++instances}`;
   private abort = new AbortController();
   private resize: ResizeObserver | null = null;
@@ -226,6 +230,8 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     this.world.style.transform = `translate(${x}px, ${y}px) scale(${zoom})`;
     this.drawGrid(x, y, zoom);
     this.writeZoom(zoom);
+    if (this.rasterZoom === null) this.rasterZoom = zoom;
+    else if (zoom < this.rasterZoom * RASTER_DROP) this.reraster(zoom);
     const level = this.levelOf(zoom);
     if (level !== this.level) { this.level = level; force = true; }
     this.root.dataset.level = level;
@@ -273,11 +279,32 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
 
   /* --talos-graph-zoom restyles every box: the first value at once, a change once it has held ZOOM_SETTLE_MS */
   private writeZoom(zoom: number) {
-    if (zoom === this.zoomVar) { if (this.zoomTimer) { clearTimeout(this.zoomTimer); this.zoomTimer = 0; } return; }
-    const set = () => { this.zoomTimer = 0; this.zoomVar = this.vp.zoom; this.root.style.setProperty("--talos-graph-zoom", String(this.vp.zoom)); };
+    if (zoom === this.zoomVar) {
+      if (this.zoomTimer) { clearTimeout(this.zoomTimer); this.zoomTimer = 0; }
+      if (this.rasterZoom !== null && zoom !== this.rasterZoom) this.reraster(zoom);
+      return;
+    }
+    const set = () => {
+      this.zoomTimer = 0; this.zoomVar = this.vp.zoom; this.root.style.setProperty("--talos-graph-zoom", String(this.vp.zoom));
+      if (this.rasterZoom !== null && this.vp.zoom !== this.rasterZoom) this.reraster(this.vp.zoom);
+    };
     if (this.zoomVar === null) return set();
     if (this.zoomTimer) clearTimeout(this.zoomTimer);
     this.zoomTimer = setTimeout(set, ZOOM_SETTLE_MS);
+  }
+
+  /* The world is its own compositor layer (will-change: transform), which the browser rasterizes at the scale it had
+     when the layer was made and keeps while the zoom changes. Zoomed far out from there, the tiles of that scale in view
+     run past the GPU budget and whole layers paint black, the page's header included (Chrome, 2026-12-06). So the layer
+     is made again at the new scale: once a zoom settles, and at once when the zoom drops under RASTER_DROP of it. Two
+     frames without will-change, then the stylesheet's value back. */
+  private reraster(zoom: number) {
+    this.rasterZoom = zoom;
+    if (this.rasterRaf) cancelAnimationFrame(this.rasterRaf);
+    this.world.style.willChange = "auto";
+    this.rasterRaf = requestAnimationFrame(() => {
+      this.rasterRaf = requestAnimationFrame(() => { this.rasterRaf = 0; this.world.style.removeProperty("will-change"); });
+    });
   }
 
   /* The paint layer: shown only while painting (so the swap with the DOM nodes is one frame), its backing store the
@@ -386,7 +413,8 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
     this.resize?.disconnect();
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.paintRaf) cancelAnimationFrame(this.paintRaf);
-    this.raf = 0; this.paintRaf = 0;
+    if (this.rasterRaf) cancelAnimationFrame(this.rasterRaf);
+    this.raf = 0; this.paintRaf = 0; this.rasterRaf = 0;
     if (this.zoomTimer) clearTimeout(this.zoomTimer);
     this.zoomTimer = 0;
     this.panZoom.destroy(); this.minimap?.destroy();
