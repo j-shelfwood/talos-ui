@@ -109,14 +109,14 @@ export class TalosStatus extends HTMLElement {
         }
         :host([scan][static]) .bar::after { animation: none; opacity: 0; }
         .label {
-          font-size: 0.62rem;
+          font-size: calc(0.62rem * var(--talos-type-scale, 1));
           letter-spacing: var(--talos-tracking-hud, 0.18em);
           text-transform: uppercase;
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
           white-space: nowrap;
         }
         .word {
-          font-size: 0.85rem;
+          font-size: calc(0.85rem * var(--talos-type-scale, 1));
           font-weight: 600;
           letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
           text-transform: uppercase;
@@ -127,7 +127,7 @@ export class TalosStatus extends HTMLElement {
           margin-left: auto;
           display: inline-flex;
           gap: 0.6rem;
-          font-size: 0.6rem;
+          font-size: calc(0.6rem * var(--talos-type-scale, 1));
           letter-spacing: 0.06em;
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
           white-space: nowrap;

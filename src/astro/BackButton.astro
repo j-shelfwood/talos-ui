@@ -84,7 +84,7 @@ const hasArrow = Astro.slots.has("arrow");
     gap: var(--talos-space-4, 1rem);
   }
   .talos-backbtn--card .talos-backbtn__arrow {
-    font-size: 1.1rem;
+    font-size: calc(1.1rem * var(--talos-type-scale, 1));
     color: var(--talos-muted-foreground);
     transition: transform 200ms var(--talos-ease-glass, ease), color 200ms ease;
   }
@@ -102,7 +102,7 @@ const hasArrow = Astro.slots.has("arrow");
   .talos-backbtn__subtitle {
     display: block;
     margin-top: 0.25rem;
-    font-size: 0.7rem;
+    font-size: calc(0.7rem * var(--talos-type-scale, 1));
     text-transform: uppercase;
     letter-spacing: var(--talos-tracking-hud-tight);
     color: var(--talos-muted-foreground);
@@ -113,7 +113,7 @@ const hasArrow = Astro.slots.has("arrow");
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.85rem;
+    font-size: calc(0.85rem * var(--talos-type-scale, 1));
     color: var(--talos-muted-foreground);
     transition: color 200ms ease;
   }

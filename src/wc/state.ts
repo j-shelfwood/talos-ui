@@ -96,7 +96,7 @@ export const STATE_CSS = /* css */ `
   :host([data-state="stale"]) { opacity: 0.55; }
   [part~="age"] {
     font-family: var(--talos-font-mono, ui-monospace, monospace);
-    font-size: 0.5rem;
+    font-size: calc(0.5rem * var(--talos-type-scale, 1));
     line-height: 1;
     letter-spacing: 0.08em;
     color: var(--talos-text-tertiary, hsl(0 0% 52%));

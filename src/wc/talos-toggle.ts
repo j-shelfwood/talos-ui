@@ -81,7 +81,7 @@ export class TalosToggle extends HTMLElement {
           background: transparent;
           color: var(--_muted);
           font-family: var(--talos-font-display, system-ui);
-          font-size: 0.7rem;
+          font-size: calc(0.7rem * var(--talos-type-scale, 1));
           text-transform: uppercase;
           letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
           padding: 0.4rem 0.85rem;

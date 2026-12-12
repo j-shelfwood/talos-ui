@@ -168,7 +168,7 @@ const STYLE = /* css */ `
               text-anchor: middle; dominant-baseline: middle; }
   .tip {
     position: absolute; z-index: 1; pointer-events: none; white-space: nowrap;
-    padding: 6px 8px; font-size: 11px; line-height: 1.4; letter-spacing: 0.06em;
+    padding: 6px 8px; font-size: calc(11px * var(--talos-type-scale, 1)); line-height: 1.4; letter-spacing: 0.06em;
     color: var(--_fg); background: var(--talos-surface-raised, hsl(0 0% 6% / 0.92));
     border: 1px solid var(--_ringStrong); border-left: 2px solid var(--_c, var(--_nominal));
     transform: translate(14px, -50%);
