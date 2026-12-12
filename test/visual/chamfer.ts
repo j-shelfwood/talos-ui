@@ -397,12 +397,16 @@ async function sizeChecks(page: Page) {
     const q = (sel: string) => document.querySelector(sel)!;
     const fs = (sel: string) => parseFloat(getComputedStyle(q(sel)).fontSize);
     const flag = getComputedStyle(q("#flag-sm"));
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.fontSize = "var(--talos-text-2xs)";
+    const xs2 = getComputedStyle(probe).fontSize;
+    probe.remove();
     return {
       label: [fs("#stat-full .talos-stat__label"), fs("#stat-compact .talos-stat__label")],
       value: [fs("#stat-full .talos-stat__value"), fs("#stat-compact .talos-stat__value")],
       sub: getComputedStyle(q("#stat-compact .talos-stat__sub")).display,
       height: [q("#stat-full").getBoundingClientRect().height, q("#stat-compact").getBoundingClientRect().height],
-      flag: { pad: `${flag.paddingTop} ${flag.paddingLeft}`, fs: flag.fontSize, h: q("#flag-sm").getBoundingClientRect().height, base: q("#flag").getBoundingClientRect().height },
+      flag: { pad: `${flag.paddingTop} ${flag.paddingLeft}`, fs: flag.fontSize, xs2, h: q("#flag-sm").getBoundingClientRect().height, base: q("#flag").getBoundingClientRect().height },
     };
   });
   check(".talos-stat--compact: smaller label and value, no sub, shorter tile", () => {
@@ -413,7 +417,7 @@ async function sizeChecks(page: Page) {
   });
   check(".talos-flag--sm: 1px 8px padding, 2xs text, shorter than a flag", () => {
     assert.equal(r.flag.pad, "1px 8px");
-    assert.equal(r.flag.fs, "10px");
+    assert.equal(r.flag.fs, r.flag.xs2);
     assert.ok(r.flag.h < r.flag.base, `${r.flag.h} vs ${r.flag.base}`);
   });
 }
