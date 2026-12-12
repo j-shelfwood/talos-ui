@@ -90,7 +90,7 @@ export class TalosTicker extends HTMLElement {
           color: var(--talos-foreground, #e7e9ec);
         }
         .caption {
-          font-size: 0.62rem;
+          font-size: calc(0.62rem * var(--talos-type-scale, 1));
           text-transform: uppercase;
           letter-spacing: var(--talos-tracking-hud, 0.18em);
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
@@ -108,13 +108,13 @@ export class TalosTicker extends HTMLElement {
           gap: 0.5rem;
           padding: 0.18rem 0;
           border-top: 1px solid var(--_edge);
-          font-size: 0.74rem;
+          font-size: calc(0.74rem * var(--talos-type-scale, 1));
           line-height: 1.3;
         }
         .row:first-child { border-top: 0; }
         .time {
           font-variant-numeric: tabular-nums;
-          font-size: 0.66rem;
+          font-size: calc(0.66rem * var(--talos-type-scale, 1));
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
           letter-spacing: 0.04em;
         }

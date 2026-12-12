@@ -57,7 +57,7 @@ export class TalosStat extends HTMLElement {
         }
         .label {
           font-family: var(--talos-font-display, system-ui);
-          font-size: 0.5rem;
+          font-size: calc(0.5rem * var(--talos-type-scale, 1));
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: var(--talos-text-tertiary, hsl(0 0% 45%));
@@ -72,7 +72,7 @@ export class TalosStat extends HTMLElement {
           color: var(--_num);
         }
         .unit {
-          font-size: 0.55rem;
+          font-size: calc(0.55rem * var(--talos-type-scale, 1));
           letter-spacing: 0.1em;
           text-transform: uppercase;
           color: var(--talos-text-tertiary, hsl(0 0% 45%));

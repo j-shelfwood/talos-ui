@@ -77,7 +77,7 @@ export class TalosReadout extends HTMLElement {
           font-family: var(--talos-font-display, system-ui);
         }
         .caption {
-          font-size: 0.6rem;
+          font-size: calc(0.6rem * var(--talos-type-scale, 1));
           text-transform: uppercase;
           letter-spacing: var(--talos-tracking-hud, 0.18em);
           color: var(--talos-muted-foreground, hsl(0 0% 60%));

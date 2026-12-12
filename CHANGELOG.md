@@ -6,6 +6,12 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.15.0] — 2026-12-12
+
+### Changed
+- Type reads 10% larger. A new token `--talos-type-scale` (1.1) multiplies every step of the type scale (`--talos-text-2xs` to `-2xl`, now `calc(<rem> * var(--talos-type-scale))`) and every size a component sets itself (buttons, labels, eyebrow, slug, legends, the marketing layer, the web components and the Astro components, which fall back to 1 without tokens.css). SVG labels sized in user units scale with their SVG and are unchanged. An app tunes all type at once by setting `--talos-type-scale` on `:root`. Every consumer's text grows by 10%: fleet-ui and moon had text at 12.8 to 14.4px for body copy.
+- `body` font size is `--talos-text-base` (15.84px), in the base layer at zero specificity, so an app's reading text starts at base unless its own body rule says otherwise.
+
 ## [0.14.1] — 2026-12-06
 
 ### Fixed

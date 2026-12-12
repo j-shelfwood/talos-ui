@@ -113,7 +113,7 @@ const hasArrow = Astro.slots.has("arrow");
   .talos-linkcard__title {
     font-family: var(--talos-font-display);
     font-weight: 300;
-    font-size: 1rem;
+    font-size: calc(1rem * var(--talos-type-scale, 1));
     text-transform: uppercase;
     letter-spacing: var(--talos-tracking-hud);
     color: var(--talos-foreground);
@@ -131,7 +131,7 @@ const hasArrow = Astro.slots.has("arrow");
 
   .talos-linkcard__eyebrow {
     margin: 0;
-    font-size: 0.72rem;
+    font-size: calc(0.72rem * var(--talos-type-scale, 1));
     text-transform: uppercase;
     letter-spacing: var(--talos-tracking-hud-tight);
     color: var(--talos-muted-foreground);
@@ -159,7 +159,7 @@ const hasArrow = Astro.slots.has("arrow");
   }
   .talos-linkcard__index {
     font-family: var(--talos-font-display);
-    font-size: 0.7rem;
+    font-size: calc(0.7rem * var(--talos-type-scale, 1));
     font-weight: 400;
     letter-spacing: var(--talos-tracking-hud-tight);
     color: hsl(var(--talos-foreground-hsl) / 0.45);
@@ -173,7 +173,7 @@ const hasArrow = Astro.slots.has("arrow");
     justify-content: flex-end;
   }
   .talos-linkcard__item-text {
-    font-size: 0.9rem;
+    font-size: calc(0.9rem * var(--talos-type-scale, 1));
     line-height: 1.4;
     text-wrap: pretty;
   }
