@@ -6,6 +6,12 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.17.1] — 2026-12-14
+
+### Fixed
+- `<talos-command>` `hotkey`: a shortcut without Meta, Ctrl or Alt (`/`, `v`) no longer fires while the user types in an `<input>`, `<textarea>`, `<select>` or contenteditable, including a field inside a shadow root (read from the event's composed path), nor during IME composition. Modifier shortcuts (`mod+k`) still fire everywhere. The check lives in `hotkey.ts` `matchesHotkey`.
+- `.talos-accordion` on a chamfered panel: the accordion's hairlines (`border-top` on the group, `border-bottom` on an item) moved to a sub-layer, `components.talos.edges`, which ranks below the chamfer engine, so `<details class="talos-accordion__item glass-panel">` (or `talos-chamfer`) keeps the engine's edge and clip on every side. A plain accordion is unchanged.
+
 ## [0.17.0] — 2026-12-14
 
 Opt-in theming and app primitives for client-branded apps. The default dark HUD is unchanged (tokens-parity snapshot): an app changes only when it sets `data-talos-scheme`, `data-talos-brand`, imports `filament.css`, or uses a new element. Behaviour changes for existing users: `talos-toggle` now also fires native `input`/`change`; overriding `--talos-foreground-hsl` now also shifts the text and edge roles derived from it.

@@ -3,6 +3,8 @@
  * one key joined by `+`, case-insensitive. `mod` is Meta (⌘) on Apple platforms
  * and Ctrl elsewhere, so one attribute reads right on both. The listed
  * modifiers must be down and no others, so `mod+k` does not fire on ⌘⇧K.
+ * A shortcut without Meta, Ctrl or Alt (`/`, `v`, `shift+?`) is a character
+ * the user may be typing, so it never fires from an editable field.
  */
 
 export interface Hotkey {
@@ -46,9 +48,22 @@ export function parseHotkey(spec: string | null, apple = isApplePlatform()): Hot
  * still matches the physical key.
  */
 export function matchesHotkey(e: KeyboardEvent, hk: Hotkey): boolean {
+  if (e.isComposing) return false;
+  if (!hk.meta && !hk.ctrl && !hk.alt && isTypingTarget(e)) return false;
   if (e.metaKey !== hk.meta || e.ctrlKey !== hk.ctrl || e.altKey !== hk.alt || e.shiftKey !== hk.shift) return false;
   if (e.key?.toLowerCase() === hk.key) return true;
   if (/^[a-z]$/.test(hk.key)) return e.code === `Key${hk.key.toUpperCase()}`;
   if (/^[0-9]$/.test(hk.key)) return e.code === `Digit${hk.key}`;
   return false;
+}
+
+/**
+ * Whether the keydown started in a place that takes text: an input, textarea,
+ * select or contenteditable, read from the composed path so a field inside a
+ * shadow root (another talos control) counts too.
+ */
+function isTypingTarget(e: KeyboardEvent): boolean {
+  const origin = e.composedPath()[0] ?? e.target;
+  if (!(origin instanceof HTMLElement)) return false;
+  return origin.isContentEditable || origin instanceof HTMLInputElement || origin instanceof HTMLTextAreaElement || origin instanceof HTMLSelectElement;
 }

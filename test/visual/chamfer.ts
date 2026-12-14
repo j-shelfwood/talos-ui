@@ -1094,6 +1094,26 @@ async function accordionChecks(page: Page) {
     const [start, end] = [heights[0], heights.at(-1)!];
     assert.ok(end > start && heights.some((h) => h > start + 1 && h < end - 1), JSON.stringify(heights));
   });
+
+  const edges = await page.evaluate(() => {
+    const read = (id: string) => {
+      const cs = getComputedStyle(document.getElementById(id)!);
+      return { top: `${cs.borderTopWidth} ${cs.borderTopColor}`, bottom: `${cs.borderBottomWidth} ${cs.borderBottomColor}`, clip: cs.clipPath };
+    };
+    const probe = document.body.appendChild(document.createElement("span"));
+    probe.style.color = "var(--talos-edge-subtle)";
+    const subtle = getComputedStyle(probe).color;
+    probe.remove();
+    return { chamfer: read("acc-chamfer"), plain: read("acc-b"), subtle };
+  });
+  check("accordion: a chamfered item keeps the engine's edge on every side", () => {
+    assert.equal(edges.chamfer.bottom, edges.chamfer.top, JSON.stringify(edges));
+    assert.ok(edges.chamfer.clip.startsWith("polygon"), JSON.stringify(edges));
+  });
+  check("accordion: a plain item keeps its 1px subtle hairline below and no clip", () => {
+    assert.equal(edges.plain.bottom, `1px ${edges.subtle}`, JSON.stringify(edges));
+    assert.equal(edges.plain.clip, "none");
+  });
 }
 
 async function commandChecks(page: Page) {
