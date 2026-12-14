@@ -349,6 +349,34 @@ describe("<talos-command> server mode", () => {
     expect(fired).toBe(0);
   });
 
+  test("closing clears the query: a reopen lists every item and Enter acts; server mode hears the clear", async () => {
+    const { el, root, input, dialog } = await mount();
+    el.open();
+    type(input, "zzz");
+    expect(visible(root)).toEqual([]);
+    el.close();
+    el.open();
+    await tick();
+    expect(input.value).toBe("");
+    expect(visible(root).length).toBe(5);
+    let picked: unknown = null;
+    el.addEventListener("talos:select", (e) => { picked = (e as CustomEvent).detail.value; e.preventDefault(); });
+    key(input, "Enter");
+    expect(picked).not.toBeNull();
+    el.close();
+    expect(dialog.open).toBe(false);
+
+    document.body.innerHTML = "";
+    const server = await mount("server");
+    server.el.open();
+    type(server.input, "abc");
+    const seen: unknown[] = [];
+    document.addEventListener("input", (e) => seen.push((e.target as TalosCommand).value));
+    server.el.close();
+    await tick();
+    expect(seen).toEqual([""]);
+  });
+
   test("in client mode the field's input event is the host's own, retargeted once", async () => {
     const { el, input } = await mount();
     const targets: EventTarget[] = [];
