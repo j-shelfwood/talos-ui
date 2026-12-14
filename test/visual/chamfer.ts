@@ -1173,7 +1173,8 @@ async function commandChecks(page: Page) {
   await page.keyboard.press("ControlOrMeta+k");
   await page.keyboard.press("ArrowDown");
   const moved = await state();
-  check("command: reopening keeps the query; ArrowDown stays on the only match", () => assert.equal(moved.active, "Settings", JSON.stringify(moved)));
+  check("command: reopening starts from an empty query; ArrowDown moves to the second item", () =>
+    assert.deepEqual({ visible: moved.visible, active: moved.active }, { visible: ["Rerun last", "Start run", "Settings", "Logs"], active: "Start run" }, JSON.stringify(moved)));
   await page.keyboard.press("Escape");
   const escaped = await state();
   check("command: Esc closes it and returns focus to the opener", () => assert.deepEqual({ open: escaped.open, focus: escaped.focus }, { open: false, focus: "cmd-opener" }));
