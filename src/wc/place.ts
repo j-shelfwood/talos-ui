@@ -10,6 +10,7 @@
  * room; the cross axis tries the other alignment, then clamps into the
  * viewport `margin`.
  */
+import { clamp } from "../util";
 export type Placement = "bottom-start" | "bottom-end" | "top-start" | "top-end" | "start" | "end";
 export type Side = "top" | "bottom" | "left" | "right";
 
@@ -46,8 +47,6 @@ export interface PlaceResult {
 }
 
 const OPPOSITE: Record<Side, Side> = { top: "bottom", bottom: "top", left: "right", right: "left" };
-
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
 
 export function computePlacement(p: PlaceInput): PlaceResult {
   const { anchor: a, width: w, height: h, viewport: vp, gap, margin } = p;

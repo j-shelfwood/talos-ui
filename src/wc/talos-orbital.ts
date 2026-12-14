@@ -57,6 +57,7 @@ import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
+import { clamp } from "../util";
 
 export interface OrbitalNode {
   id: string;
@@ -109,7 +110,6 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return el;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const f1 = (v: number) => coord(v, 1);
 

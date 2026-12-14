@@ -10,6 +10,20 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - Prebuilt bundle for consumers without a bundler (Laravel/Blade, plain HTML): `dist/talos-ui.js` (every web component in one minified self-registering ESM file, no chunk imports) and `dist/talos-ui.css` (all.css with its `@import`s inlined, font `url()`s pointing at the sibling `dist/fonts/`). Exported as `./bundle.js` and `./bundle.css`; served by jsDelivr and unpkg at `/npm/@j_shelfwood/talos-ui@<version>/dist/talos-ui.css`. Built by `scripts/bundle/build.ts` as part of `bun run build`. README "Use — Laravel / Blade" now covers the CDN tags, copying `dist/` to `public/vendor/talos-ui`, and a `laravel-vite-plugin` import.
 - `tailwind.css` maps every token family into Tailwind v4's theme: status colours (`success`, `warning`, `danger`, `info`) and the band names (`nominal`, `critical`), the surface ladder, overlay scrim, HUD and glass colours, text roles, edge roles and focus ring (`--color-talos-*`); the type scale with line heights (`text-talos-2xs` to `-2xl`); the mono font; radius (`rounded-talos-sm/md/lg`); spacing (`p-talos-1` to `-8`, density-aware); shadow (`shadow-talos`, `shadow-talos-float`); z-index (`z-talos-sticky` to `-tooltip`); easing (`ease-talos-glass/liquid/out`) and duration (`duration-talos-fast/mid/slow`). `src/tailwind.test.ts` compiles every mapped utility with the Tailwind v4 CLI.
 
+### Fixed
+- `<talos-gauge>`: the arc opens at the bottom and fills left to right across the top, as documented. It opened upward (a bowl): the start angle sat upper-left and the path swept through the bottom. The value arc, needle and hub follow the new geometry; the needle still starts outside the readout keep-out.
+- `<talos-plane>`, `<talos-spacecraft>`, `<talos-groundtrack>`: a sat or part with no `band` reads idle (muted colour) and its option announces "no data"; it rendered and announced nominal.
+- `<talos-histogram>`: NaN and other non-finite values are dropped instead of counted; a population of only non-finite values is no data. The bar tween runs only when motion is on (`static` and reduced motion turn it off); `static` and `duration` are observed.
+- `<talos-compass>`: the needle, its tail and the hub start outside a keep-out circle measured from the readout, so the pointer no longer crosses the heading number.
+- `<talos-trend>`: the aria-label names the band of the current value (`60, warning, trend rising`).
+- Matrix, plane and spacecraft listboxes take Home and End.
+- `<talos-popover trigger="hover">` opened by keyboard focus closes when focus leaves both the trigger and the popover.
+- `<talos-popover>` observes `label` and `delay`, and `<talos-panel>` observes `animate`: a later change applies (a label change renames an open dialog; adding `animate` runs the stroke-draw).
+- Counts are clamped to a named maximum: `<talos-matrix>` `cols`/`rows` (`MAX_COLS`/`MAX_ROWS`, 1024), `<talos-orbital>` `rings` (`MAX_RINGS`, 16), `<talos-groundtrack>` `tracks` (`MAX_TRACKS`, 64), `<talos-ticker>` `cap` (`MAX_CAP`, 256), `<talos-spark>` and `<talos-trend>` `cap` (`MAX_CAP`, 4096).
+
+### Changed
+- Numeric attributes in corner, notch, range, led, readout, flow, plane, compass and trend are read with `num()`: a non-numeric value reads the default (a non-numeric notch `width` now draws the default notch instead of none). Gauge, compass, trend and flow write SVG geometry through `coord()`. `clamp` and `esc` have one copy, in `src/util.ts`.
+
 ## [0.15.0] — 2026-12-12
 
 ### Changed

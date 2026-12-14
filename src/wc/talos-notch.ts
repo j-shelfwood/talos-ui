@@ -1,4 +1,5 @@
 import type { Segment } from "./PanelShapeBuilder";
+import { num } from "./bands";
 
 /**
  * <talos-notch edge="top" width="60" depth="20">
@@ -19,10 +20,9 @@ export class TalosNotch extends HTMLElement {
   toSegment(): Segment | null {
     const edge = this.getAttribute("edge") ?? "";
     if (!["top", "right", "bottom", "left"].includes(edge)) return null;
-    const width = parseFloat(this.getAttribute("width") ?? "60");
-    const depth = parseFloat(this.getAttribute("depth") ?? "20");
-    if (!Number.isFinite(width) || width <= 0) return null;
-    if (!Number.isFinite(depth) || depth <= 0) return null;
+    const width = num(this, "width", 60);
+    const depth = num(this, "depth", 20);
+    if (width <= 0 || depth <= 0) return null;
     return { type: "notch", edge, width, depth };
   }
 }

@@ -237,7 +237,7 @@ export class TalosCompass extends HTMLElement {
     const svg = this.root.querySelector("svg")!;
     svg.setAttribute("width", coord(size));
     svg.setAttribute("height", coord(size));
-    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    svg.setAttribute("viewBox", `0 0 ${coord(size)} ${coord(size)}`);
 
     const ring = this.root.querySelector(".ring")!;
     ring.setAttribute("cx", coord(cx));

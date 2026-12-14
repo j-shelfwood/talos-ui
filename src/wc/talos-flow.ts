@@ -153,23 +153,23 @@ export class TalosFlow extends HTMLElement {
     const x2 = num(this, "x2", w - 4);
     const y2 = num(this, "y2", h / 2);
     const curve = num(this, "curve", 0);
-    if (curve === 0) return `M ${x1} ${y1} L ${x2} ${y2}`;
+    if (curve === 0) return `M ${coord(x1)} ${coord(y1)} L ${coord(x2)} ${coord(y2)}`;
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2 - curve;
-    return `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
+    return `M ${coord(x1)} ${coord(y1)} Q ${coord(mx)} ${coord(my)} ${coord(x2)} ${coord(y2)}`;
   }
 
   private render(): void {
     // No `rate` is no data (unknown); rate 0 is a reading: connected, idle.
-    const rawRate = parseFloat(this.getAttribute("rate") ?? "");
+    const rawRate = num(this, "rate", NaN);
     const hasRate = Number.isFinite(rawRate);
     syncState(this, this.root, { hasData: hasRate, rerender: () => this.render() });
     const w = num(this, "width", 200);
     const h = num(this, "height", 40);
     const svg = this.root.querySelector("svg")!;
-    svg.setAttribute("width", String(w));
-    svg.setAttribute("height", String(h));
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", coord(w));
+    svg.setAttribute("height", coord(h));
+    svg.setAttribute("viewBox", `0 0 ${coord(w)} ${coord(h)}`);
 
     const d = this.pathD();
     this.base.setAttribute("d", d);
@@ -236,7 +236,7 @@ export class TalosFlow extends HTMLElement {
     const speed = Math.min(rate / max, 1) * 60;
     const dir = this.hasAttribute("reverse") ? 1 : -1; // negative offset travels forward
     this.offset += speed * dt * dir;
-    this.dash.style.strokeDashoffset = String(this.offset);
+    this.dash.style.strokeDashoffset = coord(this.offset);
     return true;
   }
 }

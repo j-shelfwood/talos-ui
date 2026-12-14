@@ -31,7 +31,7 @@
  *   placement   bottom-start | bottom-end | top-start | top-end | start | end
  *               (default bottom-start)
  *   trigger     click | hover                               (default click)
- *   delay       hover open/close delay in ms                 (default 300)
+ *   delay       hover open/close delay in ms; read at each hover (default 300)
  *   label       accessible name when the content has no heading
  *
  * Property: el.open (boolean), reflects to the attribute.
@@ -80,7 +80,7 @@ const GAP_MARGIN: Record<Placement, string> = {
 
 export class TalosPopover extends HTMLElement {
   static get observedAttributes() {
-    return ["open", "anchor", "placement", "trigger", "label"];
+    return ["open", "anchor", "placement", "trigger", "label", "delay"];
   }
 
   private root: ShadowRoot;

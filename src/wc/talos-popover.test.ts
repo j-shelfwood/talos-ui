@@ -285,7 +285,8 @@ describe("<talos-popover> element", async () => {
     expect(p2.getAttribute("aria-label")).toBe("Renamed");
   });
 
-  test("delay is read at each hover, so a later change applies to the next hover", async () => {
+  test("delay is observed and read at each hover, so a later change applies to the next hover", async () => {
+    expect(TalosPopover.observedAttributes).toContain("delay");
     const { $ } = mount(`<span id="h" tabindex="0">hover</span><talos-popover id="p3" trigger="hover" delay="500"><p>x</p></talos-popover>`);
     const p3 = $<Pop>("p3");
     p3.setAttribute("delay", "5");
