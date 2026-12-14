@@ -33,6 +33,10 @@ describe("prebuilt bundle", () => {
     expect(js).not.toMatch(/\bimport\s*[\s{("'*]/);
   });
 
+  test("the Livewire adapter stays out: it changes what a morph does, so it is an explicit import", () => {
+    expect(js).not.toContain("morph.updating");
+  });
+
   test("loading the JS alone registers every component", () => {
     const probe = join(dir, "probe.mjs");
     writeFileSync(
@@ -42,7 +46,7 @@ describe("prebuilt bundle", () => {
     );
     const run = Bun.spawnSync(["bun", "--preload", "./test/dom/happydom.ts", probe], { cwd: ROOT });
     expect(run.stderr.toString()).toBe("");
-    expect(tags.length).toBe(30);
+    expect(tags.length).toBe(31);
     expect(JSON.parse(run.stdout.toString())).toEqual([]);
   });
 

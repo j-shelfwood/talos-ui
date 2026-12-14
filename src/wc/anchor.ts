@@ -30,6 +30,13 @@ const GAP_MARGIN: Record<Placement, string> = {
   end: "margin-inline-start",
 };
 
+/**
+ * Every inline property placeAnchored writes, on the box and on the trigger. The
+ * server never renders them, so a Livewire morph carries them over (livewire.ts).
+ */
+export const PLACED_BOX_PROPS: readonly string[] = ["position-anchor", "position-area", "position-try-fallbacks", ...new Set(Object.values(GAP_MARGIN)), "left", "top"];
+export const PLACED_TRIGGER_PROPS: readonly string[] = ["anchor-name"];
+
 /** Whether the engine places with CSS anchor positioning. Read once per connect. */
 export const supportsAnchor = (): boolean =>
   typeof CSS !== "undefined" &&

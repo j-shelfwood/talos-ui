@@ -229,6 +229,15 @@
     <button id="al-discard" type="button" class="talos-button" data-talos-dialog-close value="discard">Discard</button>
   </footer>
 </dialog>
+<!-- Command palette: <talos-command> in a .talos-dialog; fixed triggers keep the flow above unchanged. -->
+<button id="cmd-opener" type="button" class="talos-chip" style="position:fixed;left:1160px;top:400px">focus</button>
+<button id="cmd-trigger" type="button" class="talos-chip" data-talos-dialog-open="cmd-dialog" style="position:fixed;left:1160px;top:440px">search</button>
+<dialog id="cmd-dialog" class="talos-dialog talos-dialog--lg" closedby="any" aria-label="Command palette">
+  <talos-command id="cmd" hotkey="mod+k" placeholder="Search">
+    <optgroup label="Runs"><option value="rerun" data-hint="R">Rerun last</option><option value="start">Start run</option></optgroup>
+    <div data-group="Pages"><a href="#cmd-settings" data-hint="G S">Settings</a><a href="#cmd-logs">Logs</a></div>
+  </talos-command>
+</dialog>
 <!-- Accordion: an exclusive group (shared name) on native details/summary. -->
 <div id="acc" class="talos-accordion" style="width:400px">
   <details id="acc-a" class="talos-accordion__item" name="acc" open><summary class="talos-accordion__summary">Retention</summary><div class="talos-accordion__body">30 days.</div></details>

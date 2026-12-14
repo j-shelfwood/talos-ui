@@ -176,6 +176,7 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./ambient") note = "`ambient.js`: the pointer-tracked ambient grid";
     else if (key === "./theme") note = "`brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)";
     else if (key === "./dialog") note = "`installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)"
+    else if (key === "./livewire") note = "`installLivewireAdapter(Livewire)`: keeps open dialogs, accordion sections, menu buttons and popovers open (state, aria wiring, placement, generated ids) across a Livewire morph (not in the CDN bundle)";
     else if (key === "./canvas") note = "`createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`";
     else if (key === "./astro/*") note = "Astro wrapper source, e.g. `/astro/GlassPanel.astro`";
     else if (key === "./brand/*") note = "brand assets";

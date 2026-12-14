@@ -357,6 +357,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-combobox`
 | `searchable` | boolean |  | the field is an editable filter input. |
 | `label` | string |  | accessible name of the field and the listbox. |
 | `empty-label` | string | `No matches` | text when the filter matches nothing. |
+| `remove-label` | string | `Remove {label}` | chip remove button name; `{label}` is the option. |
+| `required-message` | string | `Select an option.` | validation message when required and empty. |
 | `aria-invalid` | string |  |  |
 
 Properties:
@@ -383,7 +385,42 @@ Events:
 - `talos:close`: `CustomEvent<{ value }>`
 - `talos:open`: `CustomEvent<{ value }>`
 
-Parts: `chevron`, `chip`, `chip-remove`, `chips`, `control`, `empty`, `field`, `group`, `group-label`, `listbox`, `option`
+Parts: `chevron`, `chip`, `chip-remove`, `chips`, `control`, `field`, `listbox`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-command&gt;</code> A command palette (WAI-ARIA APG Combobox in a modal Dialog).</summary>
+
+A command palette (WAI-ARIA APG Combobox in a modal Dialog). It sits inside a light-DOM `<dialog class="talos-dialog">`, so the browser keeps the top layer, the inert page, the focus trap and Esc, and the dialog opener (`data-talos-dialog-open`, `commandfor`) opens it too. The items are light-DOM `<option value>` and `<a href>` children, optionally grouped by `<optgroup label>` or `data-group`, so a server-rendered list (and a Livewire morph of it) is the source of truth; the shadow listbox is rebuilt from them.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-command`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `placeholder` | string |  | the search field's placeholder. |
+| `label` | string | `the placeholder, else "Search"` | accessible name of the field and the listbox. |
+| `empty-label` | string | `No results` | text when a query matches nothing. |
+| `server` | boolean |  | the server filters: no client filtering; each keystroke fires `input` for `wire:model.live` and the server re-renders the items. |
+| `hotkey` | string | `none` | opens the palette from anywhere, e.g. `mod+k` (mod = ⌘ on Apple platforms, Ctrl elsewhere; see hotkey.ts) |
+
+Properties:
+
+- `.query: string`: The search text.
+- `.value: string`: The search text, under the name `wire:model` reads and writes.
+- `.itemList: readonly CommandItem[]` (read-only): The items as read from the light DOM.
+
+Methods:
+
+- `open(): void`: Open the palette's dialog (modal) and focus the search field.
+- `close(): void`: Close the palette's dialog.
+
+Events:
+
+- `input`: `CustomEvent`
+- `talos:select`: `CustomEvent<CommandSelectDetail>`
+
+Parts: `glyph`, `input`, `listbox`, `search`
 
 </details>
 
@@ -1488,8 +1525,92 @@ installDialogOpener(); // idempotent, a no-op during SSR; returns dispose()
 - Alert dialog: `role="alertdialog"` with `closedby="none"`, so neither a backdrop
   click nor Esc dismisses it where `closedby` is supported; the user picks an action.
 - Livewire: the module keeps the opener in memory, not in attributes, so a morph
-  cannot strip its state. A morph still removes the dialog's runtime `open`; until the
-  morph adapter ships, keep an open dialog's element out of the morph (`wire:ignore.self`).
+  cannot strip its state. A morph still closes an open dialog; the Livewire adapter
+  below keeps it open.
+
+## Use — Livewire
+
+A Livewire morph diffs the server's HTML onto the live DOM, and the server never
+renders what the browser set at runtime: Livewire closes an open dialog, a
+`<details>` the user opened collapses, and an open menu button or popover loses
+`open`, `aria-expanded`, its `popover` state, its placement and its generated ids
+(the id is the morph key, so the whole element is replaced). One import in
+`resources/js/app.js` keeps them:
+
+```js
+import { Livewire } from "../../vendor/livewire/livewire/dist/livewire.esm";
+import { installLivewireAdapter } from "@j_shelfwood/talos-ui/livewire";
+
+installLivewireAdapter(Livewire); // idempotent per Livewire object; returns dispose()
+Livewire.start();
+```
+
+On `morph.updating` it copies the runtime state from each live talos overlay onto
+the incoming element before Livewire patches its attributes, so the element is
+patched in place and the content inside it still morphs:
+
+- `.talos-dialog`: `open`, so an open modal stays in the top layer with its focus.
+- `<details>` in a `.talos-accordion`: `open`, as the user left it.
+- `<talos-menu-button>`, `<talos-popover>`: `open`; the trigger's `aria-expanded`,
+  `aria-haspopup`, `aria-controls` and `anchor-name`; the box's `popover`,
+  `data-open`, `data-side`, role and label wiring, and inline placement; menu item
+  roles, `tabindex` and `aria-checked`; the ids talos generated.
+
+Open and closed belong to the browser: a morph never opens or closes these
+overlays, so the server opens or closes one through an event (`$dispatch` to a
+listener that calls `showModal()` or sets `.open`), not by rendering `open`.
+Attributes the server does render (classes, `disabled`, its own `aria-checked`,
+its own `style` declarations) still update. Dialogs without `.talos-dialog` and
+`<details>` outside an accordion are left to Livewire. This replaces
+`wire:ignore.self` on talos overlays.
+
+The adapter is not in the CDN bundle, because it changes what a morph does; import
+it through the bundler that builds `app.js` (Vite in a Laravel app).
+
+### Command palette
+
+`<talos-command>` is a search field and a listbox inside a `.talos-dialog`, so the
+dialog keeps the top layer, the focus trap and Esc, and `data-talos-dialog-open`
+opens it like any dialog. `hotkey="mod+k"` opens it from anywhere (⌘K on macOS,
+Ctrl+K elsewhere). Items are light-DOM `<option value>` and `<a href>` children,
+grouped by `<optgroup label>` or `data-group`, with `data-hint` for a trailing
+shortcut. Up/Down, Home/End and PageUp/PageDown move, Enter activates (fires
+`talos:select` `{ value, item }`, then closes; a link navigates), Esc closes, and
+focus returns to where it was.
+
+Client-side, typing filters the items (every word in the label, or its letters in
+order; accents ignored). With `server`, nothing is filtered in the browser: each
+keystroke fires a native `input` whose `target.value` is the query, so
+`wire:model.live` sends it and Livewire renders the results. A re-render that still
+contains the active item's value keeps it active.
+
+```blade
+<button type="button" class="talos-button talos-button--ghost" data-talos-dialog-open="search">Search ⌘K</button>
+
+{{-- wire:ignore.self keeps the dialog's `open` across a morph; its children still morph. --}}
+<dialog id="search" class="talos-dialog talos-dialog--lg" closedby="any" aria-label="Search" wire:ignore.self>
+  <talos-command hotkey="mod+k" server placeholder="Search accounts, deals, funds…"
+                 empty-label="No results" wire:model.live.debounce.250ms="query">
+    @foreach ($this->results as $group => $hits)
+      <div data-group="{{ $group }}" wire:key="group-{{ $group }}">
+        @foreach ($hits as $hit)
+          <a href="{{ $hit['url'] }}" wire:key="{{ $hit['url'] }}" wire:navigate>{{ $hit['label'] }}</a>
+        @endforeach
+      </div>
+    @endforeach
+    <optgroup label="Actions">
+      <option value="new-deal" data-hint="N">New deal</option>
+    </optgroup>
+  </talos-command>
+</dialog>
+```
+
+```js
+// An <option> item is an action: handle it, the palette closes itself.
+document.addEventListener("talos:select", (e) => {
+  if (e.detail.value === "new-deal") Livewire.dispatch("deal:create");
+});
+```
 
 ## Use — Filament 5
 

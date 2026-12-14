@@ -276,6 +276,17 @@ describe("<talos-combobox multiple>", () => {
     expect(el.value).toEqual(["mars"]);
   });
 
+  test("remove-label and required-message replace the English defaults", async () => {
+    const plain = await mount(`multiple required`);
+    expect(plain.fake().validity!.message).toBe("Select an option.");
+    document.body.innerHTML = "";
+    const { root, fake, el } = await mount(`multiple required required-message="Kies een optie." remove-label="{label} verwijderen"`);
+    expect(fake().validity!.message).toBe("Kies een optie.");
+    el.value = ["mars"];
+    await tick();
+    expect(root.querySelector('.chip[data-value="mars"] .chip-remove')!.getAttribute("aria-label")).toBe("Mars verwijderen");
+  });
+
   test("searchable: Backspace edits the filter while it has text", async () => {
     const { el, control, key } = await mount(`multiple searchable value="mars"`);
     (control() as HTMLInputElement).value = "j";

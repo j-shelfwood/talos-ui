@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
-import { chromium, type Page } from "playwright-core";
+import { chromium, type Browser, type Page } from "playwright-core";
 import { brandChannels, brandInk, hexToRgb } from "../../src/theme";
 import { color, fromOklch, type Rgba, scope } from "../../src/tokens-resolve";
 
@@ -963,6 +963,75 @@ async function accordionChecks(page: Page) {
   });
 }
 
+async function commandChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-command.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-command") !== undefined);
+  await page.evaluate(() => {
+    const w = window as unknown as { cmdSelected: string[] };
+    w.cmdSelected = [];
+    document.addEventListener("talos:select", (e) => w.cmdSelected.push((e as CustomEvent<{ value: string }>).detail.value));
+  });
+  const state = () =>
+    page.evaluate(() => {
+      const dialog = document.getElementById("cmd-dialog") as HTMLDialogElement;
+      const host = document.getElementById("cmd")!;
+      const root = host.shadowRoot!;
+      const input = root.querySelector("input")!;
+      const active = root.getElementById(input.getAttribute("aria-activedescendant") ?? "");
+      return {
+        open: dialog.open,
+        modal: dialog.matches(":modal"),
+        focus: document.activeElement?.id,
+        inInput: root.activeElement === input,
+        visible: [...root.querySelectorAll<HTMLElement>(".option")].filter((o) => o.offsetParent !== null).map((o) => (o.querySelector(".label") ?? o).textContent),
+        active: active ? (active.querySelector(".label") ?? active).textContent : null,
+        hash: location.hash,
+        selected: (window as unknown as { cmdSelected: string[] }).cmdSelected.splice(0),
+      };
+    });
+
+  await page.focus("#cmd-opener");
+  await page.keyboard.press("ControlOrMeta+k");
+  // A max-z fixed cover over the whole page: only a top-layer dialog is still hit at its centre.
+  const top = await page.evaluate(() => {
+    const cover = document.createElement("div");
+    cover.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+    document.body.append(cover);
+    const r = document.getElementById("cmd-dialog")!.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20);
+    cover.remove();
+    return document.getElementById("cmd-dialog")!.contains(hit);
+  });
+  const opened = await state();
+  check("command: mod+k opens the palette modal, focus in the search field", () =>
+    assert.ok(opened.open && opened.modal && opened.focus === "cmd" && opened.inInput, JSON.stringify(opened)));
+  check("command: the dialog paints in the top layer, above a max z-index cover", () => assert.equal(top, true));
+  check("command: all items listed, the first active", () =>
+    assert.deepEqual({ visible: opened.visible, active: opened.active }, { visible: ["Rerun last", "Start run", "Settings", "Logs"], active: "Rerun last" }));
+  await page.keyboard.type("set");
+  const filtered = await state();
+  check("command: typing filters the items and activates the first match", () =>
+    assert.deepEqual({ visible: filtered.visible, active: filtered.active }, { visible: ["Settings"], active: "Settings" }, JSON.stringify(filtered)));
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => location.hash === "#cmd-settings", null, { timeout: 2000 }).catch(() => {});
+  const chosen = await state();
+  check("command: Enter fires talos:select, closes, navigates the link and returns focus", () =>
+    assert.deepEqual({ open: chosen.open, selected: chosen.selected, hash: chosen.hash, focus: chosen.focus }, { open: false, selected: ["#cmd-settings"], hash: "#cmd-settings", focus: "cmd-opener" }, JSON.stringify(chosen)));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.press("ArrowDown");
+  const moved = await state();
+  check("command: reopening keeps the query; ArrowDown stays on the only match", () => assert.equal(moved.active, "Settings", JSON.stringify(moved)));
+  await page.keyboard.press("Escape");
+  const escaped = await state();
+  check("command: Esc closes it and returns focus to the opener", () => assert.deepEqual({ open: escaped.open, focus: escaped.focus }, { open: false, focus: "cmd-opener" }));
+  await page.click("#cmd-trigger");
+  const viaOpener = await state();
+  check("command: data-talos-dialog-open opens it with focus in the search field", () => assert.ok(viaOpener.open && viaOpener.inInput, JSON.stringify(viaOpener)));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
+}
+
 async function dialogOpenerChecks(page: Page) {
   const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/dialog.ts")], target: "browser", format: "esm" });
   const src = (await bundle.outputs[0].text()).replace(/^export\s*\{[^}]*\};?\s*$/m, "");
@@ -1085,6 +1154,105 @@ async function filamentChecks(page: Page) {
   check("filament: without a brand, primary is the talos accent", () => assert.equal(plain.btn, plain.accent));
 }
 
+/**
+ * A Livewire 4 morph (@alpinejs/morph with Livewire's morph config, test/livewire/fake-livewire.ts) of
+ * test/visual/livewire.html. Without the adapter it closes the open menu and the open dialog (the control that
+ * proves the fixture reproduces the defect); with it the menu, the dialog and the accordion section stay open,
+ * in the top layer, focused and placed, while their text updates.
+ */
+async function livewireChecks(browser: Browser) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const bundle = await Bun.build({ entrypoints: [join(here, "livewire-demo.ts")], target: "browser", format: "esm" });
+  const src = await bundle.outputs[0].text();
+  const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const load = async (adapter: boolean) => {
+    await page.goto(`${pathToFileURL(join(here, "livewire.html")).href}${adapter ? "" : "?adapter=0"}`);
+    await page.addScriptTag({ content: src, type: "module" });
+    await page.waitForFunction(() => "__lw" in window && document.querySelector("talos-menu-button [role=menu]") !== null);
+  };
+  const morph = (n: number) => page.evaluate((n) => (window as unknown as { __lw: { morph(n: number): void } }).__lw.morph(n), n);
+  type W = Window & { __host?: Element; __focus?: Element | null; __rect?: DOMRect };
+
+  try {
+    await load(false);
+    await page.focus("talos-menu-button button");
+    await page.keyboard.press("ArrowDown");
+    await page.evaluate(() => ((window as W).__host = document.querySelector("talos-menu-button")!));
+    await morph(2);
+    const menuControl = await page.evaluate(() => {
+      const host = document.querySelector("talos-menu-button")!;
+      return { same: host === (window as W).__host, open: host.hasAttribute("open"), shown: host.querySelector(".talos-menu")!.matches(":popover-open") };
+    });
+    await page.evaluate(() => (document.getElementById("lw-dialog") as HTMLDialogElement).showModal());
+    await morph(3);
+    const dialogControl = await page.evaluate(() => (document.getElementById("lw-dialog") as HTMLDialogElement).open);
+    check("livewire morph: without the adapter it replaces the open menu and closes the open dialog", () =>
+      assert.deepEqual({ ...menuControl, dialog: dialogControl }, { same: false, open: false, shown: false, dialog: false }));
+
+    await load(true);
+    await page.click("#lw-summary");
+    await page.focus("talos-menu-button button");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.evaluate(() => {
+      const w = window as W;
+      w.__host = document.querySelector("talos-menu-button")!;
+      w.__focus = document.activeElement;
+      w.__rect = w.__host.querySelector(".talos-menu")!.getBoundingClientRect();
+    });
+    await morph(2);
+    const menu = await page.evaluate(() => {
+      const w = window as W;
+      const host = document.querySelector("talos-menu-button")!;
+      const m = host.querySelector(".talos-menu")!;
+      const r = m.getBoundingClientRect();
+      return {
+        same: host === w.__host,
+        open: host.hasAttribute("open"),
+        shown: m.matches(":popover-open"),
+        expanded: host.querySelector("button[slot=trigger]")!.getAttribute("aria-expanded"),
+        focusKept: document.activeElement === w.__focus,
+        focus: document.activeElement?.textContent,
+        placed: Math.abs(r.top - w.__rect!.top) < 0.5 && Math.abs(r.left - w.__rect!.left) < 0.5,
+        trigger: host.querySelector("button[slot=trigger]")!.textContent,
+        section: (document.querySelector("#lw-section-text")!.parentElement as HTMLDetailsElement).open,
+        sectionText: document.getElementById("lw-section-text")!.textContent,
+        count: document.getElementById("lw-count")!.textContent,
+      };
+    });
+    check("livewire morph: an open menu stays open in the top layer, placed, with focus on the same item, while its text updates", () =>
+      assert.deepEqual(menu, { same: true, open: true, shown: true, expanded: "true", focusKept: true, focus: "Rename 2", placed: true, trigger: "Actions 2", section: true, sectionText: "Section 2", count: "render 2" }));
+
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => {
+      (document.getElementById("lw-dialog") as HTMLDialogElement).showModal();
+      document.getElementById("lw-dialog-input")!.focus();
+      (window as W).__focus = document.activeElement;
+    });
+    await morph(3);
+    const dialog = await page.evaluate(() => {
+      const d = document.getElementById("lw-dialog") as HTMLDialogElement;
+      const r = d.getBoundingClientRect();
+      const host = document.querySelector("talos-menu-button")!;
+      return {
+        open: d.open,
+        modal: d.matches(":modal"),
+        topmost: d.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+        focusKept: document.activeElement === (window as W).__focus,
+        text: document.getElementById("lw-dialog-text")!.textContent,
+        section: (document.querySelector("#lw-section-text")!.parentElement as HTMLDetailsElement).open,
+        menuClosed: !host.hasAttribute("open") && host.querySelector("button[slot=trigger]")!.getAttribute("aria-expanded") === "false",
+        trigger: host.querySelector("button[slot=trigger]")!.textContent,
+      };
+    });
+    check("livewire morph: an open modal dialog stays modal on top with its focus, its text updates; a closed menu stays closed and morphs", () =>
+      assert.deepEqual(dialog, { open: true, modal: true, topmost: true, focusKept: true, text: "Dialog 3", section: true, menuClosed: true, trigger: "Actions 3" }));
+  } finally {
+    await page.close();
+  }
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
@@ -1125,10 +1293,14 @@ try {
   await dialogChecks(page);
   console.log("dialog opener");
   await dialogOpenerChecks(page);
+  console.log("command palette");
+  await commandChecks(page);
   console.log("accordion");
   await accordionChecks(page);
   console.log("filament theme");
   await filamentChecks(page);
+  console.log("livewire morph");
+  await livewireChecks(browser);
 } finally {
   await browser.close();
 }

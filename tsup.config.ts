@@ -20,6 +20,7 @@ export default defineConfig({
     ambient: "src/ambient.ts",
     theme: "src/theme.ts",
     dialog: "src/dialog.ts",
+    livewire: "src/livewire.ts",
     "canvas/index": "src/canvas/index.ts",
     ...perComponent,
   },
