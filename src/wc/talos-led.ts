@@ -1,7 +1,8 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, writeValue, readValue, emitBand, isSeverity, severityOf, type Severity } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, writeValue, readValue, emitBand, markBand, isSeverity, severityOf, type Severity } from "./bands";
 import { setStatusA11y } from "./a11y";
+import { elementBase } from "./base";
 
 type LedState = Severity;
 
@@ -55,7 +56,7 @@ export function ledState(raw: string | null): LedState {
  *   label        accessible label / state caption          (optional)
  *   size         px diameter                               (default 10)
  */
-export class TalosLed extends HTMLElement {
+export class TalosLed extends elementBase() {
   static get observedAttributes() {
     return ["value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS, "static"];
   }
@@ -102,6 +103,10 @@ export class TalosLed extends HTMLElement {
           :host([live]) .dot { animation: none; opacity: 1; }
         }
         :host([live][static]) .dot { animation: none; opacity: 1; }
+        /* Shape is the non-colour cue (WCAG 1.4.1): round nominal, triangle
+           warning, square critical (the ▲ / ■ of the readout glyphs). */
+        :host([data-band="warning"]) .dot { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+        :host([data-band="critical"]) .dot { border-radius: 0; }
       </style>
       <span class="dot" part="dot"></span>`;
   }
@@ -139,6 +144,7 @@ export class TalosLed extends HTMLElement {
       : hasData ? ledState(stateAttr) : "idle";
 
     emitBand(this, numeric && state !== "idle" ? state : null, value);
+    markBand(this, state);
     this.style.setProperty("--_c", `var(${state === "idle" ? "--_idle" : bandColorVar(state)})`);
 
     // Accessibility: the state must survive without colour or motion. A label
@@ -150,5 +156,11 @@ export class TalosLed extends HTMLElement {
     const named = hasData && lbl !== null && [state, rawState].includes(lbl.trim().toLowerCase());
     const word = hasData ? state : "no data";
     setStatusA11y(this, named ? { summary: `${lbl}${live}` } : { label: lbl, summary: `${word}${live}` });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-led": TalosLed;
   }
 }

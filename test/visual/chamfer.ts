@@ -358,18 +358,55 @@ async function forcedColorChecks(page: Page) {
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   const r = await page.evaluate(() =>
-    ["btn-160", "panel", "input-240", "flag", "alert", "btn-solid"].map((id) => {
+    ["btn-160", "panel", "input-240", "flag", "alert", "chip", "win", "btn-solid"].map((id) => {
       const cs = getComputedStyle(document.getElementById(id)!);
       return { id, clip: cs.clipPath, border: cs.borderTopStyle + " " + cs.borderTopWidth + " " + cs.borderLeftStyle, outline: cs.outlineStyle };
     }),
   );
+  await page.focus("#fc-range");
+  await page.keyboard.press("ArrowRight");
+  const range = await page.evaluate(() => getComputedStyle(document.getElementById("fc-range")!).outlineStyle);
   await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
-  for (const e of r.slice(0, 5))
+  for (const e of r.slice(0, 7))
     check(`forced colors: #${e.id} drops the clip and keeps a full border`, () => {
       assert.equal(e.clip, "none");
       assert.equal(e.border, "solid 1px solid");
     });
-  check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[5].outline, "none"));
+  check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[7].outline, "none"));
+  check("forced colors: a focused range shows an outline", () => assert.equal(range, "solid"));
+}
+
+async function bandCueChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/index.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-led") !== undefined);
+  await page.waitForTimeout(100);
+  const r = await page.evaluate(() => {
+    const before = (id: string, part: string) => {
+      const el = document.getElementById(id)!.shadowRoot!.querySelector(`[part~="${part}"]`)!;
+      return getComputedStyle(el, "::before").content;
+    };
+    const dot = (id: string) => {
+      const cs = getComputedStyle(document.getElementById(id)!.shadowRoot!.querySelector(".dot")!);
+      return { radius: cs.borderTopLeftRadius, clip: cs.clipPath };
+    };
+    return {
+      gauge: before("cue-gauge", "readout"),
+      meter: before("cue-meter", "readout"),
+      stat: before("cue-stat", "num"),
+      spark: getComputedStyle(document.getElementById("cue-spark")!, "::after").content,
+      warn: dot("cue-led-warn"),
+      crit: dot("cue-led-crit"),
+      ok: dot("cue-led-ok"),
+    };
+  });
+  check("band cue: a critical gauge readout is prefixed with ■", () => assert.equal(r.gauge, '"■"'));
+  check("band cue: a warning meter readout is prefixed with ▲", () => assert.equal(r.meter, '"▲"'));
+  check("band cue: a critical stat number is prefixed with ■", () => assert.equal(r.stat, '"■"'));
+  check("band cue: a critical spark shows ■ in its gutter", () => assert.equal(r.spark, '"■"'));
+  check("band cue: a warning led is a triangle", () => assert.match(r.warn.clip, /^polygon/));
+  check("band cue: a critical led is square", () => assert.ok(r.crit.radius === "0px" && r.crit.clip === "none", JSON.stringify(r.crit)));
+  check("band cue: a nominal led stays round", () => assert.equal(r.ok.radius, "50%"));
 }
 
 async function densityChecks(page: Page) {
@@ -444,6 +481,8 @@ try {
   await motionChecks(page);
   console.log("forced colors / hidden");
   await forcedColorChecks(page);
+  console.log("band cue");
+  await bandCueChecks(page);
   console.log("sizes");
   await sizeChecks(page);
   console.log("density");

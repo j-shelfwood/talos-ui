@@ -35,8 +35,9 @@ import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { FrameLoop, watchVisibility } from "./loop";
+import { elementBase } from "./base";
 
-export class TalosFlow extends HTMLElement {
+export class TalosFlow extends elementBase() {
   static get observedAttributes() {
     return ["rate", "max", "warn", "crit", "invert", "x1", "y1", "x2", "y2", "curve", "reverse", "width", "height", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "label"];
   }
@@ -238,5 +239,11 @@ export class TalosFlow extends HTMLElement {
     this.offset += speed * dt * dir;
     this.dash.style.strokeDashoffset = coord(this.offset);
     return true;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-flow": TalosFlow;
   }
 }

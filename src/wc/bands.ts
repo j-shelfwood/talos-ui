@@ -61,7 +61,25 @@ export function bandColorVar(band: Band): string {
 export const BAND_TOKENS_CSS = /* css */ `
   --_nominal: var(--talos-success, hsl(140 90% 60%));
   --_warning: var(--talos-warning, hsl(38 92% 60%));
-  --_critical: var(--talos-danger, hsl(0 80% 62%));`;
+  --_critical: var(--talos-danger, hsl(0 80% 65%));`;
+
+/**
+ * The non-colour band cue (WCAG 1.4.1): warning and critical prefix the
+ * readout (`part="readout"` or `part="num"`) with a shape glyph, ▲ and ■, in
+ * the band colour, so the state reads in monochrome, forced colours and for
+ * colour-blind users. `--_cue` holds the glyph for instruments that place it
+ * elsewhere (spark). Hide it with `::part(readout)::before { display: none }`.
+ * Append inside the shadow `<style>`, after the `:host` block.
+ */
+export const BAND_CUE_CSS = /* css */ `
+  :host([data-band="warning"]) { --_cue: "\\25B2"; }
+  :host([data-band="critical"]) { --_cue: "\\25A0"; }
+  :is([part~="readout"], [part~="num"])::before {
+    content: var(--_cue);
+    margin-inline-end: 0.35em;
+    font-size: 0.55em;
+    vertical-align: 0.2em;
+  }`;
 
 /**
  * Read a finite number from an element attribute, falling back when the
@@ -172,12 +190,23 @@ export interface BandEventDetail {
 const lastBand = new WeakMap<Element, Band>();
 
 /**
- * Record the band an instrument rendered and fire `talos:band` (composed,
- * bubbling, detail {@link BandEventDetail}) when it differs from the last one.
- * The first render only records. `null` (no data) records nothing, so the
- * event after a gap compares with the band before it.
+ * Reflect a band onto the host as `data-band="warning|critical"` (removed for
+ * nominal, idle and no data). The attribute drives {@link BAND_CUE_CSS} and
+ * gives consumers one selector for the state.
+ */
+export function markBand(el: Element, band: Severity | null): void {
+  if (band === "warning" || band === "critical") el.setAttribute("data-band", band);
+  else el.removeAttribute("data-band");
+}
+
+/**
+ * Record the band an instrument rendered, reflect it with {@link markBand}, and
+ * fire `talos:band` (composed, bubbling, detail {@link BandEventDetail}) when it
+ * differs from the last one. The first render only records. `null` (no data)
+ * records nothing, so the event after a gap compares with the band before it.
  */
 export function emitBand(el: Element, band: Band | null, value: number): void {
+  markBand(el, band);
   if (band === null) return;
   const from = lastBand.get(el);
   lastBand.set(el, band);

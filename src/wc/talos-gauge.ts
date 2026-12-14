@@ -37,14 +37,15 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, NO_DATA, FORMAT_ATTRS, coord } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
+import { elementBase } from "./base";
 
 
 
-export class TalosGauge extends HTMLElement {
+export class TalosGauge extends elementBase() {
   // CONVENTION: every Talos web component declares observedAttributes as a
   // static GETTER (not a class field), uniformly across the library. Both forms
   // compile correctly under the current tsup/esbuild config (the field is
@@ -144,6 +145,7 @@ export class TalosGauge extends HTMLElement {
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
         }
         .caption:empty { display: none; }
+        ${BAND_CUE_CSS}
       </style>
       <div class="dial" part="dial">
         <svg part="svg">
@@ -342,5 +344,11 @@ export class TalosGauge extends HTMLElement {
     hub.setAttribute("cx", coord(nx0));
     hub.setAttribute("cy", coord(ny0));
     hub.setAttribute("r", coord(Math.max(2.5, size * 0.025)));
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-gauge": TalosGauge;
   }
 }

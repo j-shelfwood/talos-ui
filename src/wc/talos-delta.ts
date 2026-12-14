@@ -28,8 +28,9 @@ import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { num, upgradeProps, writeValue, readValue } from "./bands";
 import { setImageA11y } from "./a11y";
+import { elementBase } from "./base";
 
-export class TalosDelta extends HTMLElement {
+export class TalosDelta extends elementBase() {
   static get observedAttributes() {
     return ["value", "from", "good", "eps", "label", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
@@ -52,7 +53,7 @@ export class TalosDelta extends HTMLElement {
           font-variant-numeric: tabular-nums;
           font-size: var(--talos-delta-size, 0.6rem);
           --_good: var(--talos-success, hsl(140 90% 60%));
-          --_bad: var(--talos-danger, hsl(0 80% 62%));
+          --_bad: var(--talos-danger, hsl(0 80% 65%));
           --_flat: var(--talos-text-tertiary, hsl(0 0% 40%));
           color: var(--_flat);
         }
@@ -134,5 +135,11 @@ export class TalosDelta extends HTMLElement {
     this.arrow.textContent = glyph;
     if (dir === "flat") this.removeAttribute("data-dir");
     else this.setAttribute("data-dir", dir);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-delta": TalosDelta;
   }
 }

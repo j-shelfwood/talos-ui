@@ -145,7 +145,7 @@ describe("<talos-popover> element", async () => {
     const nested = $<Pop>("nested");
     p1.open = true;
     $("inner").click();
-    expect(nested.trigger).toBe($("inner"));
+    expect(nested.trigger).toBe($<HTMLElement>("inner"));
     expect(nested.open).toBe(true);
     expect(p1.open).toBe(true);
     esc();
@@ -193,9 +193,9 @@ describe("<talos-popover> element", async () => {
   test("anchor binds by id and rebinding releases the old trigger", () => {
     const { $ } = mount(`<button id="near">near</button><a id="far" href="#x">far</a><talos-popover id="p3" anchor="near"><p>x</p></talos-popover>`);
     const p3 = $<Pop>("p3");
-    expect(p3.trigger).toBe($("near"));
+    expect(p3.trigger).toBe($<HTMLElement>("near"));
     p3.setAttribute("anchor", "far");
-    expect(p3.trigger).toBe($("far"));
+    expect(p3.trigger).toBe($<HTMLElement>("far"));
     expect($("far").getAttribute("aria-controls")).toBe("p3");
     expect($("near").hasAttribute("aria-controls")).toBe(false);
     expect($("near").hasAttribute("aria-expanded")).toBe(false);
@@ -206,7 +206,7 @@ describe("<talos-popover> element", async () => {
     document.body.insertAdjacentHTML("beforeend", `<talos-popover id="p3" anchor="late"><p>x</p></talos-popover>`);
     document.body.insertAdjacentHTML("beforeend", `<button id="late">late</button>`);
     await Promise.resolve();
-    expect($<Pop>("p3").trigger).toBe($("late"));
+    expect($<Pop>("p3").trigger).toBe($<HTMLElement>("late"));
     $("late").click();
     expect($<Pop>("p3").open).toBe(true);
   });

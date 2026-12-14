@@ -58,6 +58,7 @@ import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
 import { clamp } from "../util";
+import { elementBase } from "./base";
 
 export interface OrbitalNode {
   id: string;
@@ -194,7 +195,7 @@ const STYLE = /* css */ `
 /** Upper bound on `rings`: past this the rings are closer than a node's radius. */
 export const MAX_RINGS = 16;
 
-export class TalosOrbital extends HTMLElement {
+export class TalosOrbital extends elementBase() {
   static get observedAttributes(): string[] {
     return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS, "static", "label", "invert", ...FORMAT_ATTRS];
   }
@@ -898,4 +899,10 @@ export class TalosOrbital extends HTMLElement {
     this.reconcile();
     this.kick();
   };
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-orbital": TalosOrbital;
+  }
 }

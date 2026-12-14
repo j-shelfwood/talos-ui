@@ -29,6 +29,7 @@ import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, type Severity } from ".
  * Coordinates: lon in [-180, 180], lat in [-90, 90].
  */
 import { setImageA11y } from "./a11y";
+import { elementBase } from "./base";
 
 export interface GroundSat {
   lon: number;
@@ -44,7 +45,7 @@ export interface Gateway {
 /** Upper bound on `tracks`: each sinusoid is a full-width canvas stroke per draw. */
 export const MAX_TRACKS = 64;
 
-export class TalosGroundtrack extends HTMLElement {
+export class TalosGroundtrack extends elementBase() {
   static get observedAttributes(): string[] {
     return ["inclination", "tracks", "label", ...STATE_ATTRS];
   }
@@ -222,5 +223,11 @@ export class TalosGroundtrack extends HTMLElement {
       label: lbl,
       summary: `${this._sats.length ? `${this._sats.length} satellites` : "no data"}, ${active} of ${this._gateways.length} gateways in view`,
     });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-groundtrack": TalosGroundtrack;
   }
 }

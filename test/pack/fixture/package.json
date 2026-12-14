@@ -1,0 +1,5 @@
+{
+  "name": "talos-pack-consumer",
+  "private": true,
+  "type": "module"
+}

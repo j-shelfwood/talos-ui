@@ -42,6 +42,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, num, upgradeProps, motionOff, severityOf, severityColor, type Severity } from "./bands";
+import { elementBase } from "./base";
 
 export interface TickerEvent {
   msg: string;
@@ -65,7 +66,7 @@ function stamp(): string {
 /** Upper bound on `cap`: one DOM row per retained event. */
 export const MAX_CAP = 256;
 
-export class TalosTicker extends HTMLElement {
+export class TalosTicker extends elementBase() {
   static get observedAttributes() {
     return ["cap", "label", ...STATE_ATTRS, "static", "duration"];
   }
@@ -263,5 +264,11 @@ export class TalosTicker extends HTMLElement {
 
     row.append(time, dot, msg);
     return row;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-ticker": TalosTicker;
   }
 }

@@ -173,7 +173,13 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./astro/*") note = "Astro wrapper source, e.g. `/astro/GlassPanel.astro`";
     else if (key === "./brand/*") note = "brand assets";
     else if (key === "./fonts/*") note = "self-hosted Oxanium woff2";
-    else if (key.endsWith(".json")) note = key === "./custom-elements.json" ? "Custom Elements Manifest" : "CSS class and token catalogue";
+    else if (key === "./jsx/*") note = "template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)";
+    else if (key === "./vscode.html-custom-data.json") note = "VS Code `html.customData` for every element";
+    else if (key === "./vscode.css-custom-data.json") note = "VS Code `css.customData` for every `--talos-*` property";
+    else if (key === "./web-types.json") note = "JetBrains web-types for every element";
+    else if (key === "./package.json") note = "package metadata";
+    else if (key === "./custom-elements.json") note = "Custom Elements Manifest";
+    else if (key === "./talos-classes.json") note = "CSS class and token catalogue";
     else if (key === "./llms.txt") note = "this file";
     else if (key.endsWith(".css")) note = "one CSS module";
     lines.push(`- ${code(spec)}${note ? ": " + note : ""}`);

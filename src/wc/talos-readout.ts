@@ -36,12 +36,13 @@
  * inclusive-from and `invert` works identically to the other instruments.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, upgradeProps, writeValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, type Band, motionOff, upgradeProps, writeValue, emitBand } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
+import { elementBase } from "./base";
 
-export class TalosReadout extends HTMLElement {
+export class TalosReadout extends elementBase() {
   static get observedAttributes(): string[] {
     return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
@@ -97,6 +98,7 @@ export class TalosReadout extends HTMLElement {
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
           margin-left: 0.15em;
         }
+        ${BAND_CUE_CSS}
       </style>
       <div class="caption" part="caption"></div>
       <div class="out" part="readout"></div>
@@ -249,5 +251,11 @@ export class TalosReadout extends HTMLElement {
   private paint(text: string): void {
     const unit = this.getAttribute("unit") ?? "";
     replaceTextWithUnit(this.out, text, unit);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-readout": TalosReadout;
   }
 }

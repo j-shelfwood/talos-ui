@@ -423,7 +423,12 @@
 .talos-checkbox:disabled,
 .talos-radio:disabled { opacity: 0.45; cursor: not-allowed; }
 .talos-checkbox:is([aria-invalid="true"], :user-invalid),
-.talos-radio:is([aria-invalid="true"], :user-invalid) { border-color: hsl(var(--talos-danger-hsl) / 0.8); }
+.talos-radio:is([aria-invalid="true"], :user-invalid) {
+  /* Dashed, not only red: the error must read without colour (WCAG 1.4.1),
+     and forced colors keep the dash when they repaint the hue. */
+  border-style: dashed;
+  border-color: hsl(var(--talos-danger-hsl) / 0.8);
+}
 /* Inline label row for a checkbox/radio + text. */
 .talos-check-row {
   display: inline-flex;

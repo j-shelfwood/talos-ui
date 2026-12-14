@@ -97,7 +97,7 @@ describe("package surface", () => {
   });
 
   test("the canvas module is exported, styled by the graph module, and needs @xyflow/system only as an optional peer", () => {
-    expect(pkg.exports["./canvas"]).toEqual({ types: "./dist/canvas/index.d.ts", import: "./dist/canvas/index.js" });
+    expect(pkg.exports["./canvas"]).toEqual({ types: "./dist/canvas/index.d.ts", import: "./dist/canvas/index.js", default: "./dist/canvas/index.js" });
     expect(pkg.peerDependencies["@xyflow/system"]).toBeDefined();
     expect(pkg.peerDependenciesMeta["@xyflow/system"]).toEqual({ optional: true });
     const css = readFileSync(join(ROOT, "src/talos-graph.css"), "utf8");

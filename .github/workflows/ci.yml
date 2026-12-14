@@ -13,12 +13,36 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.2"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Install
         run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run typecheck
       - name: Test
         run: bun run test
       - name: Build
         run: bun run build
+      - name: SSR import (plain Node, no DOM)
+        run: bun run test:ssr
+
+  packed-consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Build
+        run: bun run build
+      - name: Pack, install the tarball, import every export and type-check
+        run: bun run test:pack
 
   visual:
     runs-on: ubuntu-24.04  # Playwright 1.57 has no Chromium for ubuntu-latest (26.04)

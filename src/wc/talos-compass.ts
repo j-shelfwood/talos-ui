@@ -48,6 +48,7 @@ import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, motionOff, emitBand } from "./bands";
 import { easeFactor, FrameLoop } from "./loop";
+import { elementBase } from "./base";
 
 /** Normalise any angle into [0, 360). */
 function norm360(deg: number): number {
@@ -59,7 +60,7 @@ function shortestDelta(a: number, b: number): number {
   return ((((b - a) % 360) + 540) % 360) - 180;
 }
 
-export class TalosCompass extends HTMLElement {
+export class TalosCompass extends elementBase() {
   // CONVENTION: every Talos web component declares observedAttributes as a
   // static GETTER (not a class field), uniformly across the library — the getter
   // is unambiguously evaluated before customElements.define() reads it, with no
@@ -385,5 +386,11 @@ export class TalosCompass extends HTMLElement {
   private drawNeedle(): void {
     const { cx, cy } = this.geo;
     this.needle.setAttribute("transform", `rotate(${coord(this.shown)} ${coord(cx)} ${coord(cy)})`);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-compass": TalosCompass;
   }
 }

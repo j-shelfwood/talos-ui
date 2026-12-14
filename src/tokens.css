@@ -125,7 +125,7 @@
      alerts, badges, validation, progress. Accent stays the brand green. */
   --talos-success-hsl: 140 90% 60%;
   --talos-warning-hsl: 38 92% 60%;
-  --talos-danger-hsl: 0 80% 62%;
+  --talos-danger-hsl: 0 80% 65%;
   --talos-info-hsl: 205 90% 62%;
 
   --talos-success: hsl(var(--talos-success-hsl));

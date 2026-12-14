@@ -20,6 +20,7 @@ const BARE = [".talos-chamfer"];
 // Elements that combine an engine class with their own geometry class.
 const COMPOSED = [
   ".talos-navbar-pill", // always rendered as .glass-panel.talos-navbar-pill
+  ".interactive-panel", // always rendered as .glass-panel.interactive-panel
 ];
 
 const CORNER_VAR = /--_(tl|tr|br|bl)\s*:/;
@@ -70,5 +71,32 @@ describe("chamfer engine registry", () => {
     const all = sheets.map((s) => s.css).join("\n");
     const unused = listed.filter((c) => !BARE.includes(c) && !new RegExp(`\\${c}(?![\\w-])`).test(all.replace(/:where\([^)]*\)/, "")));
     expect(unused).toEqual([]);
+  });
+
+  /* Forced colors repaint the border but keep the clip, so every engine class
+     needs the square-box override and a Highlight focus outline there. */
+  test("forced-colors block squares and outlines exactly the registry", () => {
+    const core = sheets.find((s) => s.file === "talos.css")!.css;
+    const block = core.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    const list = (re: RegExp) => (block.match(re)?.[1] ?? "").split(",").map((c) => c.trim()).filter(Boolean);
+    const squared = list(/:where\(([^)]*)\)\s*\{\s*clip-path:\s*none/);
+    const outlined = list(/:where\(([^)]*)\):focus-visible/);
+    expect(squared).toEqual(listed);
+    expect(outlined).toEqual(listed);
+  });
+
+  test("a control that removes its own outline gets a Highlight outline in forced colors", () => {
+    const core = sheets.find((s) => s.file === "talos.css")!.css;
+    const block = core.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    const outlineNone = sheets.flatMap(({ css }) =>
+      [...css.matchAll(/([^{}]+)\{[^{}]*outline:\s*(?:none|0)\s*;[^{}]*\}/g)]
+        .flatMap((m) => m[1].split(/,(?![^(]*\))/))
+        .map((sel) => sel.trim())
+        .filter((sel) => sel.endsWith(":focus-visible")),
+    );
+    const covered = (sel: string) =>
+      classesOf(sel).some((c) => listed.includes(c) || COMPOSED.includes(c) || block.includes(`:where(${c}):focus-visible`));
+    expect(outlineNone.length).toBeGreaterThan(0);
+    expect(outlineNone.filter((sel) => !covered(sel))).toEqual([]);
   });
 });

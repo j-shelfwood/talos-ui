@@ -29,13 +29,14 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
+import { elementBase } from "./base";
 
 
-export class TalosMeter extends HTMLElement {
+export class TalosMeter extends elementBase() {
   static get observedAttributes() {
     return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "width", "ticks", "compact", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
@@ -134,6 +135,7 @@ export class TalosMeter extends HTMLElement {
           background: var(--talos-foreground, #fff);
           opacity: 0.5;
         }
+        ${BAND_CUE_CSS}
       </style>
       <div class="head">
         <span class="caption" part="caption"></span>
@@ -259,5 +261,11 @@ export class TalosMeter extends HTMLElement {
     const clamped = Math.max(min, Math.min(max, this.shown));
     const frac = max > min ? (clamped - min) / (max - min) : 0;
     this.fill.style.transform = `scaleX(${frac})`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-meter": TalosMeter;
   }
 }

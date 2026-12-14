@@ -2,6 +2,7 @@ import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, severityColor } from "./bands";
+import { elementBase } from "./base";
 
 /** Upper bound on `slots`: each slot is several SVG nodes, rebuilt per render. */
 export const MAX_SLOTS = 512;
@@ -44,7 +45,7 @@ export interface TrackSat {
   selected?: boolean;
 }
 
-export class TalosPlane extends HTMLElement {
+export class TalosPlane extends elementBase() {
   static get observedAttributes(): string[] {
     return ["slots", "eclipse-from", "eclipse-to", "plane-label", ...STATE_ATTRS, "label"];
   }
@@ -273,5 +274,11 @@ export class TalosPlane extends HTMLElement {
     this.svg.setAttribute("aria-label", `Orbital plane ${label ?? ""}: ${n} satellites in flight order with inter-satellite links${hasData ? "" : ", no data"}${stateNote(this)}`);
     if (this._focus >= 0 && this._focus < n) this.svg.setAttribute("aria-activedescendant", `slot-${this._focus}`);
     else this.svg.removeAttribute("aria-activedescendant");
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-plane": TalosPlane;
   }
 }

@@ -49,8 +49,9 @@ import { BAND_TOKENS_CSS, bandColorVar, num, type Band, motionOff, upgradeProps,
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
+import { elementBase } from "./base";
 
-export class TalosRange extends HTMLElement {
+export class TalosRange extends elementBase() {
   static get observedAttributes() {
     return [
       "value", "min", "max", "low", "high", "setpoint",
@@ -318,5 +319,11 @@ export class TalosRange extends HTMLElement {
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
     this.marker.style.left = `${coord(this.frac(this.shown, min, max) * 100, 2)}%`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-range": TalosRange;
   }
 }
