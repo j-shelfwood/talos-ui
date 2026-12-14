@@ -40,6 +40,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
 - `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
 - `@j_shelfwood/talos-ui/theme`: `brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)
+- `@j_shelfwood/talos-ui/dialog`: `installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
 - `@j_shelfwood/talos-ui/jsx/*`: template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)
 - `@j_shelfwood/talos-ui/vscode.html-custom-data.json`: VS Code `html.customData` for every element

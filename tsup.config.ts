@@ -19,6 +19,7 @@ export default defineConfig({
     "wc/index": "src/wc/index.ts",
     ambient: "src/ambient.ts",
     theme: "src/theme.ts",
+    dialog: "src/dialog.ts",
     "canvas/index": "src/canvas/index.ts",
     ...perComponent,
   },
