@@ -23,15 +23,24 @@
    reduced motion, or without that support, it opens at once.
    Forced colors repaint the focus outline in Highlight; the rows are not
    clipped, so they need no square-box override.
+
+   An item may also be a chamfered panel (`talos-accordion__item glass-panel`
+   or `talos-chamfer`): the hairlines sit in a sub-layer, which ranks below
+   every rule of components.talos itself, so the chamfer engine's border wins
+   on such an item whatever the specificity or source order.
    ========================================================================== */
 
 .talos-accordion {
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--talos-edge-subtle);
 }
-.talos-accordion__item {
-  border-bottom: 1px solid var(--talos-edge-subtle);
+@layer edges {
+  .talos-accordion {
+    border-top: 1px solid var(--talos-edge-subtle);
+  }
+  .talos-accordion__item {
+    border-bottom: 1px solid var(--talos-edge-subtle);
+  }
 }
 
 .talos-accordion__summary {

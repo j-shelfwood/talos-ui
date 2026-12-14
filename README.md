@@ -462,7 +462,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-command`
 | `label` | string | `the placeholder, else "Search"` | accessible name of the field and the listbox. |
 | `empty-label` | string | `No results` | text when a query matches nothing. |
 | `server` | boolean |  | the server filters: no client filtering; each keystroke fires `input` for `wire:model.live` and the server re-renders the items. |
-| `hotkey` | string | `none` | opens the palette from anywhere, e.g. `mod+k` (mod = ⌘ on Apple platforms, Ctrl elsewhere; see hotkey.ts) |
+| `hotkey` | string | `none` | opens the palette from anywhere, e.g. `mod+k` (mod = ⌘ on Apple platforms, Ctrl elsewhere; one without mod/ctrl/alt is ignored in a text field; see hotkey.ts) |
 
 Properties:
 
@@ -1697,7 +1697,8 @@ it through the bundler that builds `app.js` (Vite in a Laravel app).
 `<talos-command>` is a search field and a listbox inside a `.talos-dialog`, so the
 dialog keeps the top layer, the focus trap and Esc, and `data-talos-dialog-open`
 opens it like any dialog. `hotkey="mod+k"` opens it from anywhere (⌘K on macOS,
-Ctrl+K elsewhere). Items are light-DOM `<option value>` and `<a href>` children,
+Ctrl+K elsewhere); a shortcut without Meta, Ctrl or Alt (`/`) stays out of text fields.
+Items are light-DOM `<option value>` and `<a href>` children,
 grouped by `<optgroup label>` or `data-group`, with `data-hint` for a trailing
 shortcut. Up/Down, Home/End and PageUp/PageDown move, Enter activates (fires
 `talos:select` `{ value, item }`, then closes; a link navigates), Esc closes, and
