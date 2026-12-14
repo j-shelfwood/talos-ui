@@ -303,6 +303,74 @@ async function popoverChecks(page: Page) {
   check("popover: a click outside closes it", () => assert.equal(dismissed, false));
 }
 
+async function comboboxChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-combobox.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-combobox") !== undefined);
+  await page.evaluate(() => {
+    const w = window as unknown as { cbEvents: string[] };
+    w.cbEvents = [];
+    for (const t of ["input", "change", "talos:change"]) document.getElementById("cb-form")!.addEventListener(t, () => w.cbEvents.push(t));
+  });
+  await page.focus("#cb");
+  await page.keyboard.press("ArrowDown");
+  const open = await page.evaluate(() => {
+    const host = document.getElementById("cb")!;
+    const root = host.shadowRoot!;
+    const control = root.querySelector(".control")!;
+    const lb = root.querySelector<HTMLElement>("[role=listbox]")!;
+    const f = root.querySelector(".field")!.getBoundingClientRect();
+    const r = lb.getBoundingClientRect();
+    return {
+      native: lb.matches(":popover-open"),
+      focused: root.activeElement === control,
+      expanded: control.getAttribute("aria-expanded"),
+      active: root.getElementById(control.getAttribute("aria-activedescendant") ?? "")?.textContent,
+      gap: r.top - f.bottom,
+      dx: r.left - f.left,
+      wider: r.width >= f.width - 1,
+    };
+  });
+  check("combobox: ArrowDown opens the listbox in the top layer, focus stays on the combobox", () =>
+    assert.ok(open.native && open.focused && open.expanded === "true", JSON.stringify(open)));
+  check("combobox: aria-activedescendant names the first option", () => assert.equal(open.active, "Mercury"));
+  check("combobox: the listbox is anchored 4px under the field, start edges aligned, at least as wide", () =>
+    assert.ok(Math.abs(open.gap - 4) <= 1 && Math.abs(open.dx) <= 1 && open.wider, JSON.stringify(open)));
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  const picked = await page.evaluate(() => {
+    const host = document.getElementById("cb") as HTMLElement & { value: string };
+    return {
+      value: host.value,
+      closed: !host.shadowRoot!.querySelector("[role=listbox]")!.matches(":popover-open"),
+      form: new FormData(document.getElementById("cb-form") as HTMLFormElement).get("planet"),
+      events: (window as unknown as { cbEvents: string[] }).cbEvents,
+    };
+  });
+  check("combobox: Enter selects the active option and closes", () => assert.ok(picked.value === "venus" && picked.closed, JSON.stringify(picked)));
+  check("combobox: the form submits the selection", () => assert.equal(picked.form, "venus"));
+  check("combobox: a selection fires input, change, talos:change", () => assert.deepEqual(picked.events, ["input", "change", "talos:change"]));
+  await page.focus("#cb-multi");
+  await page.keyboard.type("gam");
+  await page.keyboard.press("Enter");
+  const multi = await page.evaluate(() => {
+    const form = document.getElementById("cb-form") as HTMLFormElement;
+    const before = new FormData(form).getAll("tags");
+    const host = document.getElementById("cb-multi")!;
+    const chips = [...host.shadowRoot!.querySelectorAll(".chip")].map((c) => c.firstChild!.textContent);
+    form.reset();
+    const cb = document.getElementById("cb")!;
+    cb.setAttribute("required", "");
+    return { before, chips, after: new FormData(form).getAll("tags"), planet: new FormData(form).get("planet"), valid: form.checkValidity() };
+  });
+  check("combobox multiple: a filtered Enter adds the value; FormData has one entry per value", () =>
+    assert.deepEqual({ before: multi.before, chips: multi.chips }, { before: ["a", "c"], chips: ["Alpha", "Gamma"] }));
+  check("combobox: form.reset() restores the initial values", () => assert.ok(multi.after.join() === "a" && multi.planet === null, JSON.stringify(multi)));
+  check("combobox: required and empty fails the form's validity", () => assert.equal(multi.valid, false));
+  await page.evaluate(() => document.getElementById("cb")!.removeAttribute("required"));
+  await page.mouse.click(5, 5);
+}
+
 async function focusChecks(page: Page) {
   const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
   for (const id of ids) {
@@ -499,6 +567,8 @@ try {
   await chipChecks(page);
   console.log("popover");
   await popoverChecks(page);
+  console.log("combobox");
+  await comboboxChecks(page);
   console.log("focus");
   await focusChecks(page);
   console.log("motion");
