@@ -79,7 +79,7 @@ export function stateNote(el: Element): string {
 export const STATE_CSS = /* css */ `
   :host([data-state="loading"]) {
     background-image: repeating-linear-gradient(
-      135deg, hsl(0 0% 100% / 0.07) 0 2px, transparent 2px 7px);
+      135deg, hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.07) 0 2px, transparent 2px 7px);
   }
   :host([data-state="loading"]),
   :host([data-state="offline"]),

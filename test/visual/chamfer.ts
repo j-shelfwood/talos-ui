@@ -12,7 +12,10 @@
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readFileSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright-core";
+import { brandChannels, brandInk } from "../../src/theme";
+import { color, fromOklch, type Rgba, scope } from "../../src/tokens-resolve";
 
 const DPR = 2;
 const BG: [number, number, number] = [24, 56, 96]; // kit.html page background
@@ -303,6 +306,81 @@ async function popoverChecks(page: Page) {
   check("popover: a click outside closes it", () => assert.equal(dismissed, false));
 }
 
+async function comboboxChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-combobox.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-combobox") !== undefined);
+  await page.evaluate(() => {
+    const w = window as unknown as { cbEvents: string[] };
+    w.cbEvents = [];
+    for (const t of ["input", "change", "talos:change"]) document.getElementById("cb-form")!.addEventListener(t, () => w.cbEvents.push(t));
+  });
+  await page.focus("#cb");
+  await page.keyboard.press("ArrowDown");
+  const open = await page.evaluate(() => {
+    const host = document.getElementById("cb")!;
+    const root = host.shadowRoot!;
+    const control = root.querySelector(".control")!;
+    const lb = root.querySelector<HTMLElement>("[role=listbox]")!;
+    const f = root.querySelector(".field")!.getBoundingClientRect();
+    const r = lb.getBoundingClientRect();
+    return {
+      native: lb.matches(":popover-open"),
+      focused: root.activeElement === control,
+      expanded: control.getAttribute("aria-expanded"),
+      active: root.getElementById(control.getAttribute("aria-activedescendant") ?? "")?.textContent,
+      gap: r.top - f.bottom,
+      dx: r.left - f.left,
+      wider: r.width >= f.width - 1,
+    };
+  });
+  check("combobox: ArrowDown opens the listbox in the top layer, focus stays on the combobox", () =>
+    assert.ok(open.native && open.focused && open.expanded === "true", JSON.stringify(open)));
+  check("combobox: aria-activedescendant names the first option", () => assert.equal(open.active, "Mercury"));
+  check("combobox: the listbox is anchored 4px under the field, start edges aligned, at least as wide", () =>
+    assert.ok(Math.abs(open.gap - 4) <= 1 && Math.abs(open.dx) <= 1 && open.wider, JSON.stringify(open)));
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  const picked = await page.evaluate(() => {
+    const host = document.getElementById("cb") as HTMLElement & { value: string };
+    return {
+      value: host.value,
+      closed: !host.shadowRoot!.querySelector("[role=listbox]")!.matches(":popover-open"),
+      form: new FormData(document.getElementById("cb-form") as HTMLFormElement).get("planet"),
+      events: (window as unknown as { cbEvents: string[] }).cbEvents,
+    };
+  });
+  check("combobox: Enter selects the active option and closes", () => assert.ok(picked.value === "venus" && picked.closed, JSON.stringify(picked)));
+  check("combobox: the form submits the selection", () => assert.equal(picked.form, "venus"));
+  check("combobox: a selection fires input, change, talos:change", () => assert.deepEqual(picked.events, ["input", "change", "talos:change"]));
+  await page.focus("#cb-multi");
+  await page.keyboard.type("gam");
+  await page.keyboard.press("Enter");
+  const multi = await page.evaluate(() => {
+    const form = document.getElementById("cb-form") as HTMLFormElement;
+    const before = new FormData(form).getAll("tags");
+    const host = document.getElementById("cb-multi")!;
+    const chips = [...host.shadowRoot!.querySelectorAll(".chip")].map((c) => c.firstChild!.textContent);
+    form.reset();
+    const cb = document.getElementById("cb")!;
+    cb.setAttribute("required", "");
+    return { before, chips, after: new FormData(form).getAll("tags"), planet: new FormData(form).get("planet"), valid: form.checkValidity() };
+  });
+  check("combobox multiple: a filtered Enter adds the value; FormData has one entry per value", () =>
+    assert.deepEqual({ before: multi.before, chips: multi.chips }, { before: ["a", "c"], chips: ["Alpha", "Gamma"] }));
+  check("combobox: form.reset() restores the initial values", () => assert.ok(multi.after.join() === "a" && multi.planet === null, JSON.stringify(multi)));
+  check("combobox: required and empty fails the form's validity", () => assert.equal(multi.valid, false));
+  await page.evaluate(() => document.getElementById("cb")!.removeAttribute("required"));
+  await page.mouse.click(5, 5);
+  const input = page.locator("#cb-multi").locator("input.control");
+  await input.click();
+  await input.click();
+  await page.waitForTimeout(50);
+  const kept = await page.evaluate(() => document.getElementById("cb-multi")!.shadowRoot!.querySelector("[role=listbox]")!.matches(":popover-open"));
+  check("combobox searchable: a click into the filter while open keeps the listbox open", () => assert.equal(kept, true));
+  await page.mouse.click(5, 5);
+}
+
 async function menuButtonChecks(page: Page) {
   const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-menu-button.ts")], target: "browser" });
   await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
@@ -511,6 +589,73 @@ async function densityChecks(page: Page) {
   });
 }
 
+/** WCAG contrast of two computed `rgb()`/`rgba()` colours, the top one composited over the bottom. */
+const contrast = (top: string, bottom: string) => {
+  const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const [br, bg, bb] = parse(bottom);
+  const [tr, tg, tb, ta = 1] = parse(top);
+  const mix = [tr * ta + br * (1 - ta), tg * ta + bg * (1 - ta), tb * ta + bb * (1 - ta)];
+  const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const [hi, lo] = [lum(mix), lum([br, bg, bb])].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** [data-talos-scheme="light"] on a container: roles re-derive under it, native controls go light. */
+async function lightSchemeChecks(page: Page) {
+  await page.waitForFunction(() => document.getElementById("light-gauge")!.getAttribute("data-band") === "critical");
+  const r = await page.evaluate(() => {
+    const cs = (id: string) => getComputedStyle(document.getElementById(id)!);
+    const readout = document.getElementById("light-gauge")!.shadowRoot!.querySelector('[part~="readout"]')!;
+    const probe = document.getElementById("light")!.appendChild(document.createElement("span"));
+    probe.style.color = "var(--talos-danger)";
+    const danger = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      section: cs("light").backgroundColor,
+      rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--talos-surface-0").trim(),
+      panel: cs("light-panel").backgroundColor,
+      text: cs("light-text").color,
+      tertiary: cs("light-tertiary").color,
+      label: cs("light-label").color,
+      inputScheme: cs("light-input").colorScheme,
+      inputColor: cs("light-input").color,
+      inputEdge: cs("light-input").borderBottomColor,
+      codeBg: cs("light-code").backgroundColor,
+      codeFg: cs("light-code-body").color,
+      readout: getComputedStyle(readout).color,
+      cue: getComputedStyle(readout, "::before").content,
+      danger,
+      rootScheme: getComputedStyle(document.documentElement).colorScheme,
+    };
+  });
+  check("light: the container's surface-0 is white while :root stays dark", () => {
+    assert.equal(r.section, "rgb(255, 255, 255)");
+    assert.equal(r.rootSurface, "hsl(0 0% 0%)");
+    assert.equal(r.rootScheme, "dark");
+  });
+  check("light: panel text and tertiary text clear 4.5:1 on the panel over the surface", () => {
+    assert.ok(contrast(r.text, r.section) >= 4.5, `${r.text} on ${r.section}`);
+    assert.ok(contrast(r.tertiary, r.section) >= 4.5, `${r.tertiary} on ${r.section}`);
+  });
+  check("light: a form field renders light-scheme, readable text, a 3:1 edge", () => {
+    assert.equal(r.inputScheme, "light");
+    assert.ok(contrast(r.inputColor, r.section) >= 4.5, r.inputColor);
+    assert.ok(contrast(r.inputEdge, r.section) >= 3, r.inputEdge);
+    assert.ok(contrast(r.label, r.section) >= 4.5, r.label);
+  });
+  check("light: a code block takes the light code tokens", () => {
+    assert.notEqual(r.codeBg, "rgb(10, 10, 10)");
+    assert.ok(contrast(r.codeFg, r.codeBg) >= 4.5, `${r.codeFg} on ${r.codeBg}`);
+  });
+  check("light: a critical gauge shows the ■ cue in the light danger colour at 4.5:1", () => {
+    assert.match(r.cue, /■/);
+    assert.equal(r.readout, r.danger);
+    assert.ok(contrast(r.readout, r.section) >= 4.5, `${r.readout} on ${r.section}`);
+  });
+  await page.locator("#light").screenshot({ path: process.env.TALOS_LIGHT_SHOT || "/tmp/talos-light-scheme.png" });
+}
+
 async function sizeChecks(page: Page) {
   const r = await page.evaluate(() => {
     const q = (sel: string) => document.querySelector(sel)!;
@@ -539,6 +684,90 @@ async function sizeChecks(page: Page) {
     assert.equal(r.flag.fs, r.flag.xs2);
     assert.ok(r.flag.h < r.flag.base, `${r.flag.h} vs ${r.flag.base}`);
   });
+}
+
+/** A computed colour (`rgb()`, `rgba()`, `oklch()`) as sRGB 0..1, for comparison with the resolver. */
+const parseComputed = (v: string): Rgba => {
+  const n = (v.match(/-?[\d.]+(?:e-?\d+)?/g) ?? []).map(Number);
+  if (v.startsWith("rgb")) return [n[0] / 255, n[1] / 255, n[2] / 255, n[3] ?? 1];
+  if (v.startsWith("oklch(")) return fromOklch([n[0], n[1], n[2], n[3] ?? 1]);
+  throw new Error(`unparsed computed colour ${v}`);
+};
+
+/**
+ * Brand theming on <html>, the way a consumer sets it: the browser resolves every
+ * color-mix() brand token to a colour, each matches tokens-resolve (what
+ * brand-contrast.test.ts measures), an accent consumer and a :root-declared
+ * accent alias follow the brand, and the bands do not move.
+ */
+async function brandChecks(page: Page) {
+  const brandHex = "#0273aa";
+  const tokens = ["--talos-brand", "--talos-brand-2", "--talos-brand-hover", "--talos-brand-subtle", "--talos-brand-edge", "--talos-text-on-brand", "--talos-accent", "--talos-code-tag", "--talos-success"];
+  const read = (names: string[]) =>
+    page.evaluate((names) => {
+      const probe = document.body.appendChild(document.createElement("span"));
+      const dot = document.body.appendChild(document.createElement("span"));
+      dot.className = "talos-dot";
+      const out: Record<string, string> = { dot: getComputedStyle(dot).backgroundColor };
+      for (const n of names) {
+        probe.style.color = "";
+        probe.style.color = `var(${n})`;
+        out[n] = probe.style.color ? getComputedStyle(probe).color : "";
+      }
+      probe.remove();
+      dot.remove();
+      return out;
+    }, names);
+  const before = await read(["--talos-success"]);
+  const ink = brandInk(brandHex);
+  await page.evaluate(
+    ({ ink, channels }) => {
+      const html = document.documentElement;
+      html.setAttribute("data-talos-brand", "");
+      html.setAttribute("data-talos-brand-ink", ink);
+      html.style.setProperty("--talos-brand-hsl", channels);
+    },
+    { ink, channels: brandChannels(brandHex) },
+  );
+  const r = await read(tokens);
+  const nested = await page.evaluate(() => {
+    const box = document.body.appendChild(document.createElement("div"));
+    box.setAttribute("data-talos-scheme", "light");
+    const probe = box.appendChild(document.createElement("span"));
+    const read = (n: string) => ((probe.style.color = `var(${n})`), getComputedStyle(probe).color);
+    const out = { accent: read("--talos-accent"), subtle: read("--talos-brand-subtle") };
+    box.remove();
+    return out;
+  });
+  await page.evaluate(() => {
+    const html = document.documentElement;
+    html.removeAttribute("data-talos-brand");
+    html.removeAttribute("data-talos-brand-ink");
+    html.style.removeProperty("--talos-brand-hsl");
+  });
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../src/tokens.css"), "utf8");
+  const vars = scope(css, ["[data-talos-brand]", '[data-talos-brand][data-talos-brand-ink="light"]']);
+  vars.set("--talos-brand-hsl", brandChannels(brandHex));
+  for (const n of tokens.filter((t) => t !== "--talos-code-tag"))
+    check(`brand: ${n} resolves to the colour tokens-resolve measures`, () => {
+      assert.match(r[n], /^(rgb|oklch)/, `computed "${r[n]}"`);
+      const got = parseComputed(r[n]);
+      const want = color(vars, vars.get(n)!);
+      const off = Math.max(...[0, 1, 2].map((i) => Math.abs(got[i] - want[i])));
+      assert.ok(off <= 2 / 255, `${r[n]} vs resolver rgb(${want.slice(0, 3).map((c) => Math.round(c * 255)).join(" ")})`);
+    });
+  check("brand: the accent is the brand", () => assert.equal(r["--talos-accent"], r["--talos-brand"]));
+  check("brand: .talos-dot (an accent consumer) paints the brand", () => assert.equal(r.dot, r["--talos-brand"]));
+  check("brand: --talos-code-tag (a :root alias of the accent) follows the brand", () => assert.equal(r["--talos-code-tag"], r["--talos-brand"]));
+  const light = scope(css, ['[data-talos-scheme="light"]', "[data-talos-brand]", '[data-talos-brand][data-talos-brand-ink="light"]']);
+  light.set("--talos-brand-hsl", brandChannels(brandHex));
+  check("brand: a light container inside the brand keeps the brand accent", () => assert.equal(nested.accent, r["--talos-brand"]));
+  check("brand: a light container derives brand-subtle from its own surface-0", () => {
+    const got = parseComputed(nested.subtle);
+    const want = color(light, light.get("--talos-brand-subtle")!);
+    assert.ok(Math.max(...[0, 1, 2].map((i) => Math.abs(got[i] - want[i]))) <= 2 / 255, `${nested.subtle} vs resolver ${want.slice(0, 3).map((c) => Math.round(c * 255)).join(" ")}`);
+  });
+  check("brand: the success band does not move", () => assert.equal(r["--talos-success"], before["--talos-success"]));
 }
 
 async function dialogChecks(page: Page) {
@@ -915,6 +1144,8 @@ try {
   await chipChecks(page);
   console.log("popover");
   await popoverChecks(page);
+  console.log("combobox");
+  await comboboxChecks(page);
   console.log("menu button");
   await menuButtonChecks(page);
   console.log("focus");
@@ -925,10 +1156,14 @@ try {
   await forcedColorChecks(page);
   console.log("band cue");
   await bandCueChecks(page);
+  console.log("light scheme");
+  await lightSchemeChecks(page);
   console.log("sizes");
   await sizeChecks(page);
   console.log("density");
   await densityChecks(page);
+  console.log("brand");
+  await brandChecks(page);
   console.log("dialog");
   await dialogChecks(page);
   console.log("dialog opener");

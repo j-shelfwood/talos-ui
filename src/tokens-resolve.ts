@@ -19,10 +19,14 @@ const rules = (css: string) =>
     body: m[2],
   }));
 
-/** The custom properties `scheme` sees: `:root`, then the rules that name `scheme`. */
-export function scope(css: string, scheme = ":root"): Scope {
+/**
+ * The custom properties an element matching `selectors` sees: `:root`, then the
+ * rules naming each selector in turn (list them in cascade order, e.g. a scheme,
+ * then `[data-talos-brand]`, then the brand-ink compound).
+ */
+export function scope(css: string, selectors: string | string[] = ":root"): Scope {
   const vars: Scope = new Map();
-  for (const pass of new Set([":root", scheme])) {
+  for (const pass of new Set([":root", ...[selectors].flat()])) {
     for (const r of rules(css)) {
       if (!r.selectors.includes(pass)) continue;
       for (const d of r.body.split(";")) {
@@ -108,11 +112,93 @@ export function colors(vars: Scope, value: string): Rgba[] {
   return hslBodies(substitute(vars, value)).map(parseHsl);
 }
 
-/** The single colour `value` resolves to; throws when it is not exactly one `hsl()`. */
+type Oklch = [number, number, number | null, number];
+
+/** sRGB 0..1 to OKLCH (hue `null` when achromatic: powerless in CSS Color 4). */
+export function toOklch([r, g, b, a]: Rgba): Oklch {
+  const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const [R, G, B] = [r, g, b].map(lin);
+  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const Bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const C = Math.hypot(A, Bb);
+  return [L, C, C < 1e-4 ? null : ((Math.atan2(Bb, A) * 180) / Math.PI + 360) % 360, a];
+}
+
+/** OKLCH to sRGB 0..1, clipped to the gamut. */
+export function fromOklch([L, C, H, a]: Oklch): Rgba {
+  const h = ((H ?? 0) * Math.PI) / 180;
+  const [A, B] = [C * Math.cos(h), C * Math.sin(h)];
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  const enc = (c: number) => Math.min(1, Math.max(0, c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055));
+  return [
+    enc(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    enc(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    enc(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+    a,
+  ];
+}
+
+/** Split `s` on top-level commas. */
+const args = (s: string) => {
+  const out: string[] = [];
+  let depth = 0;
+  let from = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "(") depth++;
+    else if (s[i] === ")") depth--;
+    else if (s[i] === "," && depth === 0) {
+      out.push(s.slice(from, i).trim());
+      from = i + 1;
+    }
+  }
+  return [...out, s.slice(from).trim()];
+};
+
+/** `color-mix(in oklch, A p%, B q%)` per CSS Color 5: shorter hue, premultiplied alpha. */
+const mixOklch = (body: string): Rgba => {
+  const [space, ...stops] = args(body);
+  if (space !== "in oklch" || stops.length !== 2) throw new Error(`unsupported color-mix(${body})`);
+  const parts = stops.map((stop) => {
+    const m = stop.match(/^([\s\S]+?)(?:\s+([0-9.]+)%)?$/)!;
+    return { c: toOklch(parseColor(m[1])), p: m[2] === undefined ? undefined : Number(m[2]) / 100 };
+  });
+  const [p1, p2] = [parts[0].p ?? 1 - (parts[1].p ?? 0.5), parts[1].p ?? 1 - (parts[0].p ?? 0.5)];
+  const sum = p1 + p2;
+  const [w1, w2] = [p1 / sum, p2 / sum];
+  const [a, b] = parts.map((x) => x.c);
+  const alpha = a[3] * w1 + b[3] * w2;
+  const pre = (i: 0 | 1) => (alpha ? (a[i] * a[3] * w1 + b[i] * b[3] * w2) / alpha : 0);
+  let hue: number | null = a[2] ?? b[2];
+  if (a[2] !== null && b[2] !== null) {
+    let d = b[2] - a[2];
+    if (d > 180) d -= 360;
+    else if (d < -180) d += 360;
+    hue = (a[2] + d * w2 + 360) % 360;
+  }
+  return fromOklch([pre(0), pre(1), hue, alpha * Math.min(1, sum)]);
+};
+
+const NAMED: Record<string, Rgba> = { white: [1, 1, 1, 1], black: [0, 0, 0, 1], transparent: [0, 0, 0, 0] };
+
+/** One substituted colour: `hsl()`, `color-mix(in oklch, ...)` or a named colour. */
+const parseColor = (raw: string): Rgba => {
+  const v = raw.trim();
+  if (v in NAMED) return NAMED[v];
+  const fn = v.match(/^(hsl|color-mix)\(/)?.[1];
+  if (!fn || closing(v, fn.length) !== v.length) throw new Error(`not a single colour: ${v}`);
+  const body = v.slice(fn.length + 1, -1);
+  return fn === "hsl" ? parseHsl(calc(body)) : mixOklch(body);
+};
+
+/** The single colour `value` resolves to; throws when it is not exactly one colour. */
 export function color(vars: Scope, value: string): Rgba {
-  const v = substitute(vars, value).trim();
-  if (!/^hsl\(/.test(v) || closing(v, 3) !== v.length) throw new Error(`not a single hsl() colour: ${value} → ${v}`);
-  return parseHsl(hslBodies(v)[0]);
+  return parseColor(substitute(vars, value));
 }
 
 /** A colour as `rgba(r, g, b, a)` with 0-255 channels at 3 decimals: the parity form. */
