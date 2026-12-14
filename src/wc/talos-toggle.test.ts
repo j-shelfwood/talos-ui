@@ -57,6 +57,19 @@ describe("<talos-toggle> element", async () => {
     expect(el.shadowRoot!.activeElement).toBe(buttons()[1]);
   });
 
+  test("a user selection fires bubbling native input and change before talos:change; a value set does not", () => {
+    const { el, buttons } = mount();
+    const seen: string[] = [];
+    for (const type of ["input", "change", "talos:change"]) {
+      document.body.addEventListener(type, () => seen.push(`${type}:${el.value}`));
+    }
+    buttons()[2].click();
+    expect(seen).toEqual(["input:c", "change:c", "talos:change:c"]);
+    el.value = "a";
+    buttons()[0].click();
+    expect(seen).toHaveLength(3);
+  });
+
   test("changing options rebuilds the buttons", () => {
     const { el, buttons } = mount();
     const before = buttons()[0];

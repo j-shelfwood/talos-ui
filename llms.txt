@@ -109,7 +109,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-stat>` | A labelled statistic cell. | value, label, unit, warn, crit, invert, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value), talos:band |
 | `<talos-status>` | The system-mood rollup. | channels, label, scan, state, updated-at, stale-after, static |  |
 | `<talos-ticker>` | A live event stream. | cap, label, state, updated-at, stale-after, static, duration | push(event), .events |
-| `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, name | formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .value, .disabled, talos:change |
+| `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, change, input, talos:change |
 | `<talos-trend>` | A live trend line / sparkline. | data, value, cap, min, max, warn, crit, invert, width, height, fill, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .value, push(value), talos:band |
 
 ## CSS classes by need
