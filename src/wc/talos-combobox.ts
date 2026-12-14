@@ -49,19 +49,15 @@
 import { motionOff, upgradeProps } from "./bands";
 import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
 import { FormControl, fireValueChange } from "./form";
+import { Listbox, type ListboxItem } from "./listbox";
 
 const GAP = 4;
 const MARGIN = 8;
 /** Type-ahead buffer lifetime. */
 const TYPEAHEAD_MS = 500;
 
-/** One light-DOM option, as the listbox renders it. */
-export interface ComboboxOption {
-  value: string;
-  label: string;
-  disabled: boolean;
-  /** The `<optgroup label>` it sits in, or null. */
-  group: string | null;
+/** One light-DOM option, as the listbox renders it; `group` is its `<optgroup label>`. */
+export interface ComboboxOption extends ListboxItem {
   /** The light-DOM `selected` attribute: the default selection. */
   defaultSelected: boolean;
 }
@@ -256,14 +252,9 @@ export class TalosCombobox extends FormControl {
   private field: HTMLElement;
   private chips: HTMLElement;
   private listbox: HTMLElement;
-  private empty: HTMLElement;
+  private list: Listbox<ComboboxOption>;
   /** The combobox element: an <input> when searchable, else a focusable <div>. */
   private control!: HTMLElement;
-  private options: ComboboxOption[] = [];
-  /** The shadow option element per entry of `options`. */
-  private optionEls: HTMLElement[] = [];
-  /** Index into `options` of the visually focused option, or -1. */
-  private active = -1;
   private shown = false;
   /** Whether the filter text is the user's (true) or the selection's label (false). */
   private filtering = false;
@@ -287,10 +278,7 @@ export class TalosCombobox extends FormControl {
     this.field = this.root.querySelector(".field")!;
     this.chips = this.root.querySelector(".chips")!;
     this.listbox = this.root.querySelector(".listbox")!;
-    this.empty = document.createElement("div");
-    this.empty.className = "empty";
-    this.empty.setAttribute("part", "empty");
-    this.empty.setAttribute("role", "presentation");
+    this.list = new Listbox<ComboboxOption>(this.listbox, document.createElement("div"), (i) => this.passesFilter(i));
     this.field.addEventListener("pointerdown", this.onFieldPress);
     this.field.addEventListener("click", this.onFieldClick);
     this.chips.addEventListener("click", this.onChipClick);
@@ -370,7 +358,7 @@ export class TalosCombobox extends FormControl {
   get open(): boolean { return this.shown; }
 
   /** The options as read from the light DOM. */
-  get optionList(): readonly ComboboxOption[] { return this.options; }
+  get optionList(): readonly ComboboxOption[] { return this.list.items; }
 
   // --- model -----------------------------------------------------------------
 
@@ -384,16 +372,16 @@ export class TalosCombobox extends FormControl {
   private selection(): string[] {
     const attr = this.getAttribute("value");
     if (attr !== null) return this.parse(attr);
-    const defaults = this.options.filter((o) => o.defaultSelected).map((o) => o.value);
+    const defaults = this.list.items.filter((o) => o.defaultSelected).map((o) => o.value);
     return this.multiple ? defaults : defaults.slice(0, 1);
   }
 
   private labelOf(value: string): string {
-    return this.options.find((o) => o.value === value)?.label ?? value;
+    return this.list.items.find((o) => o.value === value)?.label ?? value;
   }
 
   private readOptions(): void {
-    this.options = [...this.querySelectorAll("option")].map((o) => {
+    const options = [...this.querySelectorAll("option")].map((o): ComboboxOption => {
       const group = o.parentElement?.tagName === "OPTGROUP" ? o.parentElement : null;
       const label = o.getAttribute("label") ?? (o.textContent ?? "").trim();
       return {
@@ -404,48 +392,7 @@ export class TalosCombobox extends FormControl {
         defaultSelected: o.hasAttribute("selected"),
       };
     });
-    this.buildListbox();
-  }
-
-  private buildListbox(): void {
-    const nodes: HTMLElement[] = [];
-    this.optionEls = [];
-    let groupEl: HTMLElement | null = null;
-    let groupName: string | null = null;
-    this.options.forEach((o, i) => {
-      if (o.group !== groupName || (o.group !== null && !groupEl)) {
-        groupName = o.group;
-        groupEl = null;
-        if (o.group !== null) {
-          groupEl = document.createElement("div");
-          groupEl.className = "group";
-          groupEl.setAttribute("role", "group");
-          groupEl.setAttribute("part", "group");
-          const head = document.createElement("div");
-          head.className = "group-label";
-          head.id = `g-${i}`;
-          head.setAttribute("part", "group-label");
-          head.setAttribute("role", "presentation");
-          head.textContent = o.group;
-          groupEl.setAttribute("aria-labelledby", head.id);
-          groupEl.append(head);
-          nodes.push(groupEl);
-        }
-      }
-      const el = document.createElement("div");
-      el.className = "option";
-      el.id = `o-${i}`;
-      el.setAttribute("role", "option");
-      el.setAttribute("part", "option");
-      el.dataset.index = String(i);
-      el.textContent = o.label;
-      if (o.disabled) el.setAttribute("aria-disabled", "true");
-      this.optionEls.push(el);
-      if (groupEl) groupEl.append(el);
-      else nodes.push(el);
-    });
-    this.listbox.replaceChildren(...nodes, this.empty);
-    if (this.active >= this.options.length) this.active = -1;
+    this.list.set(options);
   }
 
   /** The filter text, while the user is typing one. */
@@ -455,17 +402,9 @@ export class TalosCombobox extends FormControl {
 
   private passesFilter(i: number): boolean {
     const f = this.filter;
-    return !f || this.options[i].label.toLowerCase().includes(f);
+    return !f || this.list.items[i].label.toLowerCase().includes(f);
   }
 
-  /** Indices of options that are shown and can be chosen. */
-  private navigable(): number[] {
-    const out: number[] = [];
-    this.options.forEach((o, i) => {
-      if (!o.disabled && this.passesFilter(i)) out.push(i);
-    });
-    return out;
-  }
 
   // --- rendering -------------------------------------------------------------
 
@@ -577,25 +516,7 @@ export class TalosCombobox extends FormControl {
   }
 
   private renderOptions(selected = this.selection()): void {
-    const set = new Set(selected);
-    let visible = 0;
-    this.optionEls.forEach((el, i) => {
-      const show = this.passesFilter(i);
-      el.hidden = !show;
-      if (show) visible++;
-      el.setAttribute("aria-selected", String(set.has(this.options[i].value)));
-      el.classList.toggle("active", i === this.active);
-    });
-    for (const g of this.listbox.querySelectorAll<HTMLElement>(".group")) {
-      g.hidden = !g.querySelector(".option:not([hidden])");
-    }
-    this.empty.hidden = visible > 0;
-    this.empty.textContent = this.getAttribute("empty-label") ?? "No matches";
-    const activeEl = this.optionEls[this.active];
-    if (this.shown && activeEl && !activeEl.hidden) {
-      this.control.setAttribute("aria-activedescendant", activeEl.id);
-      activeEl.scrollIntoView?.({ block: "nearest" });
-    } else this.control.removeAttribute("aria-activedescendant");
+    this.list.render(this.control, this.shown, new Set(selected), this.getAttribute("empty-label") ?? "No matches");
   }
 
   private renderValidity(): void {
@@ -638,15 +559,15 @@ export class TalosCombobox extends FormControl {
       this.control.setAttribute("aria-expanded", "true");
       this.emit("talos:open");
     }
-    const nav = this.navigable();
-    if (to === "first") this.active = nav[0] ?? -1;
-    else if (to === "last") this.active = nav[nav.length - 1] ?? -1;
-    else if (to === "none") this.active = -1;
+    if (to === "first" || to === "last") this.list.edge(to);
+    else if (to === "none") this.list.active = -1;
     else if (to === "selected") {
       const sel = this.selection();
-      const i = this.options.findIndex((o, j) => sel.includes(o.value) && nav.includes(j));
-      this.active = i >= 0 ? i : (nav[0] ?? -1);
-    } else if (!nav.includes(this.active)) this.active = nav[0] ?? -1;
+      const nav = this.list.navigable();
+      const i = this.list.items.findIndex((o, j) => sel.includes(o.value) && nav.includes(j));
+      if (i >= 0) this.list.active = i;
+      else this.list.edge("first");
+    } else this.list.settle();
     this.renderOptions();
   }
 
@@ -667,7 +588,7 @@ export class TalosCombobox extends FormControl {
     window.removeEventListener("resize", this.onViewport);
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    this.active = -1;
+    this.list.active = -1;
     this.control.setAttribute("aria-expanded", "false");
     this.renderOptions();
     this.emit("talos:close");
@@ -714,7 +635,7 @@ export class TalosCombobox extends FormControl {
 
   /** Commit option `i`: replace (single) or toggle (multiple), then announce. */
   private choose(i: number): void {
-    const o = this.options[i];
+    const o = this.list.items[i];
     if (!o || o.disabled || this.isDisabled()) return;
     const before = this.selection();
     let next: string[];
@@ -742,11 +663,7 @@ export class TalosCombobox extends FormControl {
   }
 
   private move(delta: number): void {
-    const nav = this.navigable();
-    if (!nav.length) return;
-    const at = nav.indexOf(this.active);
-    const k = at < 0 ? (delta > 0 ? 0 : nav.length - 1) : Math.max(0, Math.min(nav.length - 1, at + delta));
-    this.active = nav[k];
+    this.list.move(delta);
     this.renderOptions();
   }
 
@@ -756,17 +673,17 @@ export class TalosCombobox extends FormControl {
     this.typeahead = now - this.typeaheadAt > TYPEAHEAD_MS ? ch : this.typeahead + ch;
     this.typeaheadAt = now;
     const q = this.typeahead.toLowerCase();
-    const nav = this.navigable();
+    const nav = this.list.navigable();
     if (!nav.length) return;
     // A repeated single letter cycles through the options with that initial.
     const repeat = q.length > 1 && [...q].every((c) => c === q[0]);
     const needle = repeat ? q[0] : q;
-    const start = nav.indexOf(this.active);
+    const start = nav.indexOf(this.list.active);
     const from = repeat || q.length === 1 ? start + 1 : Math.max(0, start);
     for (let k = 0; k < nav.length; k++) {
       const i = nav[(from + k) % nav.length];
-      if (this.options[i].label.toLowerCase().startsWith(needle)) {
-        this.active = i;
+      if (this.list.items[i].label.toLowerCase().startsWith(needle)) {
+        this.list.active = i;
         break;
       }
     }
@@ -779,8 +696,7 @@ export class TalosCombobox extends FormControl {
     this.filtering = true;
     if (!this.shown) this.show("first");
     else {
-      const nav = this.navigable();
-      this.active = nav[0] ?? -1;
+      this.list.edge("first");
       this.renderOptions();
     }
   }
@@ -803,7 +719,7 @@ export class TalosCombobox extends FormControl {
         handled();
         if (!open) this.show("selected");
         else if (e.altKey) {
-          if (this.active >= 0) this.choose(this.active);
+          if (this.list.active >= 0) this.choose(this.list.active);
           this.close();
         } else this.move(-1);
         return;
@@ -827,14 +743,14 @@ export class TalosCombobox extends FormControl {
           return;
         }
         handled();
-        if (this.active >= 0) this.choose(this.active);
+        if (this.list.active >= 0) this.choose(this.list.active);
         else if (!this.multiple) this.close();
         return;
       case " ":
         if (searchable) return;
         handled();
         if (!open) this.show("selected");
-        else if (this.active >= 0) this.choose(this.active);
+        else if (this.list.active >= 0) this.choose(this.list.active);
         return;
       case "Escape":
         if (open) {
@@ -892,20 +808,17 @@ export class TalosCombobox extends FormControl {
   };
 
   private onOptionClick = (e: MouseEvent): void => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>(".option");
-    if (!el?.dataset.index) return;
-    const i = Number(el.dataset.index);
-    this.active = i;
+    const i = this.list.indexAt(e.target);
+    if (i < 0) return;
+    this.list.active = i;
     this.choose(i);
     this.control.focus({ preventScroll: true });
   };
 
   private onOptionHover = (e: PointerEvent): void => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>(".option");
-    if (!el?.dataset.index || el.getAttribute("aria-disabled") === "true") return;
-    const i = Number(el.dataset.index);
-    if (i === this.active) return;
-    this.active = i;
+    const i = this.list.indexAt(e.target);
+    if (i < 0 || this.list.items[i].disabled || i === this.list.active) return;
+    this.list.active = i;
     this.renderOptions();
   };
 }
