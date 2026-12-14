@@ -186,6 +186,7 @@
   --_fill: var(--talos-surface-1);
   background-image: none;
   clip-path: none;
+  border-radius: 0;
   border: 0;
   border-left: 2px solid hsl(var(--_status-hsl));
 }

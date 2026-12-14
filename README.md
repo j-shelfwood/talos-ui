@@ -70,7 +70,7 @@ bun add @j_shelfwood/talos-ui
 
 ### Chamfered surfaces
 
-Every cut corner is drawn by one engine: a real 1px `border`, a `clip-path` that cuts the corners, and a 1px diagonal per cut (see [`DESIGN.md`](./DESIGN.md)). The cut is an exact pixel size at any element width. Use `.talos-chamfer` on your own markup (`--md`, `--sm`, `--btn`, `--flag` pick the shape), or a component that already carries it. State changes rebind two variables: `--_edge` (hairline colour) and `--_fill`.
+Every cut corner is drawn by one engine: a real 1px `border`, a `clip-path` that cuts the corners, and a line along each cut (see [`DESIGN.md`](./DESIGN.md)). Where `corner-shape: bevel` is supported (Chromium 139+) the border itself follows the cut; other browsers get a 1px gradient diagonal. The clip keeps children inside the cut on both paths. The cut is an exact pixel size at any element width. Use `.talos-chamfer` on your own markup (`--md`, `--sm`, `--btn`, `--flag` pick the shape), or a component that already carries it. State changes rebind two variables: `--_edge` (hairline colour) and `--_fill`.
 
 | Class | Use |
 |---|---|
@@ -1899,6 +1899,19 @@ control edge, the focus ring and the accent 3:1, on surface-0..4. Native
 controls follow through `color-scheme: var(--talos-color-scheme)`. Web
 components read the same tokens, so they switch with it. A dark container
 inside a light page is not supported.
+
+### Dark Reader
+
+A dark talos site should opt out of the Dark Reader extension in `<head>`:
+
+```html
+<meta name="darkreader-lock">
+```
+
+Without it Dark Reader repaints the `#000` page to `#181a1b` and inverts the
+`calc()`-derived surfaces to near-white (Dark Reader's CONTRIBUTING.md,
+"Disabling Dark Reader on your site"). Light-scheme and Filament consumers
+leave it out, so readers who want a dark page still get one.
 
 ### Theming: brand
 

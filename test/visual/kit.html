@@ -54,6 +54,10 @@
   <div id="g-panel" class="talos-graph__panel" data-cuts="tr:14,bl:14" style="position:relative;inset:auto;height:120px;width:200px"></div>
 </div>
 <div class="row">
+  <!-- a white child that overflows the panel on every side: the cut must stay page background -->
+  <div id="panel-overflow" class="glass-panel" data-cuts="tr:14,bl:14" data-edge="same-as-fill" style="width:200px;height:60px"><div style="position:absolute;inset:-8px;z-index:3;background:#fff"></div></div>
+</div>
+<div class="row">
   <span id="hud" class="talos-hud">HUD label</span>
   <a id="tab-link" class="talos-tab" href="#">Link tab</a>
   <span id="hud-tight" class="talos-hud talos-hud--tight">Tight</span>

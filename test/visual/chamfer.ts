@@ -8,6 +8,13 @@
  *   - a hairline (brighter than the fill) runs along the WHOLE diagonal of every cut,
  *     which is the defect clip-path + border alone produces
  * plus computed-style checks for the pieces consumers rely on.
+ *
+ * The engine has two paths: native (`@supports (corner-shape: bevel)`, the bevelled
+ * border draws the diagonal) and fallback (a 1px gradient per cut). The main run is
+ * native (Chromium 139+); the corner checks run again on the kit served with the
+ * engine's `@supports (corner-shape: bevel)` rewritten to a condition no browser
+ * matches (Chromium has no switch to turn the property off), so the fallback
+ * gradients are held to the same contract.
  */
 import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
@@ -82,7 +89,9 @@ const analyze = async ({ b64, dpr, cuts, bg, lift }: { b64: string; dpr: number;
           const [ax, ay] = f(xN, yN);
           best = Math.max(best, lum(px(ax, ay)));
         }
-        const [fx, fy] = f(Math.max(0, xb - dpr * 5), yN);
+        // Fill reference 5 CSS px inward along the diagonal's normal: a reference on the
+        // same row lands on the straight border near the cut's end when the box is fractional.
+        const [fx, fy] = f(Math.max(0, xb - dpr * 5), Math.max(0, yN - dpr * 5));
         const lift = best - lum(px(fx, fy));
         weakest = Math.min(weakest, lift);
         if (lift < 12) gaps++;
@@ -117,6 +126,91 @@ async function cornerChecks(page: Page, selector = "[data-cuts]") {
         if (m.expected && edge !== "same-as-fill") assert.equal(m.gaps, 0, `${m.gaps} diagonal samples without a hairline (weakest lift ${m.weakest}, need ${MIN_EDGE_LIFT})`);
       });
     }
+  }
+}
+
+/** Native path: the border itself runs round the cut, the clip still holds the children. */
+async function bevelChecks(page: Page) {
+  const s = await page.evaluate(() => {
+    const cs = getComputedStyle(document.getElementById("btn-160")!);
+    return {
+      supported: CSS.supports("corner-shape", "bevel"),
+      shape: cs.getPropertyValue("corner-bottom-right-shape"),
+      radius: cs.borderBottomRightRadius,
+      image: cs.backgroundImage,
+      clip: cs.clipPath,
+    };
+  });
+  check("native path: this Chromium supports corner-shape: bevel", () => assert.ok(s.supported));
+  check("native path: the button's cut corner is a bevelled 10px radius", () => assert.deepEqual([s.shape, s.radius], ["bevel", "10px"]));
+  check("native path: no cut-line gradients are painted", () => assert.equal(s.image, "none, none, none, none"));
+  check("native path: the clip-path stays (it clips the children)", () => assert.match(s.clip, /^polygon/));
+
+  // The pixel at the middle of the diagonal, 1 CSS px inside it, is the border: the
+  // same colour as the straight left edge (edge over fill over page), not a blend.
+  const png = await page.locator("#btn-160").screenshot({ animations: "disabled" });
+  const d = await page.evaluate(async ({ b64, dpr }) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(img, 0, 0);
+    const at = (x: number, y: number) => Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3));
+    const W = img.width, H = img.height, e = 10 * dpr;
+    const edge = at(1, Math.floor(H / 2));
+    const fill = at(dpr * 6, Math.floor(H / 2));
+    // border centre: half a CSS px in from the outer diagonal, along the inward normal
+    const cx = W - e / 2 - dpr / 2 / Math.SQRT2, cy = H - e / 2 - dpr / 2 / Math.SQRT2;
+    const dist = (p: number[]) => Math.max(...p.map((v, i) => Math.abs(v - edge[i])));
+    let diag = at(Math.floor(cx), Math.floor(cy));
+    for (const [dx, dy] of [[0, 0], [-1, 0], [0, -1], [1, 0], [0, 1]]) {
+      const p = at(Math.floor(cx) + dx, Math.floor(cy) + dy);
+      if (dist(p) < dist(diag)) diag = p;
+    }
+    return { edge, fill, diag, delta: dist(diag) };
+  }, { b64: png.toString("base64"), dpr: DPR });
+  check("native path: the diagonal border pixel is the edge colour", () => {
+    assert.ok(Math.max(...d.edge.map((v, i) => Math.abs(v - d.fill[i]))) > 10, `edge ${d.edge} indistinguishable from fill ${d.fill}`);
+    assert.ok(d.delta <= 6, `diagonal ${d.diag} vs straight edge ${d.edge}`);
+  });
+}
+
+/** Fallback path: the kit with the native block switched off, gradients draw the diagonal. */
+async function fallbackChecks(browser: Browser) {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+  const server = Bun.serve({
+    port: 0,
+    fetch(req) {
+      const path = join(root, decodeURIComponent(new URL(req.url).pathname));
+      const file = Bun.file(path);
+      if (!path.endsWith("/src/talos.css")) return new Response(file);
+      return file.text().then((css) => {
+        const off = css.replace(/^@supports \(corner-shape: bevel\)/m, "@supports (corner-shape: talos-unsupported)");
+        if (off === css) throw new Error("native @supports block not found in talos.css");
+        return new Response(off, { headers: { "content-type": "text/css" } });
+      });
+    },
+  });
+  const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`http://localhost:${server.port}/test/visual/kit.html`);
+    await page.evaluate(() => document.fonts.ready);
+    const s = await page.evaluate(() => {
+      const cs = getComputedStyle(document.getElementById("btn-160")!);
+      return { radius: cs.borderBottomRightRadius, image: cs.backgroundImage };
+    });
+    check("fallback: square radii and four cut-line gradients", () => {
+      assert.equal(s.radius, "0px");
+      assert.equal(s.image.match(/linear-gradient/g)?.length, 4, s.image);
+    });
+    await cornerChecks(page);
+  } finally {
+    await page.close();
+    server.stop(true);
   }
 }
 
@@ -629,7 +723,8 @@ async function forcedColorChecks(page: Page) {
   const r = await page.evaluate(() =>
     ["btn-160", "panel", "input-240", "flag", "alert", "chip", "win", "btn-solid"].map((id) => {
       const cs = getComputedStyle(document.getElementById(id)!);
-      return { id, clip: cs.clipPath, border: cs.borderTopStyle + " " + cs.borderTopWidth + " " + cs.borderLeftStyle, outline: cs.outlineStyle };
+      const radius = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius].join(" ");
+      return { id, clip: cs.clipPath, radius, border: cs.borderTopStyle + " " + cs.borderTopWidth + " " + cs.borderLeftStyle, outline: cs.outlineStyle };
     }),
   );
   await page.focus("#fc-range");
@@ -637,8 +732,9 @@ async function forcedColorChecks(page: Page) {
   const range = await page.evaluate(() => getComputedStyle(document.getElementById("fc-range")!).outlineStyle);
   await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
   for (const e of r.slice(0, 7))
-    check(`forced colors: #${e.id} drops the clip and keeps a full border`, () => {
+    check(`forced colors: #${e.id} drops the clip and the bevel, keeps a full border`, () => {
       assert.equal(e.clip, "none");
+      assert.equal(e.radius, "0px 0px 0px 0px");
       assert.equal(e.border, "solid 1px solid");
     });
   check("forced colors: a focused engine button shows an outline", () => assert.notEqual(r[7].outline, "none"));
@@ -1421,8 +1517,11 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(kit);
   await page.evaluate(() => document.fonts.ready);
-  console.log("corners");
+  console.log("corners (native bevel)");
   await cornerChecks(page);
+  await bevelChecks(page);
+  console.log("corners (fallback gradients)");
+  await fallbackChecks(browser);
   console.log("styles");
   await styleChecks(page);
   console.log("window + terminal");

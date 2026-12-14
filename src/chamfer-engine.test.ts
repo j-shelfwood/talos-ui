@@ -85,6 +85,29 @@ describe("chamfer engine registry", () => {
     expect(outlined).toEqual(listed);
   });
 
+  /* The native path (corner-shape: bevel) draws the diagonal with the border
+     itself, so it must cover exactly the registry too, and a rule that squares
+     an engine element by dropping its clip must drop the bevel radii as well. */
+  test("@supports (corner-shape: bevel) block bevels exactly the registry", () => {
+    const core = sheets.find((s) => s.file === "talos.css")!.css;
+    const block = core.match(/@supports \(corner-shape: bevel\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
+    const m = block.match(/:where\(([^)]*)\)\s*\{([^}]*)\}/);
+    expect(m?.[1].split(",").map((c) => c.trim()).filter(Boolean)).toEqual(listed);
+    expect(m?.[2]).toContain("corner-shape: bevel");
+    expect(m?.[2]).toContain("border-radius: var(--_tl) var(--_tr) var(--_br) var(--_bl)");
+    expect(m?.[2]).toMatch(/--_cut-lines:\s*none, none, none, none/);
+  });
+
+  test("every rule that unclips an engine element also squares its radii", () => {
+    const unsquared = sheets.flatMap(({ file, css }) =>
+      [...css.matchAll(/([^{}]+)\{([^{}]*clip-path:\s*none[^{}]*)\}/g)]
+        .filter((m) => m[1].split(",").some((sel) => classesOf(sel.trim()).some((c) => listed.includes(c))))
+        .filter((m) => !/border-radius:\s*0/.test(m[2]))
+        .map((m) => `${file}: ${m[1].trim()}`),
+    );
+    expect(unsquared).toEqual([]);
+  });
+
   test("a control that removes its own outline gets a Highlight outline in forced colors", () => {
     const core = sheets.find((s) => s.file === "talos.css")!.css;
     const block = core.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
