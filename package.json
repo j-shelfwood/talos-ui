@@ -35,6 +35,7 @@
     "./dist/wc/talos-histogram.js",
     "./dist/wc/talos-led.js",
     "./dist/wc/talos-matrix.js",
+    "./dist/wc/talos-menu-button.js",
     "./dist/wc/talos-meter.js",
     "./dist/wc/talos-notch.js",
     "./dist/wc/talos-odometer.js",

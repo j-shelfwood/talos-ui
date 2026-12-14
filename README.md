@@ -709,6 +709,33 @@ Parts: `canvas`
 </details>
 
 <details>
+<summary><code>&lt;talos-menu-button&gt;</code> A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items.</summary>
+
+A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items. Works from Blade, Livewire and plain HTML; the element only adds roles, keys and placement.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-menu-button`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
+| `placement` | string | `bottom-start` | bottom-start \| bottom-end \| top-start \| top-end \| start \| end. |
+| `static` | string |  | no open/close transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.open: boolean`
+- `.trigger: HTMLElement | null` (read-only): The trigger button, or null before the markup has one.
+- `.menu: HTMLElement | null` (read-only): The menu element, or null before the markup has one.
+
+Events:
+
+- `talos:close`: `CustomEvent<{ trigger }>`
+- `talos:open`: `CustomEvent<{ trigger }>`
+- `talos:select`: `CustomEvent<MenuSelectDetail>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-meter&gt;</code> A linear level/threshold meter.</summary>
 
 A linear level/threshold meter. The horizontal analog of <talos-gauge>: fill length is the value, fill colour is the band, and tick marks sit at the warn/crit boundaries so the thresholds are visible on the scale itself (form encodes function — the breakpoints are part of the instrument, not hidden in config).

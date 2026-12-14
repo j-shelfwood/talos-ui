@@ -117,6 +117,23 @@
     <option value="a">Alpha</option><option value="b">Beta</option><option value="c">Gamma</option>
   </talos-combobox>
 </form>
+<!-- Menu buttons: the second sits at the viewport bottom and its menu must flip above. -->
+<talos-menu-button id="mb" style="position:fixed;left:1060px;top:24px">
+  <button slot="trigger" id="mb-trigger" class="talos-chip">menu</button>
+  <div class="talos-menu" id="mb-menu">
+    <button class="talos-menu__item" id="mb-first">Rerun</button>
+    <button class="talos-menu__item">Rename</button>
+    <a class="talos-menu__item" href="#run-42">Open</a>
+  </div>
+</talos-menu-button>
+<talos-menu-button id="mb-low" style="position:fixed;left:1060px;bottom:8px">
+  <button slot="trigger" id="mb-low-trigger" class="talos-chip">low menu</button>
+  <div class="talos-menu" id="mb-low-menu">
+    <button class="talos-menu__item">One</button>
+    <button class="talos-menu__item">Two</button>
+    <button class="talos-menu__item">Three</button>
+  </div>
+</talos-menu-button>
 <!-- Focus fixtures: each must show a visible outline when keyboard-focused. -->
 <div class="row" id="focus-row">
   <button id="focus-util" class="talos-button talos-focus-ring">Util</button>
