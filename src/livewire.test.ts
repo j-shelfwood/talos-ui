@@ -54,6 +54,7 @@ const MENU = `
     <div class="talos-menu">
       <button class="talos-menu__item" data-value="rerun">Rerun</button>
       <button class="talos-menu__item" data-type="checkbox">Wrap</button>
+      <button class="talos-menu__item" disabled>Delete</button>
     </div>
   </talos-menu-button>`;
 
@@ -148,10 +149,12 @@ describe("live/incoming pairs", () => {
     const placement = (el: HTMLElement) => ["position-anchor", "position-area", "position-try-fallbacks", "margin-block-start"].map((p) => el.style.getPropertyValue(p));
     expect(placement(toMenu)).toEqual(placement(m));
 
-    const [item, check] = m.querySelectorAll(".talos-menu__item");
-    const [toItem, toCheck] = toMenu.querySelectorAll(".talos-menu__item");
+    const [item, check, off] = m.querySelectorAll(".talos-menu__item");
+    const [toItem, toCheck, toOff] = toMenu.querySelectorAll(".talos-menu__item");
     lw.updating(item, toItem);
     lw.updating(check, toCheck);
+    lw.updating(off, toOff);
+    expect(toOff.getAttribute("aria-disabled")).toBe("true");
     expect(attrs(toItem)).toMatchObject({ role: "menuitem", tabindex: "-1", type: "button" });
     expect(attrs(toCheck)).toMatchObject({ role: "menuitemcheckbox", "aria-checked": "false" });
   });
