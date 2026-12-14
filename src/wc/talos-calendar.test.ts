@@ -128,13 +128,18 @@ describe("<talos-calendar>", async () => {
     expect(seen.length).toBe(6);
   });
 
-  test("selecting the current value again fires nothing", () => {
+  test("selecting the current value again fires no change, only talos:select", () => {
     const { el, key } = mount();
     let n = 0;
+    const picks: string[] = [];
     el.addEventListener("change", () => n++);
+    el.addEventListener("talos:select", (e) => picks.push((e as CustomEvent).detail.value));
     el.focus();
     key("Enter");
-    expect(n).toBe(0);
+    key("ArrowRight");
+    key(" ");
+    expect(n).toBe(1);
+    expect(picks).toEqual(["2026-12-14", "2026-12-15"]);
   });
 
   test("a click selects a day; a programmatic value set fires nothing", () => {

@@ -387,6 +387,7 @@ Events:
 - `change`: `Event`
 - `input`: `Event`
 - `talos:change`: `CustomEvent<{ value }>`
+- `talos:select`: `CustomEvent<{ value }>`
 
 Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`
 

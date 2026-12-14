@@ -127,6 +127,20 @@ describe("<talos-date-picker>", async () => {
     ]);
   });
 
+  test("Enter or a click on the already selected day closes without an event", () => {
+    const { el, root, button, cell, dayKey, events } = { ...mount(), cell: (iso: string) => (document.querySelector("talos-date-picker") as DP).shadowRoot!.querySelector("talos-calendar")!.shadowRoot!.querySelector<HTMLElement>(`td[data-date="${iso}"]`)! };
+    button.click();
+    events.length = 0;
+    dayKey("Enter");
+    expect(el.open).toBe(false);
+    expect(root.activeElement).toBe(button);
+    button.click();
+    cell("2026-12-14").click();
+    expect(el.open).toBe(false);
+    expect(el.value).toBe("2026-12-14");
+    expect(events.filter((e) => !e.startsWith("talos:open") && !e.startsWith("talos:close"))).toEqual([]);
+  });
+
   test("Esc closes and returns focus to the button without changing the value", () => {
     const { el, root, button, pop, calRoot, dayKey } = mount();
     button.click();

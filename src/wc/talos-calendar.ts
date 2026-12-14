@@ -31,7 +31,8 @@
  *           show another month without selecting.
  * Method:   el.focus() — focuses the active day.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }
- *           — fired on a user selection only.
+ *           — fired on a user selection that changes the value. talos:select —
+ *           detail = { value } — on every pick, also of the selected day.
  * Parts:    panel, header, caption (the live month and year), prev, next, grid,
  *           day (each date cell).
  *
@@ -331,13 +332,13 @@ export class TalosCalendar extends FormControl {
   private select(iso: IsoDate): void {
     if (this.dayDisabled(iso)) return;
     this.active = iso;
-    if (iso === this.value) {
-      this.render();
-      return;
+    if (iso === this.value) this.render();
+    else {
+      this.value = iso;
+      this.cell(iso)?.focus();
+      fireValueChange<CalendarChangeDetail>(this, { value: iso });
     }
-    this.value = iso;
-    this.cell(iso)?.focus();
-    fireValueChange<CalendarChangeDetail>(this, { value: iso });
+    this.dispatchEvent(new CustomEvent<CalendarChangeDetail>("talos:select", { detail: { value: iso }, bubbles: true, composed: true }));
   }
 
   // --- model -----------------------------------------------------------------

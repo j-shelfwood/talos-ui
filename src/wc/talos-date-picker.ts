@@ -161,8 +161,8 @@ export class TalosDatePicker extends FormControl {
     this.pop.addEventListener("keydown", this.onPopKeydown);
     this.pop.addEventListener("toggle", this.onNativeToggle as EventListener);
     // The calendar's own events stop here; the picker announces its own value.
-    for (const type of ["input", "change"]) this.calendar.addEventListener(type, (e) => e.stopPropagation());
-    this.calendar.addEventListener("talos:change", this.onPick as EventListener);
+    for (const type of ["input", "change", "talos:change"]) this.calendar.addEventListener(type, (e) => e.stopPropagation());
+    this.calendar.addEventListener("talos:select", this.onPick as EventListener);
     // The inner input's events stop at the host; its `change` commits the text.
     this.addEventListener("input", this.onInnerEvent);
     this.addEventListener("change", this.onInnerEvent);
@@ -268,6 +268,7 @@ export class TalosDatePicker extends FormControl {
 
   // --- calendar --------------------------------------------------------------
 
+  /** Any pick closes, also of the day already selected (Enter right after opening confirms). */
   private onPick = (e: CustomEvent<CalendarChangeDetail>): void => {
     e.stopPropagation();
     this.badText = false;
