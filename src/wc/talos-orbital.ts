@@ -43,7 +43,7 @@
  *     Events fire for user interaction only, not for a programmatic `selected`.
  *
  * Attributes:
- *   rings       number of concentric rings                    (default 3)
+ *   rings       number of concentric rings         (default 3, 1..MAX_RINGS)
  *   warn/crit   band thresholds on node.value                  (default 70 / 90)
  *   size        intrinsic size in px; host width is            (default 520)
  *               min(100%, size), square; CSS width overrides
@@ -190,6 +190,9 @@ const STYLE = /* css */ `
   :host([static]) :is(.arc, .particle, .node, .dot, .sel, .focus, .core-band, .core-halo) { transition: none; }
   :host([static]) .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
 `;
+
+/** Upper bound on `rings`: past this the rings are closer than a node's radius. */
+export const MAX_RINGS = 16;
 
 export class TalosOrbital extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -379,7 +382,7 @@ export class TalosOrbital extends HTMLElement {
     return Math.max(80, num(this, "size", 520));
   }
   private get ringCount(): number {
-    return Math.max(1, Math.round(num(this, "rings", 3)));
+    return Math.min(MAX_RINGS, Math.max(1, Math.round(num(this, "rings", 3))));
   }
   private get coreR(): number {
     return this.sizePx * 0.1;

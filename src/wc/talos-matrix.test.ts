@@ -156,3 +156,25 @@ describe("<talos-matrix> lifecycle", () => {
     }
   });
 });
+
+describe("<talos-matrix> Home / End", () => {
+  test("jump to the first and last cell", () => {
+    const el = make(400, { cols: "3", rows: "2" });
+    el.cells = [1, 2, 3, 4, 5, 6];
+    document.body.appendChild(el);
+    const lb = listbox(el)!;
+    const label = () => el.shadowRoot!.getElementById(lb.getAttribute("aria-activedescendant")!)!.getAttribute("aria-label");
+    key(lb, "End");
+    expect(label()).toStartWith("Column 3, row 2");
+    key(lb, "Home");
+    expect(label()).toStartWith("Column 1, row 1");
+  });
+});
+
+describe("<talos-matrix> dimensions", () => {
+  test("cols and rows are clamped to MAX_COLS / MAX_ROWS (1024)", () => {
+    const el = make(400, { cols: "100000", rows: "100000" });
+    document.body.appendChild(el);
+    expect(listbox(el)!.getAttribute("aria-label")).toContain("1024");
+  });
+});

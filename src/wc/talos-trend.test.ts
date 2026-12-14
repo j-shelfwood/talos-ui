@@ -61,3 +61,11 @@ describe("talos-trend data hygiene", () => {
     expect(el.shadowRoot!.querySelector<SVGCircleElement>(".dot")!.style.display).toBe("none");
   });
 });
+
+describe("talos-trend cap clamp", () => {
+  test("cap is clamped to MAX_CAP (4096)", () => {
+    const data = Array.from({ length: 5000 }, (_, i) => i % 50).join(" ");
+    const el = mount(`<talos-trend cap="100000" data="${data}"></talos-trend>`);
+    expect(samples(el)).toBe(4096);
+  });
+});

@@ -26,11 +26,14 @@ import { parseNumberList } from "./parse";
  *   min / max     domain for the y-scale                  (default 0 / 100)
  *   warn / crit   band thresholds on the current value    (optional)
  *   invert        low = bad (flips band direction)        (optional)
- *   cap           max samples retained                    (default 32)
+ *   cap           max samples retained          (default 32, 1..MAX_CAP)
  *   fill          if present, fill under the line
  *
  * Imperative API: el.push(value) — preferred for streams.
  */
+/** Upper bound on `cap`: one path vertex per retained sample. */
+export const MAX_CAP = 4096;
+
 export class TalosSpark extends HTMLElement {
   static get observedAttributes() {
     return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS, ...STATE_ATTRS, "label"];
@@ -108,7 +111,7 @@ export class TalosSpark extends HTMLElement {
 
   /** Keep only the newest `cap` samples (the window). */
   private capBuffer(): void {
-    const cap = Math.max(1, num(this, "cap", 32));
+    const cap = Math.min(MAX_CAP, Math.max(1, Math.round(num(this, "cap", 32))));
     if (this.buf.length > cap) this.buf = this.buf.slice(-cap);
   }
 

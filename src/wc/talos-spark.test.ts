@@ -65,3 +65,12 @@ describe("talos-spark", () => {
     expect(frames.pending).toBe(0);
   });
 });
+
+describe("talos-spark cap", () => {
+  test("cap is clamped to MAX_CAP (4096)", () => {
+    const data = Array.from({ length: 5000 }, (_, i) => i % 50).join(" ");
+    const el = mount(`<talos-spark cap="100000" data="${data}"></talos-spark>`);
+    frames.flush(1);
+    expect(samples(el)).toBe(4096);
+  });
+});
