@@ -245,20 +245,28 @@ function parseModule(css: string, tokenNames: Set<string>): Omit<CssModule, "fil
   };
 }
 
-/** `--talos-*: value;` declarations in tokens.css `:root`, in source order, with their section. */
+/** The opt-in brand block: its new tokens are catalogued under their own section. */
+const BRAND_SELECTOR = "[data-talos-brand]";
+
+/**
+ * `--talos-*: value;` declarations in tokens.css `:root`, in source order, with
+ * their section, then the tokens `[data-talos-brand]` adds (its accent
+ * overrides keep their `:root` entry).
+ */
 function parseTokens(css: string): Token[] {
   const s = stripComments(css);
   const { rules: rs } = rules(s.text);
   const seen = new Map<string, Token>();
   for (const r of rs) {
-    if (!/(^|,)\s*:root\s*($|,)/.test(r.selector)) continue;
+    const brand = r.selector.trim() === BRAND_SELECTOR;
+    if (!brand && !/(^|,)\s*:root\s*($|,)/.test(r.selector)) continue;
     let offset = 0;
     for (const decl of r.body.split(";")) {
       const m = decl.match(/^\s*(--talos-[a-z0-9-]+)\s*:\s*([\s\S]+?)\s*$/);
       const at = r.at + r.selector.length + offset;
       offset += decl.length + 1;
       if (!m || seen.has(m[1])) continue;
-      const section = [...s.sections].reverse().find((x) => x.at < at + decl.indexOf(m[1]))?.title;
+      const section = brand ? `Brand (${BRAND_SELECTOR})` : [...s.sections].reverse().find((x) => x.at < at + decl.indexOf(m[1]))?.title;
       seen.set(m[1], { name: m[1], value: m[2].replace(/\s+/g, " "), ...(section ? { section } : {}) });
     }
   }

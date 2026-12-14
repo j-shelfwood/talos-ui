@@ -169,6 +169,7 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./tokens.css") note = "the `--talos-*` tokens and the Oxanium font only";
     else if (key === "./tailwind.css") note = "Tailwind v4 theme mapping onto the tokens";
     else if (key === "./ambient") note = "`ambient.js`: the pointer-tracked ambient grid";
+    else if (key === "./theme") note = "`brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)";
     else if (key === "./canvas") note = "`createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`";
     else if (key === "./astro/*") note = "Astro wrapper source, e.g. `/astro/GlassPanel.astro`";
     else if (key === "./brand/*") note = "brand assets";
@@ -237,7 +238,7 @@ export function renderLlms(input: RenderInput): string {
   }
 
   out.push("## Tokens", "");
-  out.push("All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme.", "");
+  out.push("All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme. The Brand section exists only under `[data-talos-brand]` (README, \"Theming: brand\").", "");
   const sections = new Map<string, string[]>();
   for (const t of catalogue.tokens) {
     const s = t.section ?? "Other";

@@ -28,6 +28,14 @@
   --color-talos-border: var(--talos-border);
   --color-talos-accent: var(--talos-accent);
 
+  /* Brand (only under [data-talos-brand]) → bg-talos-brand, text-talos-text-on-brand, … */
+  --color-talos-brand: var(--talos-brand);
+  --color-talos-brand-2: var(--talos-brand-2);
+  --color-talos-brand-3: var(--talos-brand-3);
+  --color-talos-brand-hover: var(--talos-brand-hover);
+  --color-talos-brand-subtle: var(--talos-brand-subtle);
+  --color-talos-brand-edge: var(--talos-brand-edge);
+
   /* Status channels, plus the instrument band names (nominal/warning/critical)
      bound to the same tokens the web components read. */
   --color-talos-success: var(--talos-success);
@@ -56,6 +64,7 @@
   --color-talos-text-tertiary: var(--talos-text-tertiary);
   --color-talos-text-disabled: var(--talos-text-disabled);
   --color-talos-text-on-accent: var(--talos-text-on-accent);
+  --color-talos-text-on-brand: var(--talos-text-on-brand);
 
   /* Edge roles → border-talos-edge-default, … */
   --color-talos-edge-subtle: var(--talos-edge-subtle);
