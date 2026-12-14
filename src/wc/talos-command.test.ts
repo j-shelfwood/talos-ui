@@ -119,6 +119,29 @@ describe("<talos-command> opening", () => {
     expect(dialog.open).toBe(false);
   });
 
+  test("a single-key hotkey is left to the field the user is typing in; a modifier hotkey is not", async () => {
+    const { dialog } = await mount('hotkey="/" placeholder="Search…"');
+    const host = document.body.appendChild(document.createElement("div"));
+    host.innerHTML = `<input id="f"><textarea id="t"></textarea><select id="s"><option>a</option></select>
+      <div id="ce" contenteditable="true"><span id="ce-child">x</span></div><button id="b">b</button>`;
+    const shadowHost = host.appendChild(document.createElement("div"));
+    const shadowInput = shadowHost.attachShadow({ mode: "open" }).appendChild(document.createElement("input"));
+    for (const target of [...["f", "t", "s", "ce", "ce-child"].map((id) => document.getElementById(id)!), shadowInput]) {
+      const e = key(target, "/");
+      expect(e.defaultPrevented).toBe(false);
+      expect(dialog.open).toBe(false);
+    }
+    key(window, "/", { isComposing: true });
+    expect(dialog.open).toBe(false);
+    key(document.getElementById("b")!, "/");
+    expect(dialog.open).toBe(true);
+    dialog.close();
+
+    document.getElementById("cmd")!.setAttribute("hotkey", "mod+k");
+    key(shadowInput, "k", modKey());
+    expect(dialog.open).toBe(true);
+  });
+
   test("open() and close() drive the dialog; focus returns to the element that had it", async () => {
     const { el, dialog, opener } = await mount();
     opener.focus();

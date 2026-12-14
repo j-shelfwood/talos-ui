@@ -20,7 +20,8 @@
  *
  * Attributes:
  *   hotkey       opens the palette from anywhere, e.g. `mod+k` (mod = ⌘ on Apple
- *                platforms, Ctrl elsewhere; see hotkey.ts)     (default none)
+ *                platforms, Ctrl elsewhere; one without mod/ctrl/alt is ignored
+ *                in a text field; see hotkey.ts)               (default none)
  *   placeholder  the search field's placeholder                 (optional)
  *   label        accessible name of the field and the listbox   (default the placeholder, else "Search")
  *   empty-label  text when a query matches nothing             (default "No results")
@@ -376,7 +377,7 @@ export class TalosCommand extends elementBase() {
 
   private onHotkey = (e: KeyboardEvent): void => {
     // A second palette on the same key (a hidden twin) leaves it to the first.
-    if (!this.hotkey || e.defaultPrevented || e.repeat || e.isComposing || !matchesHotkey(e, this.hotkey)) return;
+    if (!this.hotkey || e.defaultPrevented || e.repeat || !matchesHotkey(e, this.hotkey)) return;
     e.preventDefault();
     this.open();
   };
