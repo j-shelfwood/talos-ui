@@ -831,10 +831,10 @@ const parseComputed = (v: string): Rgba => {
  * Brand theming on <html>, the way a consumer sets it: the browser resolves every
  * color-mix() brand token to a colour, each matches tokens-resolve (what
  * brand-contrast.test.ts measures), an accent consumer and a :root-declared
- * accent alias follow the brand, and the bands do not move.
+ * accent alias follow the accent, and the bands do not move. Run for a
+ * light-ink and a dark-ink brand, which take different accent shares.
  */
-async function brandChecks(page: Page) {
-  const brandHex = "#0273aa";
+async function brandChecks(page: Page, brandHex: string) {
   const tokens = ["--talos-brand", "--talos-brand-2", "--talos-brand-hover", "--talos-brand-subtle", "--talos-brand-edge", "--talos-text-on-brand", "--talos-accent", "--talos-code-tag", "--talos-success"];
   const read = (names: string[]) =>
     page.evaluate((names) => {
@@ -879,28 +879,27 @@ async function brandChecks(page: Page) {
     html.style.removeProperty("--talos-brand-hsl");
   });
   const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../src/tokens.css"), "utf8");
-  const vars = scope(css, ["[data-talos-brand]", '[data-talos-brand][data-talos-brand-ink="light"]']);
+  const inkSelectors = ink === "light" ? ['[data-talos-brand][data-talos-brand-ink="light"]'] : [];
+  const vars = scope(css, ["[data-talos-brand]", ...inkSelectors]);
   vars.set("--talos-brand-hsl", brandChannels(brandHex));
+  const near = (computed: string, want: Rgba) => {
+    const got = parseComputed(computed);
+    const off = Math.max(...[0, 1, 2].map((i) => Math.abs(got[i] - want[i])));
+    assert.ok(off <= 2 / 255, `${computed} vs resolver rgb(${want.slice(0, 3).map((c) => Math.round(c * 255)).join(" ")})`);
+  };
   for (const n of tokens.filter((t) => t !== "--talos-code-tag"))
-    check(`brand: ${n} resolves to the colour tokens-resolve measures`, () => {
+    check(`brand ${brandHex}: ${n} resolves to the colour tokens-resolve measures`, () => {
       assert.match(r[n], /^(rgb|oklch)/, `computed "${r[n]}"`);
-      const got = parseComputed(r[n]);
-      const want = color(vars, vars.get(n)!);
-      const off = Math.max(...[0, 1, 2].map((i) => Math.abs(got[i] - want[i])));
-      assert.ok(off <= 2 / 255, `${r[n]} vs resolver rgb(${want.slice(0, 3).map((c) => Math.round(c * 255)).join(" ")})`);
+      near(r[n], color(vars, vars.get(n)!));
     });
-  check("brand: the accent is the brand", () => assert.equal(r["--talos-accent"], r["--talos-brand"]));
-  check("brand: .talos-dot (an accent consumer) paints the brand", () => assert.equal(r.dot, r["--talos-brand"]));
-  check("brand: --talos-code-tag (a :root alias of the accent) follows the brand", () => assert.equal(r["--talos-code-tag"], r["--talos-brand"]));
-  const light = scope(css, ['[data-talos-scheme="light"]', "[data-talos-brand]", '[data-talos-brand][data-talos-brand-ink="light"]']);
+  check(`brand ${brandHex}: the accent is the brand mixed toward the foreground, not the raw brand`, () => assert.notEqual(r["--talos-accent"], r["--talos-brand"]));
+  check(`brand ${brandHex}: .talos-dot (an accent consumer) paints the accent`, () => assert.equal(r.dot, r["--talos-accent"]));
+  check(`brand ${brandHex}: --talos-code-tag (a :root alias of the accent) follows the accent`, () => assert.equal(r["--talos-code-tag"], r["--talos-accent"]));
+  const light = scope(css, ['[data-talos-scheme="light"]', "[data-talos-brand]", ...inkSelectors]);
   light.set("--talos-brand-hsl", brandChannels(brandHex));
-  check("brand: a light container inside the brand keeps the brand accent", () => assert.equal(nested.accent, r["--talos-brand"]));
-  check("brand: a light container derives brand-subtle from its own surface-0", () => {
-    const got = parseComputed(nested.subtle);
-    const want = color(light, light.get("--talos-brand-subtle")!);
-    assert.ok(Math.max(...[0, 1, 2].map((i) => Math.abs(got[i] - want[i]))) <= 2 / 255, `${nested.subtle} vs resolver ${want.slice(0, 3).map((c) => Math.round(c * 255)).join(" ")}`);
-  });
-  check("brand: the success band does not move", () => assert.equal(r["--talos-success"], before["--talos-success"]));
+  check(`brand ${brandHex}: a light container mixes the accent with its own scheme's share`, () => near(nested.accent, color(light, light.get("--talos-accent")!)));
+  check(`brand ${brandHex}: a light container derives brand-subtle from its own surface-0`, () => near(nested.subtle, color(light, light.get("--talos-brand-subtle")!)));
+  check(`brand ${brandHex}: the success band does not move`, () => assert.equal(r["--talos-success"], before["--talos-success"]));
 }
 
 async function dialogChecks(page: Page) {
@@ -1275,7 +1274,11 @@ async function filamentChecks(page: Page) {
     assert.equal(light.inputClip, "none");
     assert.match(light.btnClip, /^polygon\(/);
   });
-  check("filament: in the light scheme the accent stays the brand", () => assert.equal(light.accent, light.btn));
+  check("filament: in the light scheme the accent is the brand mixed to clear 4.5:1 on white", () => {
+    const accent = `rgb(${parseComputed(light.accent).slice(0, 3).map((c) => Math.round(c * 255)).join(", ")})`;
+    assert.notEqual(accent, light.btn);
+    assert.ok(contrast(accent, light.body) >= 4.5, `${light.accent} on ${light.body}`);
+  });
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   const dark = await read();
   check("filament: .dark switches the panel to the talos dark scheme", () => {
@@ -1426,7 +1429,8 @@ try {
   console.log("density");
   await densityChecks(page);
   console.log("brand");
-  await brandChecks(page);
+  await brandChecks(page, "#0273aa");
+  await brandChecks(page, "#f59e0b");
   console.log("dialog");
   await dialogChecks(page);
   console.log("dialog opener");

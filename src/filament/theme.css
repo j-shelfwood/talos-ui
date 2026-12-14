@@ -35,6 +35,8 @@
     --talos-muted-foreground-hsl: 0 0% 36%;
     --talos-border-hsl: 0 0% 80%;
     --talos-accent-hsl: 140 70% 28%;
+    --talos-accent-shift-dark-ink: 49%;
+    --talos-accent-shift-light-ink: 9%;
     --talos-shadow-hsl: 0 0% 10%;
     --talos-surface-tint: 0 0%;
     --talos-surface-lightness: 100%;
@@ -56,8 +58,9 @@
     --talos-edge: hsl(var(--talos-foreground-hsl) / 0.3);
   }
 
-  /* The light block resets the accent; a brand on the same element keeps it,
-     as [data-talos-scheme="light"][data-talos-brand] does in tokens.css. */
+  /* The light block resets the accent channel; a brand on the same element
+     keeps the brand channel for accent tints, as [data-talos-brand] does in
+     tokens.css. */
   html.fi[data-talos-brand]:not(.dark) {
     --talos-accent-hsl: var(--talos-brand-hsl);
   }

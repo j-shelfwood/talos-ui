@@ -60,6 +60,11 @@
   --talos-border-hsl: 0 0% 20%;
   /* Single semantic accent — monochrome direction keeps this minimal. */
   --talos-accent-hsl: 140 90% 60%;
+  /* Under [data-talos-brand] the accent is the brand mixed this far toward
+     the foreground, per brand ink: brand-contrast.test.ts sweeps the sRGB
+     gamut and every brand clears 4.5:1 on surface-0..4 at these shares. */
+  --talos-accent-shift-dark-ink: 18%;
+  --talos-accent-shift-light-ink: 66%;
   /* Shadows and the modal scrim darken whatever scheme is active, so they
      keep their own channel instead of following the background. */
   --talos-shadow-hsl: 0 0% 0%;
@@ -285,6 +290,8 @@
   --talos-muted-foreground-hsl: 0 0% 36%;
   --talos-border-hsl: 0 0% 80%;
   --talos-accent-hsl: 140 70% 28%;
+  --talos-accent-shift-dark-ink: 49%;
+  --talos-accent-shift-light-ink: 9%;
   --talos-shadow-hsl: 0 0% 10%;
   --talos-surface-tint: 0 0%;
   --talos-surface-lightness: 100%;
@@ -329,18 +336,21 @@
    an H S% L% triple) on the same element, normally <html>. The accent follows
    the brand; the status bands never do. Optional --talos-brand-2-hsl and
    --talos-brand-3-hsl fall back to the brand. The derived colours mix in
-   OKLCH: hover steps away from the ink, subtle tints surface-0, and edge mixes
-   toward the foreground so it clears 3:1 on surface-0. Text on a brand fill is
-   --talos-text-on-brand; CSS cannot compute contrast, so the ink comes from
-   data-talos-brand-ink="dark|light" (default dark), which theme.ts brandInk()
-   picks from the brand hex. The accent and its resolved colour are declared
+   OKLCH: hover steps away from the ink, subtle tints surface-0, edge mixes
+   toward the foreground so it clears 3:1 on surface-0, and the accent mixes
+   toward the foreground by --talos-accent-shift-<ink> so it clears 4.5:1 on
+   surface-0..4 (a brand on the ground's side of its ink needs the larger
+   share). --talos-accent-hsl stays the raw brand channel, for tints only.
+   Text on a brand fill is --talos-text-on-brand; CSS cannot compute contrast,
+   so the ink comes from data-talos-brand-ink="dark|light" (default dark),
+   which theme.ts brandInk() picks from the brand hex. The accent is declared
    again here because a custom property's var() resolves where it is declared;
    for the same reason the block applies again on a scheme container inside a
    brand, so a light subtree keeps the brand and derives from its own surfaces. */
 [data-talos-brand],
 [data-talos-brand] [data-talos-scheme] {
   --talos-accent-hsl: var(--talos-brand-hsl);
-  --talos-accent: hsl(var(--talos-accent-hsl));
+  --talos-accent: color-mix(in oklch, var(--talos-brand), var(--talos-foreground) var(--talos-accent-shift-dark-ink));
   --talos-brand: hsl(var(--talos-brand-hsl));
   --talos-brand-2: hsl(var(--talos-brand-2-hsl, var(--talos-brand-hsl)));
   --talos-brand-3: hsl(var(--talos-brand-3-hsl, var(--talos-brand-hsl)));
@@ -353,6 +363,7 @@
 [data-talos-brand][data-talos-brand-ink="light"],
 [data-talos-brand][data-talos-brand-ink="light"] [data-talos-scheme] {
   --talos-brand-ink-hsl: 0 0% 100%;
+  --talos-accent: color-mix(in oklch, var(--talos-brand), var(--talos-foreground) var(--talos-accent-shift-light-ink));
   --talos-brand-hover: color-mix(in oklch, var(--talos-brand) 85%, black);
 }
 

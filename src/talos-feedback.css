@@ -509,7 +509,7 @@
    --critical); the default stays the accent. */
 .talos-progress {
   --talos-value: 0;
-  --_status-hsl: var(--talos-accent-hsl);
+  --_status: var(--talos-accent);
   position: relative;
   overflow: hidden;
   width: 100%;
@@ -518,17 +518,17 @@
   border: 1px solid var(--talos-edge-subtle);
   border-radius: 0;
 }
-.talos-progress--ok, .talos-progress--nominal { --_status-hsl: var(--talos-success-hsl); }
-.talos-progress--warn, .talos-progress--warning { --_status-hsl: var(--talos-warning-hsl); }
-.talos-progress--crit, .talos-progress--critical { --_status-hsl: var(--talos-danger-hsl); }
+.talos-progress--ok, .talos-progress--nominal { --_status: var(--talos-success); }
+.talos-progress--warn, .talos-progress--warning { --_status: var(--talos-warning); }
+.talos-progress--crit, .talos-progress--critical { --_status: var(--talos-danger); }
 .talos-progress--sm { height: 4px; }
 .talos-progress--lg { height: 14px; }
 
 .talos-progress__bar {
   height: 100%;
   width: calc(var(--talos-value) * 1%);
-  background: hsl(var(--_status-hsl));
-  box-shadow: 0 0 8px hsl(var(--_status-hsl) / 0.5);
+  background: var(--_status);
+  box-shadow: 0 0 8px color-mix(in oklch, var(--_status) 50%, transparent);
   transition: width var(--talos-dur-mid) var(--talos-ease-out);
 }
 
@@ -546,9 +546,9 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    hsl(var(--_status-hsl) / 0.15) 40%,
-    hsl(var(--_status-hsl)) 50%,
-    hsl(var(--_status-hsl) / 0.15) 60%,
+    color-mix(in oklch, var(--_status) 15%, transparent) 40%,
+    var(--_status) 50%,
+    color-mix(in oklch, var(--_status) 15%, transparent) 60%,
     transparent 100%
   );
   width: 40%;

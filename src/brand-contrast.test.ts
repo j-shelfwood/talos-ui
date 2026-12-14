@@ -9,7 +9,9 @@ import { color, fromOklch, type Rgba, scope } from "./tokens-resolve";
  * the way a consumer applies it: `--talos-brand-hsl` from brandChannels(hex)
  * and `data-talos-brand-ink` from brandInk(hex). Text on a brand fill (rest and
  * hover) clears AA 4.5:1, the brand edge clears the non-text 3:1 on surface-0,
- * primary text clears 4.5:1 on the brand-subtle surface, and no band moves.
+ * primary text clears 4.5:1 on the brand-subtle surface, the accent clears
+ * 4.5:1 on surface-0..4 (so it serves as text and as a UI mark), and no band
+ * moves.
  */
 
 const css = readFileSync(join(import.meta.dir, "tokens.css"), "utf8");
@@ -45,6 +47,8 @@ const branded = (scheme: string, brandHex: string) => {
   return { vars, token };
 };
 
+const SURFACES = [0, 1, 2, 3, 4].map((i) => `--talos-surface-${i}`);
+
 const rgb = (c: Rgba) => c.slice(0, 3) as [number, number, number];
 const ratio = (a: Rgba, b: Rgba) => contrast(rgb(a), rgb(b));
 
@@ -73,8 +77,14 @@ describe.each(Object.keys(SCHEMES))("%s scheme", (scheme) => {
       expect(ratio(over, bg)).toBeGreaterThanOrEqual(4.5);
     });
 
-    test("the accent is the brand; bands keep their :root hue", () => {
-      expect(token("--talos-accent")).toEqual(token("--talos-brand"));
+    test("the accent clears 4.5:1 on surface-0..4, and the on-accent ink 4.5:1 on it", () => {
+      const accent = token("--talos-accent");
+      const low = SURFACES.map((s) => `${s} ${ratio(accent, token(s)).toFixed(2)}`).filter((r) => Number(r.split(" ")[1]) < 4.5);
+      expect(low).toEqual([]);
+      expect(ratio(token("--talos-text-on-accent"), accent)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    test("bands keep their :root hue", () => {
       const root = scope(css, SCHEMES[scheme]);
       for (const band of ["success", "warning", "danger", "info"]) expect(vars.get(`--talos-${band}-hsl`)).toBe(root.get(`--talos-${band}-hsl`));
     });
@@ -111,6 +121,20 @@ describe("theme.ts helpers", () => {
     const light = scope(css, ["[data-talos-brand]", INK_SELECTOR]);
     expect(rgb(color(dark, dark.get("--talos-text-on-brand")!))).toEqual(BRAND_INK.dark);
     expect(rgb(color(light, light.get("--talos-text-on-brand")!))).toEqual(BRAND_INK.light);
+  });
+
+  test.each(Object.keys(SCHEMES))("%s scheme: the accent clears 4.5:1 on surface-0..4 for every brand colour (sRGB grid, step 15)", (scheme) => {
+    const worst: string[] = [];
+    for (let r = 0; r <= 255; r += 15)
+      for (let g = 0; g <= 255; g += 15)
+        for (let b = 0; b <= 255; b += 15) {
+          const h = "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+          const { token } = branded(scheme, h);
+          const accent = token("--talos-accent");
+          const low = Math.min(...SURFACES.map((s) => ratio(accent, token(s))));
+          if (low < 4.5) worst.push(`${h} ${low.toFixed(2)}`);
+        }
+    expect(worst).toEqual([]);
   });
 
   test("short hex expands; anything else throws", () => {

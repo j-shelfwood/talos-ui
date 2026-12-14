@@ -338,7 +338,7 @@
   --talos-code-punctuation: hsl(var(--talos-foreground-hsl) / 0.45);
   --talos-code-keyword: hsl(var(--talos-info-hsl) / 0.95);
   --talos-code-tag: var(--talos-accent);
-  --talos-code-attribute: hsl(var(--talos-accent-hsl) / 0.6);
+  --talos-code-attribute: color-mix(in oklch, var(--talos-accent) 60%, transparent);
   --talos-code-string: hsl(var(--talos-warning-hsl) / 0.9);
   --talos-code-constant: hsl(var(--talos-danger-hsl) / 0.85);
   --talos-code-function: var(--talos-text-primary);
