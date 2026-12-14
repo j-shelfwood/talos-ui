@@ -21,6 +21,14 @@ describe("shared instrument helpers", () => {
     expect(hits(/parseFloat\(this\.getAttribute/)).toEqual([]);
   });
 
+  test("ElementInternals is attached in form.ts only (components extend FormControl)", () => {
+    expect(hits(/attachInternals\(/, ["src/wc/form.ts"])).toEqual([]);
+  });
+
+  test("CSS anchor positioning is written in anchor.ts only (components call placeAnchored)", () => {
+    expect(hits(/["'](anchor-name|position-anchor|position-area)["']/, ["src/wc/anchor.ts"])).toEqual([]);
+  });
+
   test("clamp and esc have one copy, in src/util.ts", () => {
     expect(hits(/(const|function) (clamp|esc)\b/, ["src/util.ts"])).toEqual([]);
   });

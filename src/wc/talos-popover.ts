@@ -40,7 +40,8 @@
  * A11y:     role="dialog"; aria-labelledby the first heading in the content.
  */
 import { motionOff, num, upgradeProps } from "./bands";
-import { computePlacement, parsePlacement, sideOf, type Placement, type Side } from "./place";
+import { parsePlacement, type Side } from "./place";
+import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
 import { elementBase } from "./base";
 
 const GAP = 8;
@@ -53,31 +54,6 @@ let seq = 0;
 
 const supportsPopover = (): boolean =>
   typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
-
-const supportsAnchor = (): boolean =>
-  typeof CSS !== "undefined" &&
-  typeof CSS.supports === "function" &&
-  CSS.supports("anchor-name: --a") &&
-  CSS.supports("position-area: block-end");
-
-/** CSS position-area per placement, and the fallbacks that flip it. */
-const AREA: Record<Placement, [string, string]> = {
-  "bottom-start": ["block-end span-inline-end", "flip-block, flip-inline, flip-block flip-inline"],
-  "bottom-end": ["block-end span-inline-start", "flip-block, flip-inline, flip-block flip-inline"],
-  "top-start": ["block-start span-inline-end", "flip-block, flip-inline, flip-block flip-inline"],
-  "top-end": ["block-start span-inline-start", "flip-block, flip-inline, flip-block flip-inline"],
-  start: ["inline-start span-block-end", "flip-inline, flip-block, flip-inline flip-block"],
-  end: ["inline-end span-block-end", "flip-inline, flip-block, flip-inline flip-block"],
-};
-/** The margin that holds the gap, on the side facing the trigger. */
-const GAP_MARGIN: Record<Placement, string> = {
-  "bottom-start": "margin-block-start",
-  "bottom-end": "margin-block-start",
-  "top-start": "margin-block-end",
-  "top-end": "margin-block-end",
-  start: "margin-inline-end",
-  end: "margin-inline-start",
-};
 
 export class TalosPopover extends elementBase() {
   static get observedAttributes() {
@@ -257,7 +233,7 @@ export class TalosPopover extends elementBase() {
       t.removeAttribute("aria-controls");
       t.removeAttribute("aria-expanded");
     }
-    if (this.anchorName && t.style.getPropertyValue("anchor-name") === this.anchorName) t.style.removeProperty("anchor-name");
+    releaseAnchor(t, this.anchorName);
     this.triggerEl = null;
   }
 
@@ -427,37 +403,14 @@ export class TalosPopover extends elementBase() {
   private position(): void {
     const t = this.triggerEl;
     if (!t) return;
-    const placement = parsePlacement(this.getAttribute("placement"));
-    const rtl = typeof getComputedStyle === "function" && getComputedStyle(t).direction === "rtl";
-    let side: Side;
-    if (this.useAnchor) {
-      // CSS places and flips; JS only reads back the side for the arrow.
-      if (!this.anchorName) this.anchorName = `--${this.id}`;
-      if (!t.style.getPropertyValue("anchor-name")) t.style.setProperty("anchor-name", this.anchorName);
-      const name = t.style.getPropertyValue("anchor-name") || this.anchorName;
-      const [area, fallbacks] = AREA[placement];
-      this.style.setProperty("position-anchor", name);
-      this.style.setProperty("position-area", area);
-      this.style.setProperty("position-try-fallbacks", fallbacks);
-      for (const m of new Set(Object.values(GAP_MARGIN))) this.style.removeProperty(m);
-      this.style.setProperty(GAP_MARGIN[placement], `${GAP}px`);
-      side = sideOf(this.getBoundingClientRect(), t.getBoundingClientRect());
-    } else {
-      const r = this.getBoundingClientRect();
-      const placed = computePlacement({
-        anchor: t.getBoundingClientRect(),
-        width: r.width,
-        height: r.height,
-        viewport: { width: document.documentElement.clientWidth || innerWidth, height: innerHeight },
-        placement,
-        gap: GAP,
-        margin: MARGIN,
-        rtl,
-      });
-      this.style.left = `${Math.round(placed.left)}px`;
-      this.style.top = `${Math.round(placed.top)}px`;
-      side = placed.side;
-    }
+    if (this.useAnchor && !this.anchorName) this.anchorName = `--${this.id}`;
+    const side = placeAnchored(this, t, {
+      placement: parsePlacement(this.getAttribute("placement")),
+      gap: GAP,
+      margin: MARGIN,
+      css: this.useAnchor,
+      name: this.anchorName,
+    });
     this.setAttribute("data-side", side);
     this.placeArrow(side, t.getBoundingClientRect());
   }

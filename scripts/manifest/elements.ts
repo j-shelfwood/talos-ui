@@ -589,6 +589,18 @@ function events(cls: ts.ClassDeclaration): CemEvent[] {
     if (!names.length) throw new Error(`${cls.name?.text}: cannot resolve the event name in ${n.getText()}`);
     for (const name of names) if (!found.has(name)) found.set(name, { name, type: { text: type }, description: "Bubbles and is composed." });
   });
+  // A user value change goes through form.ts fireValueChange(this, detail): native input and change, then talos:change.
+  visit(cls, (n) => {
+    if (!ts.isCallExpression(n) || !ts.isIdentifier(n.expression) || n.expression.text !== "fireValueChange") return;
+    const d = n.arguments[1];
+    const keys = d && ts.isObjectLiteralExpression(d) ? d.properties.map((p) => p.name?.getText()).filter(Boolean) : [];
+    const native = "Native, bubbling: what Livewire `wire:model` and Alpine `x-model` listen for before reading `.value`.";
+    if (!found.has("input")) found.set("input", { name: "input", type: { text: "Event" }, description: `${native} Composed.` });
+    if (!found.has("change")) found.set("change", { name: "change", type: { text: "Event" }, description: native });
+    if (!found.has("talos:change")) {
+      found.set("talos:change", { name: "talos:change", type: { text: keys.length ? `CustomEvent<{ ${keys.join(", ")} }>` : "CustomEvent" }, description: "Bubbles and is composed." });
+    }
+  });
   // The shared band event goes through bands.ts emitBand(this, …).
   visit(cls, (n) => {
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === "emitBand" && !found.has("talos:band")) {
@@ -688,6 +700,39 @@ const BAND_DOCS: Record<string, string> = {
   invert: "low = bad (the band trips as the value falls)",
 };
 
+/**
+ * The talos base classes `cls` extends (`class X extends FormControl`), nearest
+ * first, each from the relative module it is imported from. `elementBase()`
+ * ends the chain.
+ */
+function superclasses(cls: ts.ClassDeclaration, file: string): { cls: ts.ClassDeclaration; sf: ts.SourceFile }[] {
+  const ext = cls.heritageClauses?.find((h) => h.token === ts.SyntaxKind.ExtendsKeyword)?.types[0]?.expression;
+  if (!ext || !ts.isIdentifier(ext)) return [];
+  let spec: string | undefined;
+  visit(cls.getSourceFile(), (n) => {
+    if (spec || !ts.isImportDeclaration(n) || !ts.isStringLiteral(n.moduleSpecifier)) return;
+    const named = n.importClause?.namedBindings;
+    if (named && ts.isNamedImports(named) && named.elements.some((e) => e.name.text === ext.text)) spec = n.moduleSpecifier.text;
+  });
+  if (!spec?.startsWith(".")) return [];
+  const baseFile = join(dirname(file), `${spec}.ts`);
+  const sf = parse(baseFile);
+  let base: ts.ClassDeclaration | undefined;
+  visit(sf, (n) => {
+    if (ts.isClassDeclaration(n) && n.name?.text === ext.text) base = n;
+  });
+  if (!base) throw new Error(`${cls.name?.text}: base class ${ext.text} not found in ${baseFile}`);
+  return [{ cls: base, sf }, ...superclasses(base, baseFile)];
+}
+
+/** Members of the class and its talos base classes; an own member replaces an inherited one of the same name. */
+function inheritedMembers(c: ts.ClassDeclaration, sf: ts.SourceFile, file: string): CemMember[] {
+  const out = new Map<string, CemMember>();
+  for (const b of superclasses(c, file).reverse()) for (const m of members(b.cls, b.sf)) out.set(m.name, m);
+  for (const m of members(c, sf)) out.set(m.name, m);
+  return [...out.values()];
+}
+
 function extractElement(file: string, tag: string, clsName: string): CemElement {
   const sf = parse(file);
   let cls: ts.ClassDeclaration | undefined;
@@ -761,7 +806,7 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
     description,
     superclass: { name: "HTMLElement" },
     attributes,
-    members: members(c, sf),
+    members: inheritedMembers(c, sf, file),
     events: events(c),
     cssParts: parts(sf).map((name) => ({ name })),
     cssProperties: cssProperties(sf),
