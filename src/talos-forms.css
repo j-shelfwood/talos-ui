@@ -61,8 +61,8 @@
   --_bl: 0px;
   --_br: var(--talos-chamfer-btn);
 
-  /* Native pickers, spinners, the select popup and the caret render dark. */
-  color-scheme: dark;
+  /* Native pickers, spinners, the select popup and the caret follow the scheme. */
+  color-scheme: var(--talos-color-scheme);
   transition:
     background-color var(--talos-dur-fast) var(--talos-ease-out),
     border-color var(--talos-dur-fast) var(--talos-ease-out);
@@ -362,7 +362,7 @@
 .talos-radio {
   appearance: none;
   -webkit-appearance: none;
-  color-scheme: dark;
+  color-scheme: var(--talos-color-scheme);
   flex: none;
   width: 1.05rem;
   height: 1.05rem;
@@ -446,7 +446,7 @@
 .talos-switch {
   appearance: none;
   -webkit-appearance: none;
-  color-scheme: dark;
+  color-scheme: var(--talos-color-scheme);
   flex: none;
   width: 2.6rem;
   height: 1.3rem;
@@ -501,7 +501,7 @@
   --_thumb: var(--talos-foreground);
   appearance: none;
   -webkit-appearance: none;
-  color-scheme: dark;
+  color-scheme: var(--talos-color-scheme);
   accent-color: var(--talos-foreground);
   width: 100%;
   box-sizing: border-box;

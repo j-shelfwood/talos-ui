@@ -1498,6 +1498,23 @@ All design tokens are `--talos-*` custom properties in `tokens.css`. Override
 any of them on `:root` (or a scope) to retheme — e.g. shift `--talos-accent-hsl`
 or widen `--talos-chamfer`. See [`DESIGN.md`](./DESIGN.md) for the full spec.
 
+### Light scheme
+
+The default is the dark scheme. Opt into light on the root, or on any
+container to scope it to that subtree:
+
+```html
+<html data-talos-scheme="light">
+```
+
+It flips the colour channels (background, foreground ink, the surface ladder,
+the shadow channel), sets darker band and accent values, and raises the text
+and edge alphas so every text and band token clears WCAG AA 4.5:1, and every
+control edge, the focus ring and the accent 3:1, on surface-0..4. Native
+controls follow through `color-scheme: var(--talos-color-scheme)`. Web
+components read the same tokens, so they switch with it. A dark container
+inside a light page is not supported.
+
 ## License
 
 MIT © Joris Schelfhout / Shelfwood

@@ -511,6 +511,73 @@ async function densityChecks(page: Page) {
   });
 }
 
+/** WCAG contrast of two computed `rgb()`/`rgba()` colours, the top one composited over the bottom. */
+const contrast = (top: string, bottom: string) => {
+  const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const [br, bg, bb] = parse(bottom);
+  const [tr, tg, tb, ta = 1] = parse(top);
+  const mix = [tr * ta + br * (1 - ta), tg * ta + bg * (1 - ta), tb * ta + bb * (1 - ta)];
+  const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const [hi, lo] = [lum(mix), lum([br, bg, bb])].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** [data-talos-scheme="light"] on a container: roles re-derive under it, native controls go light. */
+async function lightSchemeChecks(page: Page) {
+  await page.waitForFunction(() => document.getElementById("light-gauge")!.getAttribute("data-band") === "critical");
+  const r = await page.evaluate(() => {
+    const cs = (id: string) => getComputedStyle(document.getElementById(id)!);
+    const readout = document.getElementById("light-gauge")!.shadowRoot!.querySelector('[part~="readout"]')!;
+    const probe = document.getElementById("light")!.appendChild(document.createElement("span"));
+    probe.style.color = "var(--talos-danger)";
+    const danger = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      section: cs("light").backgroundColor,
+      rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--talos-surface-0").trim(),
+      panel: cs("light-panel").backgroundColor,
+      text: cs("light-text").color,
+      tertiary: cs("light-tertiary").color,
+      label: cs("light-label").color,
+      inputScheme: cs("light-input").colorScheme,
+      inputColor: cs("light-input").color,
+      inputEdge: cs("light-input").borderBottomColor,
+      codeBg: cs("light-code").backgroundColor,
+      codeFg: cs("light-code-body").color,
+      readout: getComputedStyle(readout).color,
+      cue: getComputedStyle(readout, "::before").content,
+      danger,
+      rootScheme: getComputedStyle(document.documentElement).colorScheme,
+    };
+  });
+  check("light: the container's surface-0 is white while :root stays dark", () => {
+    assert.equal(r.section, "rgb(255, 255, 255)");
+    assert.equal(r.rootSurface, "hsl(0 0% 0%)");
+    assert.equal(r.rootScheme, "dark");
+  });
+  check("light: panel text and tertiary text clear 4.5:1 on the panel over the surface", () => {
+    assert.ok(contrast(r.text, r.section) >= 4.5, `${r.text} on ${r.section}`);
+    assert.ok(contrast(r.tertiary, r.section) >= 4.5, `${r.tertiary} on ${r.section}`);
+  });
+  check("light: a form field renders light-scheme, readable text, a 3:1 edge", () => {
+    assert.equal(r.inputScheme, "light");
+    assert.ok(contrast(r.inputColor, r.section) >= 4.5, r.inputColor);
+    assert.ok(contrast(r.inputEdge, r.section) >= 3, r.inputEdge);
+    assert.ok(contrast(r.label, r.section) >= 4.5, r.label);
+  });
+  check("light: a code block takes the light code tokens", () => {
+    assert.notEqual(r.codeBg, "rgb(10, 10, 10)");
+    assert.ok(contrast(r.codeFg, r.codeBg) >= 4.5, `${r.codeFg} on ${r.codeBg}`);
+  });
+  check("light: a critical gauge shows the ■ cue in the light danger colour at 4.5:1", () => {
+    assert.match(r.cue, /■/);
+    assert.equal(r.readout, r.danger);
+    assert.ok(contrast(r.readout, r.section) >= 4.5, `${r.readout} on ${r.section}`);
+  });
+  await page.locator("#light").screenshot({ path: process.env.TALOS_LIGHT_SHOT || "/tmp/talos-light-scheme.png" });
+}
+
 async function sizeChecks(page: Page) {
   const r = await page.evaluate(() => {
     const q = (sel: string) => document.querySelector(sel)!;
@@ -826,6 +893,8 @@ try {
   await forcedColorChecks(page);
   console.log("band cue");
   await bandCueChecks(page);
+  console.log("light scheme");
+  await lightSchemeChecks(page);
   console.log("sizes");
   await sizeChecks(page);
   console.log("density");

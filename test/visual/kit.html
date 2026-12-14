@@ -143,6 +143,13 @@
 </div>
 <!-- Forced colors: a control that removes its own focus outline. -->
 <div class="row"><input id="fc-range" class="talos-range" type="range" min="0" max="10" value="5" aria-label="level" /></div>
+<!-- Light scheme on a container: a panel, a form field and a critical gauge. -->
+<section id="light" data-talos-scheme="light" class="row" style="background: var(--talos-surface-0); padding: 16px;">
+  <div id="light-panel" class="glass-panel"><p id="light-text" style="margin:0; color: var(--talos-text-primary)">Light panel</p><p id="light-tertiary" style="margin:0; color: var(--talos-text-tertiary)">help text</p></div>
+  <label><span id="light-label" class="talos-label">Callsign</span><input id="light-input" class="talos-input" placeholder="Search" style="width:200px" /></label>
+  <div id="light-code" class="talos-code"><pre id="light-code-body" class="talos-code__body">echo light</pre></div>
+  <talos-gauge id="light-gauge" value="95" warn="70" crit="90" size="120"></talos-gauge>
+</section>
 <!-- Band cue (WCAG 1.4.1): warning/critical read without colour. -->
 <div class="row" id="cue-row">
   <talos-gauge id="cue-gauge" value="95" warn="70" crit="90" size="120"></talos-gauge>

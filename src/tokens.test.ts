@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /**
@@ -20,11 +20,19 @@ describe("foundation tokens", () => {
   );
 
   test("talos.css applies the scrollbar tokens at the root", () => {
-    expect(core).toContain("color-scheme: dark;");
+    expect(core).toContain("color-scheme: var(--talos-color-scheme);");
     expect(core).toContain("scrollbar-color: var(--talos-scrollbar-thumb) var(--talos-scrollbar-track);");
     expect(core).toContain("scrollbar-width: thin;");
     expect(core).toContain(".talos-scroll--hidden");
     expect(core).toContain(".talos-scroll--fade");
+  });
+
+  test("every color-scheme in the CSS layer follows --talos-color-scheme", () => {
+    const literal = readdirSync(SRC)
+      .filter((f) => f.endsWith(".css"))
+      .flatMap((f) => [...readFileSync(join(SRC, f), "utf8").matchAll(/(?<!-)color-scheme:\s*([^;]+);/g)].map((m) => `${f}: ${m[1]}`))
+      .filter((d) => !d.endsWith("var(--talos-color-scheme)"));
+    expect(literal).toEqual([]);
   });
 
   test("talos.css owns the shared talos-pulse keyframe", () => {
