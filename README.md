@@ -1208,8 +1208,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
 
 Properties:
 
-- `.name: string`
 - `.value: string`
+- `.name: string`
 - `.disabled: boolean`
 
 Methods:
@@ -1220,6 +1220,8 @@ Methods:
 
 Events:
 
+- `change`: `Event`
+- `input`: `Event`
 - `talos:change`: `CustomEvent<{ value }>`
 
 Parts: `group`, `segment`

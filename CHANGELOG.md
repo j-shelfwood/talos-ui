@@ -6,6 +6,10 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Changed
+- `talos-toggle` fires bubbling native `input` and `change` events before `talos:change` on a user selection, so Livewire `wire:model` and Alpine `x-model` bind to it through `.value`. A `value` set from code fires nothing, as before.
+- Shared helpers for the coming menu, combobox and calendar: `src/wc/form.ts` (`FormControl` base: form association, reset/restore/disabled, `setValidity`; `fireValueChange`) extracted from `talos-toggle`, and `src/wc/anchor.ts` (`placeAnchored`, `releaseAnchor`: CSS anchor positioning with the place.ts fallback) extracted from `talos-popover`, which places as before. The manifest generator reads members inherited from `FormControl` and lists the native events.
+
 ### Fixed
 - Navbar Menu and TOC disclosure buttons hold a 24px minimum target height (WCAG 2.5.8); they rendered 18px tall.
 
