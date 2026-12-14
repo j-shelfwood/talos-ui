@@ -1370,6 +1370,52 @@ Clicks and hovers hit-test the scene's node boxes, the topmost (last in `nodes`)
 createCanvas(el, { scene, renderNode, paint: { below: 0.25, node: (ctx, n, s) => { ctx.fillStyle = s.selected ? "#fff" : "#222"; ctx.fillRect(n.x, n.y, n.w, n.h); } } });
 ```
 
+## Use — dialog
+
+`.talos-dialog` styles a native `<dialog>` in the light DOM: `showModal()`
+gives the top layer, the inert page, the focus trap, Esc and focus return. The
+opener module adds declarative triggers, events and focus return without
+writing script per dialog. The CDN bundle installs it; with a bundler, install
+it once:
+
+```js
+import { installDialogOpener } from "@j_shelfwood/talos-ui/dialog";
+installDialogOpener(); // idempotent, a no-op during SSR; returns dispose()
+```
+
+```blade
+<button type="button" class="talos-button" data-talos-dialog-open="delete-run">Delete run</button>
+
+<dialog id="delete-run" class="talos-dialog" aria-labelledby="delete-run-title" closedby="any">
+  <form method="dialog">
+    <header class="talos-dialog__header">
+      <h2 class="talos-dialog__title" id="delete-run-title">Delete run 42</h2>
+      <button type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-close aria-label="Close">×</button>
+    </header>
+    <div class="talos-dialog__body">The run and its logs are removed.</div>
+    <footer class="talos-dialog__actions">
+      <button type="button" class="talos-button talos-button--secondary" data-talos-dialog-close value="cancel">Cancel</button>
+      <button class="talos-button" value="confirm">Delete</button>
+    </footer>
+  </form>
+</dialog>
+```
+
+- `data-talos-dialog-open="<id>"` opens that dialog with `showModal()`;
+  `data-talos-dialog-close` closes the nearest dialog, its `value` becomes
+  `returnValue`. Opening resets `returnValue` to `""`.
+- Invoker Commands (`commandfor="delete-run" command="show-modal"`, `command="close"`,
+  `command="request-close"`) run natively where supported and are polyfilled for
+  dialogs elsewhere.
+- Events on the dialog, composed and bubbling: `talos:open` `{ opener }` and
+  `talos:close` `{ returnValue }`, once per close whatever closed it (Esc, backdrop,
+  form, button, `close()`). Focus then returns to the opener if it is still in the page.
+- Alert dialog: `role="alertdialog"` with `closedby="none"`, so neither a backdrop
+  click nor Esc dismisses it where `closedby` is supported; the user picks an action.
+- Livewire: the module keeps the opener in memory, not in attributes, so a morph
+  cannot strip its state. A morph still removes the dialog's runtime `open`; until the
+  morph adapter ships, keep an open dialog's element out of the morph (`wire:ignore.self`).
+
 ## Use — Laravel / Blade (no bundler)
 
 Two prebuilt files carry the whole package: `dist/talos-ui.css` (all.css

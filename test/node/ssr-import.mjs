@@ -12,6 +12,7 @@ const dist = resolve(import.meta.dirname, "../../dist");
 const entries = [
   ...readdirSync(join(dist, "wc")).filter((f) => f.endsWith(".js")).map((f) => join(dist, "wc", f)),
   join(dist, "ambient.js"),
+  join(dist, "dialog.js"),
   join(dist, "canvas/index.js"),
 ];
 if (typeof globalThis.HTMLElement !== "undefined") throw new Error("ssr-import must run without a DOM");
