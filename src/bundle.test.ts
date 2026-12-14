@@ -33,6 +33,10 @@ describe("prebuilt bundle", () => {
     expect(js).not.toMatch(/\bimport\s*[\s{("'*]/);
   });
 
+  test("the Livewire adapter stays out: it changes what a morph does, so it is an explicit import", () => {
+    expect(js).not.toContain("morph.updating");
+  });
+
   test("loading the JS alone registers every component", () => {
     const probe = join(dir, "probe.mjs");
     writeFileSync(

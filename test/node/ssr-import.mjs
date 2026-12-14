@@ -14,6 +14,7 @@ const entries = [
   join(dist, "ambient.js"),
   join(dist, "theme.js"),
   join(dist, "dialog.js"),
+  join(dist, "livewire.js"),
   join(dist, "canvas/index.js"),
 ];
 if (typeof globalThis.HTMLElement !== "undefined") throw new Error("ssr-import must run without a DOM");
