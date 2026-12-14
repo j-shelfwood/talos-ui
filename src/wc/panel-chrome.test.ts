@@ -226,6 +226,20 @@ describe("<talos-panel>", () => {
     expect(path.style.strokeDashoffset).toBe("0");
   });
 
+  test("animate added after connect runs the stroke-draw", async () => {
+    decoratorsDefined();
+    const el = document.createElement("talos-panel");
+    const path = el.shadowRoot!.querySelector("path.outline") as SVGPathElement;
+    path.getTotalLength = () => 100;
+    document.body.append(el);
+    await settle();
+    frames.flush(2);
+    expect(frames.pending).toBe(0);
+    el.setAttribute("animate", "");
+    frames.flush(3);
+    expect(Number(path.style.strokeDashoffset)).toBeGreaterThan(0);
+  });
+
   test("the animate stroke-draw settles to offset 0", async () => {
     decoratorsDefined();
     const el = mount(`<talos-panel animate animation-duration="100"></talos-panel>`);
