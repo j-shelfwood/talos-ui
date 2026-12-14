@@ -369,6 +369,13 @@ async function comboboxChecks(page: Page) {
   check("combobox: required and empty fails the form's validity", () => assert.equal(multi.valid, false));
   await page.evaluate(() => document.getElementById("cb")!.removeAttribute("required"));
   await page.mouse.click(5, 5);
+  const input = page.locator("#cb-multi").locator("input.control");
+  await input.click();
+  await input.click();
+  await page.waitForTimeout(50);
+  const kept = await page.evaluate(() => document.getElementById("cb-multi")!.shadowRoot!.querySelector("[role=listbox]")!.matches(":popover-open"));
+  check("combobox searchable: a click into the filter while open keeps the listbox open", () => assert.equal(kept, true));
+  await page.mouse.click(5, 5);
 }
 
 async function focusChecks(page: Page) {

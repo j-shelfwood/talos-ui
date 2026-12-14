@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
-| `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | value, placeholder, disabled, required, multiple, searchable, label, empty-label, aria-invalid, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
+| `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, eps, label, format, precision, currency, locale, state, updated-at, stale-after | .value, update(value) |

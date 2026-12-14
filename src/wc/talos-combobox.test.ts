@@ -297,6 +297,14 @@ describe("<talos-combobox multiple>", () => {
     expect(el.value as unknown).toEqual(["mercury", "venus"]);
   });
 
+  test("a nameless multiple submits nothing; a later name submits each value", async () => {
+    const { el, fake } = await mount(`multiple value="venus,mars"`);
+    el.removeAttribute("name");
+    expect(fake().formValue).toBeNull();
+    el.setAttribute("name", "tags");
+    expect((fake().formValue as FormData).getAll("tags")).toEqual(["venus", "mars"]);
+  });
+
   test("<option selected> children are the default selection", async () => {
     const { el } = await mount("multiple", `<option value="a" selected>A</option><option value="b">B</option><option value="c" selected>C</option>`);
     expect(el.value).toEqual(["a", "c"]);

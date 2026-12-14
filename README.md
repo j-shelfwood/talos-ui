@@ -348,6 +348,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-combobox`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
+| `name` | string |  | form field name. |
 | `value` | string |  | the selected value; in multiple mode a comma-separated list. Absent: the `<option selected>` children. (reflects) |
 | `placeholder` | string |  | text shown while nothing is selected. |
 | `disabled` | boolean |  | not focusable, not submitted. |
@@ -357,7 +358,6 @@ Import: `@j_shelfwood/talos-ui/wc/talos-combobox`
 | `label` | string |  | accessible name of the field and the listbox. |
 | `empty-label` | string | `No matches` | text when the filter matches nothing. |
 | `aria-invalid` | string |  |  |
-| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
 

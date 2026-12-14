@@ -249,7 +249,7 @@ const STYLE = /* css */ `
 
 export class TalosCombobox extends FormControl {
   static get observedAttributes() {
-    return ["value", "placeholder", "disabled", "required", "multiple", "searchable", "label", "empty-label", "aria-invalid"];
+    return ["name", "value", "placeholder", "disabled", "required", "multiple", "searchable", "label", "empty-label", "aria-invalid"];
   }
 
   private root: ShadowRoot;
@@ -513,7 +513,8 @@ export class TalosCombobox extends FormControl {
     const label = this.getAttribute("label");
 
     // Form value: one entry per value; the state is the attribute form, for restore.
-    if (disabled || !selected.length) this.setFormValue(null);
+    // FormData entries carry their own name, so a nameless multiple submits nothing.
+    if (disabled || !selected.length || (multiple && !this.name)) this.setFormValue(null);
     else if (multiple && typeof FormData === "function") {
       const fd = new FormData();
       for (const v of selected) fd.append(this.name, v);
@@ -608,6 +609,14 @@ export class TalosCombobox extends FormControl {
   /** Show the listbox; `to` picks the active option ("selected" falls back to the first, "none" leaves it to type-ahead). */
   private show(to: "selected" | "first" | "last" | "keep" | "none" = "selected"): void {
     if (this.isDisabled()) return;
+    if (this.shown && this.listbox.hasAttribute("popover") && !this.listbox.matches(":popover-open")) {
+      // Light dismiss hid it on this press; its toggle event is still queued.
+      try {
+        this.listbox.showPopover();
+      } catch {
+        /* not in a document that can show it */
+      }
+    }
     if (!this.shown) {
       this.shown = true;
       this.listbox.classList.add("open");
@@ -684,7 +693,7 @@ export class TalosCombobox extends FormControl {
 
   /** The browser closed the native popover (light dismiss, Esc): follow it. */
   private onNativeToggle = (e: Event & { newState?: string }): void => {
-    if (e.newState === "closed" && this.shown) this.close();
+    if (e.newState === "closed" && this.shown && !this.listbox.matches(":popover-open")) this.close();
   };
 
   private onOutside = (e: Event): void => {
