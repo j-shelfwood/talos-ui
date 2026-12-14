@@ -1824,9 +1824,9 @@ primary button paints the brand with `--talos-text-on-brand`, and a filled
 status button its band with the page ink, whatever text shade Filament picked
 from its own palette.
 
-A dark brand (for example `#003b73`) in the dark scheme puts dark accent text
-on near-black: low contrast for links, active navigation and focus edges. Give
-a panel with a dark brand the light scheme (`->darkMode(false)`).
+The accent (links, active navigation, selected and focus marks) is the brand
+mixed toward the page ink, so it clears 4.5:1 in both schemes, also for a dark
+brand such as `#003b73` in dark mode (see Theming: brand).
 
 ## Use — Laravel / Blade (no bundler)
 
@@ -1909,13 +1909,22 @@ and the ink that reads on it:
 <html data-talos-brand data-talos-brand-ink="dark" style="--talos-brand-hsl: 25 90% 54%">
 ```
 
-Under `[data-talos-brand]` the accent is the brand, so every accent use
-(status dot, selected button, switch, meter, progress, nav tick) follows it.
+Under `[data-talos-brand]` the accent follows the brand, so every accent use
+(status dot, selected button, switch, meter, progress, nav tick, code tag)
+takes its hue. The accent is the brand mixed in OKLCH toward the foreground
+(white in the dark scheme, black in the light one) by a share per scheme and
+brand ink, so it clears 4.5:1 on `--talos-surface-0` to `-4` for any brand
+colour in both schemes: a brand already on the readable side moves a little
+(18% dark, 9% light), one on the ground's side moves further (66% dark, 49%
+light). `brand-contrast.test.ts` proves this over the sRGB gamut. Fills that
+carry `--talos-text-on-brand` use `--talos-brand`, the raw brand;
+`--talos-accent-hsl` is the raw brand channel too, for translucent tints only.
 The status bands (`--talos-success/warning/danger/info`) never change.
 
 | token | value |
 |---|---|
 | `--talos-brand` | the brand colour |
+| `--talos-accent` | the brand mixed toward the foreground: ≥ 4.5:1 on `--talos-surface-0..4` (needs the right `data-talos-brand-ink`) |
 | `--talos-brand-2`, `--talos-brand-3` | optional `--talos-brand-2-hsl` / `-3-hsl`; fall back to the brand |
 | `--talos-brand-hover` | the brand mixed 15% away from its ink (OKLCH) |
 | `--talos-brand-subtle` | a tinted surface: 16% brand over `--talos-surface-0` |
