@@ -19,6 +19,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/all.css`: every CSS module in all.css import order (not marketing, motion, prose)
 - `@j_shelfwood/talos-ui/tokens.css`: the `--talos-*` tokens and the Oxanium font only
 - `@j_shelfwood/talos-ui/tailwind.css`: Tailwind v4 theme mapping onto the tokens
+- `@j_shelfwood/talos-ui/filament.css`: Filament 5 panel theme: import after the vendor theme (README "Use — Filament 5")
 - `@j_shelfwood/talos-ui/talos.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-layout.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-forms.css`: one CSS module

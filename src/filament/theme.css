@@ -1,0 +1,324 @@
+/* ============================================================================
+   @j_shelfwood/talos-ui — FILAMENT 5 PANEL THEME
+   Import after Filament's own theme in a panel's `viteTheme` file (Tailwind 4):
+
+     @import '../../../../vendor/filament/filament/resources/css/theme.css';
+     @import '../../../../node_modules/@j_shelfwood/talos-ui/src/filament/theme.css';
+
+   Three parts, each bound to how Filament 5 paints:
+   1. Scheme. Filament marks dark mode with `.dark` on <html> (`->darkMode()`,
+      its theme switcher). talos is dark at :root, so the light channels are
+      applied to `html.fi:not(.dark)`; the roles declared on :root then resolve
+      light on that same element. The block mirrors tokens.css
+      [data-talos-scheme="light"] (theme.test.ts keeps them equal).
+   2. Palette. Filament writes `--primary-*`, `--gray-*` and the status ramps as
+      unlayered :root variables from `->colors()`. They are redeclared on
+      `.fi-body`, where every panel element inherits them, so no layer or
+      specificity contest with :root is needed: primary follows the talos brand
+      (the accent without one), gray the talos neutrals, status the bands.
+   3. Surfaces. The `.fi-*` skin sits in utilities.talos: Filament's component
+      rules live directly in `components`, which a sublayer of it cannot beat,
+      while Tailwind utilities in markup (direct in `utilities`) still win.
+   ========================================================================== */
+
+@import "../tokens.css";
+@import "../talos.css";
+
+@layer base.talos {
+  html.fi:not(.dark) {
+    --talos-color-scheme: light;
+    --talos-background-hsl: 0 0% 100%;
+    --talos-foreground-hsl: 0 0% 0%;
+    --talos-primary-hsl: 0 0% 0%;
+    --talos-primary-foreground-hsl: 0 0% 100%;
+    --talos-muted-hsl: 0 0% 92%;
+    --talos-muted-foreground-hsl: 0 0% 36%;
+    --talos-border-hsl: 0 0% 80%;
+    --talos-accent-hsl: 140 70% 28%;
+    --talos-shadow-hsl: 0 0% 10%;
+    --talos-surface-tint: 0 0%;
+    --talos-surface-lightness: 100%;
+    --talos-surface-lift: -0.5;
+    --talos-ambient-hsl: 0 0% 0%;
+
+    --talos-success-hsl: 140 70% 26%;
+    --talos-warning-hsl: 32 90% 30%;
+    --talos-danger-hsl: 0 72% 40%;
+    --talos-info-hsl: 210 85% 38%;
+
+    --talos-hud-edge: hsl(var(--talos-foreground-hsl) / 0.36);
+    --talos-text-secondary: hsl(var(--talos-foreground-hsl) / 0.72);
+    --talos-text-tertiary: hsl(var(--talos-foreground-hsl) / 0.62);
+    --talos-text-disabled: hsl(var(--talos-foreground-hsl) / 0.4);
+    --talos-edge-subtle: hsl(var(--talos-foreground-hsl) / 0.16);
+    --talos-edge-default: hsl(var(--talos-foreground-hsl) / 0.5);
+    --talos-edge-strong: hsl(var(--talos-foreground-hsl) / 0.62);
+    --talos-edge: hsl(var(--talos-foreground-hsl) / 0.3);
+  }
+
+  /* Ramps: shades below 500 mix toward white, above toward black, in OKLCH.
+     Primary 600 is the brand itself, because Filament fills a primary button
+     with shade 600 in both schemes; each status ramp centres on its band. */
+  html.fi .fi-body {
+    --_fi-brand: var(--talos-brand, var(--talos-accent));
+    --primary-50: color-mix(in oklch, var(--_fi-brand) 8%, white);
+    --primary-100: color-mix(in oklch, var(--_fi-brand) 16%, white);
+    --primary-200: color-mix(in oklch, var(--_fi-brand) 32%, white);
+    --primary-300: color-mix(in oklch, var(--_fi-brand) 50%, white);
+    --primary-400: color-mix(in oklch, var(--_fi-brand) 70%, white);
+    --primary-500: color-mix(in oklch, var(--_fi-brand) 86%, white);
+    --primary-600: var(--_fi-brand);
+    --primary-700: color-mix(in oklch, var(--_fi-brand) 80%, black);
+    --primary-800: color-mix(in oklch, var(--_fi-brand) 64%, black);
+    --primary-900: color-mix(in oklch, var(--_fi-brand) 50%, black);
+    --primary-950: color-mix(in oklch, var(--_fi-brand) 34%, black);
+
+    --gray-50: hsl(var(--talos-surface-tint) 98%);
+    --gray-100: hsl(var(--talos-surface-tint) 95%);
+    --gray-200: hsl(var(--talos-surface-tint) 88%);
+    --gray-300: hsl(var(--talos-surface-tint) 76%);
+    --gray-400: hsl(var(--talos-surface-tint) 60%);
+    --gray-500: hsl(var(--talos-surface-tint) 45%);
+    --gray-600: hsl(var(--talos-surface-tint) 34%);
+    --gray-700: hsl(var(--talos-surface-tint) 22%);
+    --gray-800: hsl(var(--talos-surface-tint) 14%);
+    --gray-900: hsl(var(--talos-surface-tint) 7%);
+    --gray-950: hsl(var(--talos-surface-tint) 3%);
+
+    --danger-50: color-mix(in oklch, var(--talos-danger) 8%, white);
+    --danger-100: color-mix(in oklch, var(--talos-danger) 16%, white);
+    --danger-200: color-mix(in oklch, var(--talos-danger) 32%, white);
+    --danger-300: color-mix(in oklch, var(--talos-danger) 52%, white);
+    --danger-400: color-mix(in oklch, var(--talos-danger) 76%, white);
+    --danger-500: var(--talos-danger);
+    --danger-600: color-mix(in oklch, var(--talos-danger) 82%, black);
+    --danger-700: color-mix(in oklch, var(--talos-danger) 66%, black);
+    --danger-800: color-mix(in oklch, var(--talos-danger) 52%, black);
+    --danger-900: color-mix(in oklch, var(--talos-danger) 40%, black);
+    --danger-950: color-mix(in oklch, var(--talos-danger) 26%, black);
+
+    --warning-50: color-mix(in oklch, var(--talos-warning) 8%, white);
+    --warning-100: color-mix(in oklch, var(--talos-warning) 16%, white);
+    --warning-200: color-mix(in oklch, var(--talos-warning) 32%, white);
+    --warning-300: color-mix(in oklch, var(--talos-warning) 52%, white);
+    --warning-400: color-mix(in oklch, var(--talos-warning) 76%, white);
+    --warning-500: var(--talos-warning);
+    --warning-600: color-mix(in oklch, var(--talos-warning) 82%, black);
+    --warning-700: color-mix(in oklch, var(--talos-warning) 66%, black);
+    --warning-800: color-mix(in oklch, var(--talos-warning) 52%, black);
+    --warning-900: color-mix(in oklch, var(--talos-warning) 40%, black);
+    --warning-950: color-mix(in oklch, var(--talos-warning) 26%, black);
+
+    --success-50: color-mix(in oklch, var(--talos-success) 8%, white);
+    --success-100: color-mix(in oklch, var(--talos-success) 16%, white);
+    --success-200: color-mix(in oklch, var(--talos-success) 32%, white);
+    --success-300: color-mix(in oklch, var(--talos-success) 52%, white);
+    --success-400: color-mix(in oklch, var(--talos-success) 76%, white);
+    --success-500: var(--talos-success);
+    --success-600: color-mix(in oklch, var(--talos-success) 82%, black);
+    --success-700: color-mix(in oklch, var(--talos-success) 66%, black);
+    --success-800: color-mix(in oklch, var(--talos-success) 52%, black);
+    --success-900: color-mix(in oklch, var(--talos-success) 40%, black);
+    --success-950: color-mix(in oklch, var(--talos-success) 26%, black);
+
+    --info-50: color-mix(in oklch, var(--talos-info) 8%, white);
+    --info-100: color-mix(in oklch, var(--talos-info) 16%, white);
+    --info-200: color-mix(in oklch, var(--talos-info) 32%, white);
+    --info-300: color-mix(in oklch, var(--talos-info) 52%, white);
+    --info-400: color-mix(in oklch, var(--talos-info) 76%, white);
+    --info-500: var(--talos-info);
+    --info-600: color-mix(in oklch, var(--talos-info) 82%, black);
+    --info-700: color-mix(in oklch, var(--talos-info) 66%, black);
+    --info-800: color-mix(in oklch, var(--talos-info) 52%, black);
+    --info-900: color-mix(in oklch, var(--talos-info) 40%, black);
+    --info-950: color-mix(in oklch, var(--talos-info) 26%, black);
+
+    --font-family: var(--talos-font-body);
+    --mono-font-family: var(--talos-font-mono);
+    --livewire-progress-bar-color: var(--_fi-brand);
+  }
+}
+
+@layer utilities.talos {
+  /* The chamfer engine (talos.css), on the Filament surfaces that carry it.
+     Same declarations as the talos.css registry rule (theme.test.ts). */
+  :where(html.fi) :where(
+    .fi-simple-main, .fi-section:not(.fi-aside), .fi-ta-ctn, .fi-modal-window,
+    .fi-dropdown-panel, .fi-input-wrp, .fi-btn, .fi-badge
+  ) {
+    --_edge: var(--talos-edge-default);
+    --_fill: transparent;
+    --_tl: 0px;
+    --_tr: var(--talos-chamfer);
+    --_br: 0px;
+    --_bl: var(--talos-chamfer);
+    --_cut-lines:
+      linear-gradient(to top left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
+      linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
+      linear-gradient(to bottom right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
+      linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
+    --_cut-sizes: var(--_tl) var(--_tl), var(--_tr) var(--_tr), var(--_br) var(--_br), var(--_bl) var(--_bl);
+    --_cut-pos: 0 0, 100% 0, 100% 100%, 0 100%;
+    --_clip: polygon(
+      var(--_tl) 0,
+      calc(100% - var(--_tr)) 0,
+      100% var(--_tr),
+      100% calc(100% - var(--_br)),
+      calc(100% - var(--_br)) 100%,
+      var(--_bl) 100%,
+      0 calc(100% - var(--_bl)),
+      0 var(--_tl)
+    );
+    box-sizing: border-box;
+    border: 1px solid var(--_edge);
+    border-radius: 0;
+    background-color: var(--_fill);
+    background-image: var(--_cut-lines);
+    background-size: var(--_cut-sizes);
+    background-position: var(--_cut-pos);
+    background-origin: border-box;
+    background-repeat: no-repeat;
+    clip-path: var(--_clip);
+    /* Filament draws edges and shadows as box-shadow rings; the clip cuts them. */
+    box-shadow: none;
+  }
+  @media (forced-colors: active) {
+    :where(html.fi) :where(
+      .fi-simple-main, .fi-section:not(.fi-aside), .fi-ta-ctn, .fi-modal-window,
+      .fi-dropdown-panel, .fi-input-wrp, .fi-btn, .fi-badge
+    ) {
+      clip-path: none !important;
+      border: 1px solid CanvasText !important;
+    }
+  }
+
+  /* --- Page ------------------------------------------------------------- */
+  html.fi .fi-body {
+    background-color: var(--talos-surface-0);
+    color: var(--talos-text-primary);
+    font-family: var(--talos-font-body);
+  }
+  html.fi .fi-topbar {
+    background-color: var(--talos-surface-0);
+    border-bottom: 1px solid var(--talos-edge-subtle);
+    box-shadow: none;
+  }
+  html.fi .fi-sidebar {
+    background-color: var(--talos-surface-0);
+    border-inline-end: 1px solid var(--talos-edge-subtle);
+    box-shadow: none;
+  }
+  html.fi .fi-sidebar-header {
+    background-color: var(--talos-surface-0);
+    box-shadow: none;
+  }
+  html.fi :is(.fi-sidebar-item-btn, .fi-sidebar-group-dropdown-trigger-btn, .fi-topbar-item-btn) {
+    border-radius: 0;
+  }
+  html.fi .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: var(--talos-brand-subtle, hsl(var(--talos-foreground-hsl) / 0.06));
+    box-shadow: inset 2px 0 0 var(--_fi-brand);
+  }
+  html.fi :is(.fi-sidebar-close-overlay, .fi-modal-close-overlay) {
+    background-color: var(--talos-overlay-scrim);
+  }
+
+  /* --- Type ------------------------------------------------------------- */
+  html.fi :is(
+    .fi-header-heading, .fi-simple-header-heading, .fi-section-header-heading,
+    .fi-modal-heading, .fi-ta-header-heading, .fi-wi-stats-overview-stat-value
+  ) {
+    font-family: var(--talos-font-display);
+    letter-spacing: 0.01em;
+  }
+  html.fi :is(.fi-sidebar-group-label, .fi-ta-header-cell-label, .fi-wi-stats-overview-stat-label) {
+    font-family: var(--talos-font-display);
+    font-size: var(--talos-text-xs);
+    letter-spacing: var(--talos-tracking-hud-tight);
+    text-transform: uppercase;
+  }
+
+  /* --- Panels ----------------------------------------------------------- */
+  html.fi :is(.fi-simple-main, .fi-section:not(.fi-aside), .fi-ta-ctn) {
+    --_fill: var(--talos-hud-fill);
+    --_edge: var(--talos-hud-edge);
+  }
+  html.fi .fi-modal-window {
+    --_fill: var(--talos-surface-2);
+    --_edge: var(--talos-hud-edge);
+  }
+  html.fi .fi-dropdown-panel {
+    --_fill: var(--talos-surface-2);
+    --_tr: var(--talos-chamfer-btn);
+    --_bl: var(--talos-chamfer-btn);
+  }
+  html.fi :is(.fi-modal-header, .fi-modal-footer) {
+    background-color: transparent;
+  }
+
+  /* --- Inputs ----------------------------------------------------------- */
+  html.fi .fi-input-wrp {
+    --_fill: var(--talos-surface-1);
+    --_tr: 0px;
+    --_bl: 0px;
+    --_br: var(--talos-chamfer-btn);
+  }
+  html.fi .fi-input-wrp:focus-within {
+    --_edge: var(--_fi-brand);
+    box-shadow: inset 0 0 0 1px var(--_edge);
+  }
+  html.fi .fi-input-wrp.fi-invalid {
+    --_edge: var(--talos-danger);
+  }
+
+  /* --- Buttons ---------------------------------------------------------- */
+  /* The talos button cut (bottom-right). Filament chooses a filled button's
+     text shade in PHP from its own palette, which need not match the brand, so
+     the ink comes from talos: the brand ink on primary, the page ink on a
+     band fill (every band clears 4.5:1 against surface-0, css-contrast.test.ts). */
+  html.fi .fi-btn {
+    --_fill: var(--talos-surface-1);
+    --_tr: 0px;
+    --_bl: 0px;
+    --_br: var(--talos-chamfer-btn);
+    font-family: var(--talos-font-display);
+    letter-spacing: var(--talos-tracking-hud-tight);
+  }
+  html.fi .fi-btn:hover:not([disabled]) {
+    --_edge: var(--talos-edge-strong);
+  }
+  html.fi .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]) {
+    --_fill: var(--_fi-brand);
+    --_edge: var(--_fi-brand);
+    color: var(--talos-text-on-brand, var(--talos-text-on-accent));
+  }
+  html.fi .fi-btn.fi-color-primary:not(.fi-outlined):not(label):not([aria-pressed]):hover:not([disabled]) {
+    --_fill: var(--talos-brand-hover, var(--_fi-brand));
+    --_edge: var(--_fill);
+  }
+  html.fi .fi-btn.fi-color-primary:not(.fi-outlined) > .fi-icon {
+    color: inherit;
+  }
+  html.fi .fi-btn:is(.fi-color-danger, .fi-color-warning, .fi-color-success, .fi-color-info):not(.fi-outlined):not(label):not([aria-pressed]) {
+    --_fill: var(--color-500);
+    --_edge: var(--color-500);
+    color: var(--talos-background);
+  }
+  html.fi .fi-btn:is(.fi-color-danger, .fi-color-warning, .fi-color-success, .fi-color-info):not(.fi-outlined) > .fi-icon {
+    color: inherit;
+  }
+  html.fi .fi-btn:focus-visible {
+    --_edge: var(--talos-focus-ring);
+    box-shadow: inset 0 0 0 calc(var(--talos-focus-ring-width) - 1px) var(--talos-focus-ring);
+  }
+
+  /* --- Badges ----------------------------------------------------------- */
+  html.fi .fi-badge {
+    --_fill: color-mix(in oklch, currentColor 12%, transparent);
+    --_edge: color-mix(in oklch, currentColor 40%, transparent);
+    --_tl: 0px;
+    --_tr: var(--talos-chamfer-flag);
+    --_bl: 0px;
+    --_br: 0px;
+  }
+}

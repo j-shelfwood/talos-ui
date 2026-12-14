@@ -172,6 +172,7 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./all.css") note = "every CSS module in all.css import order (not marketing, motion, prose)";
     else if (key === "./tokens.css") note = "the `--talos-*` tokens and the Oxanium font only";
     else if (key === "./tailwind.css") note = "Tailwind v4 theme mapping onto the tokens";
+    else if (key === "./filament.css") note = "Filament 5 panel theme: import after the vendor theme (README \"Use — Filament 5\")";
     else if (key === "./ambient") note = "`ambient.js`: the pointer-tracked ambient grid";
     else if (key === "./theme") note = "`brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)";
     else if (key === "./dialog") note = "`installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)"

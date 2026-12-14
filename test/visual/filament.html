@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Filament 5 panel stand-in for the theme checks in chamfer.ts: the layer order
+     Tailwind 4 declares, the unlayered :root palette and .fi-color-* utilities
+     that support/resources/views/assets.blade.php and utilities.css write, the
+     component rules the theme has to beat, and the brand the render hook sets. -->
+<html class="fi" data-talos-brand="" data-talos-brand-ink="light" style="--talos-brand-hsl: 209.2 100% 22.5%">
+<head>
+<meta charset="utf-8">
+<style>
+  @layer theme, base, components, utilities;
+  @layer components {
+    .fi-body { background-color: var(--gray-50); color: var(--gray-950); }
+    .fi-body:where(.dark, .dark *) { background-color: var(--gray-950); }
+    .fi-section:not(.fi-aside) { border-radius: 0.75rem; background-color: white; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05); }
+    .fi-btn { border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
+    .fi-btn.fi-color:not(label):not([aria-pressed]) { background-color: var(--bg); color: var(--text); }
+  }
+  @layer utilities {
+    .fi-color-primary { --color-600: var(--primary-600); }
+    .fi-bg-color-600 { --bg: var(--color-600); }
+    .fi-text-color-950 { --text: var(--color-950); }
+    .fi-color-primary { --color-950: var(--primary-950); }
+  }
+</style>
+<style>:root { --primary-600: oklch(0.511 0.262 276.966); --primary-950: oklch(0.257 0.09 281.288); --gray-50: oklch(0.985 0 0); --gray-950: oklch(0.145 0 0); }</style>
+<link rel="stylesheet" href="../../src/filament/theme.css">
+</head>
+<body class="fi-body">
+  <section id="fi-section" class="fi-section"><p>Section</p></section>
+  <button id="fi-btn" class="fi-btn fi-color fi-color-primary fi-bg-color-600 fi-text-color-950">Save</button>
+</body>
+</html>
