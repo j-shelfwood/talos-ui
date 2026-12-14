@@ -38,17 +38,17 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
 - `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
-- `@j_shelfwood/talos-ui/jsx/*`
-- `@j_shelfwood/talos-ui/vscode.html-custom-data.json`: CSS class and token catalogue
-- `@j_shelfwood/talos-ui/vscode.css-custom-data.json`: CSS class and token catalogue
-- `@j_shelfwood/talos-ui/web-types.json`: CSS class and token catalogue
+- `@j_shelfwood/talos-ui/jsx/*`: template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)
+- `@j_shelfwood/talos-ui/vscode.html-custom-data.json`: VS Code `html.customData` for every element
+- `@j_shelfwood/talos-ui/vscode.css-custom-data.json`: VS Code `css.customData` for every `--talos-*` property
+- `@j_shelfwood/talos-ui/web-types.json`: JetBrains web-types for every element
 - `@j_shelfwood/talos-ui/astro/*`: Astro wrapper source, e.g. `/astro/GlassPanel.astro`
 - `@j_shelfwood/talos-ui/brand/*`: brand assets
 - `@j_shelfwood/talos-ui/fonts/*`: self-hosted Oxanium woff2
 - `@j_shelfwood/talos-ui/custom-elements.json`: Custom Elements Manifest
 - `@j_shelfwood/talos-ui/talos-classes.json`: CSS class and token catalogue
 - `@j_shelfwood/talos-ui/llms.txt`: this file
-- `@j_shelfwood/talos-ui/package.json`: CSS class and token catalogue
+- `@j_shelfwood/talos-ui/package.json`: package metadata
 
 ## Do not re-implement
 
