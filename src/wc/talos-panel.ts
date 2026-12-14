@@ -2,6 +2,7 @@ import { renamedAttr } from "./attrs";
 import { PanelShapeBuilder, type Segment } from "./PanelShapeBuilder";
 import { num, motionOff } from "./bands";
 import { FrameLoop } from "./loop";
+import { elementBase } from "./base";
 
 /** Decorators whose definition reshapes the outline once they upgrade. */
 const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
@@ -25,7 +26,7 @@ const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
  * The default (no decorators) is a plain rectangle, matching .glass-panel
  * geometry intent. Add decorators to cut corners or notch edges.
  */
-export class TalosPanel extends HTMLElement {
+export class TalosPanel extends elementBase() {
   static get observedAttributes() {
     return ["panel-width", "panel-height", "fill", "edge", "stroke-width", "static", "duration", "animation-duration"];
   }
@@ -241,5 +242,11 @@ export class TalosPanel extends HTMLElement {
     }
     this.path.style.strokeDashoffset = "0";
     return false;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-panel": TalosPanel;
   }
 }

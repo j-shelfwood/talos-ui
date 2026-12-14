@@ -49,6 +49,7 @@ import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
+import { elementBase } from "./base";
 
 /**
  * The imperative payload for the live case. p50/p90/p99 are the canonical
@@ -74,7 +75,7 @@ const SVG = "http://www.w3.org/2000/svg";
 const LABEL_CHAR_W = 3.9;
 const LABEL_GAP = 1.5;
 
-export class TalosPercentile extends HTMLElement {
+export class TalosPercentile extends elementBase() {
   static get observedAttributes(): string[] {
     return [...PCTS, "min", "max", "warn", "crit", "invert", "label", "unit", "width", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
@@ -343,5 +344,11 @@ export class TalosPercentile extends HTMLElement {
 
     const caption = this.root.querySelector(".caption")!;
     caption.textContent = lbl ?? "";
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-percentile": TalosPercentile;
   }
 }

@@ -2,6 +2,7 @@ import { syncHiddenCaption } from "./render";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandOf, num, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { elementBase } from "./base";
 
 /**
  * <talos-dots> — a dot-matrix: a discrete COUNT shown as filled-of-total marks.
@@ -24,7 +25,7 @@ import { BAND_TOKENS_CSS, bandOf, num, upgradeProps, writeValue, readValue, emit
 /** Upper bound on `total`: past this the marks stop being countable. */
 export const MAX_DOTS = 256;
 
-export class TalosDots extends HTMLElement {
+export class TalosDots extends elementBase() {
   static get observedAttributes() {
     return ["value", "total", "warn", "crit", "invert", ...STATE_ATTRS, "label"];
   }
@@ -102,5 +103,11 @@ export class TalosDots extends HTMLElement {
     // observedAttributes, so writing them never re-enters attributeChangedCallback.
     syncHiddenCaption(this.root, this.getAttribute("label"));
     setImageA11y(this, { label: this.getAttribute("label"), summary: hasValue ? `${on} of ${total}, ${band}` : `no data, ${total} slots` });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-dots": TalosDots;
   }
 }

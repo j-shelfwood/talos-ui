@@ -57,6 +57,7 @@ import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
+import { elementBase } from "./base";
 
 export interface OrbitalNode {
   id: string;
@@ -191,7 +192,7 @@ const STYLE = /* css */ `
   :host([static]) .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
 `;
 
-export class TalosOrbital extends HTMLElement {
+export class TalosOrbital extends elementBase() {
   static get observedAttributes(): string[] {
     return ["rings", "warn", "crit", "size", "core-label", "core-sub", "selected", ...STATE_ATTRS, "static", "label", "invert", ...FORMAT_ATTRS];
   }
@@ -895,4 +896,10 @@ export class TalosOrbital extends HTMLElement {
     this.reconcile();
     this.kick();
   };
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-orbital": TalosOrbital;
+  }
 }

@@ -3,6 +3,7 @@ import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
 import { setImageA11y } from "./a11y";
+import { elementBase } from "./base";
 
 /**
  * <talos-histogram> — the DISTRIBUTION of one value across many units. Where a
@@ -33,7 +34,7 @@ import { setImageA11y } from "./a11y";
 /** Upper bound on `bins`: one <rect> per bucket, far past any readable width. */
 export const MAX_BINS = 512;
 
-export class TalosHistogram extends HTMLElement {
+export class TalosHistogram extends elementBase() {
   static get observedAttributes(): string[] {
     return ["bins", "min", "max", "warn", "crit", "invert", "label", ...STATE_ATTRS];
   }
@@ -133,5 +134,11 @@ export class TalosHistogram extends HTMLElement {
       label: lbl,
       summary: `distribution of ${vals.length} values across ${bins} buckets`,
     });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-histogram": TalosHistogram;
   }
 }

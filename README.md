@@ -284,6 +284,30 @@ safe. TypeScript input types are exported from the barrel: `OrbitalNode`, `Orbit
 `PercentileStats`, `TickerEvent`, `GroundSat`, `Gateway`, `TrackSat`,
 `Parts` / `PartState`, `ToggleOption`, `Band`.
 
+### Server rendering
+
+Every entry imports without a DOM (Node, Astro frontmatter, Next/Nuxt SSR):
+the element classes extend an empty base class there and registration is a
+no-op. The elements upgrade when the same module runs in the browser.
+
+### TypeScript, JSX and editor data
+
+Each element is in `HTMLElementTagNameMap`, so `document.createElement("talos-gauge")`
+and `querySelector("talos-gauge")` return `TalosGauge`. Typed props for
+templates ship per framework; import the one you use once, in any `.d.ts`:
+
+```ts
+import type {} from "@j_shelfwood/talos-ui/jsx/react";   // React 19 JSX.IntrinsicElements
+import type {} from "@j_shelfwood/talos-ui/jsx/preact";  // Preact JSX.IntrinsicElements
+import type {} from "@j_shelfwood/talos-ui/jsx/vue";     // Vue GlobalComponents
+import type {} from "@j_shelfwood/talos-ui/jsx/svelte";  // svelte/elements SvelteHTMLElements
+import type {} from "@j_shelfwood/talos-ui/jsx/astro";   // astroHTML.JSX.IntrinsicElements
+```
+
+Editor completion: VS Code reads `"html.customData": ["./node_modules/@j_shelfwood/talos-ui/dist/vscode.html-custom-data.json"]`
+and `"css.customData": ["./node_modules/@j_shelfwood/talos-ui/dist/vscode.css-custom-data.json"]`;
+JetBrains IDEs find `dist/web-types.json` through the package's `web-types` field.
+
 ### Interaction & events
 
 The interactive instruments emit `composed`, bubbling `CustomEvent`s (they

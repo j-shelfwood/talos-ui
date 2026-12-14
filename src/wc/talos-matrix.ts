@@ -2,6 +2,7 @@ import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } from "./bands";
+import { elementBase } from "./base";
 
 /**
  * <talos-matrix> — a dense N×M cell grid where each cell's COLOUR is a banded
@@ -44,7 +45,7 @@ import { BAND_TOKENS_CSS, bandOf, bandColorVar, num, upgradeProps, type Band } f
  *   gap                px gap between cells                  (default 1)
  *   label              accessible label                     (optional)
  */
-export class TalosMatrix extends HTMLElement {
+export class TalosMatrix extends elementBase() {
   static get observedAttributes(): string[] {
     return ["cols", "rows", "warn", "crit", "invert", "terminator", "terminator-width", "gap", "label", ...STATE_ATTRS, ...FORMAT_ATTRS];
   }
@@ -328,5 +329,11 @@ export class TalosMatrix extends HTMLElement {
     ctx.arcTo(x, y + h, x, y, rr);
     ctx.arcTo(x, y, x + w, y, rr);
     ctx.closePath();
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-matrix": TalosMatrix;
   }
 }

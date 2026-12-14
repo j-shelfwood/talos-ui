@@ -3,16 +3,19 @@
  * README.md and package.json, returns strings); `write()` puts them on disk.
  * The test compares `generate()` with the committed llms.txt and README block.
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { buildManifest, type Cem } from "./elements";
 import { buildCatalogue, type ClassCatalogue } from "./css";
 import { renderLlms, renderReadmeReference, spliceReadme, unresolvedHints } from "./render";
+import { renderJsx } from "./jsx";
+import { renderVscodeCss, renderVscodeHtml, renderWebTypes } from "./ide";
 
 export interface Generated {
   cem: Cem;
   catalogue: ClassCatalogue;
-  files: Record<"custom-elements.json" | "talos-classes.json" | "llms.txt" | "README.md", string>;
+  /** Repo-relative path → text. The root files are committed or shipped from the root; dist/ ones ship in the tarball. */
+  files: Record<"custom-elements.json" | "talos-classes.json" | "llms.txt" | "README.md", string> & Record<string, string>;
 }
 
 export function generate(root: string): Generated {
@@ -40,6 +43,10 @@ export function generate(root: string): Generated {
       "talos-classes.json": JSON.stringify(catalogue, null, 2) + "\n",
       "llms.txt": llms,
       "README.md": readme,
+      ...renderJsx(cem),
+      "dist/vscode.html-custom-data.json": renderVscodeHtml(cem),
+      "dist/vscode.css-custom-data.json": renderVscodeCss(cem, catalogue),
+      "dist/web-types.json": renderWebTypes(cem, pkg),
     },
   };
 }
@@ -53,6 +60,7 @@ export function write(root: string, g: Generated = generate(root)): string[] {
       prev = readFileSync(path, "utf8");
     } catch {}
     if (prev !== text) {
+      mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, text);
       written.push(file);
     }

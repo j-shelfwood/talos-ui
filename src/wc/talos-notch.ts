@@ -1,11 +1,12 @@
 import type { Segment } from "./PanelShapeBuilder";
+import { elementBase } from "./base";
 
 /**
  * <talos-notch edge="top" width="60" depth="20">
  * Declarative edge cut-out. Pure data carrier — its parent <talos-panel>
  * reads toSegment() to build the outline.
  */
-export class TalosNotch extends HTMLElement {
+export class TalosNotch extends elementBase() {
   static get observedAttributes() {
     return ["edge", "width", "depth"];
   }
@@ -24,5 +25,11 @@ export class TalosNotch extends HTMLElement {
     if (!Number.isFinite(width) || width <= 0) return null;
     if (!Number.isFinite(depth) || depth <= 0) return null;
     return { type: "notch", edge, width, depth };
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-notch": TalosNotch;
   }
 }

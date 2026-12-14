@@ -17,7 +17,7 @@ function installRegistry() {
   // extend the real class, not a stub.
   (globalThis as typeof globalThis & { HTMLElement: typeof HTMLElement }).HTMLElement =
     originalHTMLElement ?? (class {} as typeof HTMLElement);
-  (globalThis as typeof globalThis & { customElements: CustomElementsStub }).customElements = {
+  (globalThis as unknown as { customElements: CustomElementsStub }).customElements = {
     get(name: string) {
       return registry.get(name);
     },

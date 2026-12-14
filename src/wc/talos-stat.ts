@@ -2,6 +2,7 @@ import { formatNumber, formatValue, NO_DATA, FORMAT_ATTRS } from "./format";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandOf, num, motionOff, upgradeProps, writeValue, readValue, emitBand, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
+import { elementBase } from "./base";
 
 /**
  * <talos-stat> — a labelled statistic cell: an eyebrow label, a big number, an
@@ -31,7 +32,7 @@ import { setImageA11y } from "./a11y";
 /** Stat shows whole numbers unless `precision` says otherwise. */
 const FMT = { precision: 0 };
 
-export class TalosStat extends HTMLElement {
+export class TalosStat extends elementBase() {
   static get observedAttributes() {
     return ["value", "label", "unit", "warn", "crit", "invert", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
@@ -171,5 +172,11 @@ export class TalosStat extends HTMLElement {
       else this.shown = target;
     };
     this.frame = requestAnimationFrame(step);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-stat": TalosStat;
   }
 }

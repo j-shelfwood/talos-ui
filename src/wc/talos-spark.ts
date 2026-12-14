@@ -5,6 +5,7 @@ import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandOf, num, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { parseNumberList } from "./parse";
+import { elementBase } from "./base";
 
 /**
  * <talos-spark> — a compact inline sparkline. The small sibling of <talos-trend>:
@@ -31,7 +32,7 @@ import { parseNumberList } from "./parse";
  *
  * Imperative API: el.push(value) — preferred for streams.
  */
-export class TalosSpark extends HTMLElement {
+export class TalosSpark extends elementBase() {
   static get observedAttributes() {
     return ["data", "points", "cap", "min", "max", "warn", "crit", "invert", "fill", ...FORMAT_ATTRS, ...STATE_ATTRS, "label"];
   }
@@ -177,5 +178,11 @@ export class TalosSpark extends HTMLElement {
       label,
       summary: `Sparkline, ${n} points, current ${formatNumber(this, this.buf[n - 1])}, ${band}`,
     });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-spark": TalosSpark;
   }
 }
