@@ -307,3 +307,10 @@ describe("<talos-orbital> no data", () => {
     expect(svgOf(el).getAttribute("aria-label")).not.toContain("no data");
   });
 });
+
+describe("<talos-orbital> rings", () => {
+  test("rings is clamped to MAX_RINGS (16)", () => {
+    const el = make({ rings: "100000" });
+    expect(shadow(el).findAll((e) => e.getAttribute("class") === "ring").length).toBe(16);
+  });
+});

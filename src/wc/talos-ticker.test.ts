@@ -75,3 +75,11 @@ describe("talos-ticker no data", () => {
     expect(el.getAttribute("data-state")).toBe("live");
   });
 });
+
+describe("talos-ticker cap", () => {
+  test("cap is clamped to MAX_CAP (256)", () => {
+    const el = mount(`<talos-ticker cap="100000"></talos-ticker>`);
+    el.events = Array.from({ length: 1000 }, (_, i) => ({ msg: String(i), time: "t" }));
+    expect(rows(el).length).toBe(256);
+  });
+});

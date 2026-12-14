@@ -20,7 +20,7 @@
  * Attributes:
  *   data           initial series, comma/space separated    (declarative seed)
  *   value          push this as the newest sample when it changes (reactive)
- *   cap            max samples kept in the window           (default 48)
+ *   cap            max samples kept in the window  (default 48, 2..MAX_CAP)
  *   points         deprecated alias of `cap` (warns once); in <talos-spark>
  *                  `points` is the data series, so `cap` is the shared name
  *   min / max      vertical domain; "auto" tracks the buffer (default auto)
@@ -43,6 +43,9 @@ import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
+
+/** Upper bound on `cap`: one path vertex per retained sample. */
+export const MAX_CAP = 4096;
 
 export class TalosTrend extends HTMLElement {
   static get observedAttributes() {
@@ -143,8 +146,8 @@ export class TalosTrend extends HTMLElement {
 
   /** The window size: `cap`, else the deprecated `points` alias. */
   private cap(): number {
-    const v = parseFloat(renamedAttr(this, "cap", "points") ?? "");
-    return Math.max(2, Number.isFinite(v) ? v : 48);
+    const v = Number(renamedAttr(this, "cap", "points") ?? NaN);
+    return Math.min(MAX_CAP, Math.max(2, Number.isFinite(v) ? Math.round(v) : 48));
   }
 
   private capBuffer(): void {
