@@ -146,7 +146,7 @@ export class TalosTrend extends HTMLElement {
 
   /** The window size: `cap`, else the deprecated `points` alias. */
   private cap(): number {
-    const v = Number(renamedAttr(this, "cap", "points") ?? NaN);
+    const v = parseFloat(renamedAttr(this, "cap", "points") ?? "");
     return Math.min(MAX_CAP, Math.max(2, Number.isFinite(v) ? Math.round(v) : 48));
   }
 

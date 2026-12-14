@@ -78,3 +78,10 @@ describe("talos-trend aria-label", () => {
     expect(el.getAttribute("aria-label")).toBe("Load: 95, critical, trend rising");
   });
 });
+
+describe("talos-trend empty cap", () => {
+  test("an empty cap reads the default window of 48", () => {
+    const data = Array.from({ length: 60 }, (_, i) => i).join(" ");
+    expect(samples(mount(`<talos-trend cap="" data="${data}"></talos-trend>`))).toBe(48);
+  });
+});
