@@ -6,6 +6,10 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Added
+- `.talos-dialog` (`talos-dialog.css`, in all.css): a modal on the native light-DOM `<dialog>` opened with `showModal()`, so the browser supplies the top layer, inert page, focus trap, Esc and focus return; `closedby="any"` adds backdrop dismiss and a `<form method="dialog">` inside closes it with the submitter's value. Chamfered panel on the engine (and its forced-colors square box), `::backdrop` in `--talos-overlay-scrim`, parts `__header`, `__title`, `__body` (scrolls), `__actions`, sizes `--sm` (24rem), default (32rem), `--lg` (48rem), `--full` (full viewport below 640px). Opening and closing fade and lift via `@starting-style` and `allow-discrete` on `overlay`/`display`; instant under reduced motion.
+- `.talos-accordion` (`talos-accordion.css`, in all.css): flat hairline rows on native `<details>`/`<summary>` (`__item`, `__summary`, `__body`); exclusive groups through a shared `name`; a chevron that turns when open; the house focus ring; height transition on `::details-content` with `interpolate-size` where supported, instant under reduced motion.
+
 ### Fixed
 - Navbar Menu and TOC disclosure buttons hold a 24px minimum target height (WCAG 2.5.8); they rendered 18px tall.
 

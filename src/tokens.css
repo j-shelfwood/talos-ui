@@ -198,6 +198,8 @@
   --talos-text-2xl: calc(2.5rem * var(--talos-type-scale));
 
   /* --- z-index ladder --------------------------------------------------- */
+  /* For positioned layers only. A <dialog> opened with showModal() and a
+     popover="auto" sit in the browser's top layer, above every rung. */
   --talos-z-sticky: 100;
   --talos-z-overlay: 1000;
   --talos-z-modal: 1100;
