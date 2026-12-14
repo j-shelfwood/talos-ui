@@ -40,8 +40,8 @@
     "./dist/wc/talos-orbital.js",
     "./dist/wc/talos-panel.js",
     "./dist/wc/talos-percentile.js",
-    "./dist/wc/talos-popover.js",
     "./dist/wc/talos-plane.js",
+    "./dist/wc/talos-popover.js",
     "./dist/wc/talos-range.js",
     "./dist/wc/talos-readout.js",
     "./dist/wc/talos-sheen.js",
@@ -87,7 +87,8 @@
   "exports": {
     ".": {
       "types": "./dist/wc/index.d.ts",
-      "import": "./dist/wc/index.js"
+      "import": "./dist/wc/index.js",
+      "default": "./dist/wc/index.js"
     },
     "./bundle.js": "./dist/talos-ui.js",
     "./bundle.css": "./dist/talos-ui.css",
@@ -111,34 +112,47 @@
     "./talos-prose.css": "./src/talos-prose.css",
     "./wc": {
       "types": "./dist/wc/index.d.ts",
-      "import": "./dist/wc/index.js"
+      "import": "./dist/wc/index.js",
+      "default": "./dist/wc/index.js"
     },
     "./wc/*": {
       "types": "./dist/wc/*.d.ts",
-      "import": "./dist/wc/*.js"
+      "import": "./dist/wc/*.js",
+      "default": "./dist/wc/*.js"
     },
     "./ambient": {
       "types": "./dist/ambient.d.ts",
-      "import": "./dist/ambient.js"
+      "import": "./dist/ambient.js",
+      "default": "./dist/ambient.js"
     },
     "./canvas": {
       "types": "./dist/canvas/index.d.ts",
-      "import": "./dist/canvas/index.js"
+      "import": "./dist/canvas/index.js",
+      "default": "./dist/canvas/index.js"
     },
+    "./jsx/*": {
+      "types": "./dist/jsx/*.d.ts"
+    },
+    "./vscode.html-custom-data.json": "./dist/vscode.html-custom-data.json",
+    "./vscode.css-custom-data.json": "./dist/vscode.css-custom-data.json",
+    "./web-types.json": "./dist/web-types.json",
     "./astro/*": "./src/astro/*",
     "./brand/*": "./src/brand/*",
     "./fonts/*": "./src/fonts/*",
     "./custom-elements.json": "./custom-elements.json",
     "./talos-classes.json": "./talos-classes.json",
-    "./llms.txt": "./llms.txt"
+    "./llms.txt": "./llms.txt",
+    "./package.json": "./package.json"
   },
   "customElements": "custom-elements.json",
+  "web-types": "./dist/web-types.json",
   "scripts": {
     "build": "tsup && bun scripts/bundle/build.ts && bun scripts/generate-manifest.ts",
     "dev": "tsup --watch",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "test:ssr": "node test/node/ssr-import.mjs",
+    "test:pack": "bash test/pack/run.sh",
     "test:visual": "bun test/visual/chamfer.ts",
     "test:visual:canvas": "bun test/visual/canvas.ts",
     "test:perf:canvas": "bun test/visual/canvas-perf.ts",

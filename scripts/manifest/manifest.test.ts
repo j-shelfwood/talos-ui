@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import * as wc from "../../src/wc/index";
 import { registeredTags, registrationGaps } from "./elements";
@@ -91,5 +91,35 @@ describe("package surface for the generated files", () => {
     }
     expect(pkg.customElements).toBe("custom-elements.json");
     expect(pkg.scripts.build).toContain("scripts/generate-manifest.ts");
+  });
+
+  test("sideEffects lists exactly the registering entries: the barrel and every src/wc/register/<tag>.ts", () => {
+    // An explicit list, not a "./dist/wc/*.js" glob: Bun's bundler deoptimizes
+    // the whole package on a wildcard sideEffects entry.
+    const tags = readdirSync(join(ROOT, "src/wc/register"))
+      .filter((f) => f.endsWith(".ts"))
+      .map((f) => f.replace(/\.ts$/, ""))
+      .sort();
+    expect(tags).toEqual([...registeredTags(ROOT).keys()].sort());
+    expect(pkg.sideEffects).toEqual(["*.css", "./dist/wc/index.js", ...tags.map((t) => `./dist/wc/${t}.js`)]);
+  });
+
+  test("every generated dist file is exported", () => {
+    const exported = JSON.stringify(pkg.exports);
+    for (const file of Object.keys(g.files).filter((f) => f.startsWith("dist/"))) {
+      const viaPattern = file.startsWith("dist/jsx/") && pkg.exports["./jsx/*"]?.types === "./dist/jsx/*.d.ts";
+      expect(`${file} ${viaPattern || exported.includes(`"./${file}"`)}`).toBe(`${file} true`);
+    }
+    expect(pkg["web-types"]).toBe("./dist/web-types.json");
+    expect(pkg.exports["./package.json"]).toBe("./package.json");
+  });
+});
+
+describe("JSX typings", () => {
+  test("every framework file maps every tag", () => {
+    for (const fw of ["react", "preact", "vue", "svelte", "astro"]) {
+      const text = g.files[`dist/jsx/${fw}.d.ts`];
+      for (const tag of byTag.keys()) expect(`${fw} ${text.includes(`"${tag}": P<"${tag}">;`)}`).toBe(`${fw} true`);
+    }
   });
 });
