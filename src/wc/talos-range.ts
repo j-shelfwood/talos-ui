@@ -223,15 +223,13 @@ export class TalosRange extends elementBase() {
     // `invert`: the window is a keep-out zone (a resonance band, a forbidden
     // range). Inside it reads warning, outside nominal.
     if (this.hasAttribute("invert")) {
-      const lo = parseFloat(this.getAttribute("low") ?? "");
-      const hi = parseFloat(this.getAttribute("high") ?? "");
+      const lo = num(this, "low", NaN);
+      const hi = num(this, "high", NaN);
       if (!Number.isFinite(lo) || !Number.isFinite(hi)) return "nominal";
       return value >= Math.min(lo, hi) && value <= Math.max(lo, hi) ? "warning" : "nominal";
     }
-    const low = this.getAttribute("low");
-    const high = this.getAttribute("high");
-    const lo = low !== null ? parseFloat(low) : NaN;
-    const hi = high !== null ? parseFloat(high) : NaN;
+    const lo = num(this, "low", NaN);
+    const hi = num(this, "high", NaN);
     const hasBand = Number.isFinite(lo) && Number.isFinite(hi);
 
     // No band declared → no window to violate (absence is the contract).
@@ -240,17 +238,11 @@ export class TalosRange extends elementBase() {
     if (value >= lo && value <= hi) return "nominal";
 
     // Outside the window: escalate to critical past the outer thresholds, if set.
-    const crit = this.getAttribute("crit");
-    const warn = this.getAttribute("warn");
-    if (crit !== null) {
-      const c = parseFloat(crit);
-      // crit framed as distance from the window: below low-c or above high+c.
-      if (Number.isFinite(c) && (value <= lo - c || value >= hi + c)) return "critical";
-    }
-    if (warn !== null) {
-      const w = parseFloat(warn);
-      if (Number.isFinite(w) && (value <= lo - w || value >= hi + w)) return "critical";
-    }
+    // crit framed as distance from the window: below low-c or above high+c.
+    const c = num(this, "crit", NaN);
+    if (Number.isFinite(c) && (value <= lo - c || value >= hi + c)) return "critical";
+    const w = num(this, "warn", NaN);
+    if (Number.isFinite(w) && (value <= lo - w || value >= hi + w)) return "critical";
     return "warning";
   }
 
@@ -279,10 +271,8 @@ export class TalosRange extends elementBase() {
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // The tolerance band — drawn only when both bounds are present.
-    const low = this.getAttribute("low");
-    const high = this.getAttribute("high");
-    const lo = low !== null ? parseFloat(low) : NaN;
-    const hi = high !== null ? parseFloat(high) : NaN;
+    const lo = num(this, "low", NaN);
+    const hi = num(this, "high", NaN);
     if (Number.isFinite(lo) && Number.isFinite(hi)) {
       const a = this.frac(Math.min(lo, hi), min, max);
       const b = this.frac(Math.max(lo, hi), min, max);
@@ -296,8 +286,7 @@ export class TalosRange extends elementBase() {
     this.drawMarker();
 
     // Optional setpoint tick.
-    const sp = this.getAttribute("setpoint");
-    const spv = sp !== null ? parseFloat(sp) : NaN;
+    const spv = num(this, "setpoint", NaN);
     if (Number.isFinite(spv)) {
       this.setpointEl.classList.add("on");
       this.setpointEl.style.left = `${coord(this.frac(spv, min, max) * 100, 2)}%`;

@@ -1,7 +1,7 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, motionOff, num, upgradeProps } from "./bands";
 import { setImageA11y } from "./a11y";
 import { elementBase } from "./base";
 
@@ -30,17 +30,23 @@ import { elementBase } from "./base";
  *   warn / crit band thresholds for bar colour          (optional)
  *   invert      low = bad                               (flag)
  *   label       accessible label                        (optional)
+ *   static      bars jump to new heights, no tween      (flag)
+ *   duration    bar tween in ms                         (default --talos-dur-mid)
+ *
+ * Non-finite values (NaN, Infinity) are not readings: they are dropped, and a
+ * population with no finite value is no data.
  */
 /** Upper bound on `bins`: one <rect> per bucket, far past any readable width. */
 export const MAX_BINS = 512;
 
 export class TalosHistogram extends elementBase() {
   static get observedAttributes(): string[] {
-    return ["bins", "min", "max", "warn", "crit", "invert", "label", ...STATE_ATTRS];
+    return ["bins", "min", "max", "warn", "crit", "invert", "label", ...STATE_ATTRS, "static", "duration"];
   }
 
   private root: ShadowRoot;
   private gBars: SVGGElement;
+  private svg: SVGSVGElement;
   private _values: ArrayLike<number> = [];
 
   constructor() {
@@ -54,9 +60,13 @@ export class TalosHistogram extends elementBase() {
           width: 100%;
         }
         svg { display: block; width: 100%; height: 100%; overflow: visible; }
-        .bar { transition: height var(--talos-dur-mid, 320ms) var(--talos-ease-out, ease),
-                           y var(--talos-dur-mid, 320ms) var(--talos-ease-out, ease),
-                           fill 180ms ease; }
+        /* Bars tween only when render() sets .animate (motionOff gate: the
+           static attribute or reduced motion); the media rule covers a
+           reduced-motion change between renders. */
+        .animate .bar { transition: height var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
+                                    y var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
+                                    fill 180ms ease; }
+        @media (prefers-reduced-motion: reduce) { .bar { transition: none !important; } }
         .axis { stroke: var(--talos-edge-subtle, hsl(0 0% 100% / 0.1)); stroke-width: 1; }
       </style>
       <svg part="svg" viewBox="0 0 100 40" preserveAspectRatio="none">
@@ -64,6 +74,7 @@ export class TalosHistogram extends elementBase() {
         <g class="bars" part="bars"></g>
       </svg>`;
     this.gBars = this.root.querySelector(".bars")!;
+    this.svg = this.root.querySelector("svg")!;
   }
 
   set values(v: ArrayLike<number>) {
@@ -91,15 +102,21 @@ export class TalosHistogram extends elementBase() {
     const max = num(this, "max", 100);
     const span = max - min || 1;
 
-    // Bucket the population.
+    // Bucket the population; a non-finite value is not a reading and is dropped.
     const counts = new Array(bins).fill(0);
-    const vals = this._values;
-    syncState(this, this.root, { hasData: vals.length > 0, rerender: () => this.render() });
-    for (let i = 0; i < vals.length; i++) {
-      const t = (vals[i] - min) / span;
-      const b = Math.max(0, Math.min(bins - 1, Math.floor(t * bins)));
+    let n = 0;
+    for (let i = 0; i < this._values.length; i++) {
+      const v = Number(this._values[i]);
+      if (!Number.isFinite(v)) continue;
+      const b = Math.max(0, Math.min(bins - 1, Math.floor(((v - min) / span) * bins)));
       counts[b]++;
+      n++;
     }
+    syncState(this, this.root, { hasData: n > 0, rerender: () => this.render() });
+    this.svg.classList.toggle("animate", !motionOff(this));
+    const dur = num(this, "duration", NaN);
+    if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
+    else this.style.removeProperty("--_dur");
     const peak = Math.max(1, ...counts);
 
     const W = 100;
@@ -132,7 +149,7 @@ export class TalosHistogram extends elementBase() {
     syncHiddenCaption(this.root, lbl);
     setImageA11y(this, {
       label: lbl,
-      summary: `distribution of ${vals.length} values across ${bins} buckets`,
+      summary: n > 0 ? `distribution of ${n} values across ${bins} buckets` : `no data across ${bins} buckets`,
     });
   }
 }

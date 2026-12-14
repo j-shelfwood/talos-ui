@@ -18,7 +18,8 @@ const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
  *   fill        : panel fill color   (default var(--talos-hud-fill))
  *   edge        : border color       (default var(--talos-hud-edge))
  *   stroke-width: border width px     (default 1)
- *   animate     : if present, stroke-draws the outline on first render
+ *   animate     : if present, stroke-draws the outline once: on first render,
+ *                 or when the attribute is added later
  *   duration    : stroke-draw ms (default 800); `animation-duration` is the
  *                 deprecated alias (warns once)
  *   static      : no stroke-draw (the outline is drawn at once)
@@ -28,7 +29,7 @@ const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
  */
 export class TalosPanel extends elementBase() {
   static get observedAttributes() {
-    return ["panel-width", "panel-height", "fill", "edge", "stroke-width", "static", "duration", "animation-duration"];
+    return ["panel-width", "panel-height", "fill", "edge", "stroke-width", "animate", "static", "duration", "animation-duration"];
   }
 
   private root: ShadowRoot;

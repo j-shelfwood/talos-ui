@@ -177,7 +177,7 @@ export class TalosReadout extends elementBase() {
 
   /** The band of a numeric value with warn/crit set; null when unbanded. */
   private band(): Band | null {
-    const n = parseFloat(this.getAttribute("value") ?? "");
+    const n = num(this, "value", NaN);
     if (!Number.isFinite(n) || !(this.hasAttribute("warn") || this.hasAttribute("crit"))) return null;
     return bandOf(this, n);
   }
@@ -187,7 +187,7 @@ export class TalosReadout extends elementBase() {
    *  (DESIGN.md: monochrome, accent rare); only warning/critical tint it. */
   private renderBand(): void {
     const band = this.band();
-    emitBand(this, band, parseFloat(this.getAttribute("value") ?? ""));
+    emitBand(this, band, num(this, "value", NaN));
     const v =
       band && band !== "nominal" ? `var(${bandColorVar(band)})` : "var(--talos-foreground, #e7e9ec)";
     this.style.setProperty("--_c", v);

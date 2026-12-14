@@ -43,7 +43,7 @@
  *     Events fire for user interaction only, not for a programmatic `selected`.
  *
  * Attributes:
- *   rings       number of concentric rings                    (default 3)
+ *   rings       number of concentric rings         (default 3, 1..MAX_RINGS)
  *   warn/crit   band thresholds on node.value                  (default 70 / 90)
  *   size        intrinsic size in px; host width is            (default 520)
  *               min(100%, size), square; CSS width overrides
@@ -57,6 +57,7 @@ import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
+import { clamp } from "../util";
 import { elementBase } from "./base";
 
 export interface OrbitalNode {
@@ -110,7 +111,6 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return el;
 }
 
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const f1 = (v: number) => coord(v, 1);
 
@@ -191,6 +191,9 @@ const STYLE = /* css */ `
   :host([static]) :is(.arc, .particle, .node, .dot, .sel, .focus, .core-band, .core-halo) { transition: none; }
   :host([static]) .halo { animation: none; opacity: 0.7; transform: scale(1.4); }
 `;
+
+/** Upper bound on `rings`: past this the rings are closer than a node's radius. */
+export const MAX_RINGS = 16;
 
 export class TalosOrbital extends elementBase() {
   static get observedAttributes(): string[] {
@@ -380,7 +383,7 @@ export class TalosOrbital extends elementBase() {
     return Math.max(80, num(this, "size", 520));
   }
   private get ringCount(): number {
-    return Math.max(1, Math.round(num(this, "rings", 3)));
+    return Math.min(MAX_RINGS, Math.max(1, Math.round(num(this, "rings", 3))));
   }
   private get coreR(): number {
     return this.sizePx * 0.1;

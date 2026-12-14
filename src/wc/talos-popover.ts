@@ -11,7 +11,8 @@
  * Trigger: the element whose id is `anchor`, else the previous element sibling.
  * It gets aria-haspopup="dialog", aria-controls and a live aria-expanded. A
  * click (no modifier keys) toggles the popover; with trigger="hover" pointer
- * hover and keyboard focus open it after `delay` ms and leaving closes it.
+ * hover opens it after `delay` ms and leaving closes it; keyboard focus on the
+ * trigger opens it at once and focus leaving both trigger and popover closes it.
  *
  * Behaviour:
  *   - One open at a time: opening one closes every other open <talos-popover>
@@ -30,7 +31,7 @@
  *   placement   bottom-start | bottom-end | top-start | top-end | start | end
  *               (default bottom-start)
  *   trigger     click | hover                               (default click)
- *   delay       hover open/close delay in ms                 (default 300)
+ *   delay       hover open/close delay in ms; read at each hover (default 300)
  *   label       accessible name when the content has no heading
  *
  * Property: el.open (boolean), reflects to the attribute.
@@ -80,7 +81,7 @@ const GAP_MARGIN: Record<Placement, string> = {
 
 export class TalosPopover extends elementBase() {
   static get observedAttributes() {
-    return ["open", "anchor", "placement", "trigger"];
+    return ["open", "anchor", "placement", "trigger", "label", "delay"];
   }
 
   private root: ShadowRoot;
@@ -166,6 +167,7 @@ export class TalosPopover extends elementBase() {
     this.addEventListener("toggle", this.onNativeToggle as EventListener);
     this.addEventListener("pointerenter", this.onHoverEnter);
     this.addEventListener("pointerleave", this.onHoverLeave);
+    this.addEventListener("focusout", this.onFocusOut);
   }
 
   connectedCallback(): void {
@@ -190,6 +192,7 @@ export class TalosPopover extends elementBase() {
     if (name === "open") this.sync();
     else if (name === "anchor" || name === "trigger") this.bindTrigger();
     else if (name === "placement" && this.shown) this.position();
+    else if (name === "label" && this.shown) this.label();
   }
 
   get open(): boolean {
@@ -235,6 +238,7 @@ export class TalosPopover extends elementBase() {
       t.addEventListener("pointerenter", this.onHoverEnter);
       t.addEventListener("pointerleave", this.onHoverLeave);
       t.addEventListener("focus", this.onTriggerFocus);
+      t.addEventListener("focusout", this.onFocusOut);
     }
   }
 
@@ -246,6 +250,7 @@ export class TalosPopover extends elementBase() {
     t.removeEventListener("pointerenter", this.onHoverEnter);
     t.removeEventListener("pointerleave", this.onHoverLeave);
     t.removeEventListener("focus", this.onTriggerFocus);
+    t.removeEventListener("focusout", this.onFocusOut);
     // Release the aria only while it is ours: another popover may have bound the same trigger since.
     if (t.getAttribute("aria-controls") === this.id) {
       t.removeAttribute("aria-haspopup");
@@ -275,6 +280,15 @@ export class TalosPopover extends elementBase() {
     if (this.refocusing) return;
     this.clearHover();
     this.open = true;
+  };
+
+  /** Hover trigger: focus leaving both the trigger and the popover closes it. */
+  private onFocusOut = (e: FocusEvent): void => {
+    if (this.getAttribute("trigger") !== "hover" || !this.open) return;
+    const to = e.relatedTarget as Node | null;
+    if (to && (this.contains(to) || this.triggerEl?.contains(to))) return;
+    this.clearHover();
+    this.open = false;
   };
 
   private onHoverEnter = (): void => {

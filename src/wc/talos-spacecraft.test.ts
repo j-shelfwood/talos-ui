@@ -35,7 +35,7 @@ describe("<talos-spacecraft> keyboard a11y", () => {
 
     key(listbox(el)!, "ArrowRight"); // -> solarL
     const id2 = listbox(el)!.getAttribute("aria-activedescendant")!;
-    expect(el.shadowRoot!.getElementById(id2)!.getAttribute("aria-label")).toBe("left solar wing: nominal");
+    expect(el.shadowRoot!.getElementById(id2)!.getAttribute("aria-label")).toBe("left solar wing: no data");
   });
 });
 
@@ -83,5 +83,31 @@ describe("<talos-spacecraft> no data", () => {
     el.parts = { bus: { band: 1 } };
     expect(el.getAttribute("data-state")).toBe("live");
     expect(listbox(el)!.getAttribute("aria-label")).not.toContain("no data");
+  });
+});
+
+describe("<talos-spacecraft> a part with no band", () => {
+  test("reads idle and announces no data, never nominal", () => {
+    const el = new TalosSpacecraft();
+    el.parts = { bus: { band: 0 }, gpu: { value: 40 } };
+    document.body.appendChild(el);
+    const idle = "var(--talos-muted-foreground, hsl(0 0% 60%))";
+    expect(part(el, "bus").style.getPropertyValue("--_band")).toBe("var(--_nominal)");
+    expect(part(el, "gpu").style.getPropertyValue("--_band")).toBe(idle);
+    expect(part(el, "gpu").getAttribute("aria-label")).toBe("GPU payload: 40, no data");
+    expect(part(el, "radL").style.getPropertyValue("--_band")).toBe(idle);
+    expect(part(el, "radL").getAttribute("aria-label")).toBe("left radiator: no data");
+  });
+});
+
+describe("<talos-spacecraft> Home / End", () => {
+  test("jump to the first and last part", () => {
+    const el = new TalosSpacecraft();
+    el.parts = { bus: { band: 0 } };
+    document.body.appendChild(el);
+    key(listbox(el)!, "End");
+    expect(el.getAttribute("selected")).toBe("antenna");
+    key(listbox(el)!, "Home");
+    expect(el.getAttribute("selected")).toBe("bus");
   });
 });

@@ -60,3 +60,22 @@ describe("talos-compass band", () => {
     expect(TalosCompass.observedAttributes).toContain("invert");
   });
 });
+
+describe("talos-compass readout keep-out", () => {
+  const len = (x: number, y: number) => Math.hypot(x - 80, y - 80);
+  const at = (el: Element, sel: string, a: string, b: string) => {
+    const n = el.shadowRoot!.querySelector(sel)!;
+    return len(Number(n.getAttribute(a)), Number(n.getAttribute(b)));
+  };
+  test("the needle, its tail and the hub start outside the readout box", () => {
+    const el = mount(`<talos-compass size="160" heading="0"></talos-compass>`);
+    // happy-dom has no layout: the readout box is the fallback estimate.
+    const fs = 160 * 0.17;
+    const box = Math.hypot((fs * 2.4) / 2, fs / 2);
+    expect(at(el, ".needle .head", "x1", "y1")).toBeGreaterThan(box);
+    expect(at(el, ".needle .tail", "x1", "y1")).toBeGreaterThan(box);
+    expect(at(el, ".needle .tail", "x2", "y2")).toBeGreaterThan(at(el, ".needle .tail", "x1", "y1"));
+    expect(at(el, ".hub", "cx", "cy")).toBeGreaterThan(box);
+    expect(at(el, ".needle .head", "x2", "y2")).toBeGreaterThan(at(el, ".needle .head", "x1", "y1"));
+  });
+});

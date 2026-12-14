@@ -45,7 +45,7 @@
  */
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
+import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, motionOff, emitBand } from "./bands";
 import { easeFactor, FrameLoop } from "./loop";
 import { elementBase } from "./base";
@@ -89,7 +89,7 @@ export class TalosCompass extends elementBase() {
     return this.shown !== target;
   });
   /** Dial geometry from the last full render, reused by the per-frame draw. */
-  private geo = { cx: 0, cy: 0, r: 0, size: 160 };
+  private geo = { cx: 0, cy: 0, r: 0, size: 160, innerR: 0 };
 
   constructor() {
     super();
@@ -138,6 +138,9 @@ export class TalosCompass extends elementBase() {
         .needle line { stroke: var(--_c); stroke-linecap: round; }
         .needle .tail { stroke: var(--talos-muted-foreground, hsl(0 0% 45%)); }
         .hub { fill: var(--_c); }
+        /* The readout sits at the dial centre and owns a keep-out circle the
+           needle never enters: render() measures the text box and starts the
+           needle, its tail and the hub outside it (as <talos-gauge> does). */
         /* The target marker rides the fixed dial at the DESIRED bearing — a
            steer-toward cue. Hidden entirely when no target is set (absence is the
            contract; we don't draw a marker at an implied 0°). */
@@ -172,8 +175,8 @@ export class TalosCompass extends elementBase() {
           <g class="needle" part="needle">
             <line class="head"></line>
             <line class="tail"></line>
+            <circle class="hub" part="hub"></circle>
           </g>
-          <circle class="hub" part="hub"></circle>
         </svg>
         <div class="readout" part="readout"></div>
       </div>
@@ -233,15 +236,15 @@ export class TalosCompass extends elementBase() {
     const r = size / 2 - stroke / 2 - 2;
 
     const svg = this.root.querySelector("svg")!;
-    svg.setAttribute("width", String(size));
-    svg.setAttribute("height", String(size));
-    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    svg.setAttribute("width", coord(size));
+    svg.setAttribute("height", coord(size));
+    svg.setAttribute("viewBox", `0 0 ${coord(size)} ${coord(size)}`);
 
     const ring = this.root.querySelector(".ring")!;
-    ring.setAttribute("cx", String(cx));
-    ring.setAttribute("cy", String(cy));
-    ring.setAttribute("r", String(r));
-    ring.setAttribute("stroke-width", String(stroke));
+    ring.setAttribute("cx", coord(cx));
+    ring.setAttribute("cy", coord(cy));
+    ring.setAttribute("r", coord(r));
+    ring.setAttribute("stroke-width", coord(stroke));
 
     // ── Fixed dial: ticks every 30°, cardinals heavier. Drawn once geometry is
     //    known; rebuilt on attribute change (never per frame) so it tracks `size`.
@@ -256,23 +259,24 @@ export class TalosCompass extends elementBase() {
       const [x1, y1] = this.point(cx, cy, inner, deg);
       const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       line.setAttribute("class", major ? "tick major" : "tick");
-      line.setAttribute("x1", String(x0));
-      line.setAttribute("y1", String(y0));
-      line.setAttribute("x2", String(x1));
-      line.setAttribute("y2", String(y1));
-      line.setAttribute("stroke-width", String(major ? stroke * 1.4 : stroke));
+      line.setAttribute("x1", coord(x0));
+      line.setAttribute("y1", coord(y0));
+      line.setAttribute("x2", coord(x1));
+      line.setAttribute("y2", coord(y1));
+      line.setAttribute("stroke-width", coord(major ? stroke * 1.4 : stroke));
       ticks.appendChild(line);
     }
     // Cardinal letters sit UPRIGHT on the fixed dial (the card does not rotate),
-    // so they read at every heading. Placed inset from the ring.
-    const labelR = r - size * 0.2;
+    // so they read at every heading. Placed just inside the major ticks, so the
+    // band between the readout keep-out and the letters holds the needle's tail.
+    const labelR = r - size * 0.15;
     const card: Array<[string, number]> = [["N", 0], ["E", 90], ["S", 180], ["W", 270]];
     for (const [letter, deg] of card) {
       const [lx, ly] = this.point(cx, cy, labelR, deg);
       const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
       t.setAttribute("class", letter === "N" ? "cardinal north" : "cardinal");
-      t.setAttribute("x", String(lx));
-      t.setAttribute("y", String(ly));
+      t.setAttribute("x", coord(lx));
+      t.setAttribute("y", coord(ly));
       t.style.setProperty("--_cardinal-size", `${size * 0.085}px`);
       t.textContent = letter;
       cardinals.appendChild(t);
@@ -291,10 +295,10 @@ export class TalosCompass extends elementBase() {
     }
     const headingTrue = hasHeading ? norm360(parsedHeading) : 0;
     syncState(this, this.root, { hasData: hasHeading, rerender: () => this.render() });
-    const targetAttr = this.getAttribute("target");
-    const hasTarget = hasHeading && targetAttr !== null && Number.isFinite(parseFloat(targetAttr));
+    const target = norm360(num(this, "target", NaN));
+    const hasTarget = hasHeading && Number.isFinite(target);
     const band = hasTarget
-      ? bandOf(this, Math.abs(shortestDelta(headingTrue, norm360(parseFloat(targetAttr!)))))
+      ? bandOf(this, Math.abs(shortestDelta(headingTrue, target)))
       : "nominal";
     emitBand(this, hasTarget ? band : null, headingTrue);
     this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
@@ -302,26 +306,17 @@ export class TalosCompass extends elementBase() {
     // ── Target marker on the FIXED dial at the desired bearing (a steer-toward
     //    cue). A small triangle just inside the ring; hidden when no target. ─────
     if (hasTarget) {
-      const targetDeg = norm360(parseFloat(targetAttr!));
+      const targetDeg = target;
       const tip = this.point(cx, cy, r - size * 0.02, targetDeg);
       const baseR = r - size * 0.08;
       const wDeg = 6;
       const [bx0, by0] = this.point(cx, cy, baseR, targetDeg - wDeg);
       const [bx1, by1] = this.point(cx, cy, baseR, targetDeg + wDeg);
       this.targetMark.innerHTML =
-        `<polygon points="${tip[0]},${tip[1]} ${bx0},${by0} ${bx1},${by1}"></polygon>`;
+        `<polygon points="${coord(tip[0])},${coord(tip[1])} ${coord(bx0)},${coord(by0)} ${coord(bx1)},${coord(by1)}"></polygon>`;
     } else {
       this.targetMark.innerHTML = "";
     }
-
-    this.geo = { cx, cy, r, size };
-    this.layoutNeedle();
-    this.drawNeedle();
-
-    const hub = this.root.querySelector(".hub")!;
-    hub.setAttribute("cx", String(cx));
-    hub.setAttribute("cy", String(cy));
-    hub.setAttribute("r", String(Math.max(2.5, size * 0.03)));
 
     // ── Readout: the TRUE heading, zero-padded to three digits with a degree
     //    sign (e.g. "047°") — the digital-exact number beside the analog-smooth
@@ -329,6 +324,20 @@ export class TalosCompass extends elementBase() {
     const display = formatNumber(this, Math.round(headingTrue) % 360, { precision: 0, grouping: false, minDigits: 3 });
     this.readout.textContent = hasHeading ? `${display}°` : NO_DATA;
     this.readout.style.fontSize = `${size * 0.17}px`;
+
+    // KEEP-OUT: the readout box's circumscribed radius around the dial centre,
+    // measured once per render; the needle starts outside it at every heading.
+    const measured = this.readout.getBoundingClientRect();
+    const hostRect = this.getBoundingClientRect();
+    const scale = hostRect.width > 0 ? size / hostRect.width : 1;
+    const tw = (measured.width || size * 0.17 * 2.4) * scale;
+    const th = (measured.height || size * 0.17) * scale;
+    const keepOut = Math.hypot(tw / 2, th / 2) + stroke;
+    const innerR = Math.min(r - size * 0.2, keepOut);
+
+    this.geo = { cx, cy, r, size, innerR };
+    this.layoutNeedle();
+    this.drawNeedle();
 
     this.caption.textContent = this.getAttribute("label") ?? "";
 
@@ -339,28 +348,35 @@ export class TalosCompass extends elementBase() {
       ? `Heading ${formatNumber(this, Math.round(headingTrue) % 360, { precision: 0 })} degrees`
       : "no data";
     const targetWord = hasTarget
-      ? `, target ${formatNumber(this, Math.round(norm360(parseFloat(targetAttr!))), { precision: 0 })} degrees`
+      ? `, target ${formatNumber(this, Math.round(target), { precision: 0 })} degrees`
       : "";
     setImageA11y(this, { label: lbl, summary: `${headingWord}${targetWord}` });
   }
 
-  /** Needle geometry pointing NORTH, set on attribute change only. A
-   *  hub-anchored pointer with a short opposing tail, so it reads as a compass
-   *  needle rather than a single ray. */
+  /** Needle geometry pointing NORTH, set on attribute change only. The head
+   *  and a short opposing tail both start on the keep-out radius, so the
+   *  pointer never crosses the readout; the hub marks the head's inner end. */
   private layoutNeedle(): void {
-    const { cx, cy, r, size } = this.geo;
-    const [tipX, tipY] = this.point(cx, cy, r - size * 0.12, 0);
-    const [tailX, tailY] = this.point(cx, cy, r * 0.42, 180);
-    for (const [line, x2, y2, w] of [
-      [this.needleHead, tipX, tipY, Math.max(2, size * 0.022)],
-      [this.needleTail, tailX, tailY, Math.max(1.5, size * 0.016)],
-    ] as const) {
-      line.setAttribute("x1", String(cx));
-      line.setAttribute("y1", String(cy));
-      line.setAttribute("x2", String(x2));
-      line.setAttribute("y2", String(y2));
-      line.setAttribute("stroke-width", String(w));
+    const { cx, cy, r, size, innerR } = this.geo;
+    const tailR = innerR + size * 0.04;
+    const ends: Array<[SVGLineElement, number, number, number]> = [
+      [this.needleHead, 0, r - size * 0.12, Math.max(2, size * 0.022)],
+      [this.needleTail, 180, tailR, Math.max(1.5, size * 0.016)],
+    ];
+    for (const [line, deg, outer, w] of ends) {
+      const [x1, y1] = this.point(cx, cy, innerR, deg);
+      const [x2, y2] = this.point(cx, cy, outer, deg);
+      line.setAttribute("x1", coord(x1));
+      line.setAttribute("y1", coord(y1));
+      line.setAttribute("x2", coord(x2));
+      line.setAttribute("y2", coord(y2));
+      line.setAttribute("stroke-width", coord(w));
     }
+    const [hx, hy] = this.point(cx, cy, innerR, 0);
+    const hub = this.root.querySelector(".hub")!;
+    hub.setAttribute("cx", coord(hx));
+    hub.setAttribute("cy", coord(hy));
+    hub.setAttribute("r", coord(Math.max(2.5, size * 0.03)));
   }
 
   /** Per-frame draw: rotate the persistent needle to the EASED `shown` angle
@@ -369,7 +385,7 @@ export class TalosCompass extends elementBase() {
    *  never lags the pointer. */
   private drawNeedle(): void {
     const { cx, cy } = this.geo;
-    this.needle.setAttribute("transform", `rotate(${this.shown} ${cx} ${cy})`);
+    this.needle.setAttribute("transform", `rotate(${coord(this.shown)} ${coord(cx)} ${coord(cy)})`);
   }
 }
 

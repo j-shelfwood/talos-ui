@@ -61,3 +61,27 @@ describe("talos-trend data hygiene", () => {
     expect(el.shadowRoot!.querySelector<SVGCircleElement>(".dot")!.style.display).toBe("none");
   });
 });
+
+describe("talos-trend cap clamp", () => {
+  test("cap is clamped to MAX_CAP (4096)", () => {
+    const data = Array.from({ length: 5000 }, (_, i) => i % 50).join(" ");
+    const el = mount(`<talos-trend cap="100000" data="${data}"></talos-trend>`);
+    expect(samples(el)).toBe(4096);
+  });
+});
+
+describe("talos-trend aria-label", () => {
+  test("names the band of the current value, like the other instruments", () => {
+    const el = mount(`<talos-trend warn="50" crit="90" data="10 60" label="Load"></talos-trend>`);
+    expect(el.getAttribute("aria-label")).toBe("Load: 60, warning, trend rising");
+    el.push(95);
+    expect(el.getAttribute("aria-label")).toBe("Load: 95, critical, trend rising");
+  });
+});
+
+describe("talos-trend empty cap", () => {
+  test("an empty cap reads the default window of 48", () => {
+    const data = Array.from({ length: 60 }, (_, i) => i).join(" ");
+    expect(samples(mount(`<talos-trend cap="" data="${data}"></talos-trend>`))).toBe(48);
+  });
+});

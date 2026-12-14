@@ -37,7 +37,7 @@ import { elementBase } from "./base";
  *                re-identified per move instead of one node per cell.
  *
  * Attributes (reactive):
- *   cols / rows        grid dimensions                      (default 72 / 22)
+ *   cols / rows        grid dimensions   (default 72 / 22, 1..MAX_COLS / MAX_ROWS)
  *   warn / crit        band thresholds on each cell value   (default 70 / 90)
  *   invert             low = bad                            (flag)
  *   terminator         shadow-band centre, 0..1             (optional)
@@ -45,6 +45,10 @@ import { elementBase } from "./base";
  *   gap                px gap between cells                  (default 1)
  *   label              accessible label                     (optional)
  */
+/** Upper bounds on `cols` / `rows`: every cell is painted per frame on one canvas. */
+export const MAX_COLS = 1024;
+export const MAX_ROWS = 1024;
+
 export class TalosMatrix extends elementBase() {
   static get observedAttributes(): string[] {
     return ["cols", "rows", "warn", "crit", "invert", "terminator", "terminator-width", "gap", "label", ...STATE_ATTRS, ...FORMAT_ATTRS];
@@ -132,6 +136,8 @@ export class TalosMatrix extends elementBase() {
       case "ArrowLeft": f = f < 0 ? 0 : Math.max(0, f - 1); break;
       case "ArrowDown": f = f < 0 ? 0 : Math.min(n - 1, f + cols); break;
       case "ArrowUp": f = f < 0 ? 0 : Math.max(0, f - cols); break;
+      case "Home": f = 0; break;
+      case "End": f = n - 1; break;
       case "Enter":
       case " ": {
         if (f < 0) return;
@@ -210,8 +216,8 @@ export class TalosMatrix extends elementBase() {
 
   private draw(): void {
     syncState(this, this.root, { hasData: this._cells.length > 0, rerender: () => this.schedule() });
-    const cols = Math.max(1, Math.round(num(this, "cols", 72)));
-    const rows = Math.max(1, Math.round(num(this, "rows", 22)));
+    const cols = Math.min(MAX_COLS, Math.max(1, Math.round(num(this, "cols", 72))));
+    const rows = Math.min(MAX_ROWS, Math.max(1, Math.round(num(this, "rows", 22))));
     const gap = num(this, "gap", 1);
 
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);

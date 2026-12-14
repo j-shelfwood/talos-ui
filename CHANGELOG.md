@@ -22,6 +22,20 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - Server rendering: importing any web-component entry without a DOM threw `HTMLElement is not defined`. Elements extend `elementBase()` (`src/wc/base.ts`), which is an empty class without a DOM, so Astro frontmatter and Next/Nuxt SSR can import them.
 - Six type errors in tests (`tsc --noEmit` is clean).
 
+### Fixed
+- `<talos-gauge>`: the arc opens at the bottom and fills left to right across the top, as documented. It opened upward (a bowl): the start angle sat upper-left and the path swept through the bottom. The value arc, needle and hub follow the new geometry; the needle still starts outside the readout keep-out.
+- `<talos-plane>`, `<talos-spacecraft>`, `<talos-groundtrack>`: a sat or part with no `band` reads idle (muted colour) and its option announces "no data"; it rendered and announced nominal.
+- `<talos-histogram>`: NaN and other non-finite values are dropped instead of counted; a population of only non-finite values is no data. The bar tween runs only when motion is on (`static` and reduced motion turn it off); `static` and `duration` are observed.
+- `<talos-compass>`: the needle, its tail and the hub start outside a keep-out circle measured from the readout, so the pointer no longer crosses the heading number.
+- `<talos-trend>`: the aria-label names the band of the current value (`60, warning, trend rising`).
+- Matrix, plane and spacecraft listboxes take Home and End.
+- `<talos-popover trigger="hover">` opened by keyboard focus closes when focus leaves both the trigger and the popover.
+- `<talos-popover>` observes `label` and `delay`, and `<talos-panel>` observes `animate`: a later change applies (a label change renames an open dialog; adding `animate` runs the stroke-draw).
+- Counts are clamped to a named maximum: `<talos-matrix>` `cols`/`rows` (`MAX_COLS`/`MAX_ROWS`, 1024), `<talos-orbital>` `rings` (`MAX_RINGS`, 16), `<talos-groundtrack>` `tracks` (`MAX_TRACKS`, 64), `<talos-ticker>` `cap` (`MAX_CAP`, 256), `<talos-spark>` and `<talos-trend>` `cap` (`MAX_CAP`, 4096).
+
+### Changed
+- Numeric attributes in corner, notch, range, led, readout, flow, plane, compass and trend are read with `num()`: a non-numeric value reads the default (a non-numeric notch `width` now draws the default notch instead of none). Gauge, compass, trend and flow write SVG geometry through `coord()`. `clamp` and `esc` have one copy, in `src/util.ts`.
+
 ## [0.15.0] — 2026-12-12
 
 ### Changed

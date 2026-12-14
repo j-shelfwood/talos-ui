@@ -63,3 +63,43 @@ describe("talos-gauge no data", () => {
     expect(arcEnd(el)).toBe(parked);
   });
 });
+
+describe("talos-gauge geometry", () => {
+  const nums = (d: string) => d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  const needle = (el: HTMLElement) => {
+    const n = el.shadowRoot!.querySelector(".needle")!;
+    return ["x1", "y1", "x2", "y2"].map((a) => Number(n.getAttribute(a)));
+  };
+
+  test.each([180, 240, 300])("sweep %i: the arc opens at the bottom and fills across the top", (sweep) => {
+    const el = mount(`<talos-gauge size="160" sweep="${sweep}" value="50"></talos-gauge>`);
+    const d = el.shadowRoot!.querySelector(".track")!.getAttribute("d")!;
+    const [x0, y0, , , , , , x1, y1] = nums(d.replace(/^M/, ""));
+    const c = 80;
+    if (sweep < 360 && sweep > 180) {
+      expect(y0).toBeGreaterThan(c);
+      expect(y1).toBeGreaterThan(c);
+    } else {
+      expect(y0).toBeCloseTo(c, 1);
+      expect(y1).toBeCloseTo(c, 1);
+    }
+    expect(x0).toBeLessThan(c);
+    expect(x1).toBeGreaterThan(c);
+    // Half-full: the value arc ends at the top of the track, and the needle points up.
+    const v = nums(el.shadowRoot!.querySelector(".value-arc")!.getAttribute("d")!);
+    expect(v[v.length - 2]).toBeCloseTo(c, 1);
+    expect(v[v.length - 1]).toBeLessThan(c);
+    const [nx0, ny0, nx1, ny1] = needle(el);
+    expect(nx1).toBeCloseTo(nx0, 1);
+    expect(ny1).toBeLessThan(ny0);
+  });
+
+  test("the fill grows left to right: min sits left, max sits right", () => {
+    const lo = needle(mount(`<talos-gauge value="0"></talos-gauge>`));
+    const hi = needle(mount(`<talos-gauge value="100"></talos-gauge>`));
+    expect(lo[2]).toBeLessThan(80);
+    expect(hi[2]).toBeGreaterThan(80);
+    expect(lo[3]).toBeGreaterThan(80);
+    expect(hi[3]).toBeGreaterThan(80);
+  });
+});

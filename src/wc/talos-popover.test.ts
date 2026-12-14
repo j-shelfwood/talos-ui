@@ -253,6 +253,48 @@ describe("<talos-popover> element", async () => {
     expect(document.activeElement).toBe($("h"));
   });
 
+  test("hover trigger opened by focus closes when focus leaves trigger and popover", () => {
+    const { $ } = mount(`<span id="h" tabindex="0">hover</span><talos-popover id="p3" trigger="hover"><button id="in3">in</button></talos-popover><button id="after">after</button>`);
+    const p3 = $<Pop>("p3");
+    $("h").focus();
+    expect(p3.open).toBe(true);
+    $("in3").focus();
+    expect(p3.open).toBe(true);
+    $("after").focus();
+    expect(p3.open).toBe(false);
+    $("h").focus();
+    expect(p3.open).toBe(true);
+    $("after").focus();
+    expect(p3.open).toBe(false);
+  });
+
+  test("a click-trigger popover does not close on focusout", () => {
+    const { p1, t1, $ } = mount();
+    click(t1);
+    expect(p1.open).toBe(true);
+    $("outside").setAttribute("tabindex", "0");
+    $("outside").focus();
+    expect(p1.open).toBe(true);
+  });
+
+  test("a label change while open renames the dialog", () => {
+    const { p2, t2 } = mount();
+    click(t2);
+    expect(p2.getAttribute("aria-label")).toBe("Second");
+    p2.setAttribute("label", "Renamed");
+    expect(p2.getAttribute("aria-label")).toBe("Renamed");
+  });
+
+  test("delay is observed and read at each hover, so a later change applies to the next hover", async () => {
+    expect(TalosPopover.observedAttributes).toContain("delay");
+    const { $ } = mount(`<span id="h" tabindex="0">hover</span><talos-popover id="p3" trigger="hover" delay="500"><p>x</p></talos-popover>`);
+    const p3 = $<Pop>("p3");
+    p3.setAttribute("delay", "5");
+    $("h").dispatchEvent(new PointerEvent("pointerenter"));
+    await Bun.sleep(20);
+    expect(p3.open).toBe(true);
+  });
+
   test("open before connect shows on connect; disconnect closes and releases the trigger", () => {
     const { p1, t1 } = mount();
     p1.remove();

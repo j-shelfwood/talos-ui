@@ -26,7 +26,7 @@
  * arrive — the announcement is the telemetry, not chrome.
  *
  * Attributes (reactive, getter observedAttributes):
- *   cap      max rows retained/shown               (default 8)
+ *   cap      max rows retained/shown      (default 8, 1..MAX_CAP)
  *   label    caption (optional)
  *
  * Severity is per-event (a `level` field), not an attribute — so warn/crit
@@ -62,6 +62,9 @@ function stamp(): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
+
+/** Upper bound on `cap`: one DOM row per retained event. */
+export const MAX_CAP = 256;
 
 export class TalosTicker extends elementBase() {
   static get observedAttributes() {
@@ -173,7 +176,7 @@ export class TalosTicker extends elementBase() {
 
   /** Append one event and scroll the window. Preferred entry for streams. */
   push(event: TickerEvent): void {
-    const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
+    const cap = this.cap();
     // Newest at the top: unshift, then trim the tail past the cap.
     this.buf.unshift({
       msg: event.msg,
@@ -188,9 +191,14 @@ export class TalosTicker extends elementBase() {
     this.syncData();
   }
 
+  /** The window size in rows. */
+  private cap(): number {
+    return Math.min(MAX_CAP, Math.max(1, Math.floor(num(this, "cap", 8))));
+  }
+
   /** Seed or replace the whole window at once (declarative-ish convenience). */
   set events(list: TickerEvent[]) {
-    const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
+    const cap = this.cap();
     // Caller order is oldest→newest; store newest-first and clamp to the window.
     this.buf = (Array.isArray(list) ? list : [])
       .map((e) => ({ msg: e.msg, level: e.level, time: e.time ?? stamp() }))
@@ -212,7 +220,7 @@ export class TalosTicker extends elementBase() {
     if (Number.isFinite(dur)) this.style.setProperty("--_dur", `${Math.max(0, dur)}ms`);
     else this.style.removeProperty("--_dur");
     this.caption.textContent = this.getAttribute("label") ?? "";
-    const cap = Math.max(1, Math.floor(num(this, "cap", 8)));
+    const cap = this.cap();
     if (this.buf.length > cap) this.buf.length = cap;
     this.trim();
   }

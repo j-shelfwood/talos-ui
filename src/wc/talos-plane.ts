@@ -131,6 +131,8 @@ export class TalosPlane extends elementBase() {
       case "ArrowUp": f = f < 0 ? 0 : Math.min(n - 1, f + 1); break;
       case "ArrowLeft":
       case "ArrowDown": f = f < 0 ? 0 : Math.max(0, f - 1); break;
+      case "Home": f = 0; break;
+      case "End": f = n - 1; break;
       case "Enter":
       case " ": {
         if (f < 0) return;
@@ -162,10 +164,9 @@ export class TalosPlane extends elementBase() {
     while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
 
     // Eclipse shaded span (behind everything).
-    const ef = this.getAttribute("eclipse-from");
-    const et = this.getAttribute("eclipse-to");
-    if (ef !== null && et !== null) {
-      const f = parseFloat(ef), t = parseFloat(et);
+    const f = num(this, "eclipse-from", NaN);
+    const t = num(this, "eclipse-to", NaN);
+    if (Number.isFinite(f) && Number.isFinite(t)) {
       // Draw the shadow as a filled band following the track between f and t.
       // Handle wrap (f > t) by drawing two spans.
       const spans: [number, number][] = f <= t ? [[f, t]] : [[f, 1], [0, t]];
@@ -224,10 +225,10 @@ export class TalosPlane extends elementBase() {
 
     // Satellites along the track.
     for (let s = 0; s < n; s++) {
-      const sat = this._sats[s] ?? { band: 0 };
+      const sat = this._sats[s] ?? {};
       const [x, y] = this.trackPt(slotT(s));
       const selected = sat.selected || s === this._focus;
-      const band = severityOf(sat.band ?? 0);
+      const band = severityOf(sat.band);
       if (selected) {
         const sel = document.createElementNS(NS, "circle");
         sel.setAttribute("class", "sel-ring");
@@ -245,7 +246,7 @@ export class TalosPlane extends elementBase() {
       dot.setAttribute("aria-selected", s === this._focus ? "true" : "false");
       dot.setAttribute(
         "aria-label",
-        `Satellite ${s + 1} of ${n}: ${band}${sat.eclipse ? ", in eclipse" : ""}`,
+        `Satellite ${s + 1} of ${n}: ${sat.band == null ? "no data" : band}${sat.eclipse ? ", in eclipse" : ""}`,
       );
       dot.addEventListener("click", () =>
         this.dispatchEvent(new CustomEvent("talos:sat", { detail: { slot: s }, bubbles: true, composed: true })));
