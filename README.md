@@ -1440,8 +1440,47 @@ installDialogOpener(); // idempotent, a no-op during SSR; returns dispose()
 - Alert dialog: `role="alertdialog"` with `closedby="none"`, so neither a backdrop
   click nor Esc dismisses it where `closedby` is supported; the user picks an action.
 - Livewire: the module keeps the opener in memory, not in attributes, so a morph
-  cannot strip its state. A morph still removes the dialog's runtime `open`; until the
-  morph adapter ships, keep an open dialog's element out of the morph (`wire:ignore.self`).
+  cannot strip its state. A morph still closes an open dialog; the Livewire adapter
+  below keeps it open.
+
+## Use — Livewire
+
+A Livewire morph diffs the server's HTML onto the live DOM, and the server never
+renders what the browser set at runtime: Livewire closes an open dialog, a
+`<details>` the user opened collapses, and an open menu button or popover loses
+`open`, `aria-expanded`, its `popover` state, its placement and its generated ids
+(the id is the morph key, so the whole element is replaced). One import in
+`resources/js/app.js` keeps them:
+
+```js
+import { Livewire } from "../../vendor/livewire/livewire/dist/livewire.esm";
+import { installLivewireAdapter } from "@j_shelfwood/talos-ui/livewire";
+
+installLivewireAdapter(Livewire); // idempotent per Livewire object; returns dispose()
+Livewire.start();
+```
+
+On `morph.updating` it copies the runtime state from each live talos overlay onto
+the incoming element before Livewire patches its attributes, so the element is
+patched in place and the content inside it still morphs:
+
+- `.talos-dialog`: `open`, so an open modal stays in the top layer with its focus.
+- `<details>` in a `.talos-accordion`: `open`, as the user left it.
+- `<talos-menu-button>`, `<talos-popover>`: `open`; the trigger's `aria-expanded`,
+  `aria-haspopup`, `aria-controls` and `anchor-name`; the box's `popover`,
+  `data-open`, `data-side`, role and label wiring, and inline placement; menu item
+  roles, `tabindex` and `aria-checked`; the ids talos generated.
+
+Open and closed belong to the browser: a morph never opens or closes these
+overlays, so the server opens or closes one through an event (`$dispatch` to a
+listener that calls `showModal()` or sets `.open`), not by rendering `open`.
+Attributes the server does render (classes, `disabled`, its own `aria-checked`,
+its own `style` declarations) still update. Dialogs without `.talos-dialog` and
+`<details>` outside an accordion are left to Livewire. This replaces
+`wire:ignore.self` on talos overlays.
+
+The adapter is not in the CDN bundle, because it changes what a morph does; import
+it through the bundler that builds `app.js` (Vite in a Laravel app).
 
 ## Use — Laravel / Blade (no bundler)
 
