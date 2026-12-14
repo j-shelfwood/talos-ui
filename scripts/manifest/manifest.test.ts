@@ -93,7 +93,7 @@ describe("package surface for the generated files", () => {
     expect(pkg.scripts.build).toContain("scripts/generate-manifest.ts");
   });
 
-  test("sideEffects lists exactly the registering entries: the barrel and every src/wc/register/<tag>.ts", () => {
+  test("sideEffects lists exactly the registering entries: the CDN bundle, the barrel and every src/wc/register/<tag>.ts", () => {
     // An explicit list, not a "./dist/wc/*.js" glob: Bun's bundler deoptimizes
     // the whole package on a wildcard sideEffects entry.
     const tags = readdirSync(join(ROOT, "src/wc/register"))
@@ -101,7 +101,7 @@ describe("package surface for the generated files", () => {
       .map((f) => f.replace(/\.ts$/, ""))
       .sort();
     expect(tags).toEqual([...registeredTags(ROOT).keys()].sort());
-    expect(pkg.sideEffects).toEqual(["*.css", "./dist/wc/index.js", ...tags.map((t) => `./dist/wc/${t}.js`)]);
+    expect(pkg.sideEffects).toEqual(["*.css", "./dist/talos-ui.js", "./dist/wc/index.js", ...tags.map((t) => `./dist/wc/${t}.js`)]);
   });
 
   test("every generated dist file is exported", () => {
