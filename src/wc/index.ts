@@ -33,8 +33,10 @@ import { TalosTicker } from "./talos-ticker";
 import { TalosOdometer } from "./talos-odometer";
 import { TalosPopover } from "./talos-popover";
 import { TalosMenuButton } from "./talos-menu-button";
+import { TalosCalendar } from "./talos-calendar";
+import { TalosDatePicker } from "./talos-date-picker";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCalendar, TalosDatePicker };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -46,6 +48,7 @@ export type { TrackSat } from "./talos-plane";
 export type { Parts, PartState } from "./talos-spacecraft";
 export type { ToggleOption } from "./talos-toggle";
 export type { MenuSelectDetail } from "./talos-menu-button";
+export type { CalendarChangeDetail } from "./talos-calendar";
 export type { Placement } from "./place";
 export { PanelShapeBuilder } from "./PanelShapeBuilder";
 export type { Segment, Edge, CornerEdge, PanelShapeOptions } from "./PanelShapeBuilder";
@@ -82,4 +85,6 @@ if (typeof customElements !== "undefined") {
   define("talos-odometer", TalosOdometer);
   define("talos-popover", TalosPopover);
   define("talos-menu-button", TalosMenuButton);
+  define("talos-calendar", TalosCalendar);
+  define("talos-date-picker", TalosDatePicker);
 }
