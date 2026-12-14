@@ -6,6 +6,9 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- `<talos-command>`: closing the palette clears the query. A query left over from the last open (one with no matches, say) used to persist, so reopening showed an empty list and Enter did nothing. The clear refilters the list and fires the host's `input` event, so a server-mode palette or `wire:model` resets with it.
+
 ## [0.17.1] — 2026-12-14
 
 ### Fixed

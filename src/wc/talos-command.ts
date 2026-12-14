@@ -36,7 +36,7 @@
  *
  * Properties: el.query (also el.value, so `wire:model` binds it): the search
  *             text; setting it filters without an event.
- * Methods:    open(), close().
+ * Methods:    open(), close(). Closing clears the query (firing `input`), so a reopen starts from the full list.
  * Events:     input (native, bubbling) on each keystroke, el.value = the query;
  *             talos:select {value, item} (cancelable) when an item is activated:
  *             unless cancelled the palette closes and a link item navigates.
@@ -358,6 +358,11 @@ export class TalosCommand extends elementBase() {
       this.render();
       this.focusInput();
       return;
+    }
+    if (this.input.value !== "") {
+      this.input.value = "";
+      this.refilter();
+      this.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     }
     const opener = this.opener;
     this.opener = null;
