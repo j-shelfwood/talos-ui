@@ -26,6 +26,8 @@
 @import "./talos-chip.css";   /* T2 entity chips: kind, title, meta, tones     */
 @import "./talos-data.css";   /* T2 tables, stats, code, log, avatar, meter     */
 @import "./talos-nav.css";    /* T2 tabs, breadcrumbs, menu, sidebar, stepper   */
+@import "./talos-accordion.css"; /* T2 accordion on native details/summary       */
+@import "./talos-dialog.css"; /* T2 modal dialog on native <dialog>            */
 @import "./talos-console.css"; /* T1 the instrument console: zoned non-doc shell */
 @import "./talos-timeline.css"; /* T1 swimlane timeline: lanes, bars, marks, edges, drawer */
 @import "./talos-graph.css";  /* T1 graph canvas chrome: stage, zoom, minimap, scrubber, panel */

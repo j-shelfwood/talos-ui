@@ -1,0 +1,102 @@
+@layer components.talos {
+/* ============================================================================
+   @j_shelfwood/talos-ui — TALOS-ACCORDION.CSS
+   Accordion on native <details>/<summary>. The browser owns the behaviour:
+   the summary is the keyboard-operable toggle (Enter/Space), find-in-page
+   opens a closed section, and details sharing a `name` form an exclusive
+   group (opening one closes the others).
+
+     <div class="talos-accordion">
+       <details class="talos-accordion__item" name="faq" open>
+         <summary class="talos-accordion__summary">Retention</summary>
+         <div class="talos-accordion__body">Runs are kept for 30 days.</div>
+       </details>
+       <details class="talos-accordion__item" name="faq">
+         <summary class="talos-accordion__summary">Alerts</summary>
+         <div class="talos-accordion__body">...</div>
+       </details>
+     </div>
+
+   Rows are flat, divided by hairlines; the chevron after the summary text
+   points down when closed and up when open. Where ::details-content and
+   interpolate-size are supported the body grows and shrinks in height; under
+   reduced motion, or without that support, it opens at once.
+   Forced colors repaint the focus outline in Highlight; the rows are not
+   clipped, so they need no square-box override.
+   ========================================================================== */
+
+.talos-accordion {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--talos-edge-subtle);
+}
+.talos-accordion__item {
+  border-bottom: 1px solid var(--talos-edge-subtle);
+}
+
+.talos-accordion__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--talos-space-3);
+  min-height: 2.5rem;
+  padding: var(--talos-space-2) var(--talos-space-3);
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-secondary);
+  transition: color var(--talos-dur-fast) var(--talos-ease-out);
+}
+.talos-accordion__summary::-webkit-details-marker { display: none; }
+.talos-accordion__summary:hover,
+.talos-accordion__item[open] > .talos-accordion__summary {
+  color: var(--talos-text-primary);
+}
+/* Inset ring: an outset ring would be cut by the neighbouring rows. */
+.talos-accordion__summary:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: calc(var(--talos-focus-ring-width) * -1);
+}
+/* Chevron: two borders of a square, turned 45° to point down. */
+.talos-accordion__summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.15em;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+.talos-accordion__item[open] > .talos-accordion__summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+.talos-accordion__body {
+  padding: 0 var(--talos-space-3) var(--talos-space-4);
+  line-height: 1.55;
+  color: var(--talos-text-secondary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .talos-accordion { interpolate-size: allow-keywords; }
+  .talos-accordion__summary::after {
+    transition: transform var(--talos-dur-fast) var(--talos-ease-out);
+  }
+  .talos-accordion__item::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size var(--talos-dur-mid) var(--talos-ease-out),
+      content-visibility var(--talos-dur-mid) allow-discrete;
+  }
+  .talos-accordion__item[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talos-accordion__summary { transition: none; }
+}
+
+} /* @layer components.talos */

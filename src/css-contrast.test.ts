@@ -118,6 +118,17 @@ describe.each(Object.entries(SCHEMES))("%s scheme", (_scheme, selector) => {
   });
 });
 
+/* A module whose text is drawn only in the tokens above, on a fill from the
+   surface ladder, is covered by the table in every scheme: these hold no colour of their own. */
+test.each(["talos-dialog.css", "talos-accordion.css"])("%s text is AA-checked tokens on a ladder surface", (file) => {
+  const css = strip(readFileSync(join(SRC, file), "utf8"));
+  const colors = [...css.matchAll(/(?<![\w-])color:\s*([^;]+);/g)].map((m) => m[1].trim());
+  expect(colors.length).toBeGreaterThan(0);
+  expect(colors.filter((c) => !TEXT_TOKENS.some((t) => c === `var(${t})`))).toEqual([]);
+  const fills = [...css.matchAll(/--_fill:\s*([^;]+);/g)].map((m) => m[1].trim());
+  expect(fills.filter((f) => !/^var\(--talos-surface-[0-4]\)$/.test(f))).toEqual([]);
+});
+
 describe("the light scheme needs its own values", () => {
   test("the dark band values fail AA on the light ladder", () => {
     const dark = scope(tokensCss);

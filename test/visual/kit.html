@@ -167,3 +167,23 @@
     <input id="density-input-compact" class="talos-input talos-input--sm" />
   </div>
 </div>
+<!-- Dialog: a light-DOM <dialog> opened with showModal(), a <form method="dialog"> inside. -->
+<div class="row" id="dialog-row">
+  <button id="dlg-open" class="talos-button" onclick="document.getElementById('dlg').showModal()">Delete run</button>
+</div>
+<dialog id="dlg" class="talos-dialog" aria-labelledby="dlg-title" closedby="any">
+  <form method="dialog">
+    <header class="talos-dialog__header"><h2 id="dlg-title" class="talos-dialog__title">Delete run 42</h2></header>
+    <div class="talos-dialog__body"><p style="margin:0">The run and its logs are removed.</p></div>
+    <footer class="talos-dialog__actions">
+      <button id="dlg-cancel" class="talos-button talos-button--secondary" value="cancel">Cancel</button>
+      <button id="dlg-ok" class="talos-button" value="confirm">Delete</button>
+    </footer>
+  </form>
+</dialog>
+<!-- Accordion: an exclusive group (shared name) on native details/summary. -->
+<div id="acc" class="talos-accordion" style="width:400px">
+  <details id="acc-a" class="talos-accordion__item" name="acc" open><summary class="talos-accordion__summary">Retention</summary><div class="talos-accordion__body">30 days.</div></details>
+  <details id="acc-b" class="talos-accordion__item" name="acc"><summary class="talos-accordion__summary">Alerts</summary><div class="talos-accordion__body">On failure.</div></details>
+  <details id="acc-c" class="talos-accordion__item" name="acc"><summary class="talos-accordion__summary">Owners</summary><div class="talos-accordion__body">Ops.</div></details>
+</div>
