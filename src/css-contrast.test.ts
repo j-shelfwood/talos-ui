@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { color as resolve, declared, type Rgba, scope } from "./tokens-resolve";
 
 /**
  * Contrast computed from the shipped tokens on every step of the surface
@@ -11,37 +12,22 @@ import { join } from "node:path";
 
 const SRC = import.meta.dir;
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
-const tokens = strip(readFileSync(join(SRC, "tokens.css"), "utf8"));
+const tokensCss = readFileSync(join(SRC, "tokens.css"), "utf8");
 const forms = strip(readFileSync(join(SRC, "talos-forms.css"), "utf8"));
 
-type Rgba = [number, number, number, number];
+/** The scheme under test: the custom properties `:root` resolves. */
+const SCHEME = ":root";
+const vars = scope(tokensCss, SCHEME);
 
-/** `H S% L%` (+ optional alpha) to sRGB 0..1. */
-const hsl = (h: number, s: number, l: number, a = 1): Rgba => {
-  const k = (n: number) => (n + h / 30) % 12;
-  const c = (s / 100) * Math.min(l / 100, 1 - l / 100);
-  const f = (n: number) => l / 100 - c * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-  return [f(0), f(8), f(4), a];
-};
-const channels = (raw: string, alpha = 1): Rgba => {
-  const m = raw.match(/^\s*([0-9.]+)\s+([0-9.]+)%\s+([0-9.]+)%\s*$/);
-  if (!m) throw new Error(`not an HSL channel triple: ${raw}`);
-  return hsl(Number(m[1]), Number(m[2]), Number(m[3]), alpha);
-};
+/** A declaration inside one rule body of a module (talos-forms.css). */
 const decl = (css: string, name: string) => {
   const m = css.match(new RegExp(`${name}:\\s*([^;]+);`));
   if (!m) throw new Error(`${name} not declared`);
   return m[1].trim();
 };
-/** Resolve a colour token: `hsl(H S% L% / a)` or `hsl(var(--x-hsl) / a)`. */
-const color = (value: string): Rgba => {
-  const viaVar = value.match(/^hsl\(var\((--[\w-]+)\)(?:\s*\/\s*([0-9.]+))?\)$/);
-  if (viaVar) return channels(decl(tokens, viaVar[1]), viaVar[2] === undefined ? 1 : Number(viaVar[2]));
-  const lit = value.match(/^hsl\(([^/)]+?)(?:\s*\/\s*([0-9.]+))?\)$/);
-  if (lit) return channels(lit[1], lit[2] === undefined ? 1 : Number(lit[2]));
-  throw new Error(`unparsed colour ${value}`);
-};
-const token = (name: string) => color(decl(tokens, name));
+/** Resolve a colour value against the scheme's tokens. */
+const color = (value: string): Rgba => resolve(vars, value);
+const token = (name: string) => color(declared(vars, name));
 const over = (top: Rgba, under: Rgba): Rgba =>
   [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1) as Rgba;
 const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
