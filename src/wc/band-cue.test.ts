@@ -137,6 +137,15 @@ describe("band cue", () => {
     expect(el.shadowRoot!.querySelector(".core-label")!.textContent).toBe("\u25B2 CORE");
   });
 
+  test("flow places its cue on the path midpoint, curve included", async () => {
+    const el = mount(`<talos-flow rate="95" crit="90" width="200" height="40" x1="0" y1="20" x2="100" y2="20"></talos-flow>`);
+    const cue = el.shadowRoot!.querySelector('[part~="cue"]') as HTMLElement;
+    expect([cue.style.left, cue.style.top]).toEqual(["25.00%", "50.00%"]);
+    el.setAttribute("curve", "16");
+    await settle();
+    expect([cue.style.left, cue.style.top]).toEqual(["25.00%", "30.00%"]);
+  });
+
   test.each(["talos-dots", "talos-flow"])("%s hides its cue part while there is no band", (tag) => {
     const el = mount(`<${tag}></${tag}>`);
     expect(el.hasAttribute("data-band")).toBe(false);

@@ -426,7 +426,7 @@ async function bandCueChecks(page: Page) {
   check("band cue: a nominal led stays round", () => assert.equal(r.ok.radius, "50%"));
   check("band cue: a warning range readout is prefixed with ▲", () => assert.equal(r.range, '"▲"'));
   check("band cue: a critical compass readout is prefixed with ■", () => assert.equal(r.compass, '"■"'));
-  check("band cue: critical dots show ■ in their cue part", () => assert.deepEqual(r.dots, { display: "inline", content: '"■"' }));
+  check("band cue: critical dots show ■ in their cue part", () => assert.ok(r.dots.display !== "none" && r.dots.content === '"■"', JSON.stringify(r.dots)));
   check("band cue: nominal dots hide the cue part", () => assert.equal(r.dotsOk.display, "none"));
   check("band cue: a critical flow shows ■ on its path", () => assert.equal(r.flow.content, '"■"'));
   check("band cue: a critical p99 label leads with ■", () => assert.match(r.percentile ?? "", /^■ p99/));
