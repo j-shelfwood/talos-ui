@@ -162,6 +162,8 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     const spec = key === "." ? pkg.name : `${pkg.name}${key.slice(1)}`;
     let note = "";
     if (key === "." || key === "./wc") note = "registers every element (idempotent)";
+    else if (key === "./bundle.js") note = "`dist/talos-ui.js`: every element in one minified file, no bundler needed (CDN, Laravel `public/vendor`)";
+    else if (key === "./bundle.css") note = "`dist/talos-ui.css`: all.css flattened into one file, fonts in the sibling `dist/fonts/`";
     else if (key === "./wc/*") note = "registers one element, e.g. `/wc/talos-gauge`";
     else if (key === "./all.css") note = "every CSS module in all.css import order (not marketing, motion, prose)";
     else if (key === "./tokens.css") note = "the `--talos-*` tokens and the Oxanium font only";

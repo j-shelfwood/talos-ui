@@ -2,8 +2,9 @@
    @j_shelfwood/talos-ui — TAILWIND V4 ADAPTER (optional)
    For consumers running Tailwind CSS v4. Maps the talos token surface into
    Tailwind's @theme so talos-branded utilities exist alongside the plain-CSS
-   components: bg-talos-accent, text-talos-muted-foreground,
-   font-talos-display, tracking-talos-hud, …
+   components: bg-talos-surface-2, text-talos-danger, text-talos-sm,
+   rounded-talos-md, p-talos-4, shadow-talos, z-talos-modal, ease-talos-out,
+   duration-talos-fast, font-talos-display, tracking-talos-hud, …
 
      @import "tailwindcss";
      @import "@j_shelfwood/talos-ui/tailwind.css";
@@ -17,7 +18,7 @@
    ========================================================================== */
 
 @theme inline {
-  /* Colors → bg-talos-*, text-talos-*, border-talos-*, … */
+  /* Colors → bg-talos-*, text-talos-*, border-talos-*, fill-, stroke-, ring-, … */
   --color-talos-background: var(--talos-background);
   --color-talos-foreground: var(--talos-foreground);
   --color-talos-primary: var(--talos-primary);
@@ -27,9 +28,99 @@
   --color-talos-border: var(--talos-border);
   --color-talos-accent: var(--talos-accent);
 
-  /* Typography → font-talos-display / font-talos-body, tracking-talos-hud */
+  /* Status channels, plus the instrument band names (nominal/warning/critical)
+     bound to the same tokens the web components read. */
+  --color-talos-success: var(--talos-success);
+  --color-talos-warning: var(--talos-warning);
+  --color-talos-danger: var(--talos-danger);
+  --color-talos-info: var(--talos-info);
+  --color-talos-nominal: var(--talos-success);
+  --color-talos-critical: var(--talos-danger);
+
+  /* Surface elevation ladder → bg-talos-surface-0 … bg-talos-surface-4 */
+  --color-talos-surface-0: var(--talos-surface-0);
+  --color-talos-surface-1: var(--talos-surface-1);
+  --color-talos-surface-2: var(--talos-surface-2);
+  --color-talos-surface-3: var(--talos-surface-3);
+  --color-talos-surface-4: var(--talos-surface-4);
+  --color-talos-overlay-scrim: var(--talos-overlay-scrim);
+  --color-talos-hud-fill: var(--talos-hud-fill);
+  --color-talos-hud-edge: var(--talos-hud-edge);
+  --color-talos-hud-edge-hot: var(--talos-hud-edge-hot);
+  --color-talos-glass-bg: var(--talos-glass-bg);
+  --color-talos-glass-border: var(--talos-glass-border);
+
+  /* Text roles → text-talos-text-primary, … */
+  --color-talos-text-primary: var(--talos-text-primary);
+  --color-talos-text-secondary: var(--talos-text-secondary);
+  --color-talos-text-tertiary: var(--talos-text-tertiary);
+  --color-talos-text-disabled: var(--talos-text-disabled);
+  --color-talos-text-on-accent: var(--talos-text-on-accent);
+
+  /* Edge roles → border-talos-edge-default, … */
+  --color-talos-edge-subtle: var(--talos-edge-subtle);
+  --color-talos-edge-default: var(--talos-edge-default);
+  --color-talos-edge-strong: var(--talos-edge-strong);
+  --color-talos-focus-ring: var(--talos-focus-ring);
+
+  /* Type scale → text-talos-2xs … text-talos-2xl (size + line height).
+     Sizes follow --talos-type-scale; line heights are the ones the talos
+     modules set at each step. */
+  --text-talos-2xs: var(--talos-text-2xs);
+  --text-talos-2xs--line-height: 1.4;
+  --text-talos-xs: var(--talos-text-xs);
+  --text-talos-xs--line-height: 1.4;
+  --text-talos-sm: var(--talos-text-sm);
+  --text-talos-sm--line-height: 1.5;
+  --text-talos-base: var(--talos-text-base);
+  --text-talos-base--line-height: 1.5;
+  --text-talos-md: var(--talos-text-md);
+  --text-talos-md--line-height: 1.5;
+  --text-talos-lg: var(--talos-text-lg);
+  --text-talos-lg--line-height: 1.35;
+  --text-talos-xl: var(--talos-text-xl);
+  --text-talos-xl--line-height: 1.2;
+  --text-talos-2xl: var(--talos-text-2xl);
+  --text-talos-2xl--line-height: 1.1;
+
+  /* Typography → font-talos-display / -body / -mono, tracking-talos-hud */
   --font-talos-display: var(--talos-font-display);
   --font-talos-body: var(--talos-font-body);
+  --font-talos-mono: var(--talos-font-mono);
   --tracking-talos-hud: var(--talos-tracking-hud);
   --tracking-talos-hud-tight: var(--talos-tracking-hud-tight);
+
+  /* Radius → rounded-talos-sm / -md / -lg */
+  --radius-talos-sm: var(--talos-radius-sm);
+  --radius-talos-md: var(--talos-radius-md);
+  --radius-talos-lg: var(--talos-radius-lg);
+
+  /* Spacing (density-aware) → p-talos-4, gap-talos-2, m-talos-6, … */
+  --spacing-talos-1: var(--talos-space-1);
+  --spacing-talos-2: var(--talos-space-2);
+  --spacing-talos-3: var(--talos-space-3);
+  --spacing-talos-4: var(--talos-space-4);
+  --spacing-talos-5: var(--talos-space-5);
+  --spacing-talos-6: var(--talos-space-6);
+  --spacing-talos-8: var(--talos-space-8);
+
+  /* Shadow → shadow-talos / shadow-talos-float */
+  --shadow-talos: var(--talos-shadow);
+  --shadow-talos-float: var(--talos-shadow-float);
+
+  /* z-index ladder → z-talos-sticky … z-talos-tooltip */
+  --z-index-talos-sticky: var(--talos-z-sticky);
+  --z-index-talos-overlay: var(--talos-z-overlay);
+  --z-index-talos-modal: var(--talos-z-modal);
+  --z-index-talos-popover: var(--talos-z-popover);
+  --z-index-talos-toast: var(--talos-z-toast);
+  --z-index-talos-tooltip: var(--talos-z-tooltip);
+
+  /* Motion → ease-talos-glass / -liquid / -out, duration-talos-fast / -mid / -slow */
+  --ease-talos-glass: var(--talos-ease-glass);
+  --ease-talos-liquid: var(--talos-ease-liquid);
+  --ease-talos-out: var(--talos-ease-out);
+  --transition-duration-talos-fast: var(--talos-dur-fast);
+  --transition-duration-talos-mid: var(--talos-dur-mid);
+  --transition-duration-talos-slow: var(--talos-dur-slow);
 }

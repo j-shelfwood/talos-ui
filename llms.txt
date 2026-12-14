@@ -14,6 +14,8 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 ## Import paths
 
 - `@j_shelfwood/talos-ui`: registers every element (idempotent)
+- `@j_shelfwood/talos-ui/bundle.js`: `dist/talos-ui.js`: every element in one minified file, no bundler needed (CDN, Laravel `public/vendor`)
+- `@j_shelfwood/talos-ui/bundle.css`: `dist/talos-ui.css`: all.css flattened into one file, fonts in the sibling `dist/fonts/`
 - `@j_shelfwood/talos-ui/all.css`: every CSS module in all.css import order (not marketing, motion, prose)
 - `@j_shelfwood/talos-ui/tokens.css`: the `--talos-*` tokens and the Oxanium font only
 - `@j_shelfwood/talos-ui/tailwind.css`: Tailwind v4 theme mapping onto the tokens
