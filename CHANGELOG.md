@@ -6,6 +6,9 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- Navbar Menu and TOC disclosure buttons hold a 24px minimum target height (WCAG 2.5.8); they rendered 18px tall.
+
 ## [0.16.1] — 2026-12-14
 
 ### Fixed

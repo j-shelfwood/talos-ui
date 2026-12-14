@@ -14,6 +14,14 @@ const read = (f: string) => readFileSync(join(SRC, f), "utf8");
 const strip = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("css hygiene", () => {
+  test("navbar disclosure buttons meet the 24px minimum target (WCAG 2.5.8)", () => {
+    const css = strip(read("talos-marketing.css"));
+    for (const sel of [".talos-navbar-menu-button", ".talos-toc-button"]) {
+      const rule = css.match(new RegExp(`\\${sel} \\{([^}]*)\\}`));
+      expect(rule?.[1] ?? "").toMatch(/min-height:\s*24px/);
+    }
+  });
+
   test("no Astro/CSS-modules scoping syntax in plain CSS", () => {
     const hits = sheets.flatMap((f) =>
       strip(read(f))
