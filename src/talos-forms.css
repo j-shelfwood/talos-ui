@@ -220,6 +220,7 @@
   border: 0;
   background: none;
   clip-path: none;
+  border-radius: 0;
   flex: 1;
   min-width: 0;
 }

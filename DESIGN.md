@@ -47,9 +47,13 @@ Corners are **cut, never rounded**. Geometry replaces `border-radius`.
 - Flags/pills: `--talos-chamfer-flag` 8px, top-right only.
 
 One engine draws every cut (`talos.css`, "CHAMFER ENGINE"): a real 1px `border`,
-a `clip-path` polygon that cuts the corners, and one 1px diagonal per cut drawn
-as a background gradient in that corner's own box. `clip-path` alone slices the
-border off the cut; the gradient draws the line the border cannot. Per element
+a `clip-path` polygon that cuts the corners, and a line along each cut.
+`clip-path` alone slices the border off the cut. Where `corner-shape: bevel` is
+supported (Chromium 139+) each corner's `border-radius` is its cut size with a
+bevel shape, so the border itself runs round the diagonal at full width; other
+browsers get one 1px diagonal per cut drawn as a background gradient in that
+corner's own box. The clip stays on both paths and keeps children inside the
+cut. Per element
 you set `--_edge`, `--_fill` and the per-corner cut sizes `--_tl/--_tr/--_br/--_bl`;
 states rebind `--_edge`/`--_fill`. Every cut is an exact N px at any element
 size (an SVG path stretched with `preserveAspectRatio="none"` drifts off 45° as

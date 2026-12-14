@@ -123,10 +123,23 @@
    CHAMFER ENGINE — the one way talos draws a cut corner.
 
    Every chamfered surface (panel, button, flag, input, select, alert, toast,
-   stat, readout, avatar, timeline lane, drawer, graph chrome, dialog) is a real `border` plus a `clip-path` that cuts the
-   corners, plus one 1px diagonal per cut drawn as a background gradient in the
-   corner's own box. clip-path alone slices the border off the cut and leaves a
-   bare "chopped corner"; the gradient draws the hairline the border cannot.
+   stat, readout, avatar, timeline lane, drawer, graph chrome, dialog) is a
+   real `border` plus a `clip-path` that cuts the corners. clip-path alone
+   slices the border off the cut and leaves a bare "chopped corner", so the
+   diagonal is drawn one of two ways:
+
+   - Native (`@supports (corner-shape: bevel)`, Chromium 139+): each corner's
+     `border-radius` is its cut size and `corner-shape: bevel` makes it a
+     straight cut, so the border itself runs round the diagonal at the width
+     of the straight edges and eases with them. --_cut-lines becomes four
+     `none` layers, so rules that stack their own layers on it keep aligned.
+   - Fallback: one 1px diagonal per cut, a background gradient in the
+     corner's own box (--_cut-lines).
+
+   The clip-path stays on both paths. It traces the same outline as the bevel
+   and is what keeps children, the sheen and any overflowing content inside
+   the cut (border-radius clips nothing without an overflow change, and
+   `overflow: clip` would break scrolling and sticky content in panels).
 
    Why not an SVG path (the previous button/input technique): a fixed viewBox
    stretched with preserveAspectRatio="none" scales the cut with the element,
@@ -140,8 +153,9 @@
      --_tl / --_tr / --_br / --_bl   cut size per corner (0px = square)
    State changes rebind --_edge / --_fill; nothing else needs to move.
    Specificity is 0 (:where), so any component rule or consumer class wins.
-   Elements that clip their own box can't show an outline: give them a
-   :focus-visible edge instead.
+   A rule that squares an engine element (clip-path: none) also resets
+   border-radius. Elements that clip their own box can't show an outline:
+   give them a :focus-visible edge instead.
    -------------------------------------------------------------------------- */
 :where(
   .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-chip, .talos-alert, .talos-window,
@@ -191,10 +205,27 @@
   clip-path: var(--_clip);
 }
 
+/* Native diagonal: the border follows the bevel, the gradients drop out. */
+@supports (corner-shape: bevel) {
+  :where(
+    .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-chip, .talos-alert, .talos-window,
+    .talos-toast, .talos-stat, .talos-readout, .talos-avatar,
+    .talos-input, .talos-textarea, .talos-select, .talos-input-group,
+    .talos-toc-content, .talos-tabs--segmented,
+    .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel,
+    .talos-dialog
+  ) {
+    --_cut-lines: none, none, none, none;
+    border-radius: var(--_tl) var(--_tr) var(--_br) var(--_bl);
+    corner-shape: bevel;
+  }
+}
+
 /* Forced colors (Windows High Contrast): the system repaints colours but the
    clip still cuts the border off every corner, and the cut diagonals are
-   backgrounds the mode may drop. Square the box and draw a full system-colour
-   border instead; focus becomes a Highlight outline (the inset box-shadow
+   backgrounds the mode may drop. Square the box (clip and bevel radii) and
+   draw a full system-colour border instead; focus becomes a Highlight outline (the inset box-shadow
    ring is removed by the mode). !important: a user-agent accessibility mode
    must beat component rules of any specificity. */
 @media (forced-colors: active) {
@@ -208,6 +239,7 @@
     .talos-dialog
   ) {
     clip-path: none !important;
+    border-radius: 0 !important;
     border: 1px solid CanvasText !important;
   }
   :where(.talos-button, button.talos-flag, button.talos-chip) { border-color: ButtonText !important; }
@@ -465,7 +497,8 @@
 
   cursor: pointer;
   /* The engine paints --_fill as background-color and --_edge as border-color,
-     so both animate; the 1px diagonal (a gradient) follows without easing. */
+     so both animate; the native bevel eases with them, the fallback gradient
+     diagonal follows without easing. */
   transition-property: color, background-color, border-color, box-shadow, transform;
   transition-duration: var(--talos-dur-fast);
   transition-timing-function: var(--talos-ease-out);

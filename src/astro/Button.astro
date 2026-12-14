@@ -50,8 +50,8 @@ const elementProps: Record<string, unknown> = href
     : { href, ...busy, ...rest }
   : { type, disabled, ...busy, ...rest };
 
-// The cut is drawn by the chamfer engine in talos.css (clip-path + a 1px
-// diagonal), so the element needs no SVG child and the cut stays exactly 10px
+// The cut is drawn by the chamfer engine in talos.css (clip-path plus a
+// bevelled border, or a 1px diagonal where corner-shape is unsupported), so the element needs no SVG child and the cut stays exactly 10px
 // at any width.
 ---
 
