@@ -325,6 +325,37 @@
   --talos-control-h-lg: calc(3rem * var(--talos-density-scale));
 }
 
+/* Brand theming, opt-in: [data-talos-brand] plus --talos-brand-hsl (required,
+   an H S% L% triple) on the same element, normally <html>. The accent follows
+   the brand; the status bands never do. Optional --talos-brand-2-hsl and
+   --talos-brand-3-hsl fall back to the brand. The derived colours mix in
+   OKLCH: hover steps away from the ink, subtle tints surface-0, and edge mixes
+   toward the foreground so it clears 3:1 on surface-0. Text on a brand fill is
+   --talos-text-on-brand; CSS cannot compute contrast, so the ink comes from
+   data-talos-brand-ink="dark|light" (default dark), which theme.ts brandInk()
+   picks from the brand hex. The accent and its resolved colour are declared
+   again here because a custom property's var() resolves where it is declared;
+   for the same reason the block applies again on a scheme container inside a
+   brand, so a light subtree keeps the brand and derives from its own surfaces. */
+[data-talos-brand],
+[data-talos-brand] [data-talos-scheme] {
+  --talos-accent-hsl: var(--talos-brand-hsl);
+  --talos-accent: hsl(var(--talos-accent-hsl));
+  --talos-brand: hsl(var(--talos-brand-hsl));
+  --talos-brand-2: hsl(var(--talos-brand-2-hsl, var(--talos-brand-hsl)));
+  --talos-brand-3: hsl(var(--talos-brand-3-hsl, var(--talos-brand-hsl)));
+  --talos-brand-ink-hsl: 0 0% 2%;
+  --talos-text-on-brand: hsl(var(--talos-brand-ink-hsl));
+  --talos-brand-hover: color-mix(in oklch, var(--talos-brand) 85%, white);
+  --talos-brand-subtle: color-mix(in oklch, var(--talos-brand) 16%, var(--talos-surface-0));
+  --talos-brand-edge: color-mix(in oklch, var(--talos-brand) 60%, var(--talos-foreground));
+}
+[data-talos-brand][data-talos-brand-ink="light"],
+[data-talos-brand][data-talos-brand-ink="light"] [data-talos-scheme] {
+  --talos-brand-ink-hsl: 0 0% 100%;
+  --talos-brand-hover: color-mix(in oklch, var(--talos-brand) 85%, black);
+}
+
 } /* @layer base.talos */
 
 /* Shared focus-ring utility. In the utilities layer so it beats a

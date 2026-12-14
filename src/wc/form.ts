@@ -30,8 +30,9 @@ export abstract class FormControl extends elementBase() {
     this.internals = typeof this.attachInternals === "function" ? this.attachInternals() : null;
   }
 
-  abstract get value(): string;
-  abstract set value(v: string);
+  /** A string, or a list for an element that holds several values. */
+  abstract get value(): string | string[];
+  abstract set value(v: string | string[]);
 
   /** Re-render after a form-driven state change (disabled ancestor). */
   protected abstract render(): void;
@@ -72,9 +73,13 @@ export abstract class FormControl extends elementBase() {
   /** Own `disabled` attribute or a disabled form ancestor. */
   protected isDisabled(): boolean { return this.disabled || this.formDisabled; }
 
-  /** The value this element submits; null submits nothing. */
-  protected setFormValue(value: string | null): void {
-    this.internals?.setFormValue(value);
+  /**
+   * The value this element submits; null submits nothing, a FormData submits
+   * each of its entries. `state` is what a restore hands back, when it differs.
+   */
+  protected setFormValue(value: string | FormData | null, state?: string): void {
+    if (state === undefined) this.internals?.setFormValue(value);
+    else this.internals?.setFormValue(value, state);
   }
 
   /**

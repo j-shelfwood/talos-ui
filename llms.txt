@@ -39,6 +39,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/wc`: registers every element (idempotent)
 - `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
 - `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
+- `@j_shelfwood/talos-ui/theme`: `brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)
 - `@j_shelfwood/talos-ui/dialog`: `installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
 - `@j_shelfwood/talos-ui/jsx/*`: template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)
@@ -84,11 +85,12 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-31 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+32 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
 | `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label, next-label, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .min, .max, .activeDate, focus(options), change, input, talos:change |
+| `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-date-picker>` | A date text field with a button that opens a <talos-calendar> in an anchored popover. | value, disabled, required, label, button-label, placeholder, placement, open, min, max, weekdays-only, locale, prev-label, next-label, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, .input (read-only), change, input, talos:change, talos:close, talos:open |
@@ -348,7 +350,7 @@ An entity chip: a compact reference to one thing (a run, a PR, a person, a host)
 
 ## Tokens
 
-All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme.
+All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme. The Brand section exists only under `[data-talos-brand]` (README, "Theming: brand").
 
 ### Other
 
@@ -530,6 +532,17 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-control-h-sm`: `calc(2.25rem * var(--talos-density-scale))`
 - `--talos-control-h-md`: `calc(2.5rem * var(--talos-density-scale))`
 - `--talos-control-h-lg`: `calc(3rem * var(--talos-density-scale))`
+
+### Brand ([data-talos-brand])
+
+- `--talos-brand`: `hsl(var(--talos-brand-hsl))`
+- `--talos-brand-2`: `hsl(var(--talos-brand-2-hsl, var(--talos-brand-hsl)))`
+- `--talos-brand-3`: `hsl(var(--talos-brand-3-hsl, var(--talos-brand-hsl)))`
+- `--talos-brand-ink-hsl`: `0 0% 2%`
+- `--talos-text-on-brand`: `hsl(var(--talos-brand-ink-hsl))`
+- `--talos-brand-hover`: `color-mix(in oklch, var(--talos-brand) 85%, white)`
+- `--talos-brand-subtle`: `color-mix(in oklch, var(--talos-brand) 16%, var(--talos-surface-0))`
+- `--talos-brand-edge`: `color-mix(in oklch, var(--talos-brand) 60%, var(--talos-foreground))`
 
 ### Declared by `talos-data.css`
 
