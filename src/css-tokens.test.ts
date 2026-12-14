@@ -30,7 +30,8 @@ const TIME_ALLOW: Record<string, string> = {
  *  component's own stacking context; the page ladder starts at --talos-z-sticky (100). */
 const LOCAL_Z_MAX = 9;
 
-/** Tokens no file in this package reads, kept because consumers do. */
+/** Tokens no file in this package reads, kept because consumers do. tailwind.css is not a
+ *  reader: it re-exports every family to Tailwind. */
 const PUBLIC_ONLY: Record<string, string> = {
   "--talos-radius-lg": "radius scale step; read by monitor",
   "--talos-text-xl": "type scale step; read by monitor",
@@ -75,7 +76,7 @@ describe("token discipline", () => {
     const defined = [...root.matchAll(/^\s*(--talos-[\w-]+)\s*:/gm)].map((m) => m[1]);
     const readers = [
       strip(tokens),
-      ...modules.map((f) => strip(readFileSync(join(SRC, f), "utf8"))),
+      ...modules.filter((f) => f !== "tailwind.css").map((f) => strip(readFileSync(join(SRC, f), "utf8"))),
       ...readdirSync(join(SRC, "wc"), { recursive: true }).filter((f) => String(f).endsWith(".ts")).map((f) => readFileSync(join(SRC, "wc", String(f)), "utf8")),
       ...readdirSync(join(SRC, "astro")).map((f) => readFileSync(join(SRC, "astro", f), "utf8")),
       readFileSync(join(SRC, "ambient.ts"), "utf8"),

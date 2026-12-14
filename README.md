@@ -29,8 +29,13 @@ Laravel/Blade, or plain HTML.
 > `base`/`components`/`utilities` slots, so
 > Tailwind utilities override talos component rules per instance
 > (`class="talos-pad p-0"` works). Import `@j_shelfwood/talos-ui/tailwind.css`
-> after `tailwindcss` to additionally get token-mapped utilities
-> (`bg-talos-accent`, `font-talos-display`, `tracking-talos-hud`, ...). If your
+> after `tailwindcss` to additionally get utilities for every token family:
+> colours, status and band colours (`text-talos-danger`, `bg-talos-nominal`),
+> surfaces (`bg-talos-surface-2`), text roles and edges, the type scale with
+> line heights (`text-talos-sm`), fonts and tracking, radius
+> (`rounded-talos-md`), spacing (`p-talos-4`), shadow, z-index
+> (`z-talos-modal`), easing and duration (`ease-talos-out`,
+> `duration-talos-fast`). If your
 > app uses `source(none)`, remember to `@source` any templates that compose
 > these classes.
 
@@ -1337,25 +1342,54 @@ Clicks and hovers hit-test the scene's node boxes, the topmost (last in `nodes`)
 createCanvas(el, { scene, renderNode, paint: { below: 0.25, node: (ctx, n, s) => { ctx.fillStyle = s.selected ? "#fff" : "#222"; ctx.fillRect(n.x, n.y, n.w, n.h); } } });
 ```
 
-## Use — Laravel / Blade
+## Use — Laravel / Blade (no bundler)
 
-The CSS layer is class-based, so Blade needs only the stylesheet (and a
-module script if you want the web components):
+Two prebuilt files carry the whole package: `dist/talos-ui.css` (all.css
+flattened, its fonts in the sibling `dist/fonts/`) and `dist/talos-ui.js`
+(every web component, one self-registering minified file with no chunk
+imports). Load them from a CDN:
 
 ```blade
-<link rel="stylesheet" href="{{ asset('vendor/talos-ui/talos.css') }}">
-<script type="module" src="{{ asset('vendor/talos-ui/dist/wc/index.js') }}"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.16/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.16/dist/talos-ui.js"></script>
 
 <div class="glass-panel interactive-panel">
   <div class="glass-panel-content">…</div>
 </div>
-<talos-panel panel-width="360" panel-height="180">…</talos-panel>
+<talos-gauge value="72" min="0" max="100" label="CPU"></talos-gauge>
 ```
 
-Copy `src/talos.css`, `src/tokens.css`, `src/fonts/`, and the whole `dist/`
-directory into `public/vendor/talos-ui/` (e.g. via a Composer/npm postinstall
-step). `dist/wc/index.js` imports shared `dist/chunk-*.js` files, so copying
-only `dist/wc/` breaks the module graph.
+unpkg serves the same paths (`https://unpkg.com/@j_shelfwood/talos-ui@0.16/dist/talos-ui.css`).
+Pin a version: pre-1.0 minors may break.
+
+Or serve them yourself. Copy the `dist/` directory as a whole (the stylesheet
+resolves `./fonts/*` next to itself):
+
+```sh
+bun add @j_shelfwood/talos-ui
+cp -r node_modules/@j_shelfwood/talos-ui/dist public/vendor/talos-ui
+```
+
+```blade
+<link rel="stylesheet" href="{{ asset('vendor/talos-ui/talos-ui.css') }}">
+<script type="module" src="{{ asset('vendor/talos-ui/talos-ui.js') }}"></script>
+```
+
+With Vite (`laravel-vite-plugin`), import the package instead and let Vite
+fingerprint the fonts:
+
+```js
+// resources/js/app.js
+import "@j_shelfwood/talos-ui/bundle.css"; // or "@j_shelfwood/talos-ui/all.css"
+import "@j_shelfwood/talos-ui";           // registers every element
+```
+
+```blade
+@vite(['resources/js/app.js'])
+```
+
+Apps on Tailwind v4 import the CSS from their `app.css` instead
+(`@import "tailwindcss"; @import "@j_shelfwood/talos-ui/tailwind.css"; @import "@j_shelfwood/talos-ui/all.css";`).
 
 ## Tokens
 
