@@ -2,6 +2,7 @@ import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, upgradeProps, writeValue, readValue, emitBand, markBand, isSeverity, severityOf, type Severity } from "./bands";
 import { setStatusA11y } from "./a11y";
+import { elementBase } from "./base";
 
 type LedState = Severity;
 
@@ -55,7 +56,7 @@ export function ledState(raw: string | null): LedState {
  *   label        accessible label / state caption          (optional)
  *   size         px diameter                               (default 10)
  */
-export class TalosLed extends HTMLElement {
+export class TalosLed extends elementBase() {
   static get observedAttributes() {
     return ["value", "warn", "crit", "invert", "live", "label", "size", ...STATE_ATTRS, "static"];
   }
@@ -156,5 +157,11 @@ export class TalosLed extends HTMLElement {
     const named = hasData && lbl !== null && [state, rawState].includes(lbl.trim().toLowerCase());
     const word = hasData ? state : "no data";
     setStatusA11y(this, named ? { summary: `${lbl}${live}` } : { label: lbl, summary: `${word}${live}` });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-led": TalosLed;
   }
 }

@@ -46,8 +46,9 @@ import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, upgradeProps, severityOf, severityColor } from "./bands";
+import { elementBase } from "./base";
 
-export class TalosSpacecraft extends HTMLElement {
+export class TalosSpacecraft extends elementBase() {
   static get observedAttributes(): string[] {
     return ["selected", "eclipse", "label", ...STATE_ATTRS, ...FORMAT_ATTRS];
   }
@@ -251,3 +252,9 @@ export class TalosSpacecraft extends HTMLElement {
 }
 
 export { PART_IDS };
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-spacecraft": TalosSpacecraft;
+  }
+}

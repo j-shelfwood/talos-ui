@@ -137,6 +137,8 @@
     "build": "tsup && bun scripts/bundle/build.ts && bun scripts/generate-manifest.ts",
     "dev": "tsup --watch",
     "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "test:ssr": "node test/node/ssr-import.mjs",
     "test:visual": "bun test/visual/chamfer.ts",
     "test:visual:canvas": "bun test/visual/canvas.ts",
     "test:perf:canvas": "bun test/visual/canvas-perf.ts",

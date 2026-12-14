@@ -53,8 +53,9 @@ import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, FORMAT_ATTRS } from "./format";
 import { num, motionOff, upgradeProps, writeValue, readValue } from "./bands";
 import { setImageA11y } from "./a11y";
+import { elementBase } from "./base";
 
-export class TalosOdometer extends HTMLElement {
+export class TalosOdometer extends elementBase() {
   static get observedAttributes(): string[] {
     return ["value", "digits", "group", "label", "unit", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
@@ -333,5 +334,11 @@ export class TalosOdometer extends HTMLElement {
         if (cell.classList.contains("sep")) cell.textContent = ch;
       }
     }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-odometer": TalosOdometer;
   }
 }

@@ -32,8 +32,9 @@
  */
 import { coord } from "./format";
 import { motionOff } from "./bands";
+import { elementBase } from "./base";
 
-export class TalosSheen extends HTMLElement {
+export class TalosSheen extends elementBase() {
   static get observedAttributes(): string[] {
     return ["selector"];
   }
@@ -115,5 +116,11 @@ export class TalosSheen extends HTMLElement {
       this.dim(this.lit);
       this.lit = null;
     }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-sheen": TalosSheen;
   }
 }

@@ -31,13 +31,14 @@
  */
 import { upgradeProps } from "./bands";
 import { parseToggleOptions } from "./parse";
+import { elementBase } from "./base";
 
 export interface ToggleOption {
   value: string;
   label: string;
 }
 
-export class TalosToggle extends HTMLElement {
+export class TalosToggle extends elementBase() {
   static formAssociated = true;
 
   static get observedAttributes() {
@@ -264,5 +265,11 @@ export class TalosToggle extends HTMLElement {
     const lbl = this.getAttribute("label");
     if (lbl) this.group.setAttribute("aria-label", lbl);
     else this.group.removeAttribute("aria-label");
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-toggle": TalosToggle;
   }
 }

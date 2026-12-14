@@ -41,10 +41,11 @@ import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, markRange, num, ra
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
+import { elementBase } from "./base";
 
 
 
-export class TalosGauge extends HTMLElement {
+export class TalosGauge extends elementBase() {
   // CONVENTION: every Talos web component declares observedAttributes as a
   // static GETTER (not a class field), uniformly across the library. Both forms
   // compile correctly under the current tsup/esbuild config (the field is
@@ -342,5 +343,11 @@ export class TalosGauge extends HTMLElement {
     hub.setAttribute("cx", String(nx0));
     hub.setAttribute("cy", String(ny0));
     hub.setAttribute("r", String(Math.max(2.5, size * 0.025)));
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-gauge": TalosGauge;
   }
 }

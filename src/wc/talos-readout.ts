@@ -40,8 +40,9 @@ import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, type Band, mo
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
+import { elementBase } from "./base";
 
-export class TalosReadout extends HTMLElement {
+export class TalosReadout extends elementBase() {
   static get observedAttributes(): string[] {
     return ["value", "warn", "crit", "invert", "unit", "label", "duration", ...FORMAT_ATTRS, ...STATE_ATTRS, "static"];
   }
@@ -250,5 +251,11 @@ export class TalosReadout extends HTMLElement {
   private paint(text: string): void {
     const unit = this.getAttribute("unit") ?? "";
     replaceTextWithUnit(this.out, text, unit);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-readout": TalosReadout;
   }
 }

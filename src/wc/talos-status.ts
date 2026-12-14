@@ -1,6 +1,7 @@
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { setStatusA11y } from "./a11y";
 import { BAND_TOKENS_CSS, bandColorVar, type Band, severityOf } from "./bands";
+import { elementBase } from "./base";
 
 /**
  * <talos-status> — the system-mood rollup. The aggregate of many channels shown
@@ -45,7 +46,7 @@ function tokenToBand(raw: string): Band | null {
   return s === "idle" ? null : s; // idle / blank / unknown — nothing to report
 }
 
-export class TalosStatus extends HTMLElement {
+export class TalosStatus extends elementBase() {
   static get observedAttributes(): string[] {
     return ["channels", "label", "scan", ...STATE_ATTRS, "static"];
   }
@@ -209,5 +210,11 @@ export class TalosStatus extends HTMLElement {
         ? "NO DATA — no channels reporting"
         : `${word} — ${nCrit} critical, ${nWarn} warning, ${nNominal} nominal`,
     });
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-status": TalosStatus;
   }
 }

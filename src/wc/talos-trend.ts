@@ -43,8 +43,9 @@ import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
 import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
+import { elementBase } from "./base";
 
-export class TalosTrend extends HTMLElement {
+export class TalosTrend extends elementBase() {
   static get observedAttributes() {
     return ["data", "value", "cap", "points", "min", "max", "warn", "crit", "invert", "width", "height", "fill", "label", "unit", ...FORMAT_ATTRS, ...STATE_ATTRS];
   }
@@ -337,5 +338,11 @@ export class TalosTrend extends HTMLElement {
     if (b > a) return "rising";
     if (b < a) return "falling";
     return "flat";
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-trend": TalosTrend;
   }
 }

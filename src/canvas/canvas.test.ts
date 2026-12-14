@@ -201,7 +201,7 @@ describe("createCanvas", () => {
       const el = host(), calls: Call[] = [];
       const get = HTMLCanvasElement.prototype.getContext;
       let ctx: ReturnType<typeof fakeCtx> | null = null;
-      HTMLCanvasElement.prototype.getContext = function () { return (ctx = fakeCtx(calls)); } as typeof get;
+      HTMLCanvasElement.prototype.getContext = function () { return (ctx = fakeCtx(calls)); } as unknown as typeof get;
       try {
         const c = createCanvas(el, { scene: scene(3), renderNode, viewport: { x: 0, y: 0, zoom: 1 }, paint: { below: 0.5, node: (cx, n, s) => calls.push({ id: n.id, t: (cx as typeof ctx & {}).__t(), s }) } });
         await frame();

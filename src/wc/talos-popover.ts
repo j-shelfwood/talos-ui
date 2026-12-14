@@ -40,6 +40,7 @@
  */
 import { motionOff, num, upgradeProps } from "./bands";
 import { computePlacement, parsePlacement, sideOf, type Placement, type Side } from "./place";
+import { elementBase } from "./base";
 
 const GAP = 8;
 const MARGIN = 8;
@@ -77,7 +78,7 @@ const GAP_MARGIN: Record<Placement, string> = {
   end: "margin-inline-start",
 };
 
-export class TalosPopover extends HTMLElement {
+export class TalosPopover extends elementBase() {
   static get observedAttributes() {
     return ["open", "anchor", "placement", "trigger"];
   }
@@ -455,5 +456,11 @@ export class TalosPopover extends HTMLElement {
     } else {
       this.style.setProperty("--_arrow-y", `${Math.round(clampTo(a.top + a.height / 2 - box.top, box.height))}px`);
     }
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "talos-popover": TalosPopover;
   }
 }
