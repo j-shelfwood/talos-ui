@@ -22,7 +22,8 @@
    Requires tokens.css (transitively via talos.css) for the --talos-* channels.
    ========================================================================== */
 
-:root {
+:root,
+[data-talos-scheme="light"] {
   /* talos-native prose tokens (source of truth for the mapping below). */
   --talos-prose-body: hsl(var(--talos-foreground-hsl) / 0.9);
   --talos-prose-headings: hsl(var(--talos-foreground-hsl));

@@ -485,6 +485,8 @@ async function lightSchemeChecks(page: Page) {
       inputScheme: cs("light-input").colorScheme,
       inputColor: cs("light-input").color,
       inputEdge: cs("light-input").borderBottomColor,
+      codeBg: cs("light-code").backgroundColor,
+      codeFg: cs("light-code-body").color,
       readout: getComputedStyle(readout).color,
       cue: getComputedStyle(readout, "::before").content,
       danger,
@@ -505,6 +507,10 @@ async function lightSchemeChecks(page: Page) {
     assert.ok(contrast(r.inputColor, r.section) >= 4.5, r.inputColor);
     assert.ok(contrast(r.inputEdge, r.section) >= 3, r.inputEdge);
     assert.ok(contrast(r.label, r.section) >= 4.5, r.label);
+  });
+  check("light: a code block takes the light code tokens", () => {
+    assert.notEqual(r.codeBg, "rgb(10, 10, 10)");
+    assert.ok(contrast(r.codeFg, r.codeBg) >= 4.5, `${r.codeFg} on ${r.codeBg}`);
   });
   check("light: a critical gauge shows the ■ cue in the light danger colour at 4.5:1", () => {
     assert.match(r.cue, /■/);

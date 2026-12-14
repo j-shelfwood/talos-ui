@@ -330,7 +330,8 @@
    palette change needs no re-highlight. Shiki's built-in `css-variables`
    theme paints tags and strings with one variable, so a theme object like
    the one above is the pairing to use. Hues come from the status tokens. */
-:root {
+:root,
+[data-talos-scheme="light"] {
   --talos-code-bg: var(--talos-surface-1);
   --talos-code-fg: hsl(var(--talos-foreground-hsl) / 0.86);
   --talos-code-comment: hsl(var(--talos-foreground-hsl) / 0.38);

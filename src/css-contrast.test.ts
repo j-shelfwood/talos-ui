@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { color as resolve, declared, type Rgba, type Scope, scope } from "./tokens-resolve";
 
@@ -136,6 +136,18 @@ describe("the light scheme needs its own values", () => {
     for (const name of BANDS) {
       expect(failuresIn(light, resolve(dark, declared(dark, name)), 4.5)).not.toEqual([]);
     }
+  });
+
+  test("every CSS module's :root colour derivation is redeclared on the scheme element", () => {
+    const unscoped = readdirSync(SRC)
+      .filter((f) => f.endsWith(".css"))
+      .flatMap((f) =>
+        [...strip(readFileSync(join(SRC, f), "utf8")).matchAll(/([^{};]+)\{([^{}]*)\}/g)]
+          .filter(([, sel, body]) => sel.split(",").some((s) => s.trim() === ":root") && /--talos-[\w-]+:[^;]*var\(--talos-/.test(body) && /hsl\(|var\(--talos-(surface|text|success|warning|danger|info)/.test(body))
+          .filter(([, sel]) => !sel.includes('[data-talos-scheme="light"]'))
+          .map(([, sel]) => `${f}: ${sel.trim()}`),
+      );
+    expect(unscoped).toEqual([]);
   });
 
   test("the roles resolve on a scheme element, not only on :root", () => {
