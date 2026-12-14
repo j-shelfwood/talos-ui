@@ -26,6 +26,14 @@
 
      document.getElementById("confirm").showModal();
 
+   Or declaratively, with the opener module (@j_shelfwood/talos-ui/dialog,
+   installed by the CDN bundle): data-talos-dialog-open="confirm" on the
+   trigger, data-talos-dialog-close on a button inside, talos:open/talos:close
+   events and focus return. Native commandfor/command="show-modal" works too.
+
+   Alert dialog: role="alertdialog" with closedby="none" takes no backdrop
+   click and no Esc where closedby is supported; the user must pick an action.
+
    The panel rides the chamfer engine (registered in talos.css) with the panel
    cut (top-right + bottom-left). A <form> wrapping the parts is display:
    contents, so header, body and actions lay out the same with or without it.
