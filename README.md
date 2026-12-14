@@ -1618,8 +1618,8 @@ document.addEventListener("talos:select", (e) => {
 panel: Filament's `--primary-*` ramp follows the talos brand (shade 600, the
 primary button fill, is the brand itself), `--gray-*` the talos neutrals,
 `--danger/-warning/-success/-info-*` the talos bands, and the body, topbar,
-sidebar, sections, tables, inputs, buttons, badges, dropdowns and modals take
-talos surfaces, chamfers, edges and Oxanium headings. Filament's `.dark` class
+sidebar, sections, tables, inputs and modals take talos surfaces, square
+edges and Oxanium headings; buttons, badges and dropdown panels are chamfered. Filament's `.dark` class
 maps to the talos dark scheme and its absence to the light scheme, so
 `->darkMode()` and the theme switcher keep working. It needs Filament's Tailwind 4
 panel theme (`php artisan make:filament-theme`).

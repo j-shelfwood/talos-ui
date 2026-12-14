@@ -1120,6 +1120,8 @@ async function filamentChecks(page: Page) {
         ink: cs("fi-btn").color,
         radius: cs("fi-section").borderTopRightRadius,
         clip: cs("fi-section").clipPath,
+        inputClip: cs("fi-input").clipPath,
+        btnClip: cs("fi-btn").clipPath,
       };
     });
   const brand = hexToRgb("#003b73").map((c) => Math.round(c * 255));
@@ -1134,10 +1136,13 @@ async function filamentChecks(page: Page) {
     assert.equal(light.primary, light.btn);
   });
   check("filament: the primary button ink is the brand ink (light on #003b73)", () => assert.equal(light.ink, "rgb(255, 255, 255)"));
-  check("filament: a section is chamfered and square-cornered", () => {
+  check("filament: sections and inputs are square and unclipped (their dropdowns hang outside), buttons chamfered", () => {
     assert.equal(light.radius, "0px");
-    assert.match(light.clip, /^polygon\(/);
+    assert.equal(light.clip, "none");
+    assert.equal(light.inputClip, "none");
+    assert.match(light.btnClip, /^polygon\(/);
   });
+  check("filament: in the light scheme the accent stays the brand", () => assert.equal(light.accent, light.btn));
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   const dark = await read();
   check("filament: .dark switches the panel to the talos dark scheme", () => {

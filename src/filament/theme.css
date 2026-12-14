@@ -56,6 +56,12 @@
     --talos-edge: hsl(var(--talos-foreground-hsl) / 0.3);
   }
 
+  /* The light block resets the accent; a brand on the same element keeps it,
+     as [data-talos-scheme="light"][data-talos-brand] does in tokens.css. */
+  html.fi[data-talos-brand]:not(.dark) {
+    --talos-accent-hsl: var(--talos-brand-hsl);
+  }
+
   /* Ramps: shades below 500 mix toward white, above toward black, in OKLCH.
      Primary 600 is the brand itself, because Filament fills a primary button
      with shade 600 in both schemes; each status ramp centres on its band. */
@@ -140,12 +146,12 @@
 }
 
 @layer utilities.talos {
-  /* The chamfer engine (talos.css), on the Filament surfaces that carry it.
-     Same declarations as the talos.css registry rule (theme.test.ts). */
-  :where(html.fi) :where(
-    .fi-simple-main, .fi-section:not(.fi-aside), .fi-ta-ctn, .fi-modal-window,
-    .fi-dropdown-panel, .fi-input-wrp, .fi-btn, .fi-badge
-  ) {
+  /* The chamfer engine (talos.css), on the Filament leaves that carry it.
+     Same declarations as the talos.css registry rule (theme.test.ts). Only
+     leaves: Filament renders select options and action groups as absolute
+     dropdowns inside inputs, sections, tables and modals, which a clip-path
+     on the container would cut away. */
+  :where(html.fi) :where(.fi-dropdown-panel, .fi-btn, .fi-badge) {
     --_edge: var(--talos-edge-default);
     --_fill: transparent;
     --_tl: 0px;
@@ -183,13 +189,23 @@
     box-shadow: none;
   }
   @media (forced-colors: active) {
-    :where(html.fi) :where(
-      .fi-simple-main, .fi-section:not(.fi-aside), .fi-ta-ctn, .fi-modal-window,
-      .fi-dropdown-panel, .fi-input-wrp, .fi-btn, .fi-badge
-    ) {
+    :where(html.fi) :where(.fi-dropdown-panel, .fi-btn, .fi-badge) {
       clip-path: none !important;
       border: 1px solid CanvasText !important;
     }
+  }
+
+  /* Containers: square, a 1px talos edge over a talos fill, never clipped. */
+  :where(html.fi) :where(
+    .fi-simple-main, .fi-section:not(.fi-aside), .fi-ta-ctn, .fi-modal-window, .fi-input-wrp
+  ) {
+    --_edge: var(--talos-edge-default);
+    --_fill: transparent;
+    box-sizing: border-box;
+    border: 1px solid var(--_edge);
+    border-radius: 0;
+    background-color: var(--_fill);
+    box-shadow: none;
   }
 
   /* --- Page ------------------------------------------------------------- */
@@ -259,9 +275,6 @@
   /* --- Inputs ----------------------------------------------------------- */
   html.fi .fi-input-wrp {
     --_fill: var(--talos-surface-1);
-    --_tr: 0px;
-    --_bl: 0px;
-    --_br: var(--talos-chamfer-btn);
   }
   html.fi .fi-input-wrp:focus-within {
     --_edge: var(--_fi-brand);
