@@ -19,7 +19,7 @@ Framework-agnostic by design — three layers, take what you need:
 |---|---|---|
 | **CSS** | `talos.css` + `tokens.css` + fonts | nothing (just a `<link>`) |
 | **Web components** | panel chrome + 24 data-binding instruments | a `<script type="module">` |
-| **Astro wrappers** | `GlassPanel.astro` `Button.astro` | Astro |
+| **Astro wrappers** | 11 components in `src/astro/` (GlassPanel, Button, Navbar, Window, Terminal, …) | Astro |
 
 No Tailwind, no build step required for the CSS layer. Works in Astro,
 Laravel/Blade, or plain HTML.
@@ -1352,9 +1352,10 @@ module script if you want the web components):
 <talos-panel panel-width="360" panel-height="180">…</talos-panel>
 ```
 
-Copy `src/talos.css`, `src/tokens.css`, `src/fonts/`, and the `dist/wc/`
+Copy `src/talos.css`, `src/tokens.css`, `src/fonts/`, and the whole `dist/`
 directory into `public/vendor/talos-ui/` (e.g. via a Composer/npm postinstall
-step).
+step). `dist/wc/index.js` imports shared `dist/chunk-*.js` files, so copying
+only `dist/wc/` breaks the module graph.
 
 ## Tokens
 

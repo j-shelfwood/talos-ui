@@ -31,6 +31,8 @@ dark-monochrome HUD design system. See `README.md` (consumer docs),
   `tsup` to `dist/wc/index.js`. The barrel `src/wc/index.ts` registers them.
 - `src/astro/*.astro` — Astro wrappers, shipped as raw source (consumer compiles).
 - `src/ambient.ts` → `dist/ambient.js`.
+- `src/canvas/*.ts` → `./canvas` export (node-graph canvas; optional peer
+  `@xyflow/system`). Browser checks: `bun run test:visual:canvas`, `test:perf:canvas`.
 
 ### Web-component gotchas (learned, do not regress)
 
@@ -43,13 +45,12 @@ dark-monochrome HUD design system. See `README.md` (consumer docs),
   browser registered no attributes and the callback never had anything to fire
   on. With the static-getter convention (above), the callback fires normally
   (verified). So both patterns ship and are fine:
-  - Older instruments (`talos-gauge`, `talos-meter`) use a **filtered
-    `MutationObserver`**. Its `attributeFilter` is REQUIRED — an unfiltered
+  - Nine instruments (`talos-gauge`, `talos-meter`, `talos-compass`, `talos-flow`,
+    `talos-odometer`, `talos-range`, `talos-readout`, `talos-ticker`, `talos-trend`;
+    `rg -l attributeFilter src/wc`) use a **filtered `MutationObserver`**. Its `attributeFilter` is REQUIRED — an unfiltered
     observer loops on render()'s own aria/role write-backs and freezes the
     renderer. This is the one genuine footgun; never drop the filter.
-  - Newer instruments (`talos-status`, `talos-matrix`, `talos-groundtrack`,
-    `talos-histogram`, `talos-plane`, `talos-spacecraft`, `talos-orbital`) use plain
-    **`attributeChangedCallback`** — simpler, and immune to the write-back loop
+  - The rest use plain **`attributeChangedCallback`** — simpler, and immune to the write-back loop
     because it only fires for `observedAttributes`. Prefer this for new components
     unless you specifically need to observe non-attribute mutations.
 - **Instrument text never overlaps its graphic by fixed fraction** — `talos-gauge`
@@ -121,7 +122,7 @@ per-component import `@j_shelfwood/talos-ui/wc/talos-<name>` works with no confi
 edit. Export any imperative-input type from `index.ts`.
 
 **Event + a11y contract.** Interactive instruments emit `composed`, bubbling
-`talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`) and are keyboard
+`talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`/`open`/`close`; panel chrome emits `talos:decorator-changed`) and are keyboard
 operable (tabindex + arrows + Enter/Space). Every instrument with one current band
 also emits `talos:band` {from, to, value} when it changes (via `emitBand`). A keyboard-operable instrument is
 never `role="img"`: orbital, matrix, plane and spacecraft put a `role="listbox"`
@@ -137,10 +138,8 @@ write-back can't loop.
 bun install
 bun run build   # tsup → dist/ (gitignored; `npm publish` and `publish.yml` build it, and
                 # consumers install from npm — there are no git-dependency consumers.
-                # There is no `prepare`/install-time build.
-                # Exception: j-shelfwood/fleet-ui aliases `@talos` to a local checkout's
-                # src/ (TALOS_UI_DIR, default ~/Projects/talos-ui/src), so a src change
-                # reaches it before a release.)
+                # There is no `prepare`/install-time build. fleet-ui/trace pins the npm
+                # release; its TALOS_UI_DIR builds against a local src/ for talos development.)
 bun run test    # bun test: unit tests + the chamfer engine registry guard
 bun run test:visual  # real-browser contract for the chamfer engine (test/visual); needs Chromium
 bun run dev     # tsup --watch
