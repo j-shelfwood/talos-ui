@@ -6,7 +6,12 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Changed
+- tokens.css writes no neutral as a literal: text, edge, focus and HUD roles compose from `--talos-foreground-hsl`, `--talos-text-on-accent` from `--talos-background-hsl`, shadows and the overlay scrim from the new `--talos-shadow-hsl`, and the surface ladder (surface-0..4, HUD fill) from three new channels: `--talos-surface-tint` (hue and saturation), `--talos-surface-lightness` (surface-0) and `--talos-surface-lift` (per-step direction and scale; a negative lift makes the ladder descend). The default dark scheme renders the same colours: `tokens-parity.test.ts` checks every colour token of `:root` against a snapshot taken from the literals. An app that overrides `--talos-foreground-hsl` now also shifts the text, edge, HUD edge and focus ring roles.
+- `css-contrast.test.ts` resolves tokens per scheme selector through `src/tokens-resolve.ts` (var() with fallback, calc()), so a second scheme block is no longer invisible to it.
+
 ### Fixed
+- `--talos-edge` (compass major ticks) and `--talos-surface-raised` (orbital tooltip) are declared, at the values their in-component fallbacks painted.
 - Navbar Menu and TOC disclosure buttons hold a 24px minimum target height (WCAG 2.5.8); they rendered 18px tall.
 
 ## [0.16.1] — 2026-12-14
