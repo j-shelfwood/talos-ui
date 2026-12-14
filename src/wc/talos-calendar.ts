@@ -27,6 +27,8 @@
  *   static         no colour transitions (as under reduced motion)
  *
  * Property: el.value (string) — get/set; setting reflects to the attribute.
+ *           el.activeDate (string) — the day holding the roving focus; set it to
+ *           show another month without selecting.
  * Method:   el.focus() — focuses the active day.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }
  *           — fired on a user selection only.
@@ -86,6 +88,8 @@ export class TalosCalendar extends FormControl {
   private active: IsoDate | null = null;
   /** The `value` the active day last followed. */
   private followed: string | null = null;
+  /** Whether a day cell has focus, so a re-render keeps it on the active day. */
+  private gridFocused = false;
   /** Month, locale and first day the grid cells were built for. */
   private built = "";
 
@@ -234,6 +238,8 @@ export class TalosCalendar extends FormControl {
     this.next.addEventListener("click", this.onNav);
     this.grid.addEventListener("click", this.onCellClick);
     this.grid.addEventListener("keydown", this.onKeydown);
+    this.grid.addEventListener("focusin", () => (this.gridFocused = true));
+    this.grid.addEventListener("focusout", () => (this.gridFocused = false));
   }
 
   connectedCallback(): void {
@@ -259,9 +265,14 @@ export class TalosCalendar extends FormControl {
   get max(): string { return this.getAttribute("max") ?? ""; }
   set max(v: string) { this.setAttribute("max", v); }
 
-  /** The day that holds the roving focus (`Y-m-d`). */
+  /** The day that holds the roving focus (`Y-m-d`); setting it shows its month (clamped to min/max). */
   get activeDate(): string {
     return this.active ?? "";
+  }
+  set activeDate(iso: string) {
+    if (!isIso(iso)) return;
+    this.active = this.clamp(iso);
+    if (this.isConnected) this.render();
   }
 
   /** Focus the active day (the one in the tab order). */
@@ -388,7 +399,6 @@ export class TalosCalendar extends FormControl {
 
     const disabled = this.isDisabled();
     const today = todayIso();
-    const hadFocus = this.root.activeElement?.matches?.("td[data-date]") ?? false;
     for (const cell of this.body.querySelectorAll<HTMLElement>("td[data-date]")) {
       const iso = cell.dataset.date!;
       cell.setAttribute("aria-selected", String(iso === value));
@@ -398,7 +408,7 @@ export class TalosCalendar extends FormControl {
       if (iso === today) cell.setAttribute("aria-current", "date");
       else cell.removeAttribute("aria-current");
     }
-    if (hadFocus) this.cell(this.active)?.focus();
+    if (this.gridFocused) this.cell(this.active)?.focus();
 
     const min = this.bound("min");
     const max = this.bound("max");

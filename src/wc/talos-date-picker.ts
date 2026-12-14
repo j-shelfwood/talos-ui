@@ -50,7 +50,7 @@ import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
 import { parsePlacement } from "./place";
 import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
-import { dateValidity, isIso, parseDateText } from "./date";
+import { dateValidity, isIso, parseDateText, todayIso } from "./date";
 import type { TalosCalendar, CalendarChangeDetail } from "./talos-calendar";
 
 const GAP = 4;
@@ -323,6 +323,8 @@ export class TalosDatePicker extends FormControl {
   private show(): void {
     this.shown = true;
     this.passToCalendar();
+    // APG: the dialog opens on the selected date, else today.
+    this.calendar.activeDate = isIso(this.value) ? this.value : todayIso();
     this.pop.setAttribute("data-open", "true");
     if (this.pop.hasAttribute("popover") && !this.pop.matches(":popover-open")) {
       try {

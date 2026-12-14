@@ -60,6 +60,15 @@ export abstract class FormControl extends elementBase() {
   get disabled(): boolean { return this.hasAttribute("disabled"); }
   set disabled(v: boolean) { this.toggleAttribute("disabled", v); }
 
+  /** The owning form, as on a native control; null without one or without ElementInternals. */
+  get form(): HTMLFormElement | null { return this.internals?.form ?? null; }
+  /** The native constraint-validation surface, read from ElementInternals. */
+  get validity(): ValidityState | undefined { return this.internals?.validity; }
+  get validationMessage(): string { return this.internals?.validationMessage ?? ""; }
+  get willValidate(): boolean { return this.internals?.willValidate ?? false; }
+  checkValidity(): boolean { return this.internals?.checkValidity?.() ?? true; }
+  reportValidity(): boolean { return this.internals?.reportValidity?.() ?? true; }
+
   /** Own `disabled` attribute or a disabled form ancestor. */
   protected isDisabled(): boolean { return this.disabled || this.formDisabled; }
 

@@ -365,15 +365,21 @@ Properties:
 - `.value: string`
 - `.name: string`
 - `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
 - `.min: string`
 - `.max: string`
-- `.activeDate: string` (read-only): The day that holds the roving focus (`Y-m-d`).
+- `.activeDate: string`: The day that holds the roving focus (`Y-m-d`); setting it shows its month (clamped to min/max).
 
 Methods:
 
 - `formResetCallback(): void`
 - `formStateRestoreCallback(state: unknown): void`
 - `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
 - `focus(options?: FocusOptions): void`: Focus the active day (the one in the tab order).
 
 Events:
@@ -466,6 +472,10 @@ Properties:
 - `.value: string`
 - `.name: string`
 - `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
 - `.open: boolean`
 - `.input: HTMLInputElement | null` (read-only): The text field: the first light-DOM <input> child.
 
@@ -474,6 +484,8 @@ Methods:
 - `formResetCallback(): void`: A reset also drops typed text that was no date, even when the value attribute does not change.
 - `formStateRestoreCallback(state: unknown): void`
 - `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
 
 Events:
 
@@ -1338,12 +1350,18 @@ Properties:
 - `.value: string`
 - `.name: string`
 - `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
 
 Methods:
 
 - `formResetCallback(): void`
 - `formStateRestoreCallback(state: unknown): void`
 - `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
 
 Events:
 

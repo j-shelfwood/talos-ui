@@ -138,6 +138,15 @@ describe("<talos-date-picker>", async () => {
     expect(el.value).toBe("2026-12-14");
   });
 
+  test("reopening focuses the selected day again, not the day focus was left on", () => {
+    const { button, calRoot, dayKey, focusedDay } = mount();
+    button.click();
+    dayKey("PageDown");
+    (calRoot.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, composed: true, cancelable: true }));
+    button.click();
+    expect(focusedDay()).toBe("2026-12-14");
+  });
+
   test("a native light dismiss closes it without moving focus", () => {
     const { el, button, pop } = mount();
     button.click();
