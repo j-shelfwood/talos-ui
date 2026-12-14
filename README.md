@@ -1563,6 +1563,44 @@ controls follow through `color-scheme: var(--talos-color-scheme)`. Web
 components read the same tokens, so they switch with it. A dark container
 inside a light page is not supported.
 
+### Theming: brand
+
+A client-branded app opts in on `<html>` with the brand as an `H S% L%` triple
+and the ink that reads on it:
+
+```html
+<html data-talos-brand data-talos-brand-ink="dark" style="--talos-brand-hsl: 25 90% 54%">
+```
+
+Under `[data-talos-brand]` the accent is the brand, so every accent use
+(status dot, selected button, switch, meter, progress, nav tick) follows it.
+The status bands (`--talos-success/warning/danger/info`) never change.
+
+| token | value |
+|---|---|
+| `--talos-brand` | the brand colour |
+| `--talos-brand-2`, `--talos-brand-3` | optional `--talos-brand-2-hsl` / `-3-hsl`; fall back to the brand |
+| `--talos-brand-hover` | the brand mixed 15% away from its ink (OKLCH) |
+| `--talos-brand-subtle` | a tinted surface: 16% brand over `--talos-surface-0` |
+| `--talos-brand-edge` | a brand edge that clears 3:1 on `--talos-surface-0` |
+| `--talos-text-on-brand` | text on a brand fill: 2% grey (`ink="dark"`, the default) or white (`ink="light"`) |
+
+CSS cannot compute a contrast ratio, so the ink is chosen in JS (or ported to
+the server) from the brand hex:
+
+```js
+import { brandChannels, brandInk } from "@j_shelfwood/talos-ui/theme";
+brandChannels("#f47b20"); // "25.8 90.6% 54.1%"
+brandInk("#f47b20");      // "dark": the ink with the higher WCAG contrast, ≥ 4.5:1 for any brand
+```
+
+Set the brand on the same element as `:root` (`<html>`): a token that aliases
+the accent on `:root` (`--talos-code-tag`) resolves there. It combines with the
+light scheme on the same element or on a container inside it; the contrast
+floors above hold in both schemes. The derived tokens
+use `color-mix()` (Safari 16.2+, Chromium 111+). Tailwind v4: `bg-talos-brand`,
+`text-talos-text-on-brand`, `border-talos-brand-edge`, `bg-talos-brand-subtle`.
+
 ## License
 
 MIT © Joris Schelfhout / Shelfwood
