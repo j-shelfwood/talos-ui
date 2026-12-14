@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { installFrames } from "../../test/dom/frames";
+import { installMedia } from "../../test/dom/media";
 import { define } from "./register";
 import { TalosHistogram } from "./talos-histogram";
 
@@ -60,5 +61,54 @@ describe("<talos-histogram> lifecycle", () => {
     } finally {
       frames.restore();
     }
+  });
+});
+
+describe("<talos-histogram> non-finite values", () => {
+  test("NaN and Infinity are dropped, not bucketed", () => {
+    const el = make({ bins: "2" });
+    document.body.appendChild(el);
+    el.values = [10, NaN, Infinity, -Infinity, 80];
+    expect(bars(el).map((b) => b.getAttribute("height"))).toEqual(["40.00", "40.00"]);
+    expect(el.getAttribute("aria-label")).toContain("distribution of 2 values");
+  });
+
+  test("a population of only non-finite values is no data", () => {
+    const el = make({ bins: "2" });
+    document.body.appendChild(el);
+    el.values = [NaN, NaN];
+    expect(el.getAttribute("data-state")).not.toBe("live");
+    expect(el.getAttribute("aria-label")).toContain("no data");
+    expect(bars(el).map((b) => b.getAttribute("height"))).toEqual(["0.00", "0.00"]);
+  });
+});
+
+describe("<talos-histogram> motion", () => {
+  const svg = (el: TalosHistogram) => el.shadowRoot!.querySelector("svg")!;
+  test("bars tween by default and stop tweening under static", () => {
+    const el = make({ bins: "2" });
+    document.body.appendChild(el);
+    expect(svg(el).classList.contains("animate")).toBe(true);
+    el.setAttribute("static", "");
+    expect(svg(el).classList.contains("animate")).toBe(false);
+  });
+
+  test("reduced motion turns the tween off", () => {
+    const media = installMedia();
+    try {
+      media.flip("(prefers-reduced-motion: reduce)", true);
+      const el = make({ bins: "2" });
+      document.body.appendChild(el);
+      expect(svg(el).classList.contains("animate")).toBe(false);
+    } finally {
+      media.restore();
+    }
+  });
+
+  test("duration sets the tween length", () => {
+    const el = make({ bins: "2" });
+    document.body.appendChild(el);
+    el.setAttribute("duration", "90");
+    expect(el.style.getPropertyValue("--_dur")).toBe("90ms");
   });
 });
