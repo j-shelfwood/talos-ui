@@ -1,7 +1,7 @@
 import { syncHiddenCaption } from "./render";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandOf, num, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandOf, num, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { elementBase } from "./base";
 
 /**
@@ -61,7 +61,10 @@ export class TalosDots extends elementBase() {
         :host([data-band="critical"]) { --_on: var(--_critical); }
         /* a faint glow on lit dots in the nominal accent only (status pulse vibe) */
         :host(:not([data-band])) i.on { box-shadow: 0 0 3px hsl(var(--talos-accent-hsl, 140 90% 60%) / 0.5); }
+        ${BAND_CUE_CSS}
+        .cue { font-size: calc(var(--talos-dots-size, 5px) * 2); }
       </style>
+      <span class="cue" part="cue" aria-hidden="true"></span>
       <span class="wrap" part="wrap"></span>`;
     this.wrap = this.root.querySelector(".wrap")!;
   }

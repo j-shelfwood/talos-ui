@@ -450,7 +450,7 @@ Events:
 
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
-Parts: `wrap`
+Parts: `cue`, `wrap`
 
 </details>
 
@@ -490,7 +490,7 @@ Events:
 
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
-Parts: `base`, `chevrons`, `dash`, `svg`
+Parts: `base`, `chevrons`, `cue`, `dash`, `svg`
 
 </details>
 

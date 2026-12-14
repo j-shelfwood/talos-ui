@@ -45,7 +45,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, num, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, num, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
@@ -152,6 +152,7 @@ export class TalosRange extends elementBase() {
           opacity: 0.5;
         }
         .setpoint:not(.on) { display: none; }
+        ${BAND_CUE_CSS}
       </style>
       <div class="head">
         <span class="caption" part="caption"></span>

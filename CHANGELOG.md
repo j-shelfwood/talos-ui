@@ -6,6 +6,11 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.16.1] — 2026-12-14
+
+### Fixed
+- Band cue (WCAG 1.4.1) on the six banded instruments that still showed warning and critical by colour only. `talos-range` and `talos-compass` prefix their readout with ▲ / ■ (`BAND_CUE_CSS`); `talos-dots` shows the glyph before the strip and `talos-flow` above the path's midpoint, both in a new `part="cue"` element that `BAND_CUE_CSS` styles and hides while there is no band (hide it with `::part(cue) { display: none }`); `talos-percentile` leads its p99 label with the glyph, and `talos-orbital` leads each warning or critical node label and the core label (worst band) with it. The glyph table lives once in bands.ts (`BAND_GLYPH`, `bandCue()` for SVG text); `band-cue.test.ts` derives the list of `emitBand` callers from the source, so an instrument without a cue fails the suite.
+
 ## [0.16.0] — 2026-12-14
 
 Visible changes for every consumer: talos-gauge now opens at the bottom (it rendered upside down since 0.1), warning/critical readouts carry a ▲/■ glyph, `--talos-danger` is 3% lighter, invalid checkbox/radio borders are dashed.

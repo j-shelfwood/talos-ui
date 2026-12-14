@@ -380,8 +380,18 @@ async function bandCueChecks(page: Page) {
   const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/index.ts")], target: "browser" });
   await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
   await page.waitForFunction(() => customElements.get("talos-led") !== undefined);
+  await page.evaluate(() => {
+    (document.getElementById("cue-orbital") as unknown as { nodes: unknown[] }).nodes = [
+      { id: "db", ring: 1, value: 95, load: 0.5, rate: 0, label: "DB" },
+    ];
+  });
   await page.waitForTimeout(100);
   const r = await page.evaluate(() => {
+    const shadow = (id: string) => document.getElementById(id)!.shadowRoot!;
+    const cue = (id: string) => {
+      const el = shadow(id).querySelector('[part~="cue"]')!;
+      return { display: getComputedStyle(el).display, content: getComputedStyle(el, "::before").content };
+    };
     const before = (id: string, part: string) => {
       const el = document.getElementById(id)!.shadowRoot!.querySelector(`[part~="${part}"]`)!;
       return getComputedStyle(el, "::before").content;
@@ -398,6 +408,13 @@ async function bandCueChecks(page: Page) {
       warn: dot("cue-led-warn"),
       crit: dot("cue-led-crit"),
       ok: dot("cue-led-ok"),
+      range: before("cue-range", "readout"),
+      compass: before("cue-compass", "readout"),
+      dots: cue("cue-dots"),
+      dotsOk: cue("cue-dots-ok"),
+      flow: cue("cue-flow"),
+      percentile: shadow("cue-percentile").querySelector(".lbl.p99")!.textContent,
+      orbital: shadow("cue-orbital").querySelector(".node .label")!.textContent,
     };
   });
   check("band cue: a critical gauge readout is prefixed with ■", () => assert.equal(r.gauge, '"■"'));
@@ -407,6 +424,13 @@ async function bandCueChecks(page: Page) {
   check("band cue: a warning led is a triangle", () => assert.match(r.warn.clip, /^polygon/));
   check("band cue: a critical led is square", () => assert.ok(r.crit.radius === "0px" && r.crit.clip === "none", JSON.stringify(r.crit)));
   check("band cue: a nominal led stays round", () => assert.equal(r.ok.radius, "50%"));
+  check("band cue: a warning range readout is prefixed with ▲", () => assert.equal(r.range, '"▲"'));
+  check("band cue: a critical compass readout is prefixed with ■", () => assert.equal(r.compass, '"■"'));
+  check("band cue: critical dots show ■ in their cue part", () => assert.deepEqual(r.dots, { display: "inline", content: '"■"' }));
+  check("band cue: nominal dots hide the cue part", () => assert.equal(r.dotsOk.display, "none"));
+  check("band cue: a critical flow shows ■ on its path", () => assert.equal(r.flow.content, '"■"'));
+  check("band cue: a critical p99 label leads with ■", () => assert.match(r.percentile ?? "", /^■ p99/));
+  check("band cue: a critical orbital node label leads with ■", () => assert.equal(r.orbital, "■ DB"));
 }
 
 async function densityChecks(page: Page) {

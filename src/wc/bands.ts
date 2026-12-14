@@ -64,22 +64,46 @@ export const BAND_TOKENS_CSS = /* css */ `
   --_critical: var(--talos-danger, hsl(0 80% 65%));`;
 
 /**
+ * The non-colour band glyph (WCAG 1.4.1): ▲ warning, ■ critical, none for
+ * nominal. The one table behind {@link BAND_CUE_CSS} and {@link bandCue}.
+ */
+export const BAND_GLYPH: Record<Band, string> = { nominal: "", warning: "▲", critical: "■" };
+
+/** A glyph as a CSS string escape (`"\25B2"`), so the stylesheet stays ASCII. */
+const cssGlyph = (band: Band) => `"\\${BAND_GLYPH[band].codePointAt(0)!.toString(16).toUpperCase()}"`;
+
+/**
+ * The band glyph followed by a space, for SVG text that cannot take a
+ * `::before` (a percentile label, an orbital node label); empty for nominal
+ * and no data.
+ */
+export function bandCue(band: Band | null): string {
+  return band && BAND_GLYPH[band] ? `${BAND_GLYPH[band]} ` : "";
+}
+
+/**
  * The non-colour band cue (WCAG 1.4.1): warning and critical prefix the
  * readout (`part="readout"` or `part="num"`) with a shape glyph, ▲ and ■, in
  * the band colour, so the state reads in monochrome, forced colours and for
- * colour-blind users. `--_cue` holds the glyph for instruments that place it
- * elsewhere (spark). Hide it with `::part(readout)::before { display: none }`.
- * Append inside the shadow `<style>`, after the `:host` block.
+ * colour-blind users. An instrument with no readout places an empty
+ * `part="cue"` element, which shows the glyph alone in the band colour and is
+ * hidden while there is no band. `--_cue` holds the glyph for any other
+ * placement (spark's gutter). Hide it with `::part(readout)::before { display: none }`
+ * or `::part(cue) { display: none }`. Append inside the shadow `<style>`,
+ * after the `:host` block.
  */
 export const BAND_CUE_CSS = /* css */ `
-  :host([data-band="warning"]) { --_cue: "\\25B2"; }
-  :host([data-band="critical"]) { --_cue: "\\25A0"; }
+  :host([data-band="warning"]) { --_cue: ${cssGlyph("warning")}; --_cue-color: var(--_warning); }
+  :host([data-band="critical"]) { --_cue: ${cssGlyph("critical")}; --_cue-color: var(--_critical); }
   :is([part~="readout"], [part~="num"])::before {
     content: var(--_cue);
     margin-inline-end: 0.35em;
     font-size: 0.55em;
     vertical-align: 0.2em;
-  }`;
+  }
+  [part~="cue"] { color: var(--_cue-color); line-height: 1; }
+  [part~="cue"]::before { content: var(--_cue); }
+  :host(:not([data-band])) [part~="cue"] { display: none; }`;
 
 /**
  * Read a finite number from an element attribute, falling back when the
