@@ -6,6 +6,9 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Added
+- `<talos-menu-button>`: a WAI-ARIA APG Menu Button over server-rendered light DOM (a trigger `<button slot="trigger">` or first button child, and a `.talos-menu`), so it works from Blade, Livewire and plain HTML. The menu becomes `popover="auto"` and is placed with `anchor.ts` (flips above near the viewport bottom). Roles: `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`; `menu`, `menuitem`, `menuitemcheckbox`, `menuitemradio` (from `role` or `data-type="checkbox|radio"`, radio groups by `data-group`), `separator`. Keys: Enter, Space, ArrowDown open on the first item and ArrowUp on the last; in the menu Up/Down wrap, Home/End, type-ahead by label, Enter/Space activate, Esc closes and refocuses the trigger, Tab closes; disabled items are skipped. Events: `talos:select` `{ value, item, checked? }`, `talos:open`, `talos:close`; `<a>` items navigate natively. talos-nav.css adds the check column for checkbox and radio items, the fixed placement box, a forced-colors outline, and hides the menu until the element upgrades.
+
 ### Changed
 - `talos-toggle` fires bubbling native `input` and `change` events before `talos:change` on a user selection, so Livewire `wire:model` and Alpine `x-model` bind to it through `.value`. A `value` set from code fires nothing, as before.
 - Shared helpers for the coming menu, combobox and calendar: `src/wc/form.ts` (`FormControl` base: form association, reset/restore/disabled, `setValidity`; `fireValueChange`) extracted from `talos-toggle`, and `src/wc/anchor.ts` (`placeAnchored`, `releaseAnchor`: CSS anchor positioning with the place.ts fallback) extracted from `talos-popover`, which places as before. The manifest generator reads members inherited from `FormControl` and lists the native events.

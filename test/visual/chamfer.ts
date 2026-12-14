@@ -303,6 +303,64 @@ async function popoverChecks(page: Page) {
   check("popover: a click outside closes it", () => assert.equal(dismissed, false));
 }
 
+async function menuButtonChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-menu-button.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-menu-button") !== undefined);
+  await page.focus("#mb-trigger");
+  await page.keyboard.press("ArrowDown");
+  const open = await page.evaluate(() => {
+    const t = document.getElementById("mb-trigger")!.getBoundingClientRect();
+    const m = document.getElementById("mb-menu")!;
+    const r = m.getBoundingClientRect();
+    return {
+      native: m.matches(":popover-open"),
+      expanded: document.getElementById("mb-trigger")!.getAttribute("aria-expanded"),
+      side: m.getAttribute("data-side"),
+      gap: r.top - t.bottom,
+      dx: r.left - t.left,
+      focus: document.activeElement?.id,
+    };
+  });
+  check("menu-button: ArrowDown opens the menu in the top layer, focus on the first item", () =>
+    assert.ok(open.native && open.expanded === "true" && open.focus === "mb-first", JSON.stringify(open)));
+  check("menu-button: the menu sits 4px under the trigger, start edges aligned", () => {
+    assert.equal(open.side, "bottom");
+    assert.ok(Math.abs(open.gap - 4) <= 1 && Math.abs(open.dx) <= 1, `gap ${open.gap}, dx ${open.dx}`);
+  });
+  await page.keyboard.press("ArrowDown");
+  const second = await page.evaluate(() => document.activeElement?.textContent);
+  check("menu-button: ArrowDown moves to the next item", () => assert.equal(second, "Rename"));
+  await page.keyboard.press("Escape");
+  const closed = await page.evaluate(() => ({
+    open: document.getElementById("mb-menu")!.matches(":popover-open"),
+    attr: document.getElementById("mb")!.hasAttribute("open"),
+    focus: document.activeElement?.id,
+  }));
+  check("menu-button: Esc closes the menu and returns focus to the trigger", () => assert.deepEqual(closed, { open: false, attr: false, focus: "mb-trigger" }));
+  await page.click("#mb-low-trigger");
+  const low = await page.evaluate(() => {
+    const t = document.getElementById("mb-low-trigger")!.getBoundingClientRect();
+    const m = document.getElementById("mb-low-menu")!;
+    return { side: m.getAttribute("data-side"), gap: t.top - m.getBoundingClientRect().bottom, open: m.matches(":popover-open") };
+  });
+  check("menu-button: flips above a trigger at the viewport bottom", () => assert.ok(low.open && low.side === "top" && Math.abs(low.gap - 4) <= 1, JSON.stringify(low)));
+  await page.click("#mb-low-trigger");
+  const toggled = await page.evaluate(() => document.getElementById("mb-low-menu")!.matches(":popover-open"));
+  check("menu-button: a second trigger click closes it", () => assert.equal(toggled, false));
+  await page.click("#mb-low-trigger");
+  await page.mouse.click(5, 5);
+  const dismissed = await page.evaluate(() => document.getElementById("mb-low")!.hasAttribute("open"));
+  check("menu-button: a click outside closes it", () => assert.equal(dismissed, false));
+  for (const k of ["Enter", "Space"]) {
+    await page.focus("#mb-trigger");
+    await page.keyboard.press(k);
+    const r = await page.evaluate(() => ({ open: document.getElementById("mb-menu")!.matches(":popover-open"), focus: document.activeElement?.id }));
+    check(`menu-button: ${k} on the trigger opens it and focuses the first item`, () => assert.deepEqual(r, { open: true, focus: "mb-first" }));
+    await page.keyboard.press("Escape");
+  }
+}
+
 async function focusChecks(page: Page) {
   const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
   for (const id of ids) {
@@ -499,6 +557,8 @@ try {
   await chipChecks(page);
   console.log("popover");
   await popoverChecks(page);
+  console.log("menu button");
+  await menuButtonChecks(page);
   console.log("focus");
   await focusChecks(page);
   console.log("motion");
