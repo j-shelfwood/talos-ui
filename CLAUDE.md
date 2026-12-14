@@ -112,6 +112,8 @@ module each; components call them, never re-implement them:
   observe `STATE_ATTRS`. It reflects `data-state`, `aria-busy`, the `part="age"`
   caption and the shared 1 Hz stale timer. The a11y helpers append the state;
   a hand-written aria-label appends `stateNote(this)`.
+- `form.ts` — a value-bearing element extends `FormControl` (form association, reset/restore/disabled callbacks, `setFormValue`, `setValidity`, `isDisabled()`) and announces a user change with `fireValueChange(this, detail)` (native `input` + `change`, then `talos:change`); `attachInternals` appears only there.
+- `anchor.ts` — a floating element places itself with `placeAnchored(box, trigger, opts)` (CSS anchor positioning, else place.ts) and frees the trigger with `releaseAnchor`; `anchor-name`/`position-area` appear only there.
 - `attrs.ts` — `renamedAttr(el, name, old)` for a renamed attribute: the old
   name keeps working and warns once per element class.
 - `label` renders into `part="caption"`; an instrument whose label was only
