@@ -67,7 +67,7 @@ export function installDialogOpener(): () => void {
 
   const onClose = (e: Event) => {
     const dialog = e.target;
-    if (!(dialog instanceof HTMLDialogElement) || !openers.has(dialog)) return;
+    if (!(dialog instanceof HTMLDialogElement) || dialog.open || !openers.has(dialog)) return;
     const opener = openers.get(dialog);
     openers.delete(dialog);
     dialog.dispatchEvent(new CustomEvent("talos:close", { bubbles: true, composed: true, detail: { returnValue: dialog.returnValue } }));
@@ -116,9 +116,12 @@ function announceOpen(dialog: HTMLDialogElement, opener: Element | null): void {
   dialog.dispatchEvent(new CustomEvent("talos:open", { bubbles: true, composed: true, detail: { opener } }));
 }
 
-/** The dialog commands of Invoker Commands, for a browser without them. */
+/**
+ * The dialog commands of Invoker Commands, for a browser without them. A submit
+ * button with a form owner submits instead, as it does natively.
+ */
 function polyfillInvoker(button: Element | null): void {
-  if (!(button instanceof HTMLButtonElement) || button.disabled) return;
+  if (!(button instanceof HTMLButtonElement) || button.disabled || (button.type === "submit" && button.form)) return;
   const dialog = document.getElementById(button.getAttribute("commandfor") ?? "");
   if (!(dialog instanceof HTMLDialogElement)) return;
   const command = button.getAttribute("command")?.toLowerCase();

@@ -182,6 +182,25 @@ describe("Invoker Commands", () => {
     }
   });
 
+  test("the polyfill leaves a form-owned submit button to submit, as the browser does", () => {
+    document.body.insertAdjacentHTML("beforeend", `<form id="f" onsubmit="return false"><button id="sub" commandfor="dlg" command="show-modal">Go</button></form>`);
+    $("sub").click();
+    expect(dlg().open).toBe(false);
+  });
+
+  test("a stale close event that arrives after a reopen is ignored", () => {
+    const events = record();
+    $("open").click();
+    dlg().close("x");
+    events.length = 0;
+    $("open").click();
+    dlg().dispatchEvent(new Event("close"));
+    expect(dlg().open).toBe(true);
+    expect(events.map((e) => e.type)).toEqual(["talos:open"]);
+    dlg().close("y");
+    expect(events.at(-1)).toEqual({ type: "talos:close", detail: { returnValue: "y" } });
+  });
+
   test("a native command the page cancels opens nothing", () => {
     const events = record();
     dlg().addEventListener("command", (e) => e.preventDefault());
