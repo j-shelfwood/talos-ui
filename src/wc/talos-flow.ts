@@ -5,7 +5,8 @@
  * no motion = nothing flowing. This is the link primitive for pipeline diagrams.
  *
  *   - SPEED   dash travel velocity ∝ rate (capped, so a huge rate stays legible).
- *   - COLOUR  band (nominal/warn/crit) on the rate — colour IS the state.
+ *   - COLOUR  band (nominal/warn/crit) on the rate — colour IS the state;
+ *             warning and critical also show ▲ / ■ above the path's midpoint.
  *   - DIRECTION  reverse="" flips travel; the visual direction is the data
  *                direction.
  *
@@ -32,7 +33,7 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { FrameLoop, watchVisibility } from "./loop";
 import { elementBase } from "./base";
@@ -46,6 +47,7 @@ export class TalosFlow extends elementBase() {
   private base!: SVGPathElement;
   private dash!: SVGPathElement;
   private chevrons!: SVGGElement;
+  private cue!: HTMLElement;
 
   private offset = 0;
   private last = 0;
@@ -66,6 +68,7 @@ export class TalosFlow extends elementBase() {
           --_c: var(--_nominal);
 
           display: inline-block;
+          position: relative;
           line-height: 0;
         }
         svg { display: block; overflow: visible; }
@@ -88,16 +91,25 @@ export class TalosFlow extends elementBase() {
            polylines inside carry their own class so this rule never hides them. */
         .chevrons { display: none; }
         .chevron { fill: none; stroke: var(--_c); stroke-width: 1.5; }
+        ${BAND_CUE_CSS}
+        .cue {
+          position: absolute;
+          transform: translate(-50%, calc(-100% - 3px));
+          font-size: 10px;
+          pointer-events: none;
+        }
       </style>
       <svg part="svg">
         <path class="base" part="base"></path>
         <path class="dash" part="dash"></path>
         <g class="chevrons" part="chevrons"></g>
       </svg>
+      <span class="cue" part="cue" aria-hidden="true"></span>
     `;
     this.base = this.root.querySelector(".base")!;
     this.dash = this.root.querySelector(".dash")!;
     this.chevrons = this.root.querySelector(".chevrons")!;
+    this.cue = this.root.querySelector(".cue")!;
   }
 
   private observer?: MutationObserver;
@@ -146,14 +158,19 @@ export class TalosFlow extends elementBase() {
     return bandOf(this, value);
   }
 
-  private pathD(): string {
+  /** The path geometry in viewBox units, from the endpoint and curve attributes. */
+  private geometry() {
     const w = num(this, "width", 200);
     const h = num(this, "height", 40);
     const x1 = num(this, "x1", 4);
     const y1 = num(this, "y1", h / 2);
     const x2 = num(this, "x2", w - 4);
     const y2 = num(this, "y2", h / 2);
-    const curve = num(this, "curve", 0);
+    return { w, h, x1, y1, x2, y2, curve: num(this, "curve", 0) };
+  }
+
+  private pathD(): string {
+    const { x1, y1, x2, y2, curve } = this.geometry();
     if (curve === 0) return `M ${coord(x1)} ${coord(y1)} L ${coord(x2)} ${coord(y2)}`;
     const mx = (x1 + x2) / 2;
     const my = (y1 + y2) / 2 - curve;
@@ -165,8 +182,8 @@ export class TalosFlow extends elementBase() {
     const rawRate = num(this, "rate", NaN);
     const hasRate = Number.isFinite(rawRate);
     syncState(this, this.root, { hasData: hasRate, rerender: () => this.render() });
-    const w = num(this, "width", 200);
-    const h = num(this, "height", 40);
+    const g = this.geometry();
+    const { w, h } = g;
     const svg = this.root.querySelector("svg")!;
     svg.setAttribute("width", coord(w));
     svg.setAttribute("height", coord(h));
@@ -175,6 +192,9 @@ export class TalosFlow extends elementBase() {
     const d = this.pathD();
     this.base.setAttribute("d", d);
     this.dash.setAttribute("d", d);
+    // The band cue sits on the path's midpoint (t = 0.5 of the quadratic).
+    this.cue.style.left = `${coord(((g.x1 + g.x2) / 2 / g.w) * 100, 2)}%`;
+    this.cue.style.top = `${coord(((g.y1 + g.y2 - g.curve) / 2 / g.h) * 100, 2)}%`;
 
     const rate = hasRate ? Math.max(0, rawRate) : 0;
     const band = this.band(rate);

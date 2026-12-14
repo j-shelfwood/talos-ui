@@ -6,7 +6,9 @@
  *   - RING            a subsystem (1 = innermost).
  *   - NODE SIZE       the node's `load` (0..1).
  *   - NODE COLOUR     health band of `value` against `warn`/`crit`; eases when a
- *                     node crosses a threshold.
+ *                     node crosses a threshold. Warning and critical nodes also
+ *                     prefix their label with ▲ / ■ (the core label takes the
+ *                     worst band's glyph), so the band reads without colour.
  *   - HALO PULSE      critical nodes only. The pulse period shortens with the
  *                     overshoot past `crit` (1.6 s at the threshold, 0.5 s at
  *                     +14), so the pulse rate is severity, not decoration.
@@ -56,7 +58,7 @@
 import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, bandCue, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
 import { clamp } from "../util";
 import { elementBase } from "./base";
 
@@ -111,6 +113,25 @@ function svg<K extends keyof SVGElementTagNameMap>(
   return el;
 }
 
+/**
+ * Write `text` into an SVG text element, led by the band glyph in a
+ * band-coloured `tspan.cue` (SVG text takes no `::before`). Skips the write
+ * when nothing changed, so a frame never churns the text node.
+ */
+function setCuedText(el: SVGTextElement, band: Band | null, text: string): void {
+  const cue = bandCue(band);
+  if (el.textContent === cue + text) return;
+  if (!cue) {
+    el.textContent = text;
+    return;
+  }
+  const glyph = svg("tspan", { class: "cue" });
+  glyph.textContent = cue;
+  const rest = svg("tspan", {});
+  rest.textContent = text;
+  el.replaceChildren(glyph, rest);
+}
+
 const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 const f1 = (v: number) => coord(v, 1);
 
@@ -155,6 +176,7 @@ const STYLE = /* css */ `
   .label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; fill: var(--_muted);
            pointer-events: none; }
   .node[aria-selected="true"] .label { fill: var(--_fg); }
+  .cue { fill: var(--_c); }
   .core { --_c: var(--_band); }
   .core[data-band="warning"] { --_band: var(--_warning); }
   .core[data-band="critical"] { --_band: var(--_critical); }
@@ -551,8 +573,7 @@ export class TalosOrbital extends elementBase() {
         const period = clamp(1.6 - (value - crit) * 0.08, 0.5, 1.6);
         v.halo.style.animationDuration = `${coord(period, 2)}s`;
       }
-      const text = n.label ?? "";
-      if (v.label.textContent !== text) v.label.textContent = text;
+      setCuedText(v.label, band, n.label ?? "");
       v.g.setAttribute("aria-label", this.describe(n, band));
 
       const rate = clamp(Number(n.rate) || 0, 0, 100);
@@ -584,7 +605,7 @@ export class TalosOrbital extends elementBase() {
     emitBand(this, worstValue === null ? null : worst, worstValue ?? NaN);
     const total = this.order.length;
     const label = renamedAttr(this, "label", "core-label") ?? "CORE";
-    this.coreLabel.textContent = label;
+    setCuedText(this.coreLabel, worstValue === null ? null : worst, label);
     const sub = this.getAttribute("core-sub");
     const alarms = [counts.warning ? `${counts.warning}W` : "", counts.critical ? `${counts.critical}C` : ""]
       .filter(Boolean)

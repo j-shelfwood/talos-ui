@@ -46,7 +46,7 @@
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, motionOff, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, motionOff, emitBand } from "./bands";
 import { easeFactor, FrameLoop } from "./loop";
 import { elementBase } from "./base";
 
@@ -165,6 +165,7 @@ export class TalosCompass extends elementBase() {
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
         }
         .caption:empty { display: none; }
+        ${BAND_CUE_CSS}
       </style>
       <div class="dial" part="dial">
         <svg part="svg">

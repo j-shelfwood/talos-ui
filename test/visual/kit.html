@@ -135,6 +135,13 @@
   <talos-led id="cue-led-warn" state="warn"></talos-led>
   <talos-led id="cue-led-crit" state="crit"></talos-led>
   <talos-led id="cue-led-ok" state="ok"></talos-led>
+  <talos-range id="cue-range" value="70" low="40" high="60" style="width:160px"></talos-range>
+  <talos-compass id="cue-compass" heading="120" target="0" warn="20" crit="90" size="120"></talos-compass>
+  <talos-dots id="cue-dots" value="7" total="8" warn="4" crit="6"></talos-dots>
+  <talos-dots id="cue-dots-ok" value="2" total="8" warn="4" crit="6"></talos-dots>
+  <talos-flow id="cue-flow" rate="95" warn="70" crit="90" static></talos-flow>
+  <talos-percentile id="cue-percentile" p50="20" p90="60" p99="95" warn="70" crit="90"></talos-percentile>
+  <talos-orbital id="cue-orbital" size="200"></talos-orbital>
 </div>
 <!-- [hidden] fixture: a component that sets its own display must still hide. -->
 <span id="hidden-flag" class="talos-flag" hidden>Hidden</span>

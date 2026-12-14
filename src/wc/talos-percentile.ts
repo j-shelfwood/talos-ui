@@ -16,7 +16,8 @@
  *   - MARKERS  p50 / p90 / p99 are vertical lines with tiny labels. The p99
  *              marker is COLOURED BY BAND (bandOf against warn/crit) — the whole
  *              point of the instrument is that "p99 latency is critical" reads
- *              red without reading the number. The band is applied to **p99 by
+ *              red without reading the number, and a ▲ / ■ before its label
+ *              says the same without colour. The band is applied to **p99 by
  *              default** (the tail is what pages you); warn/crit are the
  *              thresholds it trips against.
  *   - HONEST   colour + marker position + the numeric labels carry the meaning
@@ -47,7 +48,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, type Band, motionOff, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandCue, bandOf, num, upgradeProps, type Band, motionOff, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { elementBase } from "./base";
 
@@ -273,13 +274,13 @@ export class TalosPercentile extends elementBase() {
     const p99Var =
       bandColorVar(p99Band);
 
-    const marks: { key: PctKey; cls: string; text: string; colour?: string }[] = [];
+    const marks: { key: PctKey; cls: string; text: string; colour?: string; cue?: string }[] = [];
     if (present.has("p50"))
       marks.push({ key: "p50", cls: "median", text: `p50 ${fmt(present.get("p50")!)}` });
     if (present.has("p90"))
       marks.push({ key: "p90", cls: "p90", text: `p90 ${fmt(present.get("p90")!)}` });
     if (p99 !== undefined)
-      marks.push({ key: "p99", cls: "p99", text: `p99 ${fmt(p99)}`, colour: `var(${p99Var})` });
+      marks.push({ key: "p99", cls: "p99", text: `p99 ${fmt(p99)}`, colour: `var(${p99Var})`, cue: bandCue(p99Band) });
 
     for (const [key, node] of this.markNodes) {
       if (marks.some((m) => m.key === key)) continue;
@@ -319,7 +320,8 @@ export class TalosPercentile extends elementBase() {
       // Keep edge labels inside the field: flip the text-anchor near the rails
       // so the readout never clips.
       const anchor = x < 12 ? "start" : x > 88 ? "end" : "middle";
-      const w = m.text.length * LABEL_CHAR_W;
+      const shown = (m.cue ?? "") + m.text;
+      const w = shown.length * LABEL_CHAR_W;
       const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
       let row = rowEnds.findIndex((end) => end <= left);
       if (row < 0) row = rowEnds[0] <= rowEnds[1] ? 0 : 1;
@@ -331,7 +333,7 @@ export class TalosPercentile extends elementBase() {
       text.style.transform = shift;
       if (m.colour) text.setAttribute("fill", m.colour);
       else text.removeAttribute("fill");
-      text.textContent = m.text;
+      text.textContent = shown;
     }
 
     // --- ARIA: the text alternative is the full summary. ---------------------

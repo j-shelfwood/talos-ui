@@ -93,8 +93,11 @@ should import, never re-implement:
   the current value (null for no data); it fires `talos:band` on a change and
   reflects `data-band` on the host (`markBand`; never set `data-band` by hand).
 - `BAND_CUE_CSS` — the non-colour band cue (▲ warning, ■ critical) before
-  `part="readout"`/`part="num"`; `--_cue` holds the glyph for other placements.
-  A banded instrument with a readout appends it to its shadow style.
+  `part="readout"`/`part="num"`, or alone in an empty `part="cue"` element
+  (dots, flow); `--_cue` holds the glyph for other placements. SVG text, which
+  takes no `::before`, leads with `bandCue(band)` (percentile, orbital). Every
+  `emitBand` caller needs a cue: `band-cue.test.ts` derives the list from the
+  source and fails on an instrument without a row.
 - `readValue` / `writeValue` — a scalar's `value` property mirrors the attribute
   (add `"value"` to its `upgradeProps`).
 
