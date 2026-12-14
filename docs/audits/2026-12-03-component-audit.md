@@ -1,5 +1,7 @@
 # talos-ui component audit, 2026-12-03
 
+> Superseded by `2026-12-14-next-level.md`: most items here were fixed in 0.13-0.15 (re-checked on main 9f0fad9).
+
 ## 0. Re-verified against main 8de8650 (read this first)
 
 Sections 1-4 were produced on a stale local checkout (19b9a37, 2026-11-18). origin/main already carried PRs #11-#16 (25 commits: shared FrameLoop, one band-token source, happy-dom harness, AA contrast, toast exit, toggle `disabled`, trend `cap`, delta a11y, orbital rewrite). Three re-verification lanes re-checked every item on 8de8650; `bun run test` there: 126 pass, 0 fail. This section supersedes sections 1-4 where they disagree.
