@@ -1,6 +1,6 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, upgradeProps, writeValue, readValue, emitBand, isSeverity, severityOf, type Severity } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, upgradeProps, writeValue, readValue, emitBand, markBand, isSeverity, severityOf, type Severity } from "./bands";
 import { setStatusA11y } from "./a11y";
 
 type LedState = Severity;
@@ -102,6 +102,10 @@ export class TalosLed extends HTMLElement {
           :host([live]) .dot { animation: none; opacity: 1; }
         }
         :host([live][static]) .dot { animation: none; opacity: 1; }
+        /* Shape is the non-colour cue (WCAG 1.4.1): round nominal, triangle
+           warning, square critical (the ▲ / ■ of the readout glyphs). */
+        :host([data-band="warning"]) .dot { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+        :host([data-band="critical"]) .dot { border-radius: 0; }
       </style>
       <span class="dot" part="dot"></span>`;
   }
@@ -140,6 +144,7 @@ export class TalosLed extends HTMLElement {
       : hasData ? ledState(stateAttr) : "idle";
 
     emitBand(this, numeric && state !== "idle" ? state : null, numeric ? parseFloat(valueAttr!) : NaN);
+    markBand(this, state);
     this.style.setProperty("--_c", `var(${state === "idle" ? "--_idle" : bandColorVar(state)})`);
 
     // Accessibility: the state must survive without colour or motion. A label

@@ -195,7 +195,7 @@
    must beat component rules of any specificity. */
 @media (forced-colors: active) {
   :where(
-    .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-alert,
+    .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-chip, .talos-alert, .talos-window,
     .talos-toast, .talos-stat, .talos-readout, .talos-avatar,
     .talos-input, .talos-textarea, .talos-select, .talos-input-group,
     .talos-toc-content, .talos-tabs--segmented,
@@ -205,9 +205,17 @@
     clip-path: none !important;
     border: 1px solid CanvasText !important;
   }
-  :where(.talos-button, button.talos-flag) { border-color: ButtonText !important; }
-  :where(.talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-input, .talos-textarea, .talos-select, .talos-tabs--segmented):focus-visible,
-  :where(.talos-input-group):focus-within {
+  :where(.talos-button, button.talos-flag, button.talos-chip) { border-color: ButtonText !important; }
+  :where(
+    .talos-chamfer, .glass-panel, .talos-button, .talos-flag, .talos-chip, .talos-alert, .talos-window,
+    .talos-toast, .talos-stat, .talos-readout, .talos-avatar,
+    .talos-input, .talos-textarea, .talos-select, .talos-input-group,
+    .talos-toc-content, .talos-tabs--segmented,
+    .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel
+  ):focus-visible,
+  :where(.talos-input-group):focus-within,
+  :where(.talos-range):focus-visible {
     outline: 2px solid Highlight !important;
     outline-offset: 2px;
   }

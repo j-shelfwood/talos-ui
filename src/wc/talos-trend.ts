@@ -40,7 +40,7 @@ import { renamedAttr } from "./attrs";
 import { setImageA11y } from "./a11y";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, type Band, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";
 
@@ -119,6 +119,7 @@ export class TalosTrend extends HTMLElement {
           vector-effect: non-scaling-stroke;
         }
         .dot { fill: var(--_c); }
+        ${BAND_CUE_CSS}
       </style>
       <div class="head">
         <span class="caption" part="caption"></span>

@@ -1,6 +1,6 @@
 import { formatNumber, formatValue, NO_DATA, FORMAT_ATTRS } from "./format";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandOf, num, motionOff, upgradeProps, writeValue, readValue, emitBand, type Band } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandOf, num, motionOff, upgradeProps, writeValue, readValue, emitBand, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 
 /**
@@ -81,6 +81,7 @@ export class TalosStat extends HTMLElement {
         :host([data-band="critical"]) { --_num: var(--_critical); }
         .support { display: flex; align-items: center; gap: 0.4rem; }
         .support:empty { display: none; }
+        ${BAND_CUE_CSS}
       </style>
       <span class="label" part="caption label"></span>
       <span class="row">
@@ -124,19 +125,12 @@ export class TalosStat extends HTMLElement {
     this.unitEl.textContent = this.getAttribute("unit") ?? "";
   }
 
-  private setBand(value: number | null): string {
-    const band = value === null ? "nominal" : bandOf(this, value);
-    if (band === "nominal") this.removeAttribute("data-band");
-    else this.setAttribute("data-band", band);
-    return band;
-  }
-
   private render(immediate: boolean): void {
     this.paintStatic();
     const parsed = num(this, "value", NaN);
     const target = Number.isFinite(parsed) ? parsed : null;
-    const band = this.setBand(target);
-    emitBand(this, target === null ? null : (band as Band), target ?? NaN);
+    const band: Band = target === null ? "nominal" : bandOf(this, target);
+    emitBand(this, target === null ? null : band, target ?? NaN);
     syncState(this, this.root, { hasData: target !== null, rerender: () => this.render(true) });
 
     if (target === null) {

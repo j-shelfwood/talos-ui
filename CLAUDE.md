@@ -90,7 +90,11 @@ should import, never re-implement:
   vocabulary (`nominal|warning|critical|idle`, `ok|warn|crit`, 0-2); unknown
   reads idle. Never write a local word table.
 - `emitBand(el, band | null, value)` — call once per render with the band of
-  the current value (null for no data); it fires `talos:band` on a change.
+  the current value (null for no data); it fires `talos:band` on a change and
+  reflects `data-band` on the host (`markBand`; never set `data-band` by hand).
+- `BAND_CUE_CSS` — the non-colour band cue (▲ warning, ■ critical) before
+  `part="readout"`/`part="num"`; `--_cue` holds the glyph for other placements.
+  A banded instrument with a readout appends it to its shadow style.
 - `readValue` / `writeValue` — a scalar's `value` property mirrors the attribute
   (add `"value"` to its `upgradeProps`).
 
