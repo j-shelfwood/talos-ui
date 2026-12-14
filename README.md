@@ -411,6 +411,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-combobox`
 | `searchable` | boolean |  | the field is an editable filter input. |
 | `label` | string |  | accessible name of the field and the listbox. |
 | `empty-label` | string | `No matches` | text when the filter matches nothing. |
+| `remove-label` | string | `Remove {label}` | chip remove button name; `{label}` is the option. |
+| `required-message` | string | `Select an option.` | validation message when required and empty. |
 | `aria-invalid` | string |  |  |
 
 Properties:

@@ -32,6 +32,8 @@
  *   searchable   the field is an editable filter input (flag)
  *   label        accessible name of the field and the listbox   (optional)
  *   empty-label  text when the filter matches nothing           (default "No matches")
+ *   remove-label chip remove button name; `{label}` is the option (default "Remove {label}")
+ *   required-message validation message when required and empty (default "Select an option.")
  *
  * Property: el.value: string, or string[] in multiple mode. Setting it (a
  *           string, a comma list or an array) reflects to the attribute.
@@ -245,7 +247,7 @@ const STYLE = /* css */ `
 
 export class TalosCombobox extends FormControl {
   static get observedAttributes() {
-    return ["name", "value", "placeholder", "disabled", "required", "multiple", "searchable", "label", "empty-label", "aria-invalid"];
+    return ["name", "value", "placeholder", "disabled", "required", "multiple", "searchable", "label", "empty-label", "remove-label", "required-message", "aria-invalid"];
   }
 
   private root: ShadowRoot;
@@ -504,7 +506,7 @@ export class TalosCombobox extends FormControl {
             x.setAttribute("part", "chip-remove");
             x.tabIndex = -1;
             x.disabled = disabled;
-            x.setAttribute("aria-label", `Remove ${this.labelOf(v)}`);
+            x.setAttribute("aria-label", (this.getAttribute("remove-label") ?? "Remove {label}").replaceAll("{label}", this.labelOf(v)));
             x.textContent = "×";
             chip.append(x);
             return chip;
@@ -521,7 +523,7 @@ export class TalosCombobox extends FormControl {
 
   private renderValidity(): void {
     const missing = this.required && !this.isDisabled() && this.selection().length === 0;
-    this.setValidity(missing ? { valueMissing: true } : {}, "Select an option.", this.control);
+    this.setValidity(missing ? { valueMissing: true } : {}, this.getAttribute("required-message") ?? "Select an option.", this.control);
     this.toggleAttribute("data-user-invalid", missing && this.touched);
   }
 
