@@ -6,6 +6,10 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Added
+- `.talos-dialog` (`talos-dialog.css`, in all.css): a modal on the native light-DOM `<dialog>` opened with `showModal()`, so the browser supplies the top layer, inert page, focus trap, Esc and focus return; `closedby="any"` adds backdrop dismiss and a `<form method="dialog">` inside closes it with the submitter's value. Chamfered panel on the engine (and its forced-colors square box), `::backdrop` in `--talos-overlay-scrim`, parts `__header`, `__title`, `__body` (scrolls), `__actions`, sizes `--sm` (24rem), default (32rem), `--lg` (48rem), `--full` (full viewport below 640px). Opening and closing fade and lift via `@starting-style` and `allow-discrete` on `overlay`/`display`; instant under reduced motion.
+- `.talos-accordion` (`talos-accordion.css`, in all.css): flat hairline rows on native `<details>`/`<summary>` (`__item`, `__summary`, `__body`); exclusive groups through a shared `name`; a chevron that turns when open; the house focus ring; height transition on `::details-content` with `interpolate-size` where supported, instant under reduced motion.
+
 ### Changed
 - tokens.css writes no neutral as a literal: text, edge, focus and HUD roles compose from `--talos-foreground-hsl`, `--talos-text-on-accent` from `--talos-background-hsl`, shadows and the overlay scrim from the new `--talos-shadow-hsl`, and the surface ladder (surface-0..4, HUD fill) from three new channels: `--talos-surface-tint` (hue and saturation), `--talos-surface-lightness` (surface-0) and `--talos-surface-lift` (per-step direction and scale; a negative lift makes the ladder descend). The default dark scheme renders the same colours: `tokens-parity.test.ts` checks every colour token of `:root` against a snapshot taken from the literals. An app that overrides `--talos-foreground-hsl` now also shifts the text, edge, HUD edge and focus ring roles.
 - `css-contrast.test.ts` resolves tokens per scheme selector through `src/tokens-resolve.ts` (var() with fallback, calc()), so a second scheme block is no longer invisible to it.

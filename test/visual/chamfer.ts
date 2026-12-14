@@ -483,6 +483,199 @@ async function sizeChecks(page: Page) {
   });
 }
 
+async function dialogChecks(page: Page) {
+  await page.focus("#dlg-open");
+  await page.keyboard.press("Enter");
+  const open = await page.evaluate(() => {
+    const d = document.getElementById("dlg") as HTMLDialogElement;
+    const r = d.getBoundingClientRect();
+    // a fixed layer at the maximum z-index must still sit under a top-layer dialog
+    const block = document.body.appendChild(document.createElement("div"));
+    block.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    block.remove();
+    const cs = getComputedStyle(d);
+    return {
+      modal: d.matches(":modal"),
+      topmost: d.contains(hit),
+      backdrop: getComputedStyle(d, "::backdrop").backgroundColor,
+      display: cs.display,
+      clip: cs.clipPath !== "none",
+      form: getComputedStyle(d.querySelector("form")!).display,
+      width: r.width,
+      focus: document.activeElement?.id,
+    };
+  });
+  check("dialog: showModal() puts it in the top layer, above a max z-index layer", () => assert.ok(open.modal && open.topmost, JSON.stringify(open)));
+  check("dialog: ::backdrop paints --talos-overlay-scrim", () => assert.equal(open.backdrop, "rgba(0, 0, 0, 0.66)"));
+  check("dialog: open panel is a chamfered flex column, its form display: contents, 32rem wide", () => {
+    assert.ok(open.display === "flex" && open.clip && open.form === "contents", JSON.stringify(open));
+    assert.equal(open.width, 512);
+  });
+  check("dialog: focus moves to the first control inside", () => assert.equal(open.focus, "dlg-cancel"));
+  await page.addStyleTag({ content: "#dlg::backdrop { background: transparent }" });
+  await page.evaluate(() => document.getElementById("dlg")!.setAttribute("data-cuts", "tr:14,bl:14"));
+  await cornerChecks(page, "#dlg");
+  await page.keyboard.press("Escape");
+  const closed = await page.evaluate(() => ({ open: (document.getElementById("dlg") as HTMLDialogElement).open, focus: document.activeElement?.id }));
+  check("dialog: Esc closes it and returns focus to the opener", () => assert.deepEqual(closed, { open: false, focus: "dlg-open" }));
+
+  await page.click("#dlg-open");
+  await page.click("#dlg-ok");
+  const submitted = await page.evaluate(() => {
+    const d = document.getElementById("dlg") as HTMLDialogElement;
+    return { open: d.open, value: d.returnValue };
+  });
+  check("dialog: a <form method=dialog> submitter closes it with its value", () => assert.deepEqual(submitted, { open: false, value: "confirm" }));
+
+  await page.click("#dlg-open");
+  await page.mouse.click(5, 5);
+  const dismissed = await page.evaluate(() => (document.getElementById("dlg") as HTMLDialogElement).open);
+  check("dialog: closedby=any closes on a backdrop click", () => assert.equal(dismissed, false));
+
+  const widths = await page.evaluate(() => {
+    const d = document.getElementById("dlg") as HTMLDialogElement;
+    const w = (cls: string) => {
+      d.className = `talos-dialog ${cls}`;
+      d.showModal();
+      const r = d.getBoundingClientRect().width;
+      d.close();
+      return r;
+    };
+    const out = { sm: w("talos-dialog--sm"), lg: w("talos-dialog--lg"), full: w("talos-dialog--full") };
+    d.className = "talos-dialog";
+    return out;
+  });
+  check("dialog: --sm 24rem, --lg 48rem, --full is --lg on a wide viewport", () => assert.deepEqual(widths, { sm: 384, lg: 768, full: 768 }));
+  await page.setViewportSize({ width: 390, height: 700 });
+  const narrow = await page.evaluate(() => {
+    const d = document.getElementById("dlg") as HTMLDialogElement;
+    const box = (cls: string) => {
+      d.className = `talos-dialog ${cls}`;
+      d.showModal();
+      const r = d.getBoundingClientRect();
+      const clip = getComputedStyle(d).clipPath;
+      d.close();
+      return { w: r.width, h: r.height, x: r.left, y: r.top, clip };
+    };
+    const out = { full: box("talos-dialog--full"), lg: box("talos-dialog--lg") };
+    d.className = "talos-dialog";
+    return out;
+  });
+  await page.setViewportSize({ width: 1300, height: 1200 });
+  check("dialog: --full fills a 390x700 viewport with no cuts", () => {
+    const f = narrow.full;
+    assert.ok(f.w === 390 && f.h === 700 && f.x === 0 && f.y === 0, JSON.stringify(f));
+    assert.ok(!/calc\(100% - 14px\)/.test(f.clip), f.clip);
+  });
+  check("dialog: --lg stays inside a 390px viewport (16px inset)", () => assert.equal(narrow.lg.w, 358));
+
+  const motion = async () =>
+    page.evaluate(() => {
+      const d = document.getElementById("dlg") as HTMLDialogElement;
+      d.showModal();
+      const cs = getComputedStyle(d);
+      const r = { duration: cs.transitionDuration, behavior: cs.transitionBehavior, props: cs.transitionProperty };
+      d.close();
+      return r;
+    });
+  const reduced = await motion();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const full = await motion();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  check("dialog: reduced motion opens and closes at once", () => assert.ok(reduced.duration.split(",").every((d) => parseFloat(d) === 0), reduced.duration));
+  check("dialog: otherwise it transitions opacity, transform, overlay and display (allow-discrete)", () => {
+    assert.ok(parseFloat(full.duration) > 0, full.duration);
+    assert.equal(full.props, "opacity, transform, overlay, display");
+    assert.ok(full.behavior.includes("allow-discrete"), full.behavior);
+  });
+
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  const fc = await page.evaluate(() => {
+    const d = document.getElementById("dlg") as HTMLDialogElement;
+    d.showModal();
+    const cs = getComputedStyle(d);
+    const r = { clip: cs.clipPath, border: `${cs.borderTopStyle} ${cs.borderTopWidth}` };
+    d.close();
+    return r;
+  });
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
+  check("forced colors: the dialog drops the clip and keeps a full border", () => assert.deepEqual(fc, { clip: "none", border: "solid 1px" }));
+}
+
+async function accordionChecks(page: Page) {
+  const state = () => page.evaluate(() => ["acc-a", "acc-b", "acc-c"].map((id) => (document.getElementById(id) as HTMLDetailsElement).open));
+  const chevron = () => page.evaluate(() => ["acc-a", "acc-b"].map((id) => getComputedStyle(document.querySelector(`#${id} > summary`)!, "::after").transform));
+  const before = await chevron();
+  await page.click("#acc-b > summary");
+  const afterClick = await state();
+  const after = await chevron();
+  check("accordion: opening one item of a named group closes the open one", () => assert.deepEqual(afterClick, [false, true, false]));
+  check("accordion: the chevron turns when its item opens", () => {
+    assert.notEqual(before[0], before[1]);
+    assert.deepEqual(after, [before[1], before[0]]);
+  });
+  await page.focus("#acc-c > summary");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  const ring = await page.evaluate(() => {
+    const s = document.querySelector("#acc-c > summary")!;
+    const cs = getComputedStyle(s);
+    return { visible: s.matches(":focus-visible"), style: cs.outlineStyle, display: cs.display, marker: getComputedStyle(s, "::marker").content };
+  });
+  check("accordion: a keyboard-focused summary draws the house ring", () => assert.ok(ring.visible && ring.style === "solid", JSON.stringify(ring)));
+  check("accordion: the summary row is flex with no native marker", () => assert.equal(ring.display, "flex"));
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  const fcRing = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector("#acc-c > summary")!);
+    return { style: cs.outlineStyle, color: cs.outlineColor };
+  });
+  const highlight = await page.evaluate(() => {
+    const p = document.body.appendChild(document.createElement("span"));
+    p.style.color = "Highlight";
+    const c = getComputedStyle(p).color;
+    p.remove();
+    return c;
+  });
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
+  check("forced colors: a focused summary keeps a Highlight ring", () => assert.deepEqual(fcRing, { style: "solid", color: highlight }, JSON.stringify({ fcRing, highlight })));
+  await page.keyboard.press("Enter");
+  const afterKey = await state();
+  check("accordion: Enter on a summary opens it and closes the others", () => assert.deepEqual(afterKey, [false, false, true]));
+
+  const content = () =>
+    page.evaluate(() => {
+      const cs = getComputedStyle(document.getElementById("acc-a")!, "::details-content");
+      return { duration: cs.transitionDuration, props: cs.transitionProperty, size: cs.blockSize };
+    });
+  const reduced = await content();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const animated = await content();
+  // getAnimations() does not list ::details-content transitions, so sample the height,
+  // after the transitions the media switch itself started have settled.
+  const heights = await page.evaluate(async () => {
+    const d = document.getElementById("acc-a") as HTMLDetailsElement;
+    await new Promise((r) => setTimeout(r, 500));
+    const h = [d.getBoundingClientRect().height];
+    d.open = true;
+    for (let i = 0; i < 12; i++) {
+      await new Promise((r) => setTimeout(r, 40));
+      h.push(d.getBoundingClientRect().height);
+    }
+    return h;
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  check("accordion: reduced motion opens a section at once", () => assert.ok(parseFloat(reduced.duration) === 0, JSON.stringify(reduced)));
+  check("accordion: otherwise a closed section's content is 0 tall and transitions block-size", () => {
+    assert.equal(animated.size, "0px");
+    assert.ok(animated.props.startsWith("block-size") && parseFloat(animated.duration) > 0, JSON.stringify(animated));
+  });
+  check("accordion: opening grows the section through intermediate heights", () => {
+    const [start, end] = [heights[0], heights.at(-1)!];
+    assert.ok(end > start && heights.some((h) => h > start + 1 && h < end - 1), JSON.stringify(heights));
+  });
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
@@ -511,6 +704,10 @@ try {
   await sizeChecks(page);
   console.log("density");
   await densityChecks(page);
+  console.log("dialog");
+  await dialogChecks(page);
+  console.log("accordion");
+  await accordionChecks(page);
 } finally {
   await browser.close();
 }

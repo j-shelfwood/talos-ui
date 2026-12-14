@@ -49,6 +49,8 @@ describe("prebuilt bundle", () => {
   test("the CSS inlines every module and each url() resolves to a shipped file", () => {
     expect(css).not.toContain("@import");
     expect(css).toContain(".talos-terminal");
+    expect(css).toContain(".talos-dialog");
+    expect(css).toContain(".talos-accordion");
     const urls = [...css.matchAll(/url\(\s*(["']?)([^"')]*)\1\s*\)/g)]
       .map((m) => m[2])
       .filter((u) => !u.startsWith("data:") && !u.startsWith("%23"));
