@@ -43,11 +43,15 @@ Ranked by repos unlocked (adoption lane, 23 front-ends in ~/Projects).
 
 ## 3. Consumer drift
 
-| repo | pin | action |
+Correction: the adoption lane read stale local checkouts (57, 15 and 7 commits behind). On origin/main
+monitor.shelfwood.co, shelfwood.co and jig/site all pin 0.15.0 (`git show origin/main:package.json`).
+The duplication counts in section 2 come from the same stale trees and are upper bounds.
+
+| repo | pin (origin/main) | action |
 |---|---|---|
-| monitor.shelfwood.co | 0.7.1 | upgrade to 0.15: no API breaks, visual check (0.13 contrast, 0.15 type scale); 55 duplication hits |
-| shelfwood.co | 0.9.0 | upgrade; delete local Navbar patch (fixed 0.12.1), WindowChrome/terminal-demo (talos ships Window/Terminal), own Oxanium face |
-| jig/site | 0.12.1 | upgrade; replace `.chip` with `.talos-chip` |
+| monitor.shelfwood.co | 0.15.0 | residual local re-implementations only (lane checks on origin/main) |
+| shelfwood.co | 0.15.0 | same |
+| jig/site | 0.15.0 | none: `.chip` already replaced (PR #3), 0.15 merged (PR #4, #5) |
 | fleet-server | hand copy | replace bridge.css with the G2 bundle |
 | moon.shelfwood.co | hand copy | G2 bundle |
 
