@@ -6,6 +6,8 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.17.3] — 2026-12-14
+
 ### Changed
 - Chamfer engine: where `corner-shape: bevel` is supported (Chromium 139+), every engine element sets `border-radius` per corner from `--_tl/--_tr/--_br/--_bl` with `corner-shape: bevel`, so the border itself runs round the cut at the width of the straight edges and eases with `--_edge` transitions. `--_cut-lines` is four `none` layers there, so rules that stack their own background layers on it (`.talos-select`, `.talos-timeline__lane`, `.talos-navbar-pill`) keep aligned. Other browsers keep the 1px gradient diagonals. The `clip-path` stays on both paths (same outline as the bevel), so children, the panel sheen and overflowing content stay inside the cut. Forced colors also reset the radii; `.talos-alert--bare` and the input inside `.talos-input-group` square theirs. `chamfer-engine.test.ts` holds the `@supports` list to the registry and fails on a rule that drops the clip without the radii; the visual suite checks the bevel border pixel, a panel with an overflowing child, and reruns the corner checks with corner-shape disabled.
 
