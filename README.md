@@ -514,7 +514,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-groundtrack`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `inclination` | number | `53` | orbit inclination in degrees for the track lines. |
-| `tracks` | number | `6` | number of reference track sinusoids to draw. |
+| `tracks` | number | `6, 0..MAX_TRACKS` | number of reference track sinusoids. |
 | `label` | string |  | accessible label. |
 | `state` | string |  |  |
 | `updated-at` | string |  |  |
@@ -548,6 +548,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-histogram`
 | `state` | string |  |  |
 | `updated-at` | string |  |  |
 | `stale-after` | string |  |  |
+| `static` | boolean |  | bars jump to new heights, no tween. |
+| `duration` | number | `--talos-dur-mid` | bar tween in ms. |
 
 Properties:
 
@@ -735,7 +737,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-orbital`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `rings` | number | `3` | number of concentric rings. |
+| `rings` | number | `3, 1..MAX_RINGS` | number of concentric rings. |
 | `warn` | number | `70` | band thresholds on node.value. |
 | `crit` | number | `90` | band thresholds on node.value. |
 | `size` | number | `520` | intrinsic size in px; host width is min(100%, size), square; CSS width overrides. |
@@ -787,10 +789,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-panel`
 | `fill` | string | `var(--talos-hud-fill)` | panel fill color. |
 | `edge` | string | `var(--talos-hud-edge)` | border color. |
 | `stroke-width` | number | `1` | border width px. |
+| `animate` | boolean |  | if present, stroke-draws the outline once: on first render, or when the attribute is added later. |
 | `static` | string |  | no stroke-draw (the outline is drawn at once) |
 | `duration` | string | `800` | stroke-draw ms ; `animation-duration` is the deprecated alias (warns once) |
 | ~~`animation-duration`~~ | string |  | Deprecated alias of `duration`. |
-| `animate` | boolean |  | if present, stroke-draws the outline on first render. Read on render, not observed: set it before the element connects. |
 
 Parts: `outline`, `svg`
 
@@ -886,8 +888,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-popover`
 | `anchor` | string | `previous element sibling` | id of the trigger element. |
 | `placement` | string | `bottom-start` | bottom-start \| bottom-end \| top-start \| top-end \| start \| end. |
 | `trigger` | string | `click` | click \| hover. |
-| `delay` | number | `300` | hover open/close delay in ms. Read on render, not observed: set it before the element connects. |
-| `label` | string |  | accessible name when the content has no heading. Read on render, not observed: set it before the element connects. |
+| `label` | string |  | accessible name when the content has no heading. |
+| `delay` | number | `300` | hover open/close delay in ms; read at each hover. |
 | `popover` | string |  | Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -1039,7 +1041,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spark`
 |---|---|---|---|
 | `data` | string |  | initial series, comma/space separated (`points` is a deprecated alias; warns once) |
 | ~~`points`~~ | string |  | Deprecated alias of `data`. |
-| `cap` | number | `32` | max samples retained. |
+| `cap` | number | `32, 1..MAX_CAP` | max samples retained. |
 | `min` | number | `0` | domain for the y-scale. |
 | `max` | number | `100` | domain for the y-scale. |
 | `warn` | number |  | band thresholds on the current value. |
@@ -1140,7 +1142,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-ticker`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `cap` | number | `8` | max rows retained/shown. |
+| `cap` | number | `8, 1..MAX_CAP` | max rows retained/shown. |
 | `label` | string |  | caption. |
 | `state` | string |  |  |
 | `updated-at` | string |  |  |
@@ -1206,7 +1208,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-trend`
 |---|---|---|---|
 | `data` | string |  | initial series, comma/space separated. |
 | `value` | string | `0` | push this as the newest sample when it changes. |
-| `cap` | string | `48` | max samples kept in the window. |
+| `cap` | string | `48, 2..MAX_CAP` | max samples kept in the window. |
 | ~~`points`~~ | string |  | deprecated alias of `cap` (warns once); in <talos-spark> `points` is the data series, so `cap` is the shared name. |
 | `min` | number |  | vertical domain; "auto" tracks the buffer. |
 | `max` | number |  | vertical domain; "auto" tracks the buffer. |

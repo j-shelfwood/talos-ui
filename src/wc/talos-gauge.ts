@@ -274,7 +274,7 @@ export class TalosGauge extends HTMLElement {
     const svg = this.root.querySelector("svg")!;
     svg.setAttribute("width", coord(size));
     svg.setAttribute("height", coord(size));
-    svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+    svg.setAttribute("viewBox", `0 0 ${coord(size)} ${coord(size)}`);
 
     const track = this.root.querySelector(".track")!;
     track.setAttribute("d", this.arcPath(cx, cy, r, start, end));

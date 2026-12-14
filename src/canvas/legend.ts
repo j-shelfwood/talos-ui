@@ -2,9 +2,9 @@
 // the view supplies, grouped; the icon HTML is the caller's, the labels are escaped here. `edgeLegend` builds the icon
 // entries for a set of edge styles. Pure strings.
 import { EDGE_STYLES, type EdgeStyle } from "./edge";
+import { esc } from "../util";
 
 export type LegendGroup = { title: string; entries: [icon: string, label: string][] };
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function legendHtml(groups: LegendGroup[], o: { open?: boolean; summary?: string } = {}): string {
   return `<details class="talos-graph__legend nopan nowheel"${o.open ? " open" : ""}><summary>${esc(o.summary ?? "Key")}</summary>${groups.map((g) =>

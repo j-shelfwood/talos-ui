@@ -163,10 +163,9 @@ export class TalosPlane extends HTMLElement {
     while (this.svg.firstChild) this.svg.removeChild(this.svg.firstChild);
 
     // Eclipse shaded span (behind everything).
-    const ef = this.getAttribute("eclipse-from");
-    const et = this.getAttribute("eclipse-to");
-    if (ef !== null && et !== null) {
-      const f = parseFloat(ef), t = parseFloat(et);
+    const f = num(this, "eclipse-from", NaN);
+    const t = num(this, "eclipse-to", NaN);
+    if (Number.isFinite(f) && Number.isFinite(t)) {
       // Draw the shadow as a filled band following the track between f and t.
       // Handle wrap (f > t) by drawing two spans.
       const spans: [number, number][] = f <= t ? [[f, t]] : [[f, 1], [0, t]];

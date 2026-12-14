@@ -5,6 +5,7 @@
  * Ported from prj-talos-ui, stripped of all debug/console/drawing-step
  * scaffolding. Pure geometry: in → segments, out → SVG `d` string.
  */
+import { clamp } from "../util";
 
 export type Edge = "top" | "right" | "bottom" | "left";
 export type CornerEdge = "top-left" | "top-right" | "bottom-right" | "bottom-left";
@@ -157,9 +158,4 @@ export class PanelShapeBuilder {
       push("L", 0, s);
     }
   }
-}
-
-function clamp(v: number, lo: number, hi: number): number {
-  if (!Number.isFinite(v)) return lo;
-  return Math.min(Math.max(v, lo), Math.max(lo, hi));
 }

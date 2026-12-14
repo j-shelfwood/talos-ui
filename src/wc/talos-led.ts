@@ -1,6 +1,6 @@
 import { syncHiddenCaption } from "./render";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, upgradeProps, writeValue, readValue, emitBand, isSeverity, severityOf, type Severity } from "./bands";
+import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, upgradeProps, writeValue, readValue, emitBand, isSeverity, severityOf, type Severity } from "./bands";
 import { setStatusA11y } from "./a11y";
 
 type LedState = Severity;
@@ -125,21 +125,20 @@ export class TalosLed extends HTMLElement {
     // `state` doubles as the shared data state: loading/stale/offline/unknown
     // drive data-state (and read idle below); the severity words drive colour.
     // No `state` and no `value` is no data: unknown, idle, never a default green.
-    const valueAttr = this.getAttribute("value");
-    const numeric = valueAttr !== null && Number.isFinite(parseFloat(valueAttr));
+    const value = num(this, "value", NaN);
+    const numeric = Number.isFinite(value);
     const stateAttr = this.getAttribute("state");
     const hasData = numeric || (stateAttr !== null && stateAttr.trim() !== "");
     syncState(this, this.root, { hasData, rerender: () => this.render() });
-    const size = parseFloat(this.getAttribute("size") ?? "");
-    this.style.setProperty("--_d", Number.isFinite(size) ? `${size}px` : "10px");
+    this.style.setProperty("--_d", `${num(this, "size", 10)}px`);
 
     // Resolve the state. A live numeric reading leads; else the qualitative
     // `state`; else idle (no data).
     const state: LedState = numeric
-      ? bandOf(this, parseFloat(valueAttr!))
+      ? bandOf(this, value)
       : hasData ? ledState(stateAttr) : "idle";
 
-    emitBand(this, numeric && state !== "idle" ? state : null, numeric ? parseFloat(valueAttr!) : NaN);
+    emitBand(this, numeric && state !== "idle" ? state : null, value);
     this.style.setProperty("--_c", `var(${state === "idle" ? "--_idle" : bandColorVar(state)})`);
 
     // Accessibility: the state must survive without colour or motion. A label

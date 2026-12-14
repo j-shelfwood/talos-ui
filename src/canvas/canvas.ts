@@ -27,6 +27,7 @@ import { type Box, EDGE_STYLES, type EdgeStyle, edgeMarkers, edgeSvg } from "./e
 import { bandsHtml, laneHeadsHtml, type LaneBand, type Orientation } from "./lane";
 import { legendHtml, type LegendGroup } from "./legend";
 import { Minimap } from "./minimap";
+import { esc } from "../util";
 import type { TimeFormat } from "./ticks";
 import { type AxisTime, timeAxisHtml } from "./time-axis";
 
@@ -85,7 +86,6 @@ type Listeners<L extends string> = {
   lane: ((key: string) => void)[];
 };
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const ROOT_CLASSES = ["talos-graph", "talos-graph--canvas"];
 /* how long the zoom must hold before --talos-graph-zoom follows it (until then the boxes' strokes scale with the world) */
 export const ZOOM_SETTLE_MS = 120;
