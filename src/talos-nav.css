@@ -309,6 +309,35 @@
   background: var(--talos-edge-subtle);
   border: 0;
 }
+/* Checkbox and radio items: a fixed check column, so labels stay aligned. */
+.talos-menu__item[aria-checked]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  text-align: center;
+}
+.talos-menu__item[role="menuitemcheckbox"][aria-checked="true"]::before { content: "✓"; }
+.talos-menu__item[role="menuitemradio"][aria-checked="true"]::before { content: "●"; font-size: 0.7em; }
+
+/* <talos-menu-button>: the menu is a fixed box (a top-layer popover where
+   supported) that anchor.ts places next to the trigger; hidden until the
+   element upgrades, so server-rendered markup does not flash open. */
+talos-menu-button { display: inline-block; }
+talos-menu-button > .talos-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: var(--talos-text-primary);
+  overflow: auto;
+  max-height: calc(100vh - 16px);
+}
+talos-menu-button:not(:defined) > .talos-menu { display: none; }
+talos-menu-button[static] > .talos-menu { transition: none; }
+talos-menu-button > .talos-menu[data-side="top"] { transform-origin: bottom left; }
+@media (forced-colors: active) {
+  .talos-menu { border: 1px solid CanvasText; }
+  .talos-menu__item:focus-visible { outline: 2px solid Highlight; }
+}
 
 /* --- Sidebar / app nav ------------------------------------------------------ */
 .talos-sidebar {
