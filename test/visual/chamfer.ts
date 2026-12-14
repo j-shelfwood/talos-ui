@@ -801,6 +801,72 @@ async function accordionChecks(page: Page) {
   });
 }
 
+async function dialogOpenerChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/dialog.ts")], target: "browser", format: "esm" });
+  const src = (await bundle.outputs[0].text()).replace(/^export\s*\{[^}]*\};?\s*$/m, "");
+  await page.addScriptTag({ content: `${src}\nwindow.__talosEvents = [];\nfor (const t of ["talos:open", "talos:close"]) document.addEventListener(t, (e) => window.__talosEvents.push([t, e.target.id, e.detail.returnValue ?? e.detail.opener?.id]));\ninstallDialogOpener();` });
+  /** Waits for `n` events (the browser fires `close` in a later task), then drains them. */
+  const events = async (n = 2) => {
+    await page.waitForFunction((n) => (window as unknown as { __talosEvents: unknown[] }).__talosEvents.length >= n, n, { timeout: 2000 }).catch(() => {});
+    return page.evaluate(() => (window as unknown as { __talosEvents: string[][] }).__talosEvents.splice(0));
+  };
+  const state = (id: string) => page.evaluate((id) => ({ open: (document.getElementById(id) as HTMLDialogElement).open, focus: document.activeElement?.id }), id);
+
+  await page.focus("#op-open");
+  await page.keyboard.press("Enter");
+  const opened = await state("op");
+  check("opener: data-talos-dialog-open opens it modal and emits talos:open once", () => assert.ok(opened.open, JSON.stringify(opened)));
+  const inside: (string | undefined)[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    inside.push(await page.evaluate(() => {
+      const a = document.activeElement;
+      if (a === document.body) return "browser-ui";
+      return document.getElementById("op")!.contains(a) ? a!.id : `outside:${a?.id}`;
+    }));
+  }
+  // Chromium lets Tab leave the document for the browser's own UI (activeElement is body) and cycles
+  // back; the trap is that no control of the inert page behind the dialog ever takes focus.
+  check("opener: Tab never reaches the page behind the open dialog (focus trap)", () => assert.ok(inside.every((id) => id && !id.startsWith("outside:")), JSON.stringify(inside)));
+  await page.keyboard.press("Escape");
+  const escaped = await state("op");
+  check("opener: Esc closes it and focus returns to the opener", () => assert.deepEqual(escaped, { open: false, focus: "op-open" }));
+  const escEvents = await events();
+  check("opener: talos:open then talos:close fire once each", () => assert.deepEqual(escEvents, [["talos:open", "op", "op-open"], ["talos:close", "op", ""]], JSON.stringify(escEvents)));
+
+  await page.click("#op-open");
+  await page.click("#op-save");
+  const saved = { ...(await state("op")), value: await page.evaluate(() => (document.getElementById("op") as HTMLDialogElement).returnValue), events: await events() };
+  check("opener: data-talos-dialog-close value becomes returnValue and talos:close detail", () =>
+    assert.deepEqual(saved, { open: false, focus: "op-open", value: "save", events: [["talos:open", "op", "op-open"], ["talos:close", "op", "save"]] }, JSON.stringify(saved)));
+
+  await page.click("#op-open");
+  await page.mouse.click(5, 5);
+  const dismissed = { ...(await state("op")), events: await events() };
+  check("opener: a closedby=any backdrop click closes it and emits talos:close once", () =>
+    assert.deepEqual(dismissed, { open: false, focus: "op-open", events: [["talos:open", "op", "op-open"], ["talos:close", "op", ""]] }, JSON.stringify(dismissed)));
+
+  const native = await page.evaluate(() => "commandForElement" in HTMLButtonElement.prototype);
+  await page.click("#op-invoke");
+  await page.keyboard.press("Escape");
+  const invoked = { ...(await state("op")), events: await events() };
+  check(`opener: commandfor/command="show-modal" (${native ? "native" : "polyfilled"}) opens, emits and returns focus`, () =>
+    assert.deepEqual(invoked, { open: false, focus: "op-invoke", events: [["talos:open", "op", "op-invoke"], ["talos:close", "op", ""]] }, JSON.stringify(invoked)));
+
+  await page.click("#al-open");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(5, 5);
+  const alert = await state("al");
+  check("opener: an alertdialog with closedby=none ignores Esc and the backdrop", () => assert.equal(alert.open, true));
+  await page.click("#al-discard");
+  const answered = { ...(await state("al")), events: await events() };
+  check("opener: the alertdialog closes on its answer and returns focus", () =>
+    assert.deepEqual(answered, { open: false, focus: "al-open", events: [["talos:open", "al", "al-open"], ["talos:close", "al", "discard"]] }, JSON.stringify(answered)));
+  await page.waitForTimeout(150);
+  const stray = await events(0);
+  check("opener: no duplicate talos:open/talos:close arrives late", () => assert.deepEqual(stray, [], JSON.stringify(stray)));
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
@@ -835,6 +901,8 @@ try {
   await densityChecks(page);
   console.log("dialog");
   await dialogChecks(page);
+  console.log("dialog opener");
+  await dialogOpenerChecks(page);
   console.log("accordion");
   await accordionChecks(page);
 } finally {

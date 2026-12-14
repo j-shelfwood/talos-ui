@@ -3,7 +3,8 @@ import { join } from "node:path";
 
 /**
  * The no-bundler distribution: one self-registering ESM file with every web
- * component (no shared chunk imports) and one stylesheet with all.css's
+ * component and the dialog opener installed (no shared chunk imports) and one
+ * stylesheet with all.css's
  * @imports inlined, its font url()s rewritten to a sibling fonts/ directory.
  * Laravel/Blade and plain-HTML consumers load these two files from a CDN or a
  * copied public/vendor directory.
@@ -12,8 +13,13 @@ export async function buildBundle(outDir: string): Promise<void> {
   const root = join(import.meta.dir, "../..");
   await Promise.all([
     build({
-      entryPoints: { "talos-ui": join(root, "src/wc/index.ts") },
-      outdir: outDir,
+      stdin: {
+        contents: 'export * from "./src/wc/index.ts";\nexport { installDialogOpener } from "./src/dialog.ts";\nimport { installDialogOpener } from "./src/dialog.ts";\ninstallDialogOpener();\n',
+        resolveDir: root,
+        sourcefile: "talos-ui.ts",
+        loader: "ts",
+      },
+      outfile: join(outDir, "talos-ui.js"),
       bundle: true,
       splitting: false,
       format: "esm",
