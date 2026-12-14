@@ -1096,6 +1096,75 @@ async function accordionChecks(page: Page) {
   });
 }
 
+async function commandChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-command.ts")], target: "browser" });
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-command") !== undefined);
+  await page.evaluate(() => {
+    const w = window as unknown as { cmdSelected: string[] };
+    w.cmdSelected = [];
+    document.addEventListener("talos:select", (e) => w.cmdSelected.push((e as CustomEvent<{ value: string }>).detail.value));
+  });
+  const state = () =>
+    page.evaluate(() => {
+      const dialog = document.getElementById("cmd-dialog") as HTMLDialogElement;
+      const host = document.getElementById("cmd")!;
+      const root = host.shadowRoot!;
+      const input = root.querySelector("input")!;
+      const active = root.getElementById(input.getAttribute("aria-activedescendant") ?? "");
+      return {
+        open: dialog.open,
+        modal: dialog.matches(":modal"),
+        focus: document.activeElement?.id,
+        inInput: root.activeElement === input,
+        visible: [...root.querySelectorAll<HTMLElement>(".option")].filter((o) => o.offsetParent !== null).map((o) => (o.querySelector(".label") ?? o).textContent),
+        active: active ? (active.querySelector(".label") ?? active).textContent : null,
+        hash: location.hash,
+        selected: (window as unknown as { cmdSelected: string[] }).cmdSelected.splice(0),
+      };
+    });
+
+  await page.focus("#cmd-opener");
+  await page.keyboard.press("ControlOrMeta+k");
+  // A max-z fixed cover over the whole page: only a top-layer dialog is still hit at its centre.
+  const top = await page.evaluate(() => {
+    const cover = document.createElement("div");
+    cover.style.cssText = "position:fixed;inset:0;z-index:2147483647";
+    document.body.append(cover);
+    const r = document.getElementById("cmd-dialog")!.getBoundingClientRect();
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 20);
+    cover.remove();
+    return document.getElementById("cmd-dialog")!.contains(hit);
+  });
+  const opened = await state();
+  check("command: mod+k opens the palette modal, focus in the search field", () =>
+    assert.ok(opened.open && opened.modal && opened.focus === "cmd" && opened.inInput, JSON.stringify(opened)));
+  check("command: the dialog paints in the top layer, above a max z-index cover", () => assert.equal(top, true));
+  check("command: all items listed, the first active", () =>
+    assert.deepEqual({ visible: opened.visible, active: opened.active }, { visible: ["Rerun last", "Start run", "Settings", "Logs"], active: "Rerun last" }));
+  await page.keyboard.type("set");
+  const filtered = await state();
+  check("command: typing filters the items and activates the first match", () =>
+    assert.deepEqual({ visible: filtered.visible, active: filtered.active }, { visible: ["Settings"], active: "Settings" }, JSON.stringify(filtered)));
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => location.hash === "#cmd-settings", null, { timeout: 2000 }).catch(() => {});
+  const chosen = await state();
+  check("command: Enter fires talos:select, closes, navigates the link and returns focus", () =>
+    assert.deepEqual({ open: chosen.open, selected: chosen.selected, hash: chosen.hash, focus: chosen.focus }, { open: false, selected: ["#cmd-settings"], hash: "#cmd-settings", focus: "cmd-opener" }, JSON.stringify(chosen)));
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.press("ArrowDown");
+  const moved = await state();
+  check("command: reopening keeps the query; ArrowDown stays on the only match", () => assert.equal(moved.active, "Settings", JSON.stringify(moved)));
+  await page.keyboard.press("Escape");
+  const escaped = await state();
+  check("command: Esc closes it and returns focus to the opener", () => assert.deepEqual({ open: escaped.open, focus: escaped.focus }, { open: false, focus: "cmd-opener" }));
+  await page.click("#cmd-trigger");
+  const viaOpener = await state();
+  check("command: data-talos-dialog-open opens it with focus in the search field", () => assert.ok(viaOpener.open && viaOpener.inInput, JSON.stringify(viaOpener)));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
+}
+
 async function dialogOpenerChecks(page: Page) {
   const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/dialog.ts")], target: "browser", format: "esm" });
   const src = (await bundle.outputs[0].text()).replace(/^export\s*\{[^}]*\};?\s*$/m, "");
@@ -1202,6 +1271,8 @@ try {
   await dialogChecks(page);
   console.log("dialog opener");
   await dialogOpenerChecks(page);
+  console.log("command palette");
+  await commandChecks(page);
   console.log("accordion");
   await accordionChecks(page);
   console.log("date picker");

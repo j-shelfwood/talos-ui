@@ -42,7 +42,7 @@ describe("prebuilt bundle", () => {
     );
     const run = Bun.spawnSync(["bun", "--preload", "./test/dom/happydom.ts", probe], { cwd: ROOT });
     expect(run.stderr.toString()).toBe("");
-    expect(tags.length).toBe(32);
+    expect(tags.length).toBe(33);
     expect(JSON.parse(run.stdout.toString())).toEqual([]);
   });
 
