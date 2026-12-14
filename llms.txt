@@ -26,6 +26,8 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/talos-chip.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-data.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-nav.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-accordion.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-dialog.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-console.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-timeline.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-graph.css`: one CSS module
@@ -67,6 +69,8 @@ Consumers rebuilt these although the package ships them:
 - Tooltip: `.talos-has-tooltip`, `.talos-tooltip`
 - Toast / notification stack: `.talos-toast`, `.talos-toast-region`
 - Alert / callout: `.talos-alert`
+- Modal dialog / confirm dialog (native <dialog> + showModal()): `.talos-dialog`, `.talos-dialog__header`, `.talos-dialog__title`, `.talos-dialog__body`, `.talos-dialog__actions`
+- Accordion / disclosure (native <details name>): `.talos-accordion`, `.talos-accordion__item`, `.talos-accordion__summary`, `.talos-accordion__body`
 - Spinner / busy indicator: `.talos-spinner`, `.talos-button--loading`
 - Keyboard key: `.talos-kbd`
 - Log feed, including a tail that follows the newest line: `.talos-log`, `.talos-log--tail`, `.talos-log--feed`, `<talos-ticker>`
@@ -231,6 +235,18 @@ App/site navigation chrome: tabs, breadcrumbs, pagination, menus, sidebar nav, s
 - `.talos-tabs`: modifiers `--segmented`
 - `.talos-toolbar`: elements `__sep` `__spacer`
 
+### Dialog: `talos-dialog.css`
+
+Modal dialog on the native <dialog> element, in the light DOM. The browser owns the behaviour: showModal() puts it in the top layer (above every z-index, so it takes no rung of the --talos-z-* ladder), makes the page inert, traps focus, closes on Esc and returns focus to the opener.
+
+- `.talos-dialog`: elements `__actions` `__body` `__header` `__title`; modifiers `--full` `--lg` `--sm`
+
+### Accordion: `talos-accordion.css`
+
+Accordion on native <details>/<summary>. The browser owns the behaviour: the summary is the keyboard-operable toggle (Enter/Space), find-in-page opens a closed section, and details sharing a `name` form an exclusive group (opening one closes the others).
+
+- `.talos-accordion`: elements `__body` `__item` `__summary`
+
 ### Timeline: `talos-timeline.css`
 
 A swimlane timeline: runs of work as bars on a shared time axis, one chamfered lane per group, edges between runs drawn as curves, plus the side drawer that opens one run's detail. Form encodes function without hue: the WHO of a bar (what started it) is its fill pattern, the RESULT is a marker at its end, and only status markers carry a status token.
@@ -349,6 +365,10 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-muted-foreground-hsl`: `0 0% 60%`
 - `--talos-border-hsl`: `0 0% 20%`
 - `--talos-accent-hsl`: `140 90% 60%`
+- `--talos-shadow-hsl`: `0 0% 0%`
+- `--talos-surface-tint`: `0 0%`
+- `--talos-surface-lightness`: `0%`
+- `--talos-surface-lift`: `1`
 - `--talos-background`: `hsl(var(--talos-background-hsl))`
 - `--talos-foreground`: `hsl(var(--talos-foreground-hsl))`
 - `--talos-primary`: `hsl(var(--talos-primary-hsl))`
@@ -360,9 +380,9 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ### HUD chrome
 
-- `--talos-hud-fill`: `hsl(0 0% 5%)`
-- `--talos-hud-edge`: `hsl(0 0% 100% / 0.28)`
-- `--talos-hud-edge-hot`: `hsl(0 0% 100% / 0.7)`
+- `--talos-hud-fill`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 5% * var(--talos-surface-lift)))`
+- `--talos-hud-edge`: `hsl(var(--talos-foreground-hsl) / 0.28)`
+- `--talos-hud-edge-hot`: `hsl(var(--talos-foreground-hsl) / 0.7)`
 - `--talos-glass-bg`: `hsl(var(--talos-foreground-hsl) / 0.03)`
 - `--talos-glass-border`: `hsl(var(--talos-foreground-hsl) / 0.12)`
 
@@ -374,8 +394,8 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ### Surfaces & shadows
 
-- `--talos-shadow`: `0 8px 32px hsl(0 0% 0% / 0.28)`
-- `--talos-shadow-float`: `0 18px 48px hsl(0 0% 0% / 0.36), 0 4px 16px hsl(0 0% 0% / 0.2)`
+- `--talos-shadow`: `0 8px 32px hsl(var(--talos-shadow-hsl) / 0.28)`
+- `--talos-shadow-float`: `0 18px 48px hsl(var(--talos-shadow-hsl) / 0.36), 0 4px 16px hsl(var(--talos-shadow-hsl) / 0.2)`
 
 ### Motion
 
@@ -407,30 +427,32 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ### Surface elevation ladder
 
-- `--talos-surface-0`: `hsl(0 0% 0%)`
-- `--talos-surface-1`: `hsl(0 0% 4%)`
-- `--talos-surface-2`: `hsl(0 0% 7%)`
-- `--talos-surface-3`: `hsl(0 0% 10%)`
-- `--talos-surface-4`: `hsl(0 0% 14%)`
-- `--talos-overlay-scrim`: `hsl(0 0% 0% / 0.66)`
+- `--talos-surface-0`: `hsl(var(--talos-surface-tint) var(--talos-surface-lightness))`
+- `--talos-surface-1`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 4% * var(--talos-surface-lift)))`
+- `--talos-surface-2`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 7% * var(--talos-surface-lift)))`
+- `--talos-surface-3`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 10% * var(--talos-surface-lift)))`
+- `--talos-surface-4`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 14% * var(--talos-surface-lift)))`
+- `--talos-surface-raised`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 6% * var(--talos-surface-lift)) / 0.92)`
+- `--talos-overlay-scrim`: `hsl(var(--talos-shadow-hsl) / 0.66)`
 
 ### Text roles
 
-- `--talos-text-primary`: `hsl(0 0% 100% / 0.92)`
-- `--talos-text-secondary`: `hsl(0 0% 100% / 0.62)`
-- `--talos-text-tertiary`: `hsl(0 0% 100% / 0.5)`
-- `--talos-text-disabled`: `hsl(0 0% 100% / 0.28)`
-- `--talos-text-on-accent`: `hsl(0 0% 0%)`
+- `--talos-text-primary`: `hsl(var(--talos-foreground-hsl) / 0.92)`
+- `--talos-text-secondary`: `hsl(var(--talos-foreground-hsl) / 0.62)`
+- `--talos-text-tertiary`: `hsl(var(--talos-foreground-hsl) / 0.5)`
+- `--talos-text-disabled`: `hsl(var(--talos-foreground-hsl) / 0.28)`
+- `--talos-text-on-accent`: `hsl(var(--talos-background-hsl))`
 
 ### Edge roles
 
-- `--talos-edge-subtle`: `hsl(0 0% 100% / 0.12)`
-- `--talos-edge-default`: `hsl(0 0% 100% / 0.36)`
-- `--talos-edge-strong`: `hsl(0 0% 100% / 0.55)`
+- `--talos-edge-subtle`: `hsl(var(--talos-foreground-hsl) / 0.12)`
+- `--talos-edge-default`: `hsl(var(--talos-foreground-hsl) / 0.36)`
+- `--talos-edge-strong`: `hsl(var(--talos-foreground-hsl) / 0.55)`
+- `--talos-edge`: `hsl(var(--talos-foreground-hsl) / 0.22)`
 
 ### Focus ring (one system for every interactive)
 
-- `--talos-focus-ring`: `hsl(0 0% 100%)`
+- `--talos-focus-ring`: `hsl(var(--talos-foreground-hsl))`
 - `--talos-focus-ring-width`: `2px`
 - `--talos-focus-ring-offset`: `2px`
 

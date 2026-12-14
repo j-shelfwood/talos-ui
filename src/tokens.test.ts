@@ -32,7 +32,7 @@ describe("foundation tokens", () => {
   });
 
   test("tertiary text and resting edge alphas clear WCAG floors", () => {
-    const alpha = (name: string) => Number(tokens.match(new RegExp(`${name}:\\s*hsl\\(0 0% 100% / ([0-9.]+)\\)`))?.[1]);
+    const alpha = (name: string) => Number(tokens.match(new RegExp(`${name}:\\s*hsl\\(var\\(--talos-foreground-hsl\\) / ([0-9.]+)\\)`))?.[1]);
     expect(alpha("--talos-text-tertiary")).toBeGreaterThanOrEqual(0.5); // 4.97:1 on surface-4
     expect(alpha("--talos-edge-default")).toBeGreaterThanOrEqual(0.36); // 3.13:1 on surface-0
   });
