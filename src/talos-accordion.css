@@ -21,6 +21,8 @@
    points down when closed and up when open. Where ::details-content and
    interpolate-size are supported the body grows and shrinks in height; under
    reduced motion, or without that support, it opens at once.
+   Forced colors repaint the focus outline in Highlight; the rows are not
+   clipped, so they need no square-box override.
    ========================================================================== */
 
 .talos-accordion {
@@ -95,10 +97,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .talos-accordion__summary { transition: none; }
-}
-
-@media (forced-colors: active) {
-  .talos-accordion__summary:focus-visible { outline-color: Highlight; }
 }
 
 } /* @layer components.talos */

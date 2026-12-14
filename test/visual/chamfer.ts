@@ -625,6 +625,20 @@ async function accordionChecks(page: Page) {
   });
   check("accordion: a keyboard-focused summary draws the house ring", () => assert.ok(ring.visible && ring.style === "solid", JSON.stringify(ring)));
   check("accordion: the summary row is flex with no native marker", () => assert.equal(ring.display, "flex"));
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "active" });
+  const fcRing = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector("#acc-c > summary")!);
+    return { style: cs.outlineStyle, color: cs.outlineColor };
+  });
+  const highlight = await page.evaluate(() => {
+    const p = document.body.appendChild(document.createElement("span"));
+    p.style.color = "Highlight";
+    const c = getComputedStyle(p).color;
+    p.remove();
+    return c;
+  });
+  await page.emulateMedia({ reducedMotion: "reduce", forcedColors: "none" });
+  check("forced colors: a focused summary keeps a Highlight ring", () => assert.deepEqual(fcRing, { style: "solid", color: highlight }, JSON.stringify({ fcRing, highlight })));
   await page.keyboard.press("Enter");
   const afterKey = await state();
   check("accordion: Enter on a summary opens it and closes the others", () => assert.deepEqual(afterKey, [false, false, true]));
