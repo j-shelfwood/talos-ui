@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readFileSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright-core";
-import { brandChannels, brandInk } from "../../src/theme";
+import { brandChannels, brandInk, hexToRgb } from "../../src/theme";
 import { color, fromOklch, type Rgba, scope } from "../../src/tokens-resolve";
 
 const DPR = 2;
@@ -1231,6 +1231,67 @@ async function dialogOpenerChecks(page: Page) {
   check("opener: no duplicate talos:open/talos:close arrives late", () => assert.deepEqual(stray, [], JSON.stringify(stray)));
 }
 
+/** src/filament/theme.css on a Filament 5 stand-in (filament.html): primary follows
+ *  the brand over Filament's unlayered :root palette, and the scheme follows `.dark`. */
+async function filamentChecks(page: Page) {
+  await page.goto(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "filament.html")).href);
+  const read = () =>
+    page.evaluate(() => {
+      const cs = (id: string) => getComputedStyle(document.getElementById(id)!);
+      const probe = document.body.appendChild(document.createElement("span"));
+      probe.style.color = "var(--primary-600)";
+      const primary = getComputedStyle(probe).color;
+      probe.style.color = "var(--talos-accent)";
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      return {
+        scheme: getComputedStyle(document.documentElement).colorScheme,
+        rootPrimary: getComputedStyle(document.documentElement).getPropertyValue("--primary-600").trim(),
+        primary, accent,
+        body: getComputedStyle(document.body).backgroundColor,
+        btn: cs("fi-btn").backgroundColor,
+        ink: cs("fi-btn").color,
+        radius: cs("fi-section").borderTopRightRadius,
+        clip: cs("fi-section").clipPath,
+        inputClip: cs("fi-input").clipPath,
+        btnClip: cs("fi-btn").clipPath,
+      };
+    });
+  const brand = hexToRgb("#003b73").map((c) => Math.round(c * 255));
+  const light = await read();
+  check("filament: without .dark the panel is the talos light scheme (white surface-0, light color-scheme)", () => {
+    assert.equal(light.body, "rgb(255, 255, 255)");
+    assert.equal(light.scheme, "light");
+  });
+  check("filament: the primary button fills with the brand, not Filament's :root palette", () => {
+    assert.ok(light.rootPrimary.startsWith("oklch(0.511"), light.rootPrimary);
+    assert.equal(light.btn, `rgb(${brand.join(", ")})`);
+    assert.equal(light.primary, light.btn);
+  });
+  check("filament: the primary button ink is the brand ink (light on #003b73)", () => assert.equal(light.ink, "rgb(255, 255, 255)"));
+  check("filament: sections and inputs are square and unclipped (their dropdowns hang outside), buttons chamfered", () => {
+    assert.equal(light.radius, "0px");
+    assert.equal(light.clip, "none");
+    assert.equal(light.inputClip, "none");
+    assert.match(light.btnClip, /^polygon\(/);
+  });
+  check("filament: in the light scheme the accent stays the brand", () => assert.equal(light.accent, light.btn));
+  await page.evaluate(() => document.documentElement.classList.add("dark"));
+  const dark = await read();
+  check("filament: .dark switches the panel to the talos dark scheme", () => {
+    assert.equal(dark.body, "rgb(0, 0, 0)");
+    assert.equal(dark.scheme, "dark");
+    assert.equal(dark.btn, light.btn);
+  });
+  await page.evaluate(() => {
+    const html = document.documentElement;
+    html.removeAttribute("data-talos-brand");
+    html.removeAttribute("data-talos-brand-ink");
+  });
+  const plain = await read();
+  check("filament: without a brand, primary is the talos accent", () => assert.equal(plain.btn, plain.accent));
+}
+
 /**
  * A Livewire 4 morph (@alpinejs/morph with Livewire's morph config, test/livewire/fake-livewire.ts) of
  * test/visual/livewire.html. Without the adapter it closes the open menu and the open dialog (the control that
@@ -1374,6 +1435,8 @@ try {
   await commandChecks(page);
   console.log("accordion");
   await accordionChecks(page);
+  console.log("filament theme");
+  await filamentChecks(page);
   console.log("date picker");
   await datePickerChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
   console.log("livewire morph");
