@@ -159,7 +159,7 @@ const STYLE = /* css */ `
   [data-band="warning"] { --_c: var(--_warning); }
   [data-band="critical"] { --_c: var(--_critical); }
   .node { cursor: pointer; transition: opacity 300ms ease; }
-  .dot { fill: var(--_c); stroke: rgba(0,0,0,0.5); stroke-width: 1; transition: fill 600ms ease; }
+  .dot { fill: var(--_c); stroke: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.5); stroke-width: 1; transition: fill 600ms ease; }
   .hit { fill: transparent; }
   .halo { fill: none; stroke: var(--_c); stroke-width: 1; vector-effect: non-scaling-stroke;
           transform-box: fill-box; transform-origin: center; opacity: 0;
@@ -180,7 +180,7 @@ const STYLE = /* css */ `
   .core { --_c: var(--_band); }
   .core[data-band="warning"] { --_band: var(--_warning); }
   .core[data-band="critical"] { --_band: var(--_critical); }
-  .core-fill { fill: hsl(0 0% 0% / 0.6); }
+  .core-fill { fill: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.6); }
   .core-ring { fill: none; stroke: var(--_ringStrong); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .core-band { fill: none; stroke: var(--_band); stroke-width: 1.5; vector-effect: non-scaling-stroke;
                transition: stroke 600ms ease; }

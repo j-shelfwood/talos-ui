@@ -33,6 +33,8 @@
 @layer base.talos, components.talos, utilities.talos;
 
 @layer base.talos {
+/* Every literal and every scheme-independent token. The colour channels
+   here are the dark scheme; [data-talos-scheme="light"] below flips them. */
 :root {
   /* --- Typography -------------------------------------------------------- */
   /* Display face for HUD/sci-fi headings (anti.space lineage). */
@@ -45,6 +47,9 @@
   --talos-tracking-hud-tight: 0.08em;
 
   /* --- Color system ------------------------------------------------------ */
+  /* The UA colour scheme of native controls, pickers and scrollbars;
+     talos.css and talos-forms.css read it as `color-scheme`. */
+  --talos-color-scheme: dark;
   /* HSL *channel* vars so any layer can compose opacity via hsl(var() / a). */
   --talos-background-hsl: 0 0% 0%;
   --talos-foreground-hsl: 0 0% 100%;
@@ -66,35 +71,18 @@
   --talos-surface-lightness: 0%;
   --talos-surface-lift: 1;
 
-  /* Resolved convenience colors. */
-  --talos-background: hsl(var(--talos-background-hsl));
-  --talos-foreground: hsl(var(--talos-foreground-hsl));
-  --talos-primary: hsl(var(--talos-primary-hsl));
-  --talos-primary-foreground: hsl(var(--talos-primary-foreground-hsl));
-  --talos-muted: hsl(var(--talos-muted-hsl));
-  --talos-muted-foreground: hsl(var(--talos-muted-foreground-hsl));
-  --talos-border: hsl(var(--talos-border-hsl));
-  --talos-accent: hsl(var(--talos-accent-hsl));
-
-  /* --- HUD chrome -------------------------------------------------------- */
-  --talos-hud-fill: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 5% * var(--talos-surface-lift)));
-  --talos-hud-edge: hsl(var(--talos-foreground-hsl) / 0.28);
-  --talos-hud-edge-hot: hsl(var(--talos-foreground-hsl) / 0.7);
-  /* Translucent glass surface — for overlaid chrome (file-tree rows, popovers)
-     that sit ON content rather than the page void. Lighter + softer-edged than
-     the opaque --talos-hud-* pair above. */
-  --talos-glass-bg: hsl(var(--talos-foreground-hsl) / 0.03);
-  --talos-glass-border: hsl(var(--talos-foreground-hsl) / 0.12);
+  /* --- Status channels (HSL channels for opacity composition) ----------- */
+  /* Monochrome direction keeps hues desaturated/utility-only — these light up
+     alerts, badges, validation, progress. Accent stays the brand green. */
+  --talos-success-hsl: 140 90% 60%;
+  --talos-warning-hsl: 38 92% 60%;
+  --talos-danger-hsl: 0 80% 65%;
+  --talos-info-hsl: 205 90% 62%;
 
   /* --- Chamfer geometry -------------------------------------------------- */
   --talos-chamfer: 14px;
   --talos-chamfer-btn: 10px;
   --talos-chamfer-flag: 8px;
-
-  /* --- Surfaces & shadows ------------------------------------------------ */
-  --talos-shadow: 0 8px 32px hsl(var(--talos-shadow-hsl) / 0.28);
-  --talos-shadow-float: 0 18px 48px hsl(var(--talos-shadow-hsl) / 0.36),
-    0 4px 16px hsl(var(--talos-shadow-hsl) / 0.2);
 
   /* --- Motion ------------------------------------------------------------ */
   /* --talos-ease-glass: gentle overshoot for hover/lift
@@ -121,66 +109,7 @@
      system has a state and it shows. Kept low-alpha so the tint is a *mood*, not
      a flood; the monochrome default is restored by leaving the var untouched. */
   --talos-ambient-hsl: 0 0% 100%;
-  --talos-grid-dot: hsl(var(--talos-ambient-hsl) / 0.07);
-  --talos-crosshair: hsl(var(--talos-ambient-hsl) / 0.22);
 
-  /* ======================================================================
-     SEMANTIC TIER — role tokens consumers theme against, NOT raw palette.
-     Components reference these (--talos-surface-2, --talos-danger), so a
-     project re-skins by overriding roles, never by editing component CSS.
-     ====================================================================== */
-
-  /* --- Status channels (HSL channels for opacity composition) ----------- */
-  /* Monochrome direction keeps hues desaturated/utility-only — these light up
-     alerts, badges, validation, progress. Accent stays the brand green. */
-  --talos-success-hsl: 140 90% 60%;
-  --talos-warning-hsl: 38 92% 60%;
-  --talos-danger-hsl: 0 80% 65%;
-  --talos-info-hsl: 205 90% 62%;
-
-  --talos-success: hsl(var(--talos-success-hsl));
-  --talos-warning: hsl(var(--talos-warning-hsl));
-  --talos-danger: hsl(var(--talos-danger-hsl));
-  --talos-info: hsl(var(--talos-info-hsl));
-
-  /* --- Surface elevation ladder ----------------------------------------- */
-  /* surface-0 = page bg; each step lifts away from it by --talos-surface-lift
-     (toward light in the dark scheme). Cards, popovers,
-     menus, modals climb the ladder. */
-  --talos-surface-0: hsl(var(--talos-surface-tint) var(--talos-surface-lightness));
-  --talos-surface-1: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 4% * var(--talos-surface-lift)));
-  --talos-surface-2: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 7% * var(--talos-surface-lift)));
-  --talos-surface-3: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 10% * var(--talos-surface-lift)));
-  --talos-surface-4: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 14% * var(--talos-surface-lift)));
-  /* A raised surface over content (an instrument tooltip): one step above
-     the HUD fill, slightly translucent. */
-  --talos-surface-raised: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 6% * var(--talos-surface-lift)) / 0.92);
-  --talos-overlay-scrim: hsl(var(--talos-shadow-hsl) / 0.66);
-
-  /* --- Text roles ------------------------------------------------------- */
-  --talos-text-primary: hsl(var(--talos-foreground-hsl) / 0.92);
-  --talos-text-secondary: hsl(var(--talos-foreground-hsl) / 0.62);
-  /* Tertiary is used for small help/meta text, so it must clear WCAG AA
-     (4.5:1): 0.5 alpha measures 6.3:1 on surface-1 and 5.0:1 on surface-4.
-     Disabled stays below AA on purpose (WCAG exempts inactive controls). */
-  --talos-text-tertiary: hsl(var(--talos-foreground-hsl) / 0.5);
-  --talos-text-disabled: hsl(var(--talos-foreground-hsl) / 0.28);
-  --talos-text-on-accent: hsl(var(--talos-background-hsl));
-
-  /* --- Edge roles ------------------------------------------------------- */
-  /* edge-default is the resting edge of a control (input, select, button
-     variants): 0.36 alpha clears the WCAG 1.4.11 non-text 3:1 floor on every
-     surface step (3.1:1 on surface-0, 3.3:1 on surface-4). edge-strong is the
-     hover/active step above it. edge-subtle is decorative only (dividers,
-     flags), never the sole boundary of an interactive. */
-  --talos-edge-subtle: hsl(var(--talos-foreground-hsl) / 0.12);
-  --talos-edge-default: hsl(var(--talos-foreground-hsl) / 0.36);
-  --talos-edge-strong: hsl(var(--talos-foreground-hsl) / 0.55);
-  /* Instrument tick marks (compass major ticks): between subtle and default. */
-  --talos-edge: hsl(var(--talos-foreground-hsl) / 0.22);
-
-  /* --- Focus ring (one system for every interactive) -------------------- */
-  --talos-focus-ring: hsl(var(--talos-foreground-hsl));
   --talos-focus-ring-width: 2px;
   --talos-focus-ring-offset: 2px;
 
@@ -228,12 +157,100 @@
   /* --- Scrollbars -------------------------------------------------------- */
   /* Thin, square, monochrome. talos.css applies them at the root; any scroll
      container may rebind them (a log, a console zone). */
-  --talos-scrollbar-thumb: hsl(var(--talos-foreground-hsl) / 0.18);
-  --talos-scrollbar-thumb-hover: hsl(var(--talos-foreground-hsl) / 0.32);
   --talos-scrollbar-track: transparent;
   --talos-scrollbar-size: 8px;
   /* Edge-fade depth for .talos-scroll--fade. */
   --talos-scroll-fade: 1.5rem;
+  --talos-terminal-glyph: "$ ";
+}
+
+/* ======================================================================
+   SEMANTIC TIER — role tokens consumers theme against, NOT raw palette.
+   Components reference these (--talos-surface-2, --talos-danger), so a
+   project re-skins by overriding roles, never by editing component CSS.
+   A custom property's var() resolves on the element that declares it, so
+   the roles are declared again on a scheme element: under it they derive
+   from that scheme's channels, not from the ones :root resolved.
+   ====================================================================== */
+:root,
+[data-talos-scheme="light"] {
+  /* Resolved convenience colors. */
+  --talos-background: hsl(var(--talos-background-hsl));
+  --talos-foreground: hsl(var(--talos-foreground-hsl));
+  --talos-primary: hsl(var(--talos-primary-hsl));
+  --talos-primary-foreground: hsl(var(--talos-primary-foreground-hsl));
+  --talos-muted: hsl(var(--talos-muted-hsl));
+  --talos-muted-foreground: hsl(var(--talos-muted-foreground-hsl));
+  --talos-border: hsl(var(--talos-border-hsl));
+  --talos-accent: hsl(var(--talos-accent-hsl));
+
+  /* --- HUD chrome -------------------------------------------------------- */
+  --talos-hud-fill: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 5% * var(--talos-surface-lift)));
+  --talos-hud-edge: hsl(var(--talos-foreground-hsl) / 0.28);
+  --talos-hud-edge-hot: hsl(var(--talos-foreground-hsl) / 0.7);
+  /* Translucent glass surface — for overlaid chrome (file-tree rows, popovers)
+     that sit ON content rather than the page void. Lighter + softer-edged than
+     the opaque --talos-hud-* pair above. */
+  --talos-glass-bg: hsl(var(--talos-foreground-hsl) / 0.03);
+  --talos-glass-border: hsl(var(--talos-foreground-hsl) / 0.12);
+
+  /* --- Surfaces & shadows ------------------------------------------------ */
+  --talos-shadow: 0 8px 32px hsl(var(--talos-shadow-hsl) / 0.28);
+  --talos-shadow-float: 0 18px 48px hsl(var(--talos-shadow-hsl) / 0.36),
+    0 4px 16px hsl(var(--talos-shadow-hsl) / 0.2);
+
+  /* --- Ambient grid ------------------------------------------------------ */
+  --talos-grid-dot: hsl(var(--talos-ambient-hsl) / 0.07);
+  --talos-crosshair: hsl(var(--talos-ambient-hsl) / 0.22);
+
+  /* --- Status colours ---------------------------------------------------- */
+  --talos-success: hsl(var(--talos-success-hsl));
+  --talos-warning: hsl(var(--talos-warning-hsl));
+  --talos-danger: hsl(var(--talos-danger-hsl));
+  --talos-info: hsl(var(--talos-info-hsl));
+
+  /* --- Surface elevation ladder ----------------------------------------- */
+  /* surface-0 = page bg; each step lifts away from it by --talos-surface-lift
+     (toward light in the dark scheme). Cards, popovers,
+     menus, modals climb the ladder. */
+  --talos-surface-0: hsl(var(--talos-surface-tint) var(--talos-surface-lightness));
+  --talos-surface-1: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 4% * var(--talos-surface-lift)));
+  --talos-surface-2: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 7% * var(--talos-surface-lift)));
+  --talos-surface-3: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 10% * var(--talos-surface-lift)));
+  --talos-surface-4: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 14% * var(--talos-surface-lift)));
+  /* A raised surface over content (an instrument tooltip): one step above
+     the HUD fill, slightly translucent. */
+  --talos-surface-raised: hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 6% * var(--talos-surface-lift)) / 0.92);
+  --talos-overlay-scrim: hsl(var(--talos-shadow-hsl) / 0.66);
+
+  /* --- Text roles ------------------------------------------------------- */
+  --talos-text-primary: hsl(var(--talos-foreground-hsl) / 0.92);
+  --talos-text-secondary: hsl(var(--talos-foreground-hsl) / 0.62);
+  /* Tertiary is used for small help/meta text, so it must clear WCAG AA
+     (4.5:1): 0.5 alpha measures 6.3:1 on surface-1 and 5.0:1 on surface-4.
+     Disabled stays below AA on purpose (WCAG exempts inactive controls). */
+  --talos-text-tertiary: hsl(var(--talos-foreground-hsl) / 0.5);
+  --talos-text-disabled: hsl(var(--talos-foreground-hsl) / 0.28);
+  --talos-text-on-accent: hsl(var(--talos-background-hsl));
+
+  /* --- Edge roles ------------------------------------------------------- */
+  /* edge-default is the resting edge of a control (input, select, button
+     variants): 0.36 alpha clears the WCAG 1.4.11 non-text 3:1 floor on every
+     surface step (3.1:1 on surface-0, 3.3:1 on surface-4). edge-strong is the
+     hover/active step above it. edge-subtle is decorative only (dividers,
+     flags), never the sole boundary of an interactive. */
+  --talos-edge-subtle: hsl(var(--talos-foreground-hsl) / 0.12);
+  --talos-edge-default: hsl(var(--talos-foreground-hsl) / 0.36);
+  --talos-edge-strong: hsl(var(--talos-foreground-hsl) / 0.55);
+  /* Instrument tick marks (compass major ticks): between subtle and default. */
+  --talos-edge: hsl(var(--talos-foreground-hsl) / 0.22);
+
+  /* --- Focus ring (one system for every interactive) -------------------- */
+  --talos-focus-ring: hsl(var(--talos-foreground-hsl));
+
+  /* --- Scrollbars -------------------------------------------------------- */
+  --talos-scrollbar-thumb: hsl(var(--talos-foreground-hsl) / 0.18);
+  --talos-scrollbar-thumb-hover: hsl(var(--talos-foreground-hsl) / 0.32);
 
   /* --- Terminal surface (talos-terminal.css) ----------------------------- */
   /* A mono transcript surface. Every value maps onto a surface, text or band
@@ -248,7 +265,43 @@
   --talos-terminal-warn: var(--talos-warning);
   --talos-terminal-err: var(--talos-danger);
   --talos-terminal-hl: hsl(var(--talos-foreground-hsl) / 0.07);
-  --talos-terminal-glyph: "$ ";
+}
+
+/* Light scheme — set [data-talos-scheme="light"] on <html> or any container.
+   It flips the channels and raises the alphas of the foreground-derived text
+   and edge roles: ink at a dark-scheme alpha reads weaker on a light ground
+   (half-black on white is 3.95:1). Every value is set by css-contrast.test.ts:
+   text and bands clear 4.5:1, edges and the accent 3:1, on surface-0..4. The
+   on-accent ink follows the background (white), which the dark accent needs. */
+[data-talos-scheme="light"] {
+  --talos-color-scheme: light;
+  --talos-background-hsl: 0 0% 100%;
+  --talos-foreground-hsl: 0 0% 0%;
+  --talos-primary-hsl: 0 0% 0%;
+  --talos-primary-foreground-hsl: 0 0% 100%;
+  --talos-muted-hsl: 0 0% 92%;
+  --talos-muted-foreground-hsl: 0 0% 36%;
+  --talos-border-hsl: 0 0% 80%;
+  --talos-accent-hsl: 140 70% 28%;
+  --talos-shadow-hsl: 0 0% 10%;
+  --talos-surface-tint: 0 0%;
+  --talos-surface-lightness: 100%;
+  --talos-surface-lift: -0.5;
+  --talos-ambient-hsl: 0 0% 0%;
+
+  --talos-success-hsl: 140 70% 26%;
+  --talos-warning-hsl: 32 90% 30%;
+  --talos-danger-hsl: 0 72% 40%;
+  --talos-info-hsl: 210 85% 38%;
+
+  --talos-hud-edge: hsl(var(--talos-foreground-hsl) / 0.36);
+  --talos-text-secondary: hsl(var(--talos-foreground-hsl) / 0.72);
+  --talos-text-tertiary: hsl(var(--talos-foreground-hsl) / 0.62);
+  --talos-text-disabled: hsl(var(--talos-foreground-hsl) / 0.4);
+  --talos-edge-subtle: hsl(var(--talos-foreground-hsl) / 0.16);
+  --talos-edge-default: hsl(var(--talos-foreground-hsl) / 0.5);
+  --talos-edge-strong: hsl(var(--talos-foreground-hsl) / 0.62);
+  --talos-edge: hsl(var(--talos-foreground-hsl) / 0.3);
 }
 
 /* Density mode — set [data-talos-density="compact"] on a container/root. */

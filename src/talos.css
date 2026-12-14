@@ -79,8 +79,11 @@
    that size with width + padding set it themselves.
    -------------------------------------------------------------------------- */
 @layer base.talos {
-  :root {
-    color-scheme: dark;
+  /* The scheme element too, so native controls and scrollbars inside a
+     light container render light. */
+  :root,
+  [data-talos-scheme="light"] {
+    color-scheme: var(--talos-color-scheme);
     scrollbar-color: var(--talos-scrollbar-thumb) var(--talos-scrollbar-track);
   }
   /* Body text at the scale's base step, so an app's reading text starts at
