@@ -23,7 +23,7 @@ import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, type Severity } from ".
  *
  * Attributes (reactive):
  *   inclination   orbit inclination in degrees for the track lines (default 53)
- *   tracks        number of reference track sinusoids to draw       (default 6)
+ *   tracks        number of reference track sinusoids (default 6, 0..MAX_TRACKS)
  *   label         accessible label                                  (optional)
  *
  * Coordinates: lon in [-180, 180], lat in [-90, 90].
@@ -33,13 +33,16 @@ import { setImageA11y } from "./a11y";
 export interface GroundSat {
   lon: number;
   lat: number;
-  band: number | string; // 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit)
+  band?: number | string; // 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit); unset reads idle (no data)
 }
 export interface Gateway {
   lon: number;
   lat: number;
   active?: boolean;
 }
+
+/** Upper bound on `tracks`: each sinusoid is a full-width canvas stroke per draw. */
+export const MAX_TRACKS = 64;
 
 export class TalosGroundtrack extends HTMLElement {
   static get observedAttributes(): string[] {
@@ -173,7 +176,7 @@ export class TalosGroundtrack extends HTMLElement {
     // Reference ground-track sinusoids: lat = incl·sin(lon-phase). This is the
     // genuine shape an inclined orbit traces on an equirectangular projection.
     const incl = num(this, "inclination", 53);
-    const nTracks = Math.max(0, Math.round(num(this, "tracks", 6)));
+    const nTracks = Math.min(MAX_TRACKS, Math.max(0, Math.round(num(this, "tracks", 6))));
     ctx.strokeStyle = track;
     ctx.lineWidth = 1;
     for (let t = 0; t < nTracks; t++) {
@@ -206,7 +209,7 @@ export class TalosGroundtrack extends HTMLElement {
     // Satellites — sub-satellite dots coloured by band.
     for (const s of this._sats) {
       const [x, y] = this.project(s.lon, s.lat, w, h);
-      ctx.fillStyle = cols[severityOf(s.band ?? 0)];
+      ctx.fillStyle = cols[severityOf(s.band)];
       ctx.beginPath();
       ctx.arc(x, y, 1.4, 0, Math.PI * 2);
       ctx.fill();
