@@ -126,6 +126,22 @@ describe("FormControl", () => {
     expect(fake().validity!.message).toBeUndefined();
   });
 
+  test("form, validity, validationMessage, willValidate, checkValidity and reportValidity read ElementInternals", () => {
+    const { el, fake } = mount();
+    const validity = { valid: false } as ValidityState;
+    const form = el.parentElement as HTMLFormElement;
+    Object.assign(fake(), {
+      form, validity, validationMessage: "Pick one", willValidate: true,
+      checkValidity: () => false, reportValidity: () => false,
+    });
+    expect(el.form).toBe(form);
+    expect(el.validity).toBe(validity);
+    expect(el.validationMessage).toBe("Pick one");
+    expect(el.willValidate).toBe(true);
+    expect(el.checkValidity()).toBe(false);
+    expect(el.reportValidity()).toBe(false);
+  });
+
   test("constructs without attachInternals", () => {
     const stub = proto.attachInternals;
     delete proto.attachInternals;
