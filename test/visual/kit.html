@@ -152,6 +152,13 @@
 </div>
 <!-- Forced colors: a control that removes its own focus outline. -->
 <div class="row"><input id="fc-range" class="talos-range" type="range" min="0" max="10" value="5" aria-label="level" /></div>
+<!-- Light scheme on a container: a panel, a form field and a critical gauge. -->
+<section id="light" data-talos-scheme="light" class="row" style="background: var(--talos-surface-0); padding: 16px;">
+  <div id="light-panel" class="glass-panel"><p id="light-text" style="margin:0; color: var(--talos-text-primary)">Light panel</p><p id="light-tertiary" style="margin:0; color: var(--talos-text-tertiary)">help text</p></div>
+  <label><span id="light-label" class="talos-label">Callsign</span><input id="light-input" class="talos-input" placeholder="Search" style="width:200px" /></label>
+  <div id="light-code" class="talos-code"><pre id="light-code-body" class="talos-code__body">echo light</pre></div>
+  <talos-gauge id="light-gauge" value="95" warn="70" crit="90" size="120"></talos-gauge>
+</section>
 <!-- Band cue (WCAG 1.4.1): warning/critical read without colour. -->
 <div class="row" id="cue-row">
   <talos-gauge id="cue-gauge" value="95" warn="70" crit="90" size="120"></talos-gauge>
@@ -200,6 +207,27 @@
       <button id="dlg-ok" class="talos-button" value="confirm">Delete</button>
     </footer>
   </form>
+</dialog>
+<!-- Dialog opener (src/dialog.ts): declarative triggers, an Invoker Command, an alert dialog. -->
+<div class="row" id="opener-row">
+  <button id="op-open" type="button" class="talos-button" data-talos-dialog-open="op">Edit</button>
+  <button id="op-invoke" type="button" class="talos-button" commandfor="op" command="show-modal">Edit (command)</button>
+  <button id="al-open" type="button" class="talos-button" data-talos-dialog-open="al">Discard</button>
+</div>
+<dialog id="op" class="talos-dialog" aria-labelledby="op-title" closedby="any">
+  <header class="talos-dialog__header"><h2 id="op-title" class="talos-dialog__title">Edit run</h2><button id="op-x" type="button" class="talos-button talos-button--ghost talos-button--xs" data-talos-dialog-close aria-label="Close">×</button></header>
+  <div class="talos-dialog__body"><input id="op-name" class="talos-input" aria-label="Name"></div>
+  <footer class="talos-dialog__actions">
+    <button id="op-cancel" type="button" class="talos-button talos-button--secondary" data-talos-dialog-close value="cancel">Cancel</button>
+    <button id="op-save" type="button" class="talos-button" data-talos-dialog-close value="save">Save</button>
+  </footer>
+</dialog>
+<dialog id="al" class="talos-dialog talos-dialog--sm" role="alertdialog" aria-labelledby="al-title" closedby="none">
+  <header class="talos-dialog__header"><h2 id="al-title" class="talos-dialog__title">Discard changes?</h2></header>
+  <footer class="talos-dialog__actions">
+    <button id="al-keep" type="button" class="talos-button talos-button--secondary" data-talos-dialog-close value="keep">Keep</button>
+    <button id="al-discard" type="button" class="talos-button" data-talos-dialog-close value="discard">Discard</button>
+  </footer>
 </dialog>
 <!-- Accordion: an exclusive group (shared name) on native details/summary. -->
 <div id="acc" class="talos-accordion" style="width:400px">

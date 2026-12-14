@@ -39,6 +39,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/wc`: registers every element (idempotent)
 - `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
 - `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
+- `@j_shelfwood/talos-ui/dialog`: `installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
 - `@j_shelfwood/talos-ui/jsx/*`: template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)
 - `@j_shelfwood/talos-ui/vscode.html-custom-data.json`: VS Code `html.customData` for every element
@@ -348,9 +349,12 @@ An entity chip: a compact reference to one thing (a run, a PR, a person, a host)
 
 All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope to retheme.
 
-### Typography
+### Other
 
 - `--talos-font-display`: `"Oxanium", "Eurostile", "Bank Gothic", system-ui, sans-serif`
+
+### Typography
+
 - `--talos-font-body`: `system-ui, -apple-system, "Segoe UI", sans-serif`
 - `--talos-font-mono`: `ui-monospace, "SF Mono", "JetBrains Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, "Liberation Mono", monospace`
 - `--talos-tracking-hud`: `0.18em`
@@ -358,6 +362,7 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ### Color system
 
+- `--talos-color-scheme`: `dark`
 - `--talos-background-hsl`: `0 0% 0%`
 - `--talos-foreground-hsl`: `0 0% 100%`
 - `--talos-primary-hsl`: `0 0% 100%`
@@ -370,33 +375,16 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-surface-tint`: `0 0%`
 - `--talos-surface-lightness`: `0%`
 - `--talos-surface-lift`: `1`
-- `--talos-background`: `hsl(var(--talos-background-hsl))`
-- `--talos-foreground`: `hsl(var(--talos-foreground-hsl))`
-- `--talos-primary`: `hsl(var(--talos-primary-hsl))`
-- `--talos-primary-foreground`: `hsl(var(--talos-primary-foreground-hsl))`
-- `--talos-muted`: `hsl(var(--talos-muted-hsl))`
-- `--talos-muted-foreground`: `hsl(var(--talos-muted-foreground-hsl))`
-- `--talos-border`: `hsl(var(--talos-border-hsl))`
-- `--talos-accent`: `hsl(var(--talos-accent-hsl))`
 
-### HUD chrome
+### Status channels (HSL channels for opacity composition)
 
-- `--talos-hud-fill`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 5% * var(--talos-surface-lift)))`
-- `--talos-hud-edge`: `hsl(var(--talos-foreground-hsl) / 0.28)`
-- `--talos-hud-edge-hot`: `hsl(var(--talos-foreground-hsl) / 0.7)`
-- `--talos-glass-bg`: `hsl(var(--talos-foreground-hsl) / 0.03)`
-- `--talos-glass-border`: `hsl(var(--talos-foreground-hsl) / 0.12)`
-
-### Chamfer geometry
-
+- `--talos-success-hsl`: `140 90% 60%`
+- `--talos-warning-hsl`: `38 92% 60%`
+- `--talos-danger-hsl`: `0 80% 65%`
+- `--talos-info-hsl`: `205 90% 62%`
 - `--talos-chamfer`: `14px`
 - `--talos-chamfer-btn`: `10px`
 - `--talos-chamfer-flag`: `8px`
-
-### Surfaces & shadows
-
-- `--talos-shadow`: `0 8px 32px hsl(var(--talos-shadow-hsl) / 0.28)`
-- `--talos-shadow-float`: `0 18px 48px hsl(var(--talos-shadow-hsl) / 0.36), 0 4px 16px hsl(var(--talos-shadow-hsl) / 0.2)`
 
 ### Motion
 
@@ -407,67 +395,26 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 - `--talos-dur-mid`: `360ms`
 - `--talos-dur-slow`: `600ms`
 - `--talos-pulse-period`: `2.4s`
+- `--talos-grid-cell`: `32px`
 
 ### Ambient grid
 
-- `--talos-grid-cell`: `32px`
 - `--talos-ambient-hsl`: `0 0% 100%`
-- `--talos-grid-dot`: `hsl(var(--talos-ambient-hsl) / 0.07)`
-- `--talos-crosshair`: `hsl(var(--talos-ambient-hsl) / 0.22)`
-
-### Status channels (HSL channels for opacity composition)
-
-- `--talos-success-hsl`: `140 90% 60%`
-- `--talos-warning-hsl`: `38 92% 60%`
-- `--talos-danger-hsl`: `0 80% 65%`
-- `--talos-info-hsl`: `205 90% 62%`
-- `--talos-success`: `hsl(var(--talos-success-hsl))`
-- `--talos-warning`: `hsl(var(--talos-warning-hsl))`
-- `--talos-danger`: `hsl(var(--talos-danger-hsl))`
-- `--talos-info`: `hsl(var(--talos-info-hsl))`
-
-### Surface elevation ladder
-
-- `--talos-surface-0`: `hsl(var(--talos-surface-tint) var(--talos-surface-lightness))`
-- `--talos-surface-1`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 4% * var(--talos-surface-lift)))`
-- `--talos-surface-2`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 7% * var(--talos-surface-lift)))`
-- `--talos-surface-3`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 10% * var(--talos-surface-lift)))`
-- `--talos-surface-4`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 14% * var(--talos-surface-lift)))`
-- `--talos-surface-raised`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 6% * var(--talos-surface-lift)) / 0.92)`
-- `--talos-overlay-scrim`: `hsl(var(--talos-shadow-hsl) / 0.66)`
-
-### Text roles
-
-- `--talos-text-primary`: `hsl(var(--talos-foreground-hsl) / 0.92)`
-- `--talos-text-secondary`: `hsl(var(--talos-foreground-hsl) / 0.62)`
-- `--talos-text-tertiary`: `hsl(var(--talos-foreground-hsl) / 0.5)`
-- `--talos-text-disabled`: `hsl(var(--talos-foreground-hsl) / 0.28)`
-- `--talos-text-on-accent`: `hsl(var(--talos-background-hsl))`
-
-### Edge roles
-
-- `--talos-edge-subtle`: `hsl(var(--talos-foreground-hsl) / 0.12)`
-- `--talos-edge-default`: `hsl(var(--talos-foreground-hsl) / 0.36)`
-- `--talos-edge-strong`: `hsl(var(--talos-foreground-hsl) / 0.55)`
-- `--talos-edge`: `hsl(var(--talos-foreground-hsl) / 0.22)`
-
-### Focus ring (one system for every interactive)
-
-- `--talos-focus-ring`: `hsl(var(--talos-foreground-hsl))`
 - `--talos-focus-ring-width`: `2px`
 - `--talos-focus-ring-offset`: `2px`
-
-### Radius scale (chamfer is the brand; radius for non-cut elements)
-
 - `--talos-radius-sm`: `2px`
 - `--talos-radius-md`: `4px`
 - `--talos-radius-lg`: `8px`
+- `--talos-surface-0`: `hsl(var(--talos-surface-tint) var(--talos-surface-lightness))`
 
-### Spacing scale (density-aware)
+### Radius scale (chamfer is the brand; radius for non-cut elements)
 
 - `--talos-space-1`: `0.25rem`
 - `--talos-space-2`: `0.5rem`
 - `--talos-space-3`: `0.75rem`
+
+### Spacing scale (density-aware)
+
 - `--talos-space-4`: `1rem`
 - `--talos-space-5`: `1.5rem`
 - `--talos-space-6`: `2rem`
@@ -500,24 +447,85 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ### Scrollbars
 
-- `--talos-scrollbar-thumb`: `hsl(var(--talos-foreground-hsl) / 0.18)`
-- `--talos-scrollbar-thumb-hover`: `hsl(var(--talos-foreground-hsl) / 0.32)`
 - `--talos-scrollbar-track`: `transparent`
 - `--talos-scrollbar-size`: `8px`
 - `--talos-scroll-fade`: `1.5rem`
-
-### Terminal surface (talos-terminal.css)
-
-- `--talos-terminal-bg`: `var(--talos-surface-1)`
-- `--talos-terminal-fg`: `var(--talos-text-primary)`
+- `--talos-terminal-glyph`: `"$ "`
 - `--talos-terminal-out`: `var(--talos-text-secondary)`
 - `--talos-terminal-dim`: `var(--talos-text-tertiary)`
 - `--talos-terminal-prompt`: `var(--talos-text-tertiary)`
 - `--talos-terminal-ok`: `var(--talos-success)`
+
+### Semantic tier
+
+- `--talos-background`: `hsl(var(--talos-background-hsl))`
+- `--talos-foreground`: `hsl(var(--talos-foreground-hsl))`
+- `--talos-primary`: `hsl(var(--talos-primary-hsl))`
+- `--talos-primary-foreground`: `hsl(var(--talos-primary-foreground-hsl))`
+- `--talos-muted`: `hsl(var(--talos-muted-hsl))`
+- `--talos-muted-foreground`: `hsl(var(--talos-muted-foreground-hsl))`
+- `--talos-border`: `hsl(var(--talos-border-hsl))`
+- `--talos-accent`: `hsl(var(--talos-accent-hsl))`
+- `--talos-hud-fill`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 5% * var(--talos-surface-lift)))`
+- `--talos-hud-edge`: `hsl(var(--talos-foreground-hsl) / 0.28)`
+- `--talos-hud-edge-hot`: `hsl(var(--talos-foreground-hsl) / 0.7)`
+- `--talos-glass-bg`: `hsl(var(--talos-foreground-hsl) / 0.03)`
+
+### HUD chrome
+
+- `--talos-glass-border`: `hsl(var(--talos-foreground-hsl) / 0.12)`
+- `--talos-shadow`: `0 8px 32px hsl(var(--talos-shadow-hsl) / 0.28)`
+- `--talos-shadow-float`: `0 18px 48px hsl(var(--talos-shadow-hsl) / 0.36), 0 4px 16px hsl(var(--talos-shadow-hsl) / 0.2)`
+- `--talos-grid-dot`: `hsl(var(--talos-ambient-hsl) / 0.07)`
+- `--talos-crosshair`: `hsl(var(--talos-ambient-hsl) / 0.22)`
+- `--talos-success`: `hsl(var(--talos-success-hsl))`
+
+### Surfaces & shadows
+
+- `--talos-warning`: `hsl(var(--talos-warning-hsl))`
+- `--talos-danger`: `hsl(var(--talos-danger-hsl))`
+- `--talos-info`: `hsl(var(--talos-info-hsl))`
+
+### Status colours
+
+- `--talos-surface-1`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 4% * var(--talos-surface-lift)))`
+- `--talos-surface-2`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 7% * var(--talos-surface-lift)))`
+- `--talos-surface-3`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 10% * var(--talos-surface-lift)))`
+
+### Surface elevation ladder
+
+- `--talos-surface-4`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 14% * var(--talos-surface-lift)))`
+- `--talos-surface-raised`: `hsl(var(--talos-surface-tint) calc(var(--talos-surface-lightness) + 6% * var(--talos-surface-lift)) / 0.92)`
+- `--talos-overlay-scrim`: `hsl(var(--talos-shadow-hsl) / 0.66)`
+- `--talos-text-primary`: `hsl(var(--talos-foreground-hsl) / 0.92)`
+- `--talos-text-secondary`: `hsl(var(--talos-foreground-hsl) / 0.62)`
+- `--talos-text-tertiary`: `hsl(var(--talos-foreground-hsl) / 0.5)`
+- `--talos-text-disabled`: `hsl(var(--talos-foreground-hsl) / 0.28)`
+- `--talos-text-on-accent`: `hsl(var(--talos-background-hsl))`
+
+### Text roles
+
+- `--talos-edge-subtle`: `hsl(var(--talos-foreground-hsl) / 0.12)`
+- `--talos-edge-default`: `hsl(var(--talos-foreground-hsl) / 0.36)`
+- `--talos-edge-strong`: `hsl(var(--talos-foreground-hsl) / 0.55)`
+
+### Edge roles
+
+- `--talos-edge`: `hsl(var(--talos-foreground-hsl) / 0.22)`
+- `--talos-focus-ring`: `hsl(var(--talos-foreground-hsl))`
+- `--talos-scrollbar-thumb`: `hsl(var(--talos-foreground-hsl) / 0.18)`
+- `--talos-scrollbar-thumb-hover`: `hsl(var(--talos-foreground-hsl) / 0.32)`
+
+### Focus ring (one system for every interactive)
+
+- `--talos-terminal-bg`: `var(--talos-surface-1)`
+- `--talos-terminal-fg`: `var(--talos-text-primary)`
+
+### Terminal surface (talos-terminal.css)
+
 - `--talos-terminal-warn`: `var(--talos-warning)`
 - `--talos-terminal-err`: `var(--talos-danger)`
 - `--talos-terminal-hl`: `hsl(var(--talos-foreground-hsl) / 0.07)`
-- `--talos-terminal-glyph`: `"$ "`
 - `--talos-control-h-sm`: `calc(2.25rem * var(--talos-density-scale))`
 - `--talos-control-h-md`: `calc(2.5rem * var(--talos-density-scale))`
 - `--talos-control-h-lg`: `calc(3rem * var(--talos-density-scale))`

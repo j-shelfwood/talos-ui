@@ -71,7 +71,7 @@ export class TalosPlane extends elementBase() {
           ${BAND_TOKENS_CSS}
           --_track: var(--talos-edge-default, hsl(0 0% 100% / 0.18));
           --_link: var(--talos-edge-default, hsl(0 0% 100% / 0.28));
-          --_shadow: hsl(0 0% 0% / 0.5);
+          --_shadow: hsl(var(--talos-shadow-hsl, 0 0% 0%) / 0.5);
           --_shadowEdge: var(--talos-edge-subtle, hsl(0 0% 100% / 0.1));
           --_fg: var(--talos-foreground, #e7e9ec);
           --_muted: var(--talos-muted-foreground, hsl(0 0% 60%));
@@ -84,7 +84,7 @@ export class TalosPlane extends elementBase() {
         .stub { stroke: var(--_link); stroke-width: 0.8; vector-effect: non-scaling-stroke; opacity: 0.6; }
         .shadow { fill: var(--_shadow); }
         .shadow-edge { stroke: var(--_shadowEdge); stroke-width: 0.6; stroke-dasharray: 1 1.5; }
-        .sat { cursor: pointer; stroke: rgba(0,0,0,0.5); stroke-width: 0.4; }
+        .sat { cursor: pointer; stroke: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.5); stroke-width: 0.4; }
         .sat--sel { stroke: var(--_fg); stroke-width: 0.8; }
         .sel-ring { fill: none; stroke: var(--_fg); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
         .lbl { font-size: 3px; text-transform: uppercase; letter-spacing: 0.3px; fill: var(--_muted); }

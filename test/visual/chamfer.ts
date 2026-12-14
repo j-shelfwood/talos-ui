@@ -586,6 +586,73 @@ async function densityChecks(page: Page) {
   });
 }
 
+/** WCAG contrast of two computed `rgb()`/`rgba()` colours, the top one composited over the bottom. */
+const contrast = (top: string, bottom: string) => {
+  const parse = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+  const [br, bg, bb] = parse(bottom);
+  const [tr, tg, tb, ta = 1] = parse(top);
+  const mix = [tr * ta + br * (1 - ta), tg * ta + bg * (1 - ta), tb * ta + bb * (1 - ta)];
+  const lin = (v: number) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = ([r, g, b]: number[]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const [hi, lo] = [lum(mix), lum([br, bg, bb])].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+/** [data-talos-scheme="light"] on a container: roles re-derive under it, native controls go light. */
+async function lightSchemeChecks(page: Page) {
+  await page.waitForFunction(() => document.getElementById("light-gauge")!.getAttribute("data-band") === "critical");
+  const r = await page.evaluate(() => {
+    const cs = (id: string) => getComputedStyle(document.getElementById(id)!);
+    const readout = document.getElementById("light-gauge")!.shadowRoot!.querySelector('[part~="readout"]')!;
+    const probe = document.getElementById("light")!.appendChild(document.createElement("span"));
+    probe.style.color = "var(--talos-danger)";
+    const danger = getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      section: cs("light").backgroundColor,
+      rootSurface: getComputedStyle(document.documentElement).getPropertyValue("--talos-surface-0").trim(),
+      panel: cs("light-panel").backgroundColor,
+      text: cs("light-text").color,
+      tertiary: cs("light-tertiary").color,
+      label: cs("light-label").color,
+      inputScheme: cs("light-input").colorScheme,
+      inputColor: cs("light-input").color,
+      inputEdge: cs("light-input").borderBottomColor,
+      codeBg: cs("light-code").backgroundColor,
+      codeFg: cs("light-code-body").color,
+      readout: getComputedStyle(readout).color,
+      cue: getComputedStyle(readout, "::before").content,
+      danger,
+      rootScheme: getComputedStyle(document.documentElement).colorScheme,
+    };
+  });
+  check("light: the container's surface-0 is white while :root stays dark", () => {
+    assert.equal(r.section, "rgb(255, 255, 255)");
+    assert.equal(r.rootSurface, "hsl(0 0% 0%)");
+    assert.equal(r.rootScheme, "dark");
+  });
+  check("light: panel text and tertiary text clear 4.5:1 on the panel over the surface", () => {
+    assert.ok(contrast(r.text, r.section) >= 4.5, `${r.text} on ${r.section}`);
+    assert.ok(contrast(r.tertiary, r.section) >= 4.5, `${r.tertiary} on ${r.section}`);
+  });
+  check("light: a form field renders light-scheme, readable text, a 3:1 edge", () => {
+    assert.equal(r.inputScheme, "light");
+    assert.ok(contrast(r.inputColor, r.section) >= 4.5, r.inputColor);
+    assert.ok(contrast(r.inputEdge, r.section) >= 3, r.inputEdge);
+    assert.ok(contrast(r.label, r.section) >= 4.5, r.label);
+  });
+  check("light: a code block takes the light code tokens", () => {
+    assert.notEqual(r.codeBg, "rgb(10, 10, 10)");
+    assert.ok(contrast(r.codeFg, r.codeBg) >= 4.5, `${r.codeFg} on ${r.codeBg}`);
+  });
+  check("light: a critical gauge shows the ■ cue in the light danger colour at 4.5:1", () => {
+    assert.match(r.cue, /■/);
+    assert.equal(r.readout, r.danger);
+    assert.ok(contrast(r.readout, r.section) >= 4.5, `${r.readout} on ${r.section}`);
+  });
+  await page.locator("#light").screenshot({ path: process.env.TALOS_LIGHT_SHOT || "/tmp/talos-light-scheme.png" });
+}
+
 async function sizeChecks(page: Page) {
   const r = await page.evaluate(() => {
     const q = (sel: string) => document.querySelector(sel)!;
@@ -809,6 +876,72 @@ async function accordionChecks(page: Page) {
   });
 }
 
+async function dialogOpenerChecks(page: Page) {
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/dialog.ts")], target: "browser", format: "esm" });
+  const src = (await bundle.outputs[0].text()).replace(/^export\s*\{[^}]*\};?\s*$/m, "");
+  await page.addScriptTag({ content: `${src}\nwindow.__talosEvents = [];\nfor (const t of ["talos:open", "talos:close"]) document.addEventListener(t, (e) => window.__talosEvents.push([t, e.target.id, e.detail.returnValue ?? e.detail.opener?.id]));\ninstallDialogOpener();` });
+  /** Waits for `n` events (the browser fires `close` in a later task), then drains them. */
+  const events = async (n = 2) => {
+    await page.waitForFunction((n) => (window as unknown as { __talosEvents: unknown[] }).__talosEvents.length >= n, n, { timeout: 2000 }).catch(() => {});
+    return page.evaluate(() => (window as unknown as { __talosEvents: string[][] }).__talosEvents.splice(0));
+  };
+  const state = (id: string) => page.evaluate((id) => ({ open: (document.getElementById(id) as HTMLDialogElement).open, focus: document.activeElement?.id }), id);
+
+  await page.focus("#op-open");
+  await page.keyboard.press("Enter");
+  const opened = await state("op");
+  check("opener: data-talos-dialog-open opens it modal and emits talos:open once", () => assert.ok(opened.open, JSON.stringify(opened)));
+  const inside: (string | undefined)[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    inside.push(await page.evaluate(() => {
+      const a = document.activeElement;
+      if (a === document.body) return "browser-ui";
+      return document.getElementById("op")!.contains(a) ? a!.id : `outside:${a?.id}`;
+    }));
+  }
+  // Chromium lets Tab leave the document for the browser's own UI (activeElement is body) and cycles
+  // back; the trap is that no control of the inert page behind the dialog ever takes focus.
+  check("opener: Tab never reaches the page behind the open dialog (focus trap)", () => assert.ok(inside.every((id) => id && !id.startsWith("outside:")), JSON.stringify(inside)));
+  await page.keyboard.press("Escape");
+  const escaped = await state("op");
+  check("opener: Esc closes it and focus returns to the opener", () => assert.deepEqual(escaped, { open: false, focus: "op-open" }));
+  const escEvents = await events();
+  check("opener: talos:open then talos:close fire once each", () => assert.deepEqual(escEvents, [["talos:open", "op", "op-open"], ["talos:close", "op", ""]], JSON.stringify(escEvents)));
+
+  await page.click("#op-open");
+  await page.click("#op-save");
+  const saved = { ...(await state("op")), value: await page.evaluate(() => (document.getElementById("op") as HTMLDialogElement).returnValue), events: await events() };
+  check("opener: data-talos-dialog-close value becomes returnValue and talos:close detail", () =>
+    assert.deepEqual(saved, { open: false, focus: "op-open", value: "save", events: [["talos:open", "op", "op-open"], ["talos:close", "op", "save"]] }, JSON.stringify(saved)));
+
+  await page.click("#op-open");
+  await page.mouse.click(5, 5);
+  const dismissed = { ...(await state("op")), events: await events() };
+  check("opener: a closedby=any backdrop click closes it and emits talos:close once", () =>
+    assert.deepEqual(dismissed, { open: false, focus: "op-open", events: [["talos:open", "op", "op-open"], ["talos:close", "op", ""]] }, JSON.stringify(dismissed)));
+
+  const native = await page.evaluate(() => "commandForElement" in HTMLButtonElement.prototype);
+  await page.click("#op-invoke");
+  await page.keyboard.press("Escape");
+  const invoked = { ...(await state("op")), events: await events() };
+  check(`opener: commandfor/command="show-modal" (${native ? "native" : "polyfilled"}) opens, emits and returns focus`, () =>
+    assert.deepEqual(invoked, { open: false, focus: "op-invoke", events: [["talos:open", "op", "op-invoke"], ["talos:close", "op", ""]] }, JSON.stringify(invoked)));
+
+  await page.click("#al-open");
+  await page.keyboard.press("Escape");
+  await page.mouse.click(5, 5);
+  const alert = await state("al");
+  check("opener: an alertdialog with closedby=none ignores Esc and the backdrop", () => assert.equal(alert.open, true));
+  await page.click("#al-discard");
+  const answered = { ...(await state("al")), events: await events() };
+  check("opener: the alertdialog closes on its answer and returns focus", () =>
+    assert.deepEqual(answered, { open: false, focus: "al-open", events: [["talos:open", "al", "al-open"], ["talos:close", "al", "discard"]] }, JSON.stringify(answered)));
+  await page.waitForTimeout(150);
+  const stray = await events(0);
+  check("opener: no duplicate talos:open/talos:close arrives late", () => assert.deepEqual(stray, [], JSON.stringify(stray)));
+}
+
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined });
 try {
   const page = await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR });
@@ -837,12 +970,16 @@ try {
   await forcedColorChecks(page);
   console.log("band cue");
   await bandCueChecks(page);
+  console.log("light scheme");
+  await lightSchemeChecks(page);
   console.log("sizes");
   await sizeChecks(page);
   console.log("density");
   await densityChecks(page);
   console.log("dialog");
   await dialogChecks(page);
+  console.log("dialog opener");
+  await dialogOpenerChecks(page);
   console.log("accordion");
   await accordionChecks(page);
 } finally {

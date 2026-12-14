@@ -46,6 +46,20 @@ describe("prebuilt bundle", () => {
     expect(JSON.parse(run.stdout.toString())).toEqual([]);
   });
 
+  test("loading the JS installs the dialog opener: a data-talos-dialog-open click opens the dialog", () => {
+    const probe = join(dir, "probe-dialog.mjs");
+    writeFileSync(
+      probe,
+      `await import(${JSON.stringify(join(dir, "talos-ui.js"))});\n` +
+        `document.body.innerHTML = '<button data-talos-dialog-open="d">o</button><dialog id="d"></dialog>';\n` +
+        `document.querySelector("button").click();\n` +
+        `console.log(JSON.stringify({ open: document.getElementById("d").open, exported: typeof (await import(${JSON.stringify(join(dir, "talos-ui.js"))})).installDialogOpener }));\n`,
+    );
+    const run = Bun.spawnSync(["bun", "--preload", "./test/dom/happydom.ts", probe], { cwd: ROOT });
+    expect(run.stderr.toString()).toBe("");
+    expect(JSON.parse(run.stdout.toString())).toEqual({ open: true, exported: "function" });
+  });
+
   test("the CSS inlines every module and each url() resolves to a shipped file", () => {
     expect(css).not.toContain("@import");
     expect(css).toContain(".talos-terminal");
