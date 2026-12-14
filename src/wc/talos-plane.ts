@@ -130,6 +130,8 @@ export class TalosPlane extends HTMLElement {
       case "ArrowUp": f = f < 0 ? 0 : Math.min(n - 1, f + 1); break;
       case "ArrowLeft":
       case "ArrowDown": f = f < 0 ? 0 : Math.max(0, f - 1); break;
+      case "Home": f = 0; break;
+      case "End": f = n - 1; break;
       case "Enter":
       case " ": {
         if (f < 0) return;
@@ -223,10 +225,10 @@ export class TalosPlane extends HTMLElement {
 
     // Satellites along the track.
     for (let s = 0; s < n; s++) {
-      const sat = this._sats[s] ?? { band: 0 };
+      const sat = this._sats[s] ?? {};
       const [x, y] = this.trackPt(slotT(s));
       const selected = sat.selected || s === this._focus;
-      const band = severityOf(sat.band ?? 0);
+      const band = severityOf(sat.band);
       if (selected) {
         const sel = document.createElementNS(NS, "circle");
         sel.setAttribute("class", "sel-ring");
@@ -244,7 +246,7 @@ export class TalosPlane extends HTMLElement {
       dot.setAttribute("aria-selected", s === this._focus ? "true" : "false");
       dot.setAttribute(
         "aria-label",
-        `Satellite ${s + 1} of ${n}: ${band}${sat.eclipse ? ", in eclipse" : ""}`,
+        `Satellite ${s + 1} of ${n}: ${sat.band == null ? "no data" : band}${sat.eclipse ? ", in eclipse" : ""}`,
       );
       dot.addEventListener("click", () =>
         this.dispatchEvent(new CustomEvent("talos:sat", { detail: { slot: s }, bubbles: true, composed: true })));

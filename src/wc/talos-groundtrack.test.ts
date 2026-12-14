@@ -110,3 +110,21 @@ describe("<talos-groundtrack> no data", () => {
     }
   });
 });
+
+describe("<talos-groundtrack> a sat with no band", () => {
+  test("is painted idle, never nominal", () => {
+    const el = make();
+    (el as unknown as { colour: (v: string) => string }).colour = (v) => v;
+    el.sats = [{ lon: 0, lat: 0 }];
+    document.body.appendChild(el);
+    expect(ctx(el).fillStyle).toBe("--talos-muted-foreground");
+  });
+});
+
+describe("<talos-groundtrack> tracks", () => {
+  test("tracks is clamped to MAX_TRACKS (64)", () => {
+    const el = make({ tracks: "100000" });
+    document.body.appendChild(el);
+    expect(ctx(el).calls.filter((k) => k === "stroke").length).toBe(2 + 64);
+  });
+});

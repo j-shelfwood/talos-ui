@@ -25,7 +25,7 @@
  *   eclipse    solar wings dark (no sun)          (flag)
  *   label      accessible label                   (optional)
  */
-/** band: 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit); unset reads nominal. */
+/** band: 0|1|2 or a severity word (nominal|warning|critical|idle, ok|warn|crit); unset reads idle (no data). */
 export type PartState = { value?: number; band?: number | string };
 export type Parts = Record<string, PartState>;
 
@@ -125,6 +125,12 @@ export class TalosSpacecraft extends HTMLElement {
       case "ArrowUp":
         i = i < 0 ? PART_IDS.length - 1 : (i - 1 + PART_IDS.length) % PART_IDS.length;
         break;
+      case "Home":
+        i = 0;
+        break;
+      case "End":
+        i = PART_IDS.length - 1;
+        break;
       case "Enter":
       case " ": {
         if (i < 0) return;
@@ -139,11 +145,11 @@ export class TalosSpacecraft extends HTMLElement {
   };
 
   private bandColour(band?: number | string): string {
-    return severityColor(severityOf(band ?? 0));
+    return severityColor(severityOf(band));
   }
 
   private render(): void {
-    // No parts is no data (unknown); with some parts set, an unset part reads nominal.
+    // No parts is no data (unknown); with some parts set, an unset part reads idle and announces "no data".
     const hasData = Object.keys(this._parts).length > 0;
     syncState(this, this.root, { hasData, rerender: () => this.render() });
     const NS = "http://www.w3.org/2000/svg";
@@ -176,7 +182,7 @@ export class TalosSpacecraft extends HTMLElement {
         id: `part-${id}`,
         role: "option",
         "aria-selected": sel === id ? "true" : "false",
-        "aria-label": `${PART_NAMES[id]}: ${hasData ? `${value}${severityOf(st?.band ?? 0)}` : "no data"}`,
+        "aria-label": `${PART_NAMES[id]}: ${st?.band != null ? `${value}${severityOf(st.band)}` : value ? `${value}no data` : "no data"}`,
       }) as SVGGElement;
       const band = this.bandColour(this._parts[id]?.band);
       g.style.setProperty("--_band", band);

@@ -98,3 +98,29 @@ describe("<talos-plane> no data", () => {
     expect(listbox(el)!.getAttribute("aria-label")).not.toContain("no data");
   });
 });
+
+describe("<talos-plane> a sat with no band", () => {
+  test("reads idle and announces no data, never nominal", () => {
+    const el = make({ slots: "3" });
+    el.sats = [{ band: 0 }];
+    document.body.appendChild(el);
+    const dots = sats(el);
+    expect(dots[0].getAttribute("fill")).toBe("var(--_nominal)");
+    expect(dots[1].getAttribute("fill")).toBe("var(--talos-muted-foreground, hsl(0 0% 60%))");
+    expect(dots[1].getAttribute("aria-label")).toBe("Satellite 2 of 3: no data");
+    expect(dots[2].getAttribute("aria-label")).toBe("Satellite 3 of 3: no data");
+  });
+});
+
+describe("<talos-plane> Home / End", () => {
+  test("jump to the first and last satellite", () => {
+    const el = make({ slots: "5" });
+    el.sats = [{ band: 0 }, { band: 0 }, { band: 0 }, { band: 0 }, { band: 2 }];
+    document.body.appendChild(el);
+    const active = () => listbox(el)!.getAttribute("aria-activedescendant");
+    key(listbox(el)!, "End");
+    expect(active()).toBe("slot-4");
+    key(listbox(el)!, "Home");
+    expect(active()).toBe("slot-0");
+  });
+});
