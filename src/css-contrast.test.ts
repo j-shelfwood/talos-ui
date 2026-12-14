@@ -63,6 +63,17 @@ describe("text contrast (AA 4.5:1 on surface-0..4)", () => {
     expect(failures(token(name), 4.5)).toEqual([]);
   });
 
+  /* A module whose text is drawn only in the tokens above, on a fill from the
+     surface ladder, is covered by the table: these two hold no colour of their own. */
+  test.each(["talos-dialog.css", "talos-accordion.css"])("%s text is AA-checked tokens on a ladder surface", (file) => {
+    const css = strip(readFileSync(join(SRC, file), "utf8"));
+    const colors = [...css.matchAll(/(?<![\w-])color:\s*([^;]+);/g)].map((m) => m[1].trim());
+    expect(colors.length).toBeGreaterThan(0);
+    expect(colors.filter((c) => !TEXT_TOKENS.some((t) => c === `var(${t})`))).toEqual([]);
+    const fills = [...css.matchAll(/--_fill:\s*([^;]+);/g)].map((m) => m[1].trim());
+    expect(fills.filter((f) => !/^var\(--talos-surface-[0-4]\)$/.test(f))).toEqual([]);
+  });
+
   test(".talos-label colour", () => {
     const rule = forms.match(/\.talos-label\s*\{([^}]*)\}/)?.[1] ?? "";
     expect(failures(color(decl(rule, "color")), 4.5)).toEqual([]);

@@ -1,0 +1,151 @@
+@layer components.talos {
+/* ============================================================================
+   @j_shelfwood/talos-ui — TALOS-DIALOG.CSS
+   Modal dialog on the native <dialog> element, in the light DOM. The browser
+   owns the behaviour: showModal() puts it in the top layer (above every
+   z-index, so it takes no rung of the --talos-z-* ladder), makes the page
+   inert, traps focus, closes on Esc and returns focus to the opener.
+
+   closedby="any" adds light dismiss (a click on the backdrop). A form with
+   method="dialog" inside closes it with the submitter's value as
+   returnValue.
+
+     <dialog class="talos-dialog" id="confirm" aria-labelledby="confirm-title" closedby="any">
+       <form method="dialog">
+         <header class="talos-dialog__header">
+           <h2 class="talos-dialog__title" id="confirm-title">Delete run 42</h2>
+           <button class="talos-button talos-button--ghost talos-button--xs" value="cancel" aria-label="Close">×</button>
+         </header>
+         <div class="talos-dialog__body">...</div>
+         <footer class="talos-dialog__actions">
+           <button class="talos-button talos-button--secondary" value="cancel">Cancel</button>
+           <button class="talos-button" value="confirm">Delete</button>
+         </footer>
+       </form>
+     </dialog>
+
+     document.getElementById("confirm").showModal();
+
+   The panel rides the chamfer engine (registered in talos.css) with the panel
+   cut (top-right + bottom-left). A <form> wrapping the parts is display:
+   contents, so header, body and actions lay out the same with or without it.
+
+   Sizes: --sm (24rem), default (32rem), --lg (48rem). --full fills the
+   viewport below 640px (no cuts, the scrim hidden behind it) and is the --lg
+   panel above. Every size stays inside the viewport and the body scrolls.
+
+   Motion: opening fades and lifts in from @starting-style; closing reverses
+   it, kept in the top layer by transitioning `overlay` and `display` with
+   allow-discrete. Under reduced motion it opens and closes at once.
+   ========================================================================== */
+
+.talos-dialog {
+  --_w: 32rem;
+  --_inset: var(--talos-space-4);
+  --_fill: var(--talos-surface-2);
+  --_edge: var(--talos-hud-edge-hot);
+  --_tr: var(--talos-chamfer);
+  --_bl: var(--talos-chamfer);
+  width: min(var(--_w), calc(100vw - 2 * var(--_inset)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--_inset));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  color: var(--talos-text-primary);
+  font-family: var(--talos-font-body);
+  font-size: var(--talos-text-base);
+  box-shadow: var(--talos-shadow-float);
+}
+.talos-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.talos-dialog > form { display: contents; }
+/* The panel clips its own box, so focus on the dialog itself (no autofocus
+   target inside) is an edge, not an outline. */
+.talos-dialog:focus-visible {
+  outline: none;
+  --_edge: var(--talos-focus-ring);
+}
+
+.talos-dialog::backdrop {
+  background-color: var(--talos-overlay-scrim);
+}
+
+.talos-dialog--sm { --_w: 24rem; }
+.talos-dialog--lg,
+.talos-dialog--full { --_w: 48rem; }
+@media (max-width: 640px) {
+  .talos-dialog--full {
+    --_tr: 0px;
+    --_bl: 0px;
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-width: 0;
+  }
+}
+
+/* --- Parts -------------------------------------------------------------- */
+.talos-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--talos-space-3);
+  flex-shrink: 0;
+  /* Right padding clears the top-right cut so a close button never sits under it. */
+  padding: var(--talos-space-3) max(var(--talos-space-5), var(--_tr, 0px)) var(--talos-space-3) var(--talos-space-5);
+  border-bottom: 1px solid var(--talos-edge-subtle);
+}
+.talos-dialog__title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-md);
+  font-weight: 300;
+  line-height: 1.35;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--talos-space-4) var(--talos-space-5);
+  line-height: 1.55;
+  color: var(--talos-text-secondary);
+}
+.talos-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--talos-space-2);
+  flex-shrink: 0;
+  /* Left padding clears the bottom-left cut. */
+  padding: var(--talos-space-3) var(--talos-space-5) var(--talos-space-3) max(var(--talos-space-5), var(--_bl, 0px));
+  border-top: 1px solid var(--talos-edge-subtle);
+}
+
+/* --- Motion --------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .talos-dialog,
+  .talos-dialog::backdrop {
+    transition:
+      opacity var(--talos-dur-fast) var(--talos-ease-out),
+      transform var(--talos-dur-fast) var(--talos-ease-out),
+      overlay var(--talos-dur-fast) allow-discrete,
+      display var(--talos-dur-fast) allow-discrete;
+  }
+  .talos-dialog:not([open]) { opacity: 0; transform: translateY(8px); }
+  .talos-dialog:not([open])::backdrop { opacity: 0; }
+  @starting-style {
+    .talos-dialog[open] { opacity: 0; transform: translateY(8px); }
+    .talos-dialog[open]::backdrop { opacity: 0; }
+  }
+}
+
+} /* @layer components.talos */
