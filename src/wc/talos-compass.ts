@@ -266,8 +266,9 @@ export class TalosCompass extends HTMLElement {
       ticks.appendChild(line);
     }
     // Cardinal letters sit UPRIGHT on the fixed dial (the card does not rotate),
-    // so they read at every heading. Placed inset from the ring.
-    const labelR = r - size * 0.2;
+    // so they read at every heading. Placed just inside the major ticks, so the
+    // band between the readout keep-out and the letters holds the needle's tail.
+    const labelR = r - size * 0.15;
     const card: Array<[string, number]> = [["N", 0], ["E", 90], ["S", 180], ["W", 270]];
     for (const [letter, deg] of card) {
       const [lx, ly] = this.point(cx, cy, labelR, deg);
@@ -356,7 +357,7 @@ export class TalosCompass extends HTMLElement {
    *  pointer never crosses the readout; the hub marks the head's inner end. */
   private layoutNeedle(): void {
     const { cx, cy, r, size, innerR } = this.geo;
-    const tailR = innerR + size * 0.06;
+    const tailR = innerR + size * 0.04;
     const ends: Array<[SVGLineElement, number, number, number]> = [
       [this.needleHead, 0, r - size * 0.12, Math.max(2, size * 0.022)],
       [this.needleTail, 180, tailR, Math.max(1.5, size * 0.016)],
