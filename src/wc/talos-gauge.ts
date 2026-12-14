@@ -36,7 +36,7 @@
  * warning; else nominal. `warn`/`crit` may be omitted for a single-band gauge.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
+import { formatNumber, NO_DATA, FORMAT_ATTRS, coord } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
@@ -222,7 +222,7 @@ export class TalosGauge extends HTMLElement {
     const [x1, y1] = this.point(cx, cy, r, a1);
     const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
     const sweep = a1 > a0 ? 1 : 0;
-    return `M ${x0} ${y0} A ${r} ${r} 0 ${large} ${sweep} ${x1} ${y1}`;
+    return `M ${coord(x0)} ${coord(y0)} A ${coord(r)} ${coord(r)} 0 ${large} ${sweep} ${coord(x1)} ${coord(y1)}`;
   }
 
   /** Full render: geometry, band colour, readout, keep-out, aria. Runs on
@@ -246,11 +246,12 @@ export class TalosGauge extends HTMLElement {
     const textCx = cx;
     const textCy = cy + size * 0.08;
 
-    // Arc centred at the bottom: from (90 + sweep/2) sweeping to (90 - sweep/2)
-    // in screen coords (y-down), so the opening faces down and the fill grows
-    // left→right across the top.
-    const start = 90 + sweep / 2;
-    const end = 90 - sweep / 2;
+    // Angles are screen coords (y-down, 0 = right, 90 = bottom). The gap of
+    // (360 - sweep) is centred on 90, so the arc starts lower-left, runs CW
+    // through 180 (left), 270 (top) and 360 (right), and ends lower-right: the
+    // opening faces down and the fill grows left→right across the top.
+    const start = 90 + (360 - sweep) / 2;
+    const end = start + sweep;
 
     // COLOUR and the readout use the TRUE value so the band never lags the data:
     // the needle may still be sweeping toward 80 while the colour already says
@@ -271,14 +272,14 @@ export class TalosGauge extends HTMLElement {
     markRange(this, range);
 
     const svg = this.root.querySelector("svg")!;
-    svg.setAttribute("width", String(size));
-    svg.setAttribute("height", String(size));
+    svg.setAttribute("width", coord(size));
+    svg.setAttribute("height", coord(size));
     svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
 
     const track = this.root.querySelector(".track")!;
     track.setAttribute("d", this.arcPath(cx, cy, r, start, end));
-    track.setAttribute("stroke-width", String(stroke));
-    this.arc.setAttribute("stroke-width", String(stroke));
+    track.setAttribute("stroke-width", coord(stroke));
+    this.arc.setAttribute("stroke-width", coord(stroke));
 
     const unit = this.getAttribute("unit") ?? "";
     const display = value === null ? NO_DATA : formatNumber(this, value, { precision: 0 });
@@ -332,14 +333,14 @@ export class TalosGauge extends HTMLElement {
     // enter the readout zone); its outer end stops short of the arc.
     const [nx0, ny0] = this.point(cx, cy, innerR, valAngle);
     const [nx1, ny1] = this.point(cx, cy, r - stroke, valAngle);
-    this.needle.setAttribute("x1", String(nx0));
-    this.needle.setAttribute("y1", String(ny0));
-    this.needle.setAttribute("x2", String(nx1));
-    this.needle.setAttribute("y2", String(ny1));
+    this.needle.setAttribute("x1", coord(nx0));
+    this.needle.setAttribute("y1", coord(ny0));
+    this.needle.setAttribute("x2", coord(nx1));
+    this.needle.setAttribute("y2", coord(ny1));
 
     const hub = this.root.querySelector(".hub")!;
-    hub.setAttribute("cx", String(nx0));
-    hub.setAttribute("cy", String(ny0));
-    hub.setAttribute("r", String(Math.max(2.5, size * 0.025)));
+    hub.setAttribute("cx", coord(nx0));
+    hub.setAttribute("cy", coord(ny0));
+    hub.setAttribute("r", coord(Math.max(2.5, size * 0.025)));
   }
 }
