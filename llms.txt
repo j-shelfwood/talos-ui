@@ -90,7 +90,7 @@ Consumers rebuilt these although the package ships them:
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
-| `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
+| `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, remove-label, required-message, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-command>` | A command palette (WAI-ARIA APG Combobox in a modal Dialog). | placeholder, label, empty-label, server, hotkey | .query, .value, .itemList (read-only), open(), close(), input, talos:select |
 | `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
