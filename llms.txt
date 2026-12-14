@@ -85,11 +85,12 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-30 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+31 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
 | `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
+| `<talos-command>` | A command palette (WAI-ARIA APG Combobox in a modal Dialog). | placeholder, label, empty-label, server, hotkey | .query, .value, .itemList (read-only), open(), close(), input, talos:select |
 | `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, eps, label, format, precision, currency, locale, state, updated-at, stale-after | .value, update(value) |
