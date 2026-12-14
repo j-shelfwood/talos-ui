@@ -258,7 +258,7 @@ function parseTokens(css: string): Token[] {
   const { rules: rs } = rules(s.text);
   const seen = new Map<string, Token>();
   for (const r of rs) {
-    const brand = r.selector.trim() === BRAND_SELECTOR;
+    const brand = r.selector.split(",").some((sel) => sel.trim() === BRAND_SELECTOR);
     if (!brand && !/(^|,)\s*:root\s*($|,)/.test(r.selector)) continue;
     let offset = 0;
     for (const decl of r.body.split(";")) {

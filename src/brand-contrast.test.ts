@@ -32,7 +32,7 @@ const BRANDS: [string, string, BrandInk][] = [
 ];
 
 /** Scheme name → the selectors its root element matches before the brand. */
-const SCHEMES: Record<string, string[]> = { dark: [] };
+const SCHEMES: Record<string, string[]> = { dark: [], light: ['[data-talos-scheme="light"]'] };
 
 const INK_SELECTOR = '[data-talos-brand][data-talos-brand-ink="light"]';
 
