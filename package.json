@@ -24,6 +24,7 @@
     "*.css",
     "./dist/talos-ui.js",
     "./dist/wc/index.js",
+    "./dist/wc/talos-combobox.js",
     "./dist/wc/talos-compass.js",
     "./dist/wc/talos-corner.js",
     "./dist/wc/talos-delta.js",
