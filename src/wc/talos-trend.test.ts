@@ -69,3 +69,12 @@ describe("talos-trend cap clamp", () => {
     expect(samples(el)).toBe(4096);
   });
 });
+
+describe("talos-trend aria-label", () => {
+  test("names the band of the current value, like the other instruments", () => {
+    const el = mount(`<talos-trend warn="50" crit="90" data="10 60" label="Load"></talos-trend>`);
+    expect(el.getAttribute("aria-label")).toBe("Load: 60, warning, trend rising");
+    el.push(95);
+    expect(el.getAttribute("aria-label")).toBe("Load: 95, critical, trend rising");
+  });
+});

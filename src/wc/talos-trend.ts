@@ -252,15 +252,15 @@ export class TalosTrend extends HTMLElement {
     const svg = this.root.querySelector("svg")!;
     // No fixed `width` attr — CSS width:100% governs the rendered size; the
     // numeric viewBox is the coordinate space and stretches to fill.
-    svg.setAttribute("height", String(h));
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("height", coord(h));
+    svg.setAttribute("viewBox", `0 0 ${coord(w)} ${coord(h)}`);
     svg.setAttribute("preserveAspectRatio", "none");
 
     const base = this.root.querySelector(".baseline")!;
     base.setAttribute("x1", "0");
-    base.setAttribute("y1", String(h - pad));
-    base.setAttribute("x2", String(w));
-    base.setAttribute("y2", String(h - pad));
+    base.setAttribute("y1", coord(h - pad));
+    base.setAttribute("x2", coord(w));
+    base.setAttribute("y2", coord(h - pad));
 
     const data = this.buf;
     const current = data.length ? data[data.length - 1] : num(this, "value", NaN);
@@ -268,12 +268,8 @@ export class TalosTrend extends HTMLElement {
     syncState(this, this.root, { hasData, rerender: () => this.render() });
 
     // Vertical domain: explicit min/max, else auto-fit the buffer with headroom.
-    const minAttr = this.getAttribute("min");
-    const maxAttr = this.getAttribute("max");
-    let lo = minAttr !== null ? parseFloat(minAttr) : Math.min(...data, hasData ? current : 0);
-    let hi = maxAttr !== null ? parseFloat(maxAttr) : Math.max(...data, hasData ? current : 0);
-    if (!Number.isFinite(lo)) lo = 0;
-    if (!Number.isFinite(hi)) hi = 1;
+    const lo = num(this, "min", Math.min(...data, hasData ? current : 0));
+    let hi = num(this, "max", Math.max(...data, hasData ? current : 0));
     if (hi - lo < 1e-6) hi = lo + 1;
 
     const band = hasData ? this.band(current) : "nominal";
@@ -307,7 +303,7 @@ export class TalosTrend extends HTMLElement {
         const [xn] = pts[pts.length - 1];
         this.area.setAttribute(
           "points",
-          `${coord(x0, 1)},${h - pad} ${lineStr} ${coord(xn, 1)},${h - pad}`,
+          `${coord(x0, 1)},${coord(h - pad, 1)} ${lineStr} ${coord(xn, 1)},${coord(h - pad, 1)}`,
         );
       } else {
         this.area.setAttribute("points", "");
@@ -326,7 +322,7 @@ export class TalosTrend extends HTMLElement {
 
     setImageA11y(this, {
       label: this.getAttribute("label"),
-      summary: hasData ? `${display}${unit}, trend ${this.trendWord()}` : "no data",
+      summary: hasData ? `${display}${unit}, ${band}, trend ${this.trendWord()}` : "no data",
     });
   }
 
