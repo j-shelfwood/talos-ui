@@ -2,7 +2,7 @@ import { syncHiddenCaption } from "./render";
 import { renamedAttr } from "./attrs";
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandOf, num, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandOf, num, emitBand } from "./bands";
 import { setImageA11y } from "./a11y";
 import { parseNumberList } from "./parse";
 
@@ -67,6 +67,19 @@ export class TalosSpark extends HTMLElement {
         .area { fill: var(--_stroke); opacity: 0.1; stroke: none; }
         :host([data-band="warning"]) { --_stroke: var(--_warning); }
         :host([data-band="critical"]) { --_stroke: var(--_critical); }
+        ${BAND_CUE_CSS}
+        /* No readout to prefix: the cue sits in a gutter at the right edge. */
+        :host([data-band]) { position: relative; box-sizing: border-box; padding-inline-end: 0.9em; }
+        :host([data-band])::after {
+          content: var(--_cue);
+          position: absolute;
+          inset-inline-end: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          font-size: 0.55rem;
+          line-height: 1;
+          color: var(--_stroke);
+        }
       </style>
       <svg part="svg" preserveAspectRatio="none">
         <polygon class="area" part="area" points=""></polygon>
@@ -158,8 +171,6 @@ export class TalosSpark extends HTMLElement {
     // Band of the CURRENT value — colour is the state.
     const band = bandOf(this, this.buf[n - 1]);
     emitBand(this, band, this.buf[n - 1]);
-    if (band === "nominal") this.removeAttribute("data-band");
-    else this.setAttribute("data-band", band);
 
     // Live description reuses the current value + its band (computed above).
     setImageA11y(this, {

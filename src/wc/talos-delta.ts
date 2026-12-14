@@ -52,7 +52,7 @@ export class TalosDelta extends HTMLElement {
           font-variant-numeric: tabular-nums;
           font-size: var(--talos-delta-size, 0.6rem);
           --_good: var(--talos-success, hsl(140 90% 60%));
-          --_bad: var(--talos-danger, hsl(0 80% 62%));
+          --_bad: var(--talos-danger, hsl(0 80% 65%));
           --_flat: var(--talos-text-tertiary, hsl(0 0% 40%));
           color: var(--_flat);
         }

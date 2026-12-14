@@ -126,6 +126,7 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 - `.talos-rule`
 - `.talos-scroll`: modifiers `--fade` `--hidden`
 - `.talos-slug`
+- `.talos-toc-content`
 - `.talos-focus-ring`
 - Knobs: `--talos-angle` `--talos-cursor-x` `--talos-cursor-y` `--talos-edge-w` `--talos-lift` `--talos-mx` `--talos-my` `--talos-rate` `--talos-rate-period` `--talos-sheen`
 
@@ -309,7 +310,6 @@ The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a dat
 - `.talos-navbar-sep`
 - `.talos-toc`
 - `.talos-toc-button`
-- `.talos-toc-content`
 - `.talos-toc-glyph`
 - `.talos-toc-list`
 - Knobs: `--talos-navbar-centered-w` `--talos-navbar-chamfer` `--talos-navbar-compact-w` `--talos-navbar-gap` `--talos-navbar-notch-d` `--talos-navbar-notch-w` `--talos-navbar-z`
@@ -392,7 +392,7 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 - `--talos-success-hsl`: `140 90% 60%`
 - `--talos-warning-hsl`: `38 92% 60%`
-- `--talos-danger-hsl`: `0 80% 62%`
+- `--talos-danger-hsl`: `0 80% 65%`
 - `--talos-info-hsl`: `205 90% 62%`
 - `--talos-success`: `hsl(var(--talos-success-hsl))`
 - `--talos-warning`: `hsl(var(--talos-warning-hsl))`

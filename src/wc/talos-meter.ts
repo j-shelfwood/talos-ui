@@ -29,7 +29,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
@@ -134,6 +134,7 @@ export class TalosMeter extends HTMLElement {
           background: var(--talos-foreground, #fff);
           opacity: 0.5;
         }
+        ${BAND_CUE_CSS}
       </style>
       <div class="head">
         <span class="caption" part="caption"></span>

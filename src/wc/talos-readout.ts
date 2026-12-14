@@ -36,7 +36,7 @@
  * inclusive-from and `invert` works identically to the other instruments.
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, num, type Band, motionOff, upgradeProps, writeValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, num, type Band, motionOff, upgradeProps, writeValue, emitBand } from "./bands";
 import { setStatusA11y } from "./a11y";
 import { replaceTextWithUnit } from "./render";
 import { formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";
@@ -97,6 +97,7 @@ export class TalosReadout extends HTMLElement {
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
           margin-left: 0.15em;
         }
+        ${BAND_CUE_CSS}
       </style>
       <div class="caption" part="caption"></div>
       <div class="out" part="readout"></div>

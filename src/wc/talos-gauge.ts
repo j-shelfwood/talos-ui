@@ -37,7 +37,7 @@
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { formatNumber, NO_DATA, FORMAT_ATTRS } from "./format";
-import { BAND_TOKENS_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
+import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, markRange, num, rangeState, type Band, motionOff, upgradeProps, writeValue, readValue, emitBand } from "./bands";
 import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
@@ -144,6 +144,7 @@ export class TalosGauge extends HTMLElement {
           color: var(--talos-muted-foreground, hsl(0 0% 60%));
         }
         .caption:empty { display: none; }
+        ${BAND_CUE_CSS}
       </style>
       <div class="dial" part="dial">
         <svg part="svg">

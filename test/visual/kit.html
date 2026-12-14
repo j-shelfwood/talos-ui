@@ -124,6 +124,18 @@
   <a id="motion-footer-link" class="talos-footer-link" href="#">Footer</a>
   <span id="motion-toc-glyph" class="talos-navbar--centered"><span class="talos-toc-glyph">≡</span></span>
 </div>
+<!-- Forced colors: a control that removes its own focus outline. -->
+<div class="row"><input id="fc-range" class="talos-range" type="range" min="0" max="10" value="5" aria-label="level" /></div>
+<!-- Band cue (WCAG 1.4.1): warning/critical read without colour. -->
+<div class="row" id="cue-row">
+  <talos-gauge id="cue-gauge" value="95" warn="70" crit="90" size="120"></talos-gauge>
+  <talos-meter id="cue-meter" value="80" warn="70" crit="90" style="width:160px"></talos-meter>
+  <talos-stat id="cue-stat" value="95" crit="90"></talos-stat>
+  <talos-spark id="cue-spark" data="10 50 95" crit="90" style="width:80px"></talos-spark>
+  <talos-led id="cue-led-warn" state="warn"></talos-led>
+  <talos-led id="cue-led-crit" state="crit"></talos-led>
+  <talos-led id="cue-led-ok" state="ok"></talos-led>
+</div>
 <!-- [hidden] fixture: a component that sets its own display must still hide. -->
 <span id="hidden-flag" class="talos-flag" hidden>Hidden</span>
 <!-- Size modifiers. -->

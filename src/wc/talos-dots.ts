@@ -97,8 +97,6 @@ export class TalosDots extends HTMLElement {
     // No data: nothing lit and no band (bandOf(0) could trip an inverted band).
     const band = hasValue ? bandOf(this, value) : "nominal";
     emitBand(this, hasValue ? band : null, value);
-    if (band === "nominal") this.removeAttribute("data-band");
-    else this.setAttribute("data-band", band);
 
     // Text alternative for assistive tech. role/aria-label are not in
     // observedAttributes, so writing them never re-enters attributeChangedCallback.
