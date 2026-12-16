@@ -118,6 +118,8 @@ export class TalosColorPicker extends FormControl {
         :host([hidden]) { display: none; }
         .panel {
           display: grid;
+          /* minmax(0, …): the hex input's intrinsic width must not widen the panel. */
+          grid-template-columns: minmax(0, 1fr);
           gap: 0.6rem;
           padding: 10px;
           border: 1px solid var(--_edge);
