@@ -35,6 +35,7 @@
     "./dist/wc/talos-date-picker.js",
     "./dist/wc/talos-delta.js",
     "./dist/wc/talos-dots.js",
+    "./dist/wc/talos-expanding-picker.js",
     "./dist/wc/talos-file-upload.js",
     "./dist/wc/talos-flow.js",
     "./dist/wc/talos-gauge.js",
