@@ -42,6 +42,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
 - `@j_shelfwood/talos-ui/theme`: `brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)
 - `@j_shelfwood/talos-ui/dialog`: `installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)
+- `@j_shelfwood/talos-ui/toast`: `toast(opts)`: the `.talos-toast` queue in `.talos-toast-region` (auto-dismiss held on hover and focus, close button and Esc, `max` on screen, polite live region, critical as alert), `dismissAllToasts()` (in the CDN bundle)
 - `@j_shelfwood/talos-ui/livewire`: `installLivewireAdapter(Livewire)`: keeps open dialogs, accordion sections, menu buttons and popovers open (state, aria wiring, placement, generated ids) across a Livewire morph (not in the CDN bundle)
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
 - `@j_shelfwood/talos-ui/jsx/*`: template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)
@@ -67,11 +68,21 @@ Consumers rebuilt these although the package ships them:
 - Text input, select, textarea, input with addon: `.talos-input`, `.talos-select`, `.talos-textarea`, `.talos-input-group`, `.talos-input-addon`
 - Empty state: `.talos-empty`, `.talos-empty--compact`
 - Skeleton placeholder: `.talos-skeleton`, `.talos-skeleton--text`, `.talos-skeleton--circle`
-- Badge / count: `.talos-badge`, `.talos-badge--dot`
+- Badge / count: `.talos-badge`, `.talos-badge--dot`, `<talos-count>`
 - Flag / chip / toggle pill: `.talos-flag`, `.talos-flag--active`
 - Table with sortable header, empty row and loading row: `.talos-table`, `.talos-table__sort`, `.talos-table__empty`, `.talos-table__loading`, `.talos-table__num`, `.talos-table-wrap`
 - Tooltip: `.talos-has-tooltip`, `.talos-tooltip`
-- Toast / notification stack: `.talos-toast`, `.talos-toast-region`
+- Toast / notification stack (queue: `toast()` from `/toast`): `.talos-toast`, `.talos-toast-region`, `.talos-toast__actions`
+- Button whose label tracks a run (save, refresh: busy, done, failed): `<talos-action>`, `.talos-action__icon`
+- Copy to clipboard with a Copied confirmation: `<talos-copy>`, `.talos-code__copy`
+- Download with progress: `<talos-download>`
+- Delete with an undo window: `<talos-delete>`
+- Confirm a serious action by press-and-hold: `<talos-hold>`
+- Joined buttons / split button (action + menu): `.talos-button-group`, `.talos-split-button`, `.talos-split-button__toggle`, `<talos-menu-button>`
+- Right-click / context menu: `<talos-context-menu>`, `.talos-menu`
+- Caption following the pointer: `<talos-cursor-caption>`
+- Highlight sliding between hovered and selected items: `<talos-highlight>`
+- Figures masked until held or toggled: `<talos-private>`, `.talos-private__value`
 - Alert / callout: `.talos-alert`
 - Modal dialog / confirm dialog (native <dialog> + showModal()): `.talos-dialog`, `.talos-dialog__header`, `.talos-dialog__title`, `.talos-dialog__body`, `.talos-dialog__actions`
 - Accordion / disclosure (native <details name>): `.talos-accordion`, `.talos-accordion__item`, `.talos-accordion__summary`, `.talos-accordion__body`
@@ -217,7 +228,7 @@ HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skelet
 - `.talos-skeleton`: modifiers `--circle` `--text`
 - `.talos-spinner`: modifiers `--lg` `--md` `--sm`
 - `.talos-status`: elements `__item`; modifiers `__item--critical` `__item--degraded` `__item--idle` `__item--nominal` `__item--offline` `__item--online` `__item--warning`
-- `.talos-toast`: elements `__body` `__close` `__icon` `__title`; modifiers `--critical` `--danger` `--info` `--nominal` `--success` `--warning`
+- `.talos-toast`: elements `__actions` `__body` `__close` `__icon` `__title`; modifiers `--critical` `--danger` `--info` `--nominal` `--success` `--warning`
 - `.talos-toast-region`
 - `.talos-tooltip`
 - Knobs: `--talos-progress` `--talos-spinner-size` `--talos-toast-width` `--talos-tooltip-delay` `--talos-tooltip-max-width` `--talos-value`

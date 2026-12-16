@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 69 | 18 | 36 |
+| Core UI | 123 | 70 | 17 | 36 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **85** | **24** | **80** |
+| **all** | **189** | **86** | **23** | **80** |
 
 ## Core UI
 
@@ -144,7 +144,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | text-reveal | Text as it appears | `<talos-readout>` decode on change; no reveal of prose |
 | [~] | theme-toggle | Light and dark | light token set exists; no toggle |
 | [ ] | time-picker | Pick a time of day | |
-| [~] | toast | Something just happened | `.talos-toast`, `.talos-toast-region`; no queue or dismiss JS |
+| [x] | toast | Something just happened | `toast()` from `@j_shelfwood/talos-ui/toast` (queue, `max` on screen, auto-dismiss held on hover/focus, close + Esc, polite region, critical as alert) |
 | [x] | toggle-button | Setting on or off | `aria-pressed` on `.talos-button` |
 | [~] | toggle-group | Toggle several options | `<talos-toggle>` is single-select |
 | [x] | tooltip | Hint on hover | `.talos-tooltip`, `.talos-has-tooltip` |

@@ -326,6 +326,12 @@
   cursor: pointer;
   transition: color var(--talos-dur-fast) var(--talos-ease-out);
 }
+.talos-toast__actions {
+  grid-column: main;
+  display: flex;
+  gap: var(--talos-space-2);
+  margin-top: var(--talos-space-1);
+}
 .talos-toast__close:hover { color: var(--talos-text-primary); }
 .talos-toast__close:focus-visible {
   outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);

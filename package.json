@@ -159,6 +159,11 @@
       "import": "./dist/dialog.js",
       "default": "./dist/dialog.js"
     },
+    "./toast": {
+      "types": "./dist/toast.d.ts",
+      "import": "./dist/toast.js",
+      "default": "./dist/toast.js"
+    },
     "./livewire": {
       "types": "./dist/livewire.d.ts",
       "import": "./dist/livewire.js",
