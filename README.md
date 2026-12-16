@@ -1859,6 +1859,53 @@ Import: `@j_shelfwood/talos-ui/wc/talos-sheen`
 </details>
 
 <details>
+<summary><code>&lt;talos-signature-pad&gt;</code> Sign by hand.</summary>
+
+Sign by hand: draw with a pointer (mouse, pen, touch) on a chamfered pad; the drawing is the form value, a PNG data URL.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-signature-pad`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `Signature` | accessible name. |
+| `ink` | string | `the text colour` | CSS colour of the strokes. |
+| `stroke-width` | number | `2, 0.5–12` | line width in CSS px. |
+| `clear-label` | string | `Clear` | the clear button text. |
+| `disabled` | string |  | no drawing, no clearing. |
+| `required` | boolean |  | an empty pad is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`: Only clearing: a drawing comes from the user.
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.empty: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `clear(): void`: Wipe the pad (no change event: not a user action).
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `baseline`, `canvas`, `clear`, `pad`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-spacecraft&gt;</code> A single satellite drawn as its physical anatomy, where each part IS an instrument.</summary>
 
 A single satellite drawn as its physical anatomy, where each part IS an instrument. The deepest magnification of the drill-down: after the fleet, a plane, and one satellite's neighbourhood, this is the spacecraft itself — central bus, GPU/compute payload, two solar wings, two radiator panels, a downlink antenna — each a selectable hotspot whose COLOUR is that subsystem's health band and whose selection surfaces its live stats. This is the thesis at its purest (PHILOSOPHY.md): the form of the object is the readout, every part bound to a real signal, nothing decorative.
