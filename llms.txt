@@ -100,13 +100,14 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-77 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+78 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
 | `<talos-action>` | A button that reports its own run. | state, busy-label, done-label, failed-label, reset, static | .state, run(), talos:action, talos:done, talos:failed |
 | `<talos-arc-picker>` | Turn a dial to set a level. | value, min, max, step, warn, crit, invert, label, unit, sweep, size, disabled, required, format, precision, currency, locale, state, updated-at, stale-after | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:band, talos:change |
 | `<talos-bars>` | Amounts per category as bars. | orientation, ranked, min, max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |
+| `<talos-bulk-actions>` | The bar a selection raises. | for, select, count-label, label, cleared-label | .target (read-only), .selected (read-only), .values (read-only), .count (read-only), clear(), refresh(), talos:select |
 | `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label, next-label, range, span-unit, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .start (read-only), .end (read-only), .min, .max, .activeDate, focus(options), change, input, talos:change, talos:select |
 | `<talos-chart>` | A multi-series time-series chart on the shared chart frame. | data, kind, stacked, x-type, min, max, warn, crit, invert, limit, forecast, marks, legend, brush, replay, duration, static, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, .zoom (read-only), zoomTo(from, to), resetZoom(), replay(), talos:band, talos:hover, talos:select, talos:zoom |
 | `<talos-color-picker>` | Choose an exact colour. | value, label, disabled, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), change, input, talos:change |
@@ -195,7 +196,6 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 - `.glass-panel`: modifiers `--navbar-dense` `--reading`
 - `.glass-panel-content`
 - `.interactive-panel`
-- `.talos-bulk-actions`: elements `__count`; modifiers `--sticky`
 - `.talos-button`: elements `__label`; modifiers `--ghost` `--lg` `--loading` `--secondary` `--sm` `--solid` `--xs`
 - `.talos-button-group`
 - `.talos-chamfer`: modifiers `--btn` `--flag` `--md` `--sm`
@@ -250,6 +250,7 @@ Data-display chrome for dashboards & content: tables, stat/KPI cards, definition
 
 Lists and collections: the row of one item, a task list on native checkboxes, a filter toolbar, the bulk-actions bar a selection raises, a reorderable list and a load-more button. Plain CSS; import AFTER talos.css, talos-forms.css and talos-chip.css. The behaviour elements (<talos-filter- toolbar>, <talos-bulk-actions>, <talos-reorder-list>, <talos-load-more>) only read and write this markup.
 
+- `.talos-bulk-actions`: elements `__count`; modifiers `--sticky`
 - `.talos-filter-toolbar`: elements `__clear` `__summary`
 - `.talos-list`: modifiers `--divided`
 - `.talos-list-row`: elements `__actions` `__body` `__link` `__media` `__meta` `__select` `__title` `__trail`; modifiers `--dense`

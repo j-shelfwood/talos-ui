@@ -468,6 +468,39 @@ Parts: `bar`, `caption`, `name`, `plot`, `rank`, `row`, `track`, `value`
 </details>
 
 <details>
+<summary><code>&lt;talos-bulk-actions&gt;</code> The bar a selection raises.</summary>
+
+The bar a selection raises. It watches the row checkboxes of a `.talos-table` or list, shows while one or more is checked, states the count, holds the actions and clears the selection.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-bulk-actions`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `for` | string | `the parent` | id of the table or list holding the checkboxes. |
+| `select` | string | ``input[type="checkbox"]:not([data-select-all])`` | selector of the row checkboxes inside it. |
+| `count-label` | string | `{count} selected` | count text, `{count}` filled. |
+| `label` | string | `Bulk actions` | accessible name of the bar. |
+| `cleared-label` | string | `Selection cleared` | announced on clear. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.target: Element | null` (read-only): The element holding the checkboxes: the `for` target, else the parent.
+- `.selected: HTMLInputElement[]` (read-only)
+- `.values: string[]` (read-only)
+- `.count: number` (read-only)
+
+Methods:
+
+- `clear(): void`: Uncheck every row, announce it, and keep focus in the table.
+- `refresh(): void`: Recount after the selection changed without a change event.
+
+Events:
+
+- `talos:select`: `CustomEvent<{ count, values }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-calendar&gt;</code> An inline month grid that picks one calendar date.</summary>
 
 An inline month grid that picks one calendar date: the WAI-ARIA APG Date Picker grid, form-associated, valued as `Y-m-d`.

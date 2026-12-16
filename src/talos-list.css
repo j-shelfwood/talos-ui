@@ -202,7 +202,9 @@
   gap: var(--talos-space-2);
   padding: var(--talos-space-2) var(--talos-space-3);
 }
-.talos-bulk-actions[data-empty] { display: none; }
+/* Empty: no box, but the live region stays rendered so the clear is still read. */
+.talos-bulk-actions[data-empty] { display: contents; }
+.talos-bulk-actions[data-empty] > :not([data-talos-live]) { display: none; }
 .talos-bulk-actions__count {
   margin-inline-end: auto;
   font-family: var(--talos-font-display);
