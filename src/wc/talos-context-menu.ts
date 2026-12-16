@@ -71,7 +71,7 @@ export class TalosContextMenu extends TalosMenuButton {
   }
 
   /** Only the menu owns a press: a press back on the target closes the menu. */
-  protected ownsPress(path: EventTarget[]): boolean {
+  protected ownsPress(path: readonly (EventTarget | undefined)[]): boolean {
     return Boolean(this.menuEl && path.includes(this.menuEl));
   }
 

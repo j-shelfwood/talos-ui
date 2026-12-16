@@ -239,7 +239,7 @@ export class TalosMenuButton extends elementBase() {
   }
 
   /** Whether a press with this composed path belongs to the element (and so does not light-dismiss). */
-  protected ownsPress(path: EventTarget[]): boolean {
+  protected ownsPress(path: readonly (EventTarget | undefined)[]): boolean {
     return Boolean((this.menuEl && path.includes(this.menuEl)) || (this.triggerEl && path.includes(this.triggerEl)));
   }
 
