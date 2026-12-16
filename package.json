@@ -43,6 +43,7 @@
     "./dist/wc/talos-corner.js",
     "./dist/wc/talos-count.js",
     "./dist/wc/talos-cover.js",
+    "./dist/wc/talos-crop.js",
     "./dist/wc/talos-cursor-caption.js",
     "./dist/wc/talos-date-picker.js",
     "./dist/wc/talos-delete.js",
