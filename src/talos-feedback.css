@@ -855,6 +855,41 @@ talos-private:not([revealed]) .talos-private__value::after {
 }
 talos-private button[data-reveal] { touch-action: none; user-select: none; -webkit-user-select: none; }
 
+/* --- Following highlight --------------------------------------------------- */
+/* <talos-highlight> moves one .talos-highlight__box over the hovered, focused
+   or selected item. The box is a faint overlay above the row (so a row with its
+   own background still shows it), never hit-testable, with a hairline at the
+   foot; it eases by transform and size, and [data-snap] jumps. */
+talos-highlight {
+  display: block;
+  position: relative;
+}
+.talos-highlight__box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: hsl(var(--talos-foreground-hsl) / 0.06);
+  border-bottom: 1px solid var(--talos-hud-edge-hot);
+  transition:
+    transform var(--talos-dur-mid) var(--talos-ease-out),
+    width var(--talos-dur-mid) var(--talos-ease-out),
+    height var(--talos-dur-mid) var(--talos-ease-out),
+    opacity var(--talos-dur-fast) linear;
+}
+talos-highlight[data-target="selected"] .talos-highlight__box { border-bottom-color: var(--talos-accent); }
+.talos-highlight__box[data-hidden] { opacity: 0; }
+.talos-highlight__box[data-snap],
+talos-highlight[static] .talos-highlight__box { transition: opacity var(--talos-dur-fast) linear; }
+@media (prefers-reduced-motion: reduce) {
+  .talos-highlight__box { transition: opacity var(--talos-dur-fast) linear; }
+}
+@media (forced-colors: active) {
+  .talos-highlight__box { border: 2px solid Highlight; background: none; }
+}
+
 /* Delete: the undo window drains the fill (left to right = time left) on a
    warning edge; committed reads muted. Hold: the fill is the danger channel,
    because what it confirms cannot be undone. */

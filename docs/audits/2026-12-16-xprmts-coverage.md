@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 66 | 19 | 38 |
+| Core UI | 123 | 67 | 19 | 37 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **82** | **25** | **82** |
+| **all** | **189** | **83** | **25** | **81** |
 
 ## Core UI
 
@@ -71,7 +71,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | feature-grid | List what a product does | `BentoGrid.astro`; no feature block |
 | [ ] | file-upload | Upload a file or picture | |
 | [~] | filter-toolbar | Narrow a list with filters | `.talos-toolbar`, `.talos-chip`; no filter pattern |
-| [ ] | following-highlight | Slide a highlight between items | |
+| [x] | following-highlight | Slide a highlight between items | `<talos-highlight>` (box follows hover and focus, rests on the selected item) |
 | [x] | form-field | Field with its error | `.talos-field` |
 | [x] | hold-to-burn | Confirm by holding | `<talos-hold>` (pointer or Space/Enter hold, danger fill, `talos:confirm`; click alone only announces the hint) |
 | [x] | input-group | Input paired with an action | `.talos-input-group`, `.talos-input-addon` |

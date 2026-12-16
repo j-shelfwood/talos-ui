@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-43 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+44 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -108,6 +108,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-flow>` | An edge/connection that shows THROUGHPUT as motion. | rate, max, warn, crit, invert, x1, y1, x2, y2, curve, reverse, width, height, format, precision, currency, locale, state, updated-at, stale-after, static, label | talos:band |
 | `<talos-gauge>` | A radial gauge that renders a VALUE'S MEANING, not a value. | value, min, max, warn, crit, invert, label, unit, sweep, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
 | `<talos-groundtrack>` | An equirectangular world strip showing where a constellation IS. | inclination, tracks, label, state, updated-at, stale-after | .sats, .gateways |
+| `<talos-highlight>` | One highlight box that slides between the items of a list or tab row. | items, static |  |
 | `<talos-histogram>` | The DISTRIBUTION of one value across many units. | bins, min, max, warn, crit, invert, label, state, updated-at, stale-after, static, duration | .values |
 | `<talos-hold>` | Confirm a serious action by holding the button down. | duration, hint, done-label, reset | .state (read-only), talos:cancel, talos:confirm |
 | `<talos-led>` | A single status light. | value, warn, crit, invert, live, label, size, state, updated-at, stale-after, static | .value, talos:band |
@@ -207,6 +208,7 @@ HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skelet
 - `.talos-badge`: modifiers `--critical` `--danger` `--dot` `--info` `--neutral` `--nominal` `--sm` `--solid` `--success` `--warning`
 - `.talos-empty`: elements `__actions` `__body` `__icon` `__title`; modifiers `--compact`
 - `.talos-has-tooltip`: modifiers `--bottom` `--end` `--start`
+- `.talos-highlight`: elements `__box`
 - `.talos-private`: elements `__value`
 - `.talos-progress`: elements `__bar`; modifiers `--crit` `--critical` `--indeterminate` `--lg` `--nominal` `--ok` `--sm` `--warn` `--warning`
 - `.talos-skeleton`: modifiers `--circle` `--text`

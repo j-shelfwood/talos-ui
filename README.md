@@ -966,6 +966,20 @@ Parts: `canvas`
 </details>
 
 <details>
+<summary><code>&lt;talos-highlight&gt;</code> One highlight box that slides between the items of a list or tab row.</summary>
+
+One highlight box that slides between the items of a list or tab row: to the item under the pointer or with focus, and back to the selected item when both leave. Wrap the row; the items stay as they are.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-highlight`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `items` | string |  | CSS selector for the items (scoped to the element) |
+| `static` | string |  | no slide: the box jumps to each item. Read on render, not observed: set it before the element connects. |
+
+</details>
+
+<details>
 <summary><code>&lt;talos-histogram&gt;</code> The DISTRIBUTION of one value across many units.</summary>
 
 The DISTRIBUTION of one value across many units. Where a gauge shows one aggregate and a matrix shows every unit's identity, a histogram shows the *shape* of the population: how battery state-of-charge is spread across a whole shell, how latency is distributed across gateways, where the mass sits and where the tail is. Bar height = how many units fall in that bucket; bar colour = the health band of that bucket's value range. So a cohort of satellites sliding into eclipse appears as a bump migrating toward the red end — the motion of the distribution IS the telemetry (PHILOSOPHY.md).

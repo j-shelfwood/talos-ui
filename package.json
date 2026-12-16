@@ -41,6 +41,7 @@
     "./dist/wc/talos-flow.js",
     "./dist/wc/talos-gauge.js",
     "./dist/wc/talos-groundtrack.js",
+    "./dist/wc/talos-highlight.js",
     "./dist/wc/talos-histogram.js",
     "./dist/wc/talos-hold.js",
     "./dist/wc/talos-led.js",
