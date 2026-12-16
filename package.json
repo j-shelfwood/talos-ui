@@ -97,6 +97,7 @@
     "./dist/wc/talos-ridge.js",
     "./dist/wc/talos-rings.js",
     "./dist/wc/talos-scatter.js",
+    "./dist/wc/talos-seat-map.js",
     "./dist/wc/talos-share.js",
     "./dist/wc/talos-sheen.js",
     "./dist/wc/talos-signature-pad.js",
