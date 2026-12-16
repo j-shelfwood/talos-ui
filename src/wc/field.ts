@@ -53,7 +53,7 @@ export const FIELD_CSS = /* css */ `
     background-origin: border-box;
     background-repeat: no-repeat;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
-    transition: background-color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, background-color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
   }
   :host([aria-invalid="true"]) .field, :host([data-user-invalid]) .field { border-style: dashed; }
   :host([disabled]) .field, :host([data-form-disabled]) .field { opacity: 0.5; cursor: not-allowed; }
@@ -121,7 +121,7 @@ export const FIELD_BUTTON_CSS = /* css */ `
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
-    transition: color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease));
   }
   .btn:hover:not(:disabled) { color: var(--_fg); background: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.06); }
   .btn:focus-visible { outline: var(--talos-focus-ring-width, 1px) solid var(--talos-focus-ring, hsl(0 0% 100% / 0.9)); outline-offset: -3px; }

@@ -50,7 +50,7 @@ const STYLE = /* css */ `
     font: inherit;
     text-align: start;
     cursor: text;
-    transition: border-color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, border-color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease));
   }
   .display:hover { border-bottom-color: var(--_edge-hover); background: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.04); }
   .display:focus-visible { outline: var(--talos-focus-ring-width, 1px) solid var(--talos-focus-ring, hsl(0 0% 100% / 0.9)); outline-offset: 2px; }

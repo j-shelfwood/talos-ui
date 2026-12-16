@@ -85,7 +85,7 @@ const STYLE = /* css */ `
     cursor: pointer;
     touch-action: manipulation;
     user-select: none;
-    transition: border-color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, border-color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease));
   }
   .key:hover:not(:disabled) { border-color: var(--_edge-hover); background: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.08); }
   .key:active:not(:disabled) { background: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.14); }

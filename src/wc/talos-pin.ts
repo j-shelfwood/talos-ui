@@ -78,13 +78,13 @@ export class TalosPin extends FormControl {
           text-transform: uppercase;
           letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
           cursor: pointer;
-          transition: color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease);
+          transition: var(--talos-still, color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
         }
         button:hover:not(:disabled) { color: var(--_fg); border-color: var(--_edge); }
         button:focus-visible { outline: var(--talos-focus-ring-width, 1px) solid var(--talos-focus-ring, hsl(0 0% 100% / 0.9)); outline-offset: 1px; }
         button[aria-pressed="true"] { color: var(--_fg); border-color: var(--_edge-strong); }
         button:disabled { cursor: not-allowed; opacity: 0.45; }
-        svg { flex: none; width: 14px; height: 14px; transform: rotate(45deg); transition: transform var(--_dur) var(--talos-ease-out, ease); }
+        svg { flex: none; width: 14px; height: 14px; transform: rotate(45deg); transition: var(--talos-still, transform var(--_dur) var(--talos-ease-out, ease)); }
         button[aria-pressed="true"] svg { transform: none; }
         .head { fill: none; }
         button[aria-pressed="true"] .head { fill: currentColor; }

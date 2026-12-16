@@ -116,9 +116,9 @@ export class TalosExpandingPicker extends FormControl {
         .header:focus-visible { outline: var(--talos-focus-ring-width, 1px) solid var(--_ring); outline-offset: -2px; }
         .title { flex: 1; }
         .mark { width: 1ch; color: var(--_fg); }
-        .chev { color: var(--_muted); transition: rotate var(--_dur) var(--talos-ease-out, ease); }
+        .chev { color: var(--_muted); transition: var(--talos-still, rotate var(--_dur) var(--talos-ease-out, ease)); }
         .header[aria-expanded="true"] .chev { rotate: 90deg; }
-        .panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--_dur) var(--talos-ease-out, ease); }
+        .panel { display: grid; grid-template-rows: 0fr; transition: var(--talos-still, grid-template-rows var(--_dur) var(--talos-ease-out, ease)); }
         .panel[data-open] { grid-template-rows: 1fr; }
         .inner { overflow: hidden; }
         .body { padding: 0 0.9rem 0.8rem 2.4rem; color: var(--_muted); }
