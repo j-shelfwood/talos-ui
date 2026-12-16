@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-36 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+37 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -117,6 +117,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, state, updated-at, stale-after, label | .sats, talos:sat |
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, label, delay, popover | .open, .trigger (read-only), talos:close, talos:open |
 | `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration, invert | .value, talos:band |
+| `<talos-rating>` | Give a score out of N marks. | value, max, step, label, locale, disabled, readonly, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
 | `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label, state, updated-at, stale-after, format, precision, currency, locale | .parts, talos:part |

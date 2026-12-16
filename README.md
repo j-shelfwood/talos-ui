@@ -1315,6 +1315,54 @@ Parts: `band`, `caption`, `marker`, `rail`, `readout`, `setpoint`
 </details>
 
 <details>
+<summary><code>&lt;talos-rating&gt;</code> Give a score out of N marks.</summary>
+
+Give a score out of N marks: a row of chamfered marks that fill to the value, the APG slider pattern, form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-rating`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number |  | the score, 0..max, snapped to `step`; absent = not rated (reflects) |
+| `max` | number | `5, at most 10` | number of marks. |
+| `step` | number | `1` | 1 or 0.5. |
+| `label` | string |  | accessible name. |
+| `locale` | string |  | number formatting of the readout and announced value. |
+| `disabled` | string |  | no interaction; out of the tab order. |
+| `readonly` | boolean |  | shows the score, focusable, not changeable. |
+| `required` | boolean |  | not rated, or zero, is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: number | null`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `mark`, `marks`, `readout`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-readout&gt;</code> A text value that DECODES when it changes.</summary>
 
 Import: `@j_shelfwood/talos-ui/wc/talos-readout`
