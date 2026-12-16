@@ -22,9 +22,9 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | Core UI | 123 | 87 | 15 | 21 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
 | Media and lists | 5 | 0 | 0 | 5 | 0 |
-| Charts | 36 | 16 | 3 | 17 | 0 |
+| Charts | 36 | 25 | 3 | 8 | 0 |
 | Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **105** | **20** | **64** | **6** |
+| **all** | **195** | **114** | **20** | **55** | **6** |
 
 ## Core UI
 
@@ -195,19 +195,19 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | bar-chart | Compare amounts with bars | `<talos-histogram>` bins one value; no categorical bars |
 | [~] | goal-rings | Progress against a goal | `<talos-gauge>` one arc; no concentric rings |
 | [x] | bulb-chart | Value from lit bulbs | `<talos-dots>` |
-| [ ] | dot-swarm | Every item as a dot | |
-| [ ] | ridge-chart | Distributions across groups | `<talos-histogram>` is one group |
+| [x] | dot-swarm | Every item as a dot | `<talos-swarm>` (beeswarm, groups by mark, median) |
+| [x] | ridge-chart | Distributions across groups | `<talos-ridge>` (density ridges, chart-frame `density`) |
 | [ ] | ring-chart-by-level | Hierarchy as rings (sunburst) | |
 | [x] | usage-forecast | When I will hit a limit | `<talos-chart limit forecast>` (projection, crossing x) |
 | [x] | gauge | One value on a dial | `<talos-gauge>` |
 | [ ] | ribbon-chart | Ranking and total together | |
-| [ ] | folded-line-chart | Many trends in little space (horizon) | |
+| [x] | folded-line-chart | Many trends in little space (horizon) | `<talos-horizon>` (folds per `bands`, negatives hatched) |
 | [ ] | step-by-step-total | How steps reach a total (waterfall) | |
 | [x] | tiny-trend-line | Trend in a cell | `<talos-spark>` |
 | [x] | number-that-opens-into-a-chart | Number opens into its trend | `<talos-stat-chart>` |
 | [x] | replay-a-line-chart | Replay a trend as it happened | `<talos-chart replay>`, `replay()` |
-| [ ] | ranking-over-time | Ranks change over time (bump) | |
-| [ ] | stream-chart | Layers drifting over time | |
+| [x] | ranking-over-time | Ranks change over time (bump) | `<talos-slope rank>` (bump chart) |
+| [x] | stream-chart | Layers drifting over time | `<talos-chart stacked="stream">` |
 | [x] | area-chart | Volume under a trend line | `<talos-chart kind="area" stacked>` |
 | [x] | bars-and-lines-together | Bars and a line | `<talos-chart>` bar + line series, `axis: "right"` |
 | [x] | chart-reading-line | Exact values on hover | `<talos-chart>` / `<talos-multiples>` reading line (pointer + keyboard) |
@@ -215,7 +215,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | chart-legend | Which color is which series | `<talos-chart>` legend toggles (chart-frame `renderLegend`) |
 | [x] | chart-range-selector | Zoom a chart to a range | `<talos-chart brush>`, `zoomTo()` |
 | [x] | chart-patterns | Fill areas without color | chart-frame `CHART_PATTERNS` / `patternDefs` (area and bar fills) |
-| [ ] | shares-over-time | Shares shift over time | |
+| [x] | shares-over-time | Shares shift over time | `<talos-chart stacked="expand">` (100 % stacked area) |
 | [ ] | pie-and-donut-chart | Shares of a whole | |
 | [ ] | tree-map | Parts by area | |
 | [~] | hundred-square-chart | A share as tiles (waffle) | `<talos-dots>` counts filled of total; no 10x10 share |
@@ -223,10 +223,10 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | radial-chart | Values as rings | |
 | [x] | grid-of-small-charts | Many charts at once | `<talos-multiples>` (shared scale) |
 | [x] | heat-map | Hot and cold cells | `<talos-matrix>` |
-| [ ] | scatter-chart | Two measures relate | |
+| [x] | scatter-chart | Two measures relate | `<talos-scatter>` (size, series marks, fit, nearest-item reading) |
 | [x] | compare-two-periods | This period vs last | `<talos-chart>` ghost series + period delta |
-| [ ] | before-and-after-lines | Names across two dates (slope) | |
-| [ ] | rank-changes | Rank positions over time | |
+| [x] | before-and-after-lines | Names across two dates (slope) | `<talos-slope>` (two columns, ▲/▼ move) |
+| [x] | rank-changes | Rank positions over time | `<talos-slope rank>` (▲ n / ▼ n place changes per column) |
 | [~] | ranked-list-with-bars | Ranking with bars | rows of `<talos-meter>`; no rank or label column |
 
 ## Studies

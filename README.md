@@ -500,7 +500,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-chart`
 |---|---|---|---|
 | `data` | string |  | one series, comma/space separated (when `.series` is unset) |
 | `kind` | string | `line` | default series kind: line \| area \| bar. |
-| `stacked` | boolean |  | stack the area series. |
+| `stacked` | string |  | stack the area series: on (from 0) \| expand (shares of the whole, 0-100 %) \| stream (centred layers, no y scale) |
 | `x-type` | string | `number` | number \| time (x as epoch ms or dates) |
 | `min` | number |  | left y domain. |
 | `max` | number |  | left y domain. |
@@ -1326,6 +1326,43 @@ Events:
 
 - `talos:cancel`: `CustomEvent<{ progress }>`
 - `talos:confirm`: `CustomEvent<{ duration }>`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-horizon&gt;</code> Many trends in little space (a horizon chart).</summary>
+
+Many trends in little space (a horizon chart). Each series is one short row; its area is cut into `bands` equal slices of the value range and the slices are folded on top of each other, so a row a fifth the height of a line chart keeps the full resolution. Darker means higher: each folded slice adds a layer of ink.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-horizon`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `bands` | number | `3` | folds per sign. |
+| `max` | number | `auto` | the value one full stack of folds reaches. |
+| `row-height` | number | `24` | px per row. |
+| `x-type` | string | `number` | number \| time. |
+| `width` | number | `480` | viewBox width in px. |
+| `label` | string |  | caption. |
+| `unit` | string |  | appended to values. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.series: ChartSeriesInput[] | null`: One row per series.
+- `.x: ArrayLike<unknown> | undefined`: Shared x for `values` series.
+
+Events:
+
+- `talos:hover`: `CustomEvent<{ index, x, values }>`
+
+Parts: `axis`, `caption`, `plot`, `reading-line`, `rows`, `scale`, `svg`, `values`
 
 </details>
 
@@ -2240,6 +2277,86 @@ Parts: `caption`, `readout`
 </details>
 
 <details>
+<summary><code>&lt;talos-ridge&gt;</code> The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis.</summary>
+
+The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis (a ridgeline chart). It answers "how does the spread shift from group to group?": a peak further right is a higher typical value, a wider ridge is more spread.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-ridge`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `min` | number |  | value axis domain. |
+| `max` | number |  | value axis domain. |
+| `overlap` | number | `1.6` | ridge height in rows. |
+| `row-height` | number | `26` | px per group. |
+| `width` | number | `480` | viewBox width in px. |
+| `label` | string |  | caption. |
+| `unit` | string |  | appended to values. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.groups: RidgeGroupInput[] | null`: The groups; each `{ id, label, values }`.
+
+Events:
+
+- `talos:hover`: `CustomEvent<{ index, id, label, n, median, q1, q3 }>`
+
+Parts: `axis`, `caption`, `plot`, `ridges`, `svg`, `values`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-scatter&gt;</code> Two measures against each other, one mark per item, on the shared chart frame.</summary>
+
+Two measures against each other, one mark per item, on the shared chart frame. It answers "do these two move together, and which items sit apart?": x and y are the two measures, an optional third measure sizes the mark (area, not radius, grows with it), and series split the items into groups that differ by mark shape, never by colour alone.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-scatter`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `x-label` | string |  | axis titles (also name the values in the reading) |
+| `y-label` | string |  | axis titles (also name the values in the reading) |
+| `x-type` | string | `number` | number \| time. |
+| `min` | number |  | y domain. |
+| `max` | number |  | y domain. |
+| `x-min` | number |  | x domain. |
+| `x-max` | number |  | x domain. |
+| `size-max` | number | `9` | radius in px of the largest size. |
+| `fit` | boolean |  | draw the least-squares line. |
+| `legend` | string |  | auto \| on \| off (auto: on with two or more series) |
+| `width` | number | `480` | viewBox size in px. |
+| `height` | number | `260` | viewBox size in px. |
+| `label` | string |  | caption. |
+| `unit` | string |  | appended to y values. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.series: ScatterSeriesInput[] | null`: The item groups; each `{ id, label, mark, points: [{ x, y, size, label }] }`.
+
+Events:
+
+- `talos:hover`: `CustomEvent`
+- `talos:select`: `CustomEvent<{ id, visible }>`
+
+Parts: `axis`, `caption`, `fit`, `grid`, `legend`, `marks`, `plot`, `reading-line`, `svg`, `values`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-sheen&gt;</code> Activates the dormant pointer sheen on .glass-panel chrome.</summary>
 
 Import: `@j_shelfwood/talos-ui/wc/talos-sheen`
@@ -2295,6 +2412,44 @@ Events:
 - `talos:change`: `CustomEvent<{ value }>`
 
 Parts: `baseline`, `canvas`, `clear`, `pad`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-slope&gt;</code> Named items across a few ordered columns.</summary>
+
+Named items across a few ordered columns (dates, periods): one line per item from column to column, labelled at both ends. With two columns it is a before-and-after (slope) chart: which rose, which fell, which crossed. With `rank` it plots positions instead of values (a bump chart): who leads at each step and how places changed.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-slope`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `rank` | string |  | plot places, not values: desc \| asc (flag = desc) |
+| `x-type` | string | `number` | number \| time. |
+| `min` | number |  | value domain (value mode) |
+| `max` | number |  | value domain (value mode) |
+| `width` | number | `480` | viewBox size in px. |
+| `height` | number | `260` | viewBox size in px. |
+| `label` | string |  | caption. |
+| `unit` | string |  | appended to values. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.series: ChartSeriesInput[] | null`: One series per item.
+- `.x: ArrayLike<unknown> | undefined`: The columns (shared x for `values` series).
+
+Events:
+
+- `talos:hover`: `CustomEvent<{ id, label, index, x, value, rank, change }>`
+
+Parts: `axis`, `caption`, `labels`, `lines`, `plot`, `svg`, `values`
 
 </details>
 
@@ -2475,6 +2630,45 @@ Import: `@j_shelfwood/talos-ui/wc/talos-status`
 | `static` | string |  |  |
 
 Parts: `bar`, `caption`, `counts`, `label`, `word`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-swarm&gt;</code> Every item as one dot along a value axis (a beeswarm).</summary>
+
+Every item as one dot along a value axis (a beeswarm). Where <talos-histogram> counts items into bins, the swarm keeps each one: a dense stretch piles dots up and down from the centre line, a lone outlier sits by itself, and every dot can be read.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-swarm`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `data` | string |  | values, comma/space separated (when `.items` is unset) |
+| `min` | number |  | axis domain. |
+| `max` | number |  | axis domain. |
+| `radius` | number | `3.5` | dot radius in px. |
+| `legend` | string |  | auto \| on \| off (auto: on with two or more groups) |
+| `width` | number | `480` | viewBox size in px; height grows to fit. |
+| `height` | number | `120` | viewBox size in px; height grows to fit. |
+| `label` | string |  | caption. |
+| `unit` | string |  | appended to values. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.items: SwarmItemInput[] | null`: The items; each `{ value, label, group }`.
+
+Events:
+
+- `talos:hover`: `CustomEvent<{ index, value, label, group }>`
+- `talos:select`: `CustomEvent<{ id, visible }>`
+
+Parts: `axis`, `caption`, `dots`, `legend`, `median`, `plot`, `reading-line`, `svg`, `values`
 
 </details>
 
