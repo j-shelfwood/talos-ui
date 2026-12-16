@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 58 | 22 | 43 |
+| Core UI | 123 | 60 | 21 | 42 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **74** | **28** | **87** |
+| **all** | **189** | **76** | **27** | **86** |
 
 ## Core UI
 
@@ -57,12 +57,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | color-picker | Choose an exact color | |
 | [x] | command-menu | Run any command by typing | `<talos-command>` |
 | [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
-| [~] | copy-button | Copy text with one press | `.talos-code__copy` styling; no clipboard behaviour or confirmation |
+| [x] | copy-button | Copy text with one press | `<talos-copy>` (wires `.talos-code__copy`: clipboard write, "Copied" + `[data-copied]`, announced) |
 | [~] | count-badge | Show an unread count | `.talos-tab__count`, `.talos-badge`; no count anchored on an icon |
 | [ ] | delete-button | Delete with a way to undo | |
 | [x] | dialog | Decide in a pop-up | `.talos-dialog` (native dialog) |
 | [x] | divider | Split sections with a line | `.talos-rule` |
-| [ ] | download-button | Download and see progress | |
+| [x] | download-button | Download and see progress | `<talos-download>` (fetch with byte progress fill + percent label, then save) |
 | [x] | drawer | Panel from the edge | `.talos-drawer` + `.talos-scrim` (in talos-timeline.css) |
 | [ ] | edit-in-place | Rename without a form | |
 | [x] | empty-state | Page with nothing yet | `.talos-empty` |

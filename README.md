@@ -610,6 +610,34 @@ Parts: `caption`, `cardinals`, `dial`, `hub`, `needle`, `readout`, `ring`, `svg`
 </details>
 
 <details>
+<summary><code>&lt;talos-copy&gt;</code> A copy button.</summary>
+
+A copy button: a press writes text to the clipboard, the label turns to "Copied" (announced) and the button carries [data-copied] until the label resets. Wires the `.talos-code__copy` button of a `.talos-code` block.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-copy`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `state` | string |  |  |
+| `busy-label` | string |  |  |
+| `done-label` | string | `Copied` | label after a copy. |
+| `failed-label` | string | `Copy failed` | label when the clipboard refuses. |
+| `value` | string |  | the text to copy. |
+| `for` | string |  | id of the element whose value or text to copy. |
+| `reset` | string | `2000` | ms before the label returns. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.state: ActionState`
+- `.text: string | null` (read-only): The text a press copies now; null when there is none.
+
+Methods:
+
+- `run(): void`: Run the action as a press would: dispatch talos:action and, unless a listener cancels it, the element's own work. Ignored while busy.
+
+</details>
+
+<details>
 <summary><code>&lt;talos-corner&gt;</code> Declarative chamfer decorator.</summary>
 
 Declarative chamfer decorator. Pure data carrier — renders nothing itself; its parent <talos-panel> reads toSegment() to build the outline.
@@ -748,6 +776,32 @@ Events:
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `cue`, `wrap`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-download&gt;</code> A download button that shows its progress.</summary>
+
+A download button that shows its progress: a press fetches `href`, fills the button as the bytes arrive (the percent in the label when the server sends Content-Length), then saves the file under `filename`.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-download`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `state` | string |  |  |
+| `busy-label` | string | `Downloading {progress}` | label while downloading; {progress} is the percent. |
+| `done-label` | string | `Downloaded` | label after the save. |
+| `failed-label` | string | `Download failed` | label on a network or HTTP error. |
+| `href` | string |  | the file URL. |
+| `filename` | string | `the last path segment of href` | the saved name. |
+
+Properties:
+
+- `.state: ActionState`
+
+Methods:
+
+- `run(): void`: Run the action as a press would: dispatch talos:action and, unless a listener cancels it, the element's own work. Ignored while busy.
 
 </details>
 

@@ -56,6 +56,9 @@ export interface ActionDetail {
   progress(fraction: number | null): void;
 }
 
+/** The attributes every action element observes; subclasses spread them into their own list. */
+export const ACTION_ATTRS = ["state", "busy-label", "done-label", "failed-label"];
+
 const STATES: ReadonlySet<string> = new Set(["idle", "busy", "done", "failed"]);
 const DEFAULT_RESET_MS = 2000;
 const DEFAULT_LABEL: Record<ActionState, string> = { idle: "", busy: "", done: "Done", failed: "Failed" };
@@ -73,7 +76,7 @@ function setLabel(el: HTMLElement, text: string): void {
 
 export class TalosAction extends elementBase() {
   static get observedAttributes() {
-    return ["state", "busy-label", "done-label", "failed-label"];
+    return [...ACTION_ATTRS];
   }
 
   /** The label text at rest, read from the markup while idle. */

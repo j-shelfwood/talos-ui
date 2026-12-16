@@ -41,9 +41,10 @@ import { TalosChart } from "./talos-chart";
 import { TalosStatChart } from "./talos-stat-chart";
 import { TalosMultiples } from "./talos-multiples";
 import { TalosAction } from "./talos-action";
+import { TalosDownload } from "./talos-download";
+import { TalosCopy } from "./talos-copy";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction };
-
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -105,5 +106,7 @@ if (typeof customElements !== "undefined") {
   define("talos-chart", TalosChart);
   define("talos-stat-chart", TalosStatChart);
   define("talos-multiples", TalosMultiples);
+  define("talos-download", TalosDownload);
+  define("talos-copy", TalosCopy);
   define("talos-action", TalosAction);
 }
