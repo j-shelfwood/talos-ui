@@ -179,6 +179,17 @@ function formatDuration(locale: string | undefined, seconds: number, prec: numbe
   return sign + parts.join(" ");
 }
 
+/**
+ * A number in the element's locale with explicit Intl options, ignoring its
+ * `format`/`precision`/`currency`: for secondary text whose kind is fixed by the
+ * component, such as a chart's x-axis ticks or a period-over-period percentage.
+ * Non-finite input reads {@link NO_DATA}.
+ */
+export function formatPlain(el: Element, n: number, opts: Intl.NumberFormatOptions = {}): string {
+  if (!Number.isFinite(n)) return NO_DATA;
+  return formatter(localeOf(el), { useGrouping: "min2" as unknown as boolean, ...opts }).format(n);
+}
+
 /** Fixed-decimal geometry for SVG coordinates and CSS lengths (not display text). */
 export function coord(n: number, decimals = 2): string {
   return n.toFixed(decimals);

@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 55 | 24 | 44 | 0 |
+| Core UI | 123 | 56 | 23 | 44 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
 | Media and lists | 5 | 0 | 0 | 5 | 0 |
-| Charts | 36 | 4 | 8 | 24 | 0 |
+| Charts | 36 | 16 | 3 | 17 | 0 |
 | Studies | 12 | 0 | 3 | 3 | 6 |
-| **all** | **195** | **59** | **35** | **95** | **6** |
+| **all** | **195** | **72** | **29** | **88** | **6** |
 
 ## Core UI
 
@@ -76,7 +76,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | hold-to-burn | Confirm by holding | |
 | [x] | input-group | Input paired with an action | `.talos-input-group`, `.talos-input-addon` |
 | [x] | key-cap | Show a key to press | `.talos-kbd` |
-| [~] | line-chart | Value over time | `<talos-trend>`: one series, no axes |
+| [x] | line-chart | Value over time | `<talos-chart>` (multi-series, axes, ticks); `<talos-trend>` the sparkline |
 | [ ] | list-row | One item in a list | |
 | [x] | live-readout | One live number | `<talos-readout>`, `<talos-stat>` |
 | [ ] | load-more | Keep loading more items | |
@@ -198,33 +198,33 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | dot-swarm | Every item as a dot | |
 | [ ] | ridge-chart | Distributions across groups | `<talos-histogram>` is one group |
 | [ ] | ring-chart-by-level | Hierarchy as rings (sunburst) | |
-| [ ] | usage-forecast | When I will hit a limit | |
+| [x] | usage-forecast | When I will hit a limit | `<talos-chart limit forecast>` (projection, crossing x) |
 | [x] | gauge | One value on a dial | `<talos-gauge>` |
 | [ ] | ribbon-chart | Ranking and total together | |
 | [ ] | folded-line-chart | Many trends in little space (horizon) | |
 | [ ] | step-by-step-total | How steps reach a total (waterfall) | |
 | [x] | tiny-trend-line | Trend in a cell | `<talos-spark>` |
-| [~] | number-that-opens-into-a-chart | Number opens into its trend | `<talos-stat>` + `<talos-trend>` exist apart |
-| [ ] | replay-a-line-chart | Replay a trend as it happened | |
+| [x] | number-that-opens-into-a-chart | Number opens into its trend | `<talos-stat-chart>` |
+| [x] | replay-a-line-chart | Replay a trend as it happened | `<talos-chart replay>`, `replay()` |
 | [ ] | ranking-over-time | Ranks change over time (bump) | |
 | [ ] | stream-chart | Layers drifting over time | |
-| [~] | area-chart | Volume under a trend line | `<talos-trend fill>` single series |
-| [ ] | bars-and-lines-together | Bars and a line | |
-| [ ] | chart-reading-line | Exact values on hover | trend/spark have no pointer readout |
-| [ ] | chart-point-marks | Lines apart without color | |
-| [~] | chart-legend | Which color is which series | canvas legend, `.talos-status`; no chart legend |
-| [ ] | chart-range-selector | Zoom a chart to a range | graph scrubber is canvas-only |
-| [~] | chart-patterns | Fill areas without color | timeline `__bar--hatched/--dotted`; not a chart fill set |
+| [x] | area-chart | Volume under a trend line | `<talos-chart kind="area" stacked>` |
+| [x] | bars-and-lines-together | Bars and a line | `<talos-chart>` bar + line series, `axis: "right"` |
+| [x] | chart-reading-line | Exact values on hover | `<talos-chart>` / `<talos-multiples>` reading line (pointer + keyboard) |
+| [x] | chart-point-marks | Lines apart without color | chart-frame `MARK_SHAPES` + `DASHES` in `<talos-chart>` |
+| [x] | chart-legend | Which color is which series | `<talos-chart>` legend toggles (chart-frame `renderLegend`) |
+| [x] | chart-range-selector | Zoom a chart to a range | `<talos-chart brush>`, `zoomTo()` |
+| [x] | chart-patterns | Fill areas without color | chart-frame `CHART_PATTERNS` / `patternDefs` (area and bar fills) |
 | [ ] | shares-over-time | Shares shift over time | |
 | [ ] | pie-and-donut-chart | Shares of a whole | |
 | [ ] | tree-map | Parts by area | |
 | [~] | hundred-square-chart | A share as tiles (waffle) | `<talos-dots>` counts filled of total; no 10x10 share |
 | [ ] | single-split-bar | One total split into parts | |
 | [ ] | radial-chart | Values as rings | |
-| [~] | grid-of-small-charts | Many charts at once | `.talos-grid` + trends by hand; no shared scale |
+| [x] | grid-of-small-charts | Many charts at once | `<talos-multiples>` (shared scale) |
 | [x] | heat-map | Hot and cold cells | `<talos-matrix>` |
 | [ ] | scatter-chart | Two measures relate | |
-| [ ] | compare-two-periods | This period vs last | `<talos-delta>` covers one number only |
+| [x] | compare-two-periods | This period vs last | `<talos-chart>` ghost series + period delta |
 | [ ] | before-and-after-lines | Names across two dates (slope) | |
 | [ ] | rank-changes | Rank positions over time | |
 | [~] | ranked-list-with-bars | Ranking with bars | rows of `<talos-meter>`; no rank or label column |
