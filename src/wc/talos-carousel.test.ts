@@ -101,7 +101,7 @@ describe("<talos-carousel>", () => {
     expect(changes).toEqual([2]);
   });
 
-  test("autoplay rotates, wraps, pauses on hover and focus, the button stops it, and reduced motion never starts it", () => {
+  test("autoplay rotates, wraps, pauses on hover and focus, the button stops it, the page switch holds it, and reduced motion never starts it", async () => {
     const { el, $ } = mount(`autoplay="3000"`, 3);
     expect(intervals.map((t) => t.ms)).toEqual([3000]);
     expect($("rotation").getAttribute("aria-label")).toBe("Stop slide rotation");
@@ -118,6 +118,14 @@ describe("<talos-carousel>", () => {
     expect(el.playing).toBe(false);
     expect($("rotation").getAttribute("aria-label")).toBe("Start slide rotation");
     expect($("track").getAttribute("aria-live")).toBe("polite");
+    ($("rotation") as HTMLButtonElement).click();
+    expect(el.playing).toBe(true);
+    document.documentElement.setAttribute("data-talos-motion", "off");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(el.playing).toBe(false);
+    document.documentElement.removeAttribute("data-talos-motion");
+    await new Promise((r) => setTimeout(r, 0));
+    expect(el.playing).toBe(true);
     el.remove();
     media.flip("(prefers-reduced-motion: reduce)", true);
     const still = mount(`autoplay`, 3).el;

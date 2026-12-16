@@ -21,14 +21,15 @@
  *   per-view    slides visible at once                      (default 1)
  *   loop        previous / next wrap at the ends
  *   autoplay    rotate every N ms (bare attribute: 5000); wraps at the end
- *   static      no smooth scroll and no rotation (also under reduced motion)
+ *   static      no smooth scroll and no rotation (also under reduced motion
+ *               and the page-wide motion switch)
  *
  * Methods:  goTo(index), next(), prev(), play(), pause().
  * Property: .index, .count (read-only), .playing (read-only).
  * Events:   talos:change { index } when the current slide changes (bubbling, composed).
  * Parts:    carousel, controls, prev, next, position, ticks, rotation, track.
  */
-import { motionOff, num, watchReducedMotion } from "./bands";
+import { motionOff, num, watchPageMotion } from "./bands";
 import { elementBase } from "./base";
 import { MEDIA_BUTTON_CSS } from "./media";
 import { clamp } from "../util";
@@ -147,7 +148,7 @@ export class TalosCarousel extends elementBase() {
   }
 
   connectedCallback(): void {
-    this.unwatchMotion = watchReducedMotion(() => this.syncRotation());
+    this.unwatchMotion = watchPageMotion(() => this.syncRotation());
     this.render();
     this.syncRotation();
   }

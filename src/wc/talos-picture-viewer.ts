@@ -133,7 +133,7 @@ export class TalosPictureViewer extends elementBase() {
           object-fit: contain;
           transform-origin: 50% 50%;
           transform: translate(var(--_px, 0px), var(--_py, 0px)) scale(var(--_z, 1));
-          transition: transform 160ms var(--talos-ease-out, ease-out);
+          transition: var(--talos-still, transform 160ms var(--talos-ease-out, ease-out));
           user-select: none;
           -webkit-user-drag: none;
         }

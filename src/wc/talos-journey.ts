@@ -108,7 +108,7 @@ export class TalosJourney extends elementBase() {
           position: absolute;
           inset: -1px;
           border: 1px solid var(--_c, var(--talos-accent, #fff));
-          animation: talos-journey-pulse 1.8s ease-out infinite;
+          animation: var(--talos-still, talos-journey-pulse 1.8s ease-out infinite);
         }
         :host([static]) li .node::after { animation: none; display: none; }
         @media (prefers-reduced-motion: reduce) { li .node::after { animation: none; display: none; } }

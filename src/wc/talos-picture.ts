@@ -64,7 +64,7 @@ export class TalosPicture extends elementBase() {
           height: 100%;
           object-fit: var(--_fit, cover);
           opacity: 0;
-          transition: opacity var(--_fade) var(--talos-ease-out, ease-out);
+          transition: var(--talos-still, opacity var(--_fade) var(--talos-ease-out, ease-out));
         }
         :host([data-loaded]) ::slotted(img), :host([data-loaded]) ::slotted(picture) { opacity: 1; }
         :host([data-loaded]) .frame { background-image: none; }
