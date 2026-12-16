@@ -2,8 +2,8 @@
  * <talos-delete> — delete with a way back. A press does not delete: it opens an
  * undo window, the button turns into "Undo 5s" counting down, and only when the
  * window runs out does the element fire talos:commit, the moment to delete for
- * real. A second press inside the window undoes. The countdown holds while the
- * pointer or focus is on the button (WCAG 2.2.1).
+ * real. A second press inside the window undoes. The countdown holds while a
+ * pointer comes back over the button or keyboard focus is on it (WCAG 2.2.1).
  *
  *   <talos-delete window="5000">
  *     <button class="talos-button talos-button--ghost">Delete run</button>
@@ -129,11 +129,19 @@ export class TalosDelete extends elementBase() {
     else if (this.current === "pending") this.undo();
   };
 
-  private hold = (): void => this.timer.pause();
+  /**
+   * Hold the window while the user comes back to it: a pointer entering the
+   * button (not the one that just pressed it, which is already inside) or
+   * keyboard focus landing on it. Mouse focus left behind by the press does not hold it.
+   */
+  private hold = (e: Event): void => {
+    if (e.type === "focusin" && !(e.target instanceof Element && e.target.matches(":focus-visible"))) return;
+    this.timer.pause();
+  };
   private release = (e: Event): void => {
     const next = (e as FocusEvent).relatedTarget;
     if (e.type === "focusout" && next instanceof Node && this.contains(next)) return;
-    if (e.type === "pointerleave" && this.contains(document.activeElement)) return;
+    if (e.type === "pointerleave" && this.contains(document.activeElement) && document.activeElement!.matches(":focus-visible")) return;
     this.timer.resume();
   };
 

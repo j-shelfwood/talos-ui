@@ -91,6 +91,17 @@ describe("<talos-hold>", () => {
     expect(desc?.textContent).toBe("Hold to burn the stage");
   });
 
+  test("a quick tap (pointer down, up, click) announces the hint and confirms nothing", async () => {
+    const { el, btn, events } = mount('duration="60" hint="Hold to burn"');
+    await tick();
+    down(btn);
+    up(btn);
+    btn.click();
+    expect(live(el)).toBe("Hold to burn");
+    await tick(80);
+    expect(events).toEqual(["cancel"]);
+  });
+
   test("the click that ends a pointer hold does not announce the hint", async () => {
     const { el, btn } = mount('duration="20" done-label="Done" reset="0"');
     down(btn);

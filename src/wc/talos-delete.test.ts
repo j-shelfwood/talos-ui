@@ -55,16 +55,37 @@ describe("<talos-delete>", () => {
     expect(events).toEqual(["talos:delete", "talos:undo"]);
   });
 
-  test("focus on the button holds the countdown; leaving resumes it", async () => {
+  test("keyboard focus on the button holds the countdown; leaving resumes it", async () => {
     const { el, btn, events } = mount('window="40"');
     btn.click();
+    btn.focus();
     btn.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
     await tick(80);
     expect(el.state).toBe("pending");
+    btn.blur();
     btn.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
     await tick(80);
     expect(el.state).toBe("done");
     expect(events.at(-1)).toBe("talos:commit");
+  });
+
+  test("focus a mouse press leaves behind (not :focus-visible) does not hold the window", async () => {
+    const { el, btn } = mount('window="40"');
+    btn.click();
+    btn.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await tick(80);
+    expect(el.state).toBe("done");
+  });
+
+  test("a pointer coming back over the button holds the countdown; leaving resumes it", async () => {
+    const { el, btn } = mount('window="40"');
+    btn.click();
+    el.dispatchEvent(new PointerEvent("pointerenter"));
+    await tick(80);
+    expect(el.state).toBe("pending");
+    el.dispatchEvent(new PointerEvent("pointerleave"));
+    await tick(80);
+    expect(el.state).toBe("done");
   });
 
   test("a cancelled talos:delete refuses the press; removal while pending never commits", async () => {

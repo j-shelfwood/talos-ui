@@ -50,8 +50,6 @@ export class TalosHold extends elementBase() {
   private finish: ReturnType<typeof setTimeout> | null = null;
   private resetTimer: ReturnType<typeof setTimeout> | null = null;
   private hintEl: HTMLElement | null = null;
-  /** A pointer press ends in a click (keys are prevented and make none); that click must not announce the hint. */
-  private pressed = false;
   private unwatch: (() => void) | null = null;
 
   connectedCallback(): void {
@@ -106,7 +104,6 @@ export class TalosHold extends elementBase() {
 
   private onPointerDown = (e: PointerEvent): void => {
     if (e.button !== 0 || !this.inButton(e)) return;
-    this.pressed = true;
     this.begin();
   };
 
@@ -123,18 +120,11 @@ export class TalosHold extends elementBase() {
     this.release();
   };
 
-  private onRelease = (e: Event): void => {
-    if (e.type !== "pointerup") this.pressed = false;
-    this.release();
-  };
+  private onRelease = (): void => this.release();
 
   private onClick = (e: MouseEvent): void => {
     if (!this.inButton(e)) return;
     e.preventDefault();
-    if (this.pressed) {
-      this.pressed = false;
-      return;
-    }
     if (this.current === "idle") announce(this, this.hint());
   };
 

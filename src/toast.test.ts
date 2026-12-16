@@ -44,6 +44,16 @@ describe("toast()", () => {
     expect(await b.closed).toBe("timeout");
   });
 
+  test("focus in a toast holds its timer; focus leaving resumes it", async () => {
+    const t = toast({ title: "a", duration: 30, action: { label: "Undo", onClick: () => {} } });
+    const action = t.element.querySelector<HTMLButtonElement>(".talos-toast__action")!;
+    action.dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
+    await tick(60);
+    expect(t.element.isConnected).toBe(true);
+    action.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    expect(await t.closed).toBe("timeout");
+  });
+
   test("close button, Esc and the action dismiss with their reason; talos:open and talos:close fire", async () => {
     const events: string[] = [];
     document.addEventListener("talos:open", () => events.push("open"), { once: true });

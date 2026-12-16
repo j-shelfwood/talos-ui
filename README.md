@@ -782,7 +782,7 @@ Slots: `(default)`
 <details>
 <summary><code>&lt;talos-delete&gt;</code> Delete with a way back.</summary>
 
-Delete with a way back. A press does not delete: it opens an undo window, the button turns into "Undo 5s" counting down, and only when the window runs out does the element fire talos:commit, the moment to delete for real. A second press inside the window undoes. The countdown holds while the pointer or focus is on the button (WCAG 2.2.1).
+Delete with a way back. A press does not delete: it opens an undo window, the button turns into "Undo 5s" counting down, and only when the window runs out does the element fire talos:commit, the moment to delete for real. A second press inside the window undoes. The countdown holds while a pointer comes back over the button or keyboard focus is on it (WCAG 2.2.1).
 
 Import: `@j_shelfwood/talos-ui/wc/talos-delete`
 

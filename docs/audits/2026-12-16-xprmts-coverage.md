@@ -59,7 +59,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
 | [x] | copy-button | Copy text with one press | `<talos-copy>` (wires `.talos-code__copy`: clipboard write, "Copied" + `[data-copied]`, announced) |
 | [x] | count-badge | Show an unread count | `<talos-count corner>` (99+ cap via `max`, full count spoken, hidden at 0) |
-| [x] | delete-button | Delete with a way to undo | `<talos-delete>` (undo window counting down, pauses on hover/focus, `talos:commit`) |
+| [x] | delete-button | Delete with a way to undo | `<talos-delete>` (undo window counting down, pauses when the pointer returns or on keyboard focus, `talos:commit`) |
 | [x] | dialog | Decide in a pop-up | `.talos-dialog` (native dialog) |
 | [x] | divider | Split sections with a line | `.talos-rule` |
 | [x] | download-button | Download and see progress | `<talos-download>` (fetch with byte progress fill + percent label, then save) |
