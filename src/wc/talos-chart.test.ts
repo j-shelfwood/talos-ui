@@ -101,6 +101,13 @@ describe("<talos-chart> area and bars", () => {
     expect(plot(el).getAttribute("aria-label")).toContain("shares of the total");
   });
 
+  test("stacked=expand: a line next to the stack reads on the right axis, inside the plot", () => {
+    const el = mount(`kind="area" stacked="expand"`, [{ values: [1, 3] }, { values: [3, 1] }, { kind: "line", values: [50, 70] }]);
+    expect($$(el, ".axis-y2 .tick").length).toBeGreaterThan(0);
+    const ys = [...$(el, ".kind-line .line").getAttribute("d")!.matchAll(/[ML][\d.]+ (-?[\d.]+)/g)].map((m) => +m[1]);
+    for (const y of ys) expect(y >= 10 && y <= 198).toBe(true);
+  });
+
   test("stacked=stream: layers centred on 0 with no y scale; the pile is symmetric", () => {
     const el = mount(`kind="area" stacked="stream" height="220"`, [{ values: [2, 4] }, { values: [2, 4] }]);
     expect($$(el, ".grid .tick").length).toBe(0);

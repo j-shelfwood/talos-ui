@@ -8,8 +8,8 @@
  *   - LINES    each item keeps its dash and point mark (chart-frame), so items
  *              differ without colour; labels at the first and last column are
  *              spread so they never overlap.
- *   - MOVES    the last column names each item's change since the column
- *              before: ▲ 2 / ▼ 1 / = places with `rank`, ▲ +12 / ▼ −3 by value.
+ *   - MOVES    the last column names each item's change since its last
+ *              earlier reading (the reading names that column): ▲ 2 / ▼ 1 / = places with `rank`, ▲ +12 / ▼ −3 by value.
  *              The glyph carries the direction, never colour alone.
  *   - RANK     `rank` (or `rank="desc"`): 1 = highest value; `rank="asc"`: 1 = lowest.
  *              Ties share the better place. Rank 1 sits at the top.
@@ -76,6 +76,8 @@ interface Cell {
   rank: number | null;
   /** Change since the previous column with a reading: places gained (rank) or value delta; null when none. */
   change: number | null;
+  /** The column the change is measured from; -1 when none. */
+  from: number;
 }
 
 export class TalosSlope extends elementBase() {
@@ -263,9 +265,13 @@ export class TalosSlope extends elementBase() {
     const shown = v.shown.get(s.id)!;
     const here = pointAt(shown, v.xs[ci])?.y ?? null;
     let prev: number | null = null;
-    for (let k = ci - 1; k >= 0 && prev === null; k--) prev = pointAt(shown, v.xs[k])?.y ?? null;
+    let from = -1;
+    for (let k = ci - 1; k >= 0 && prev === null; k--) {
+      prev = pointAt(shown, v.xs[k])?.y ?? null;
+      if (prev !== null) from = k;
+    }
     const change = here === null || prev === null ? null : ranked ? prev - here : here - prev;
-    return { value, rank: ranked ? here : null, change };
+    return { value, rank: ranked ? here : null, change, from: change === null ? -1 : from };
   }
 
   /** "▲ 2" / "▼ 1" / "=" (rank) or "▲ +12" / "▼ -3" / "= 0" (value). */
@@ -373,11 +379,10 @@ export class TalosSlope extends elementBase() {
     const s = series.find((q) => q.id === this.sel);
     if (s) {
       const c = this.cell(s, ci);
-      const prevX = ci > 0 ? formatX(this, xs[ci - 1], type, span) : "";
       const parts = [
         c.value === null ? NO_DATA : u(c.value),
         ranked && c.rank !== null ? `place ${c.rank}` : "",
-        c.change === null ? "" : `${this.moveText(c.change)} since ${prevX}`,
+        c.change === null ? "" : `${this.moveText(c.change)} since ${formatX(this, xs[c.from], type, span)}`,
       ].filter(Boolean);
       const text = `${s.label}, ${formatX(this, xs[ci], type, span)}: ${parts.join(", ")}`;
       this.els.values.textContent = text;

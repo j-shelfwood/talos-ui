@@ -222,11 +222,12 @@ export class TalosSwarm extends elementBase() {
   };
 
   /** Items with a value, their groups as legend series, and how many had no value. */
-  private collect(): { dots: Dot[]; groups: ChartSeries[]; dropped: number } {
+  private collect(): { dots: Dot[]; groups: ChartSeries[]; dropped: number; overflow: number } {
     const raw: SwarmItemInput[] = this._items ?? parseNumberList(this.getAttribute("data")).map((value) => ({ value }));
     const groups: ChartSeries[] = [];
     const dots: Dot[] = [];
     let dropped = 0;
+    let overflow = 0;
     for (const it of raw.slice(0, MAX_ITEMS)) {
       const value = toY(it?.value);
       if (value === null) {
@@ -243,16 +244,17 @@ export class TalosSwarm extends elementBase() {
         };
         groups.push(g);
       }
+      if (!g) overflow++;
       if (!g || g.hidden) continue;
       dots.push({ value, label: it.label ?? "", group: name, mark: g.mark as MarkShape, dy: 0 });
     }
     dots.sort((a, b) => a.value - b.value);
-    return { dots, groups, dropped };
+    return { dots, groups, dropped, overflow };
   }
 
   private render(): void {
     const W = Math.max(120, num(this, "width", 480));
-    const { dots, groups, dropped } = this.collect();
+    const { dots, groups, dropped, overflow } = this.collect();
     syncState(this, this.root, { hasData: dots.length > 0, rerender: () => this.render() });
     this.els.caption.textContent = this.getAttribute("label") ?? "";
 
@@ -305,6 +307,7 @@ export class TalosSwarm extends elementBase() {
     const u = unit ? ` ${unit}` : "";
     const extra = [
       dropped ? `${dropped} without a value` : "",
+      overflow ? `${overflow} in groups past the first ${MAX_SERIES}` : "",
       groups.some((g) => g.hidden) ? `${groups.filter((g) => g.hidden).length} groups hidden` : "",
     ].filter(Boolean);
     this.plot.setAttribute("aria-label", dots.length

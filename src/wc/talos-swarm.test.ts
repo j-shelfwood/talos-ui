@@ -40,6 +40,11 @@ describe("<talos-swarm> every item as a dot", () => {
     expect($(el, ".median-label").textContent).toBe("median 12");
   });
 
+  test("items in groups past MAX_SERIES are counted, not silently dropped", () => {
+    const el = mount(`label="G"`, Array.from({ length: 30 }, (_, i) => ({ value: i, group: `g${i}` })));
+    expect($(el, ".plot").getAttribute("aria-label")).toBe("G: 24 items from 0 to 23, median 11.5; 6 in groups past the first 24");
+  });
+
   test("data attribute takes a plain list", () => {
     const el = mount(`data="1 2 3 4"`);
     expect($(el, ".dots path").getAttribute("d")!.match(/M/g)!.length).toBe(4);

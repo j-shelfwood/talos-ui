@@ -68,6 +68,12 @@ describe("<talos-slope> before and after", () => {
   });
 });
 
+test("a change across a gap names the column it is measured from", () => {
+  const el = mount("", [{ id: "a", label: "Alpha", values: [10, null, 40] }], [2023, 2024, 2025]);
+  key(el, "ArrowDown");
+  expect($(el, ".sr").getAttribute("aria-label")).toBe("Alpha, 2025: 40, ▲ +30 since 2023");
+});
+
 describe("<talos-slope rank> ranking over time and rank changes", () => {
   const RACE: ChartSeriesInput[] = [
     { id: "a", label: "Alpha", values: [9, 5, 1] },

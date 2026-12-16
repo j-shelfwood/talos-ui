@@ -30,6 +30,7 @@
  *              total is a gap, never 0 %); `stacked="stream"` centres the pile
  *              on 0 so layers drift as a streamgraph, read by thickness. The
  *              reading line names each value and, for expand, its share.
+ *              Lines and bars next to such a stack read on the right axis.
  *   - REPLAY   with `replay` (or `replay()`), the series draw in x order over
  *              `duration`; `static` or reduced motion shows the whole chart at once.
  *
@@ -423,6 +424,9 @@ export class TalosChart extends elementBase() {
     const raw: ChartSeriesInput[] =
       this._series ?? (this.hasAttribute("data") ? [{ id: "data", label: this.getAttribute("label") ?? "Series 1", values: parseNumberList(this.getAttribute("data")) }] : []);
     const series = normalizeSeries(raw, { x: this._x, kind, hidden: this.hiddenIds });
+    // A shares or stream stack has no value scale on the left, so a line or bar reads on the right axis.
+    const offset = this.stackOffset();
+    if (offset === "expand" || offset === "center") for (const s of series) if (s.kind !== "area") s.axis = "right";
     return series;
   }
 
