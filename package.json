@@ -28,6 +28,7 @@
     "./dist/wc/talos-arc-picker.js",
     "./dist/wc/talos-back-to-top.js",
     "./dist/wc/talos-bars.js",
+    "./dist/wc/talos-before-after.js",
     "./dist/wc/talos-bulk-actions.js",
     "./dist/wc/talos-calendar.js",
     "./dist/wc/talos-chart.js",
