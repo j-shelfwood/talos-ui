@@ -75,6 +75,7 @@
     "./dist/wc/talos-odometer.js",
     "./dist/wc/talos-one-time-code.js",
     "./dist/wc/talos-orbital.js",
+    "./dist/wc/talos-palette.js",
     "./dist/wc/talos-panel.js",
     "./dist/wc/talos-password-field.js",
     "./dist/wc/talos-percentile.js",
