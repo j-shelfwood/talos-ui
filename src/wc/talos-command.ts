@@ -159,7 +159,7 @@ const STYLE = /* css */ `
     gap: 0.75rem;
     padding: 0.5rem 1.25rem;
     cursor: pointer;
-    transition: background-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, background-color var(--_dur) var(--talos-ease-out, ease));
   }
   .label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hint {

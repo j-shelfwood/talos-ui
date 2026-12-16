@@ -40,10 +40,15 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/talos-prose.css`: one CSS module
 - `@j_shelfwood/talos-ui/wc`: registers every element (idempotent)
 - `@j_shelfwood/talos-ui/wc/*`: registers one element, e.g. `/wc/talos-gauge`
-- `@j_shelfwood/talos-ui/ambient`: `ambient.js`: the pointer-tracked ambient grid
+- `@j_shelfwood/talos-ui/ambient`: `ambient.js`: `initAmbientCursor()` (the pointer-tracked ambient grid), `initDaylight()` (the grid tinted by the local hour), `glowFromImage(img)` (`.ambient-glow` in an image's dominant colour)
 - `@j_shelfwood/talos-ui/theme`: `brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)
 - `@j_shelfwood/talos-ui/dialog`: `installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)
 - `@j_shelfwood/talos-ui/toast`: `toast(opts)`: the `.talos-toast` queue in `.talos-toast-region` (auto-dismiss held on hover and focus, close button and Esc, `max` on screen, polite live region, critical as alert), `dismissAllToasts()` (in the CDN bundle)
+- `@j_shelfwood/talos-ui/motion`: `setMotion("off")`, `initMotion()`, `MOTION_BOOT`: the page-wide motion switch (`data-talos-motion="off"` on <html> stills every talos motion; persisted)
+- `@j_shelfwood/talos-ui/speed`: `initSpeedGuard()`: device hints and a frame-rate probe set `data-talos-speed="low"` on a slow device (motion still, no backdrop blur)
+- `@j_shelfwood/talos-ui/scheme`: `setScheme("light"|"dark"|"system")`, `initScheme()`, `SCHEME_BOOT` (inline in <head>, no flash): dark/light over `data-talos-scheme`, persisted, follows `prefers-color-scheme` by default
+- `@j_shelfwood/talos-ui/gestures`: `gestures(el)`: `talos:swipe`, `talos:pinch`, `talos:longpress` from Pointer Events
+- `@j_shelfwood/talos-ui/icons`: `iconSvg(name)`, `iconSprite()`, `ICON_NAMES`: the talos icon set as SVG strings (no DOM); `<talos-icon name>` renders one
 - `@j_shelfwood/talos-ui/sound`: `sound`: opt-in Web Audio interface cues (no audio files), off by default with a persisted on/off and volume; `sound.play(cue)`, `sound.hold()`, `sound.loading()`, `bindSounds(root, { events })` for `data-talos-sound` and talos:* events (in the CDN bundle)
 - `@j_shelfwood/talos-ui/livewire`: `installLivewireAdapter(Livewire)`: keeps open dialogs, accordion sections, menu buttons and popovers open (state, aria wiring, placement, generated ids) across a Livewire morph (not in the CDN bundle)
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
@@ -102,12 +107,13 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-81 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+87 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
 | `<talos-action>` | A button that reports its own run. | state, busy-label, done-label, failed-label, reset, static | .state, run(), talos:action, talos:done, talos:failed |
 | `<talos-arc-picker>` | Turn a dial to set a level. | value, min, max, step, warn, crit, invert, label, unit, sweep, size, disabled, required, format, precision, currency, locale, state, updated-at, stale-after | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:band, talos:change |
+| `<talos-back-to-top>` | A jump back to the top of the page. | threshold, label, target | jump(), talos:select |
 | `<talos-bars>` | Amounts per category as bars. | orientation, ranked, min, max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |
 | `<talos-bulk-actions>` | The bar a selection raises. | for, select, count-label, label, cleared-label | .target (read-only), .selected (read-only), .values (read-only), .count (read-only), clear(), refresh(), talos:select |
 | `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label, next-label, range, span-unit, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .start (read-only), .end (read-only), .min, .max, .activeDate, focus(options), dropPendingStart(), change, input, talos:change, talos:select |
@@ -120,6 +126,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-copy>` | A copy button. | state, busy-label, done-label, failed-label, value, for, reset | .state, run(), .text (read-only) |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-count>` | A count badge. | value, max, label, show-zero, tone, locale, corner | .value |
+| `<talos-cover>` | A cover that slides off to uncover the content behind it. | open, from, label | .open, talos:close, talos:open |
 | `<talos-cursor-caption>` | A caption that follows the pointer and says what a press will do here ("Open run", "Drag to pan"). | caption, offset | captionFor(node) |
 | `<talos-date-picker>` | A date text field with a button that opens a <talos-calendar> in an anchored popover. | value, disabled, required, label, button-label, placeholder, placement, open, min, max, weekdays-only, locale, prev-label, next-label, range, span-unit, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, .input (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-delete>` | Delete with a way back. | window, undo-label, done-label, pending-label, restored-label, locale | .state (read-only), undo(), commit(), talos:commit, talos:delete, talos:undo |
@@ -137,12 +144,14 @@ Consumers rebuilt these although the package ships them:
 | `<talos-histogram>` | The DISTRIBUTION of one value across many units. | bins, min, max, warn, crit, invert, label, state, updated-at, stale-after, static, duration | .values |
 | `<talos-hold>` | Confirm a serious action by holding the button down. | duration, hint, done-label, reset | .state (read-only), talos:cancel, talos:confirm |
 | `<talos-horizon>` | Many trends in little space (a horizon chart). | bands, max, row-height, x-type, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
+| `<talos-icon>` | One glyph of the talos icon set (`@j_shelfwood/talos-ui/icons`) in a shadow root. | name, label, size |  |
 | `<talos-led>` | A single status light. | value, warn, crit, invert, live, label, size, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-load-more>` | A button that loads the next page of a list. | state, busy-label, done-label, failed-label, auto, complete, margin, for, added-label | .state, run(), .list (read-only), .complete, talos:load |
 | `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label, state, updated-at, stale-after, format, precision, currency, locale | .cells, .highlight, talos:cell |
 | `<talos-menu-button>` | A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items. | open, placement, static | .open, .trigger (read-only), .menu (read-only), talos:close, talos:open, talos:select |
 | `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
 | `<talos-money-input>` | An amount of money. | value, min, max, step, precision, locale, currency, label, placeholder, disabled, readonly, required, decrement-label, increment-label, required-message, aria-invalid, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .valueAsNumber, stepUp(n), stepDown(n) |
+| `<talos-motion-switch>` | The page-wide motion switch. | label | .checked (read-only) |
 | `<talos-multiples>` | A grid of small charts, one per series, on one shared scale. | columns, scale, min, max, kind, warn, crit, invert, x-type, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
 | `<talos-notch>` | Declarative edge cut-out. | edge, width, depth | toSegment() |
 | `<talos-number-field>` | A number you type or nudge (WAI-ARIA APG Spinbutton). | value, min, max, step, precision, locale, label, placeholder, disabled, readonly, required, decrement-label, increment-label, required-message, aria-invalid, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .valueAsNumber, stepUp(n), stepDown(n), change, input, talos:change |
@@ -180,6 +189,8 @@ Consumers rebuilt these although the package ships them:
 | `<talos-sunburst>` | A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items, .path (read-only), up(), talos:select |
 | `<talos-swarm>` | Every item as one dot along a value axis (a beeswarm). | data, min, max, radius, legend, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .items, talos:hover, talos:select |
 | `<talos-tag-input>` | Free-entry tags. | name, value, label, placeholder, max, disabled, required, remove-label, required-message, aria-invalid, added-label | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .max (read-only), addTag(tag), removeTag(tag), change, input, talos:change |
+| `<talos-text-reveal>` | Prose that appears word by word or line by line as it enters the viewport. | by, step, duration, trigger | reveal(), talos:done |
+| `<talos-theme-toggle>` | The dark/light switch. | label | .checked (read-only) |
 | `<talos-ticker>` | A live event stream. | cap, label, state, updated-at, stale-after, static, duration | push(event), .events |
 | `<talos-time-picker>` | A time of day typed or stepped in segments. | value, step, min, max, hour-cycle, locale, label, disabled, required | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 | `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, multiple, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .values, change, input, talos:change |
@@ -197,6 +208,7 @@ Class names follow BEM: `.block`, `.block__element`, `.block--modifier`. State c
 The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Link it directly in any Astro page, Blade view, or plain HTML document.
 
 - `.activity-edge`
+- `.ambient-glow`
 - `.ambient-overlay`
 - `.glass-panel`: modifiers `--navbar-dense` `--reading`
 - `.glass-panel-content`
@@ -211,7 +223,7 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 - `.talos-split-button`: elements `__toggle`
 - `.talos-toc-content`
 - `.talos-focus-ring`
-- Knobs: `--talos-angle` `--talos-cursor-x` `--talos-cursor-y` `--talos-edge-w` `--talos-lift` `--talos-mx` `--talos-my` `--talos-rate` `--talos-rate-period` `--talos-sheen`
+- Knobs: `--talos-angle` `--talos-cursor-x` `--talos-cursor-y` `--talos-edge-w` `--talos-glow-alpha` `--talos-glow-hsl` `--talos-lift` `--talos-mx` `--talos-my` `--talos-rate` `--talos-rate-period` `--talos-sheen`
 
 ### Layout: `talos-layout.css`
 
@@ -311,6 +323,7 @@ App/site navigation chrome: tabs, breadcrumbs, pagination, menus, sidebar nav, s
 
 - `.talos-breadcrumb`
 - `.talos-breadcrumbs`
+- `.talos-link`: modifiers `--external`
 - `.talos-menu`: elements `__item` `__label` `__sep` `__shortcut`; modifiers `__item--danger`
 - `.talos-nav-group`: elements `__label`
 - `.talos-nav-item`: elements `__icon` `__label`; modifiers `--active`
@@ -385,11 +398,13 @@ Article/long-form typography, tinted to the talos palette.
 
 ### Motion: `talos-motion.css` (opt-in, not in all.css)
 
-The decorative-motion layer: a staggered grid entrance and the HUD viewfinder brackets. Pairs with the `BentoGrid.astro` `stagger` prop and the `GlassPanel.astro` `brackets` prop.
+The decorative-motion layer: a staggered grid entrance, the HUD viewfinder brackets and the scroll reveal. Pairs with the `BentoGrid.astro` `stagger` prop and the `GlassPanel.astro` `brackets` prop.
 
 - `.bento-stagger`
 - `.cascade-in`
 - `.hud-bracket`: modifiers `--bl` `--br` `--tl` `--tr`
+- `.talos-reveal`
+- `.talos-section-title`
 
 ### Marketing: `talos-marketing.css` (opt-in, not in all.css)
 

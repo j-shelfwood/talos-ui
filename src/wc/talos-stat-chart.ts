@@ -84,8 +84,8 @@ export class TalosStatChart extends elementBase() {
         [part~="panel"] { display: grid; grid-template-rows: 0fr; }
         :host([open]) [part~="panel"] { grid-template-rows: 1fr; margin-top: 0.6rem; }
         [part~="panel"] > div { overflow: hidden; min-height: 0; }
-        .animate[part~="panel"] { transition: grid-template-rows var(--talos-dur-mid, 320ms) var(--talos-ease-out, ease); }
-        .animate .chevron::before { transition: transform 180ms ease; }
+        .animate[part~="panel"] { transition: var(--talos-still, grid-template-rows var(--talos-dur-mid, 320ms) var(--talos-ease-out, ease)); }
+        .animate .chevron::before { transition: var(--talos-still, transform 180ms ease); }
         @media (prefers-reduced-motion: reduce) { [part~="panel"], .chevron::before { transition: none !important; } }
         /* The stat above already shows the caption and the number. */
         [part~="chart"]::part(caption), [part~="chart"]::part(readout) { display: none; }

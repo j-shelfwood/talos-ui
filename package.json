@@ -26,6 +26,7 @@
     "./dist/wc/index.js",
     "./dist/wc/talos-action.js",
     "./dist/wc/talos-arc-picker.js",
+    "./dist/wc/talos-back-to-top.js",
     "./dist/wc/talos-bars.js",
     "./dist/wc/talos-bulk-actions.js",
     "./dist/wc/talos-calendar.js",
@@ -38,6 +39,7 @@
     "./dist/wc/talos-copy.js",
     "./dist/wc/talos-corner.js",
     "./dist/wc/talos-count.js",
+    "./dist/wc/talos-cover.js",
     "./dist/wc/talos-cursor-caption.js",
     "./dist/wc/talos-date-picker.js",
     "./dist/wc/talos-delete.js",
@@ -55,12 +57,14 @@
     "./dist/wc/talos-histogram.js",
     "./dist/wc/talos-hold.js",
     "./dist/wc/talos-horizon.js",
+    "./dist/wc/talos-icon.js",
     "./dist/wc/talos-led.js",
     "./dist/wc/talos-load-more.js",
     "./dist/wc/talos-matrix.js",
     "./dist/wc/talos-menu-button.js",
     "./dist/wc/talos-meter.js",
     "./dist/wc/talos-money-input.js",
+    "./dist/wc/talos-motion-switch.js",
     "./dist/wc/talos-multiples.js",
     "./dist/wc/talos-notch.js",
     "./dist/wc/talos-number-field.js",
@@ -98,6 +102,8 @@
     "./dist/wc/talos-sunburst.js",
     "./dist/wc/talos-swarm.js",
     "./dist/wc/talos-tag-input.js",
+    "./dist/wc/talos-text-reveal.js",
+    "./dist/wc/talos-theme-toggle.js",
     "./dist/wc/talos-ticker.js",
     "./dist/wc/talos-time-picker.js",
     "./dist/wc/talos-toggle.js",
@@ -201,6 +207,31 @@
       "import": "./dist/toast.js",
       "default": "./dist/toast.js"
     },
+    "./motion": {
+      "types": "./dist/motion.d.ts",
+      "import": "./dist/motion.js",
+      "default": "./dist/motion.js"
+    },
+    "./speed": {
+      "types": "./dist/speed.d.ts",
+      "import": "./dist/speed.js",
+      "default": "./dist/speed.js"
+    },
+    "./scheme": {
+      "types": "./dist/scheme.d.ts",
+      "import": "./dist/scheme.js",
+      "default": "./dist/scheme.js"
+    },
+    "./gestures": {
+      "types": "./dist/gestures.d.ts",
+      "import": "./dist/gestures.js",
+      "default": "./dist/gestures.js"
+    },
+    "./icons": {
+      "types": "./dist/icons.d.ts",
+      "import": "./dist/icons.js",
+      "default": "./dist/icons.js"
+    },
     "./sound": {
       "types": "./dist/sound.d.ts",
       "import": "./dist/sound.js",
@@ -239,7 +270,7 @@
     "typecheck": "tsc --noEmit",
     "test:ssr": "node test/node/ssr-import.mjs",
     "test:pack": "bash test/pack/run.sh",
-    "test:visual": "bun test/visual/chamfer.ts",
+    "test:visual": "bun test/visual/chamfer.ts && bun test/visual/page.ts",
     "test:visual:canvas": "bun test/visual/canvas.ts",
     "test:visual:sound": "bun test/visual/sound.ts",
     "test:visual:marketing": "bun test/visual/marketing.ts",

@@ -153,21 +153,21 @@ const STYLE = /* css */ `
   .ring { fill: none; stroke: var(--_ring); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .ring--axis { stroke-dasharray: 2 6; }
   .arc { fill: none; stroke: var(--_c); stroke-width: 1; vector-effect: non-scaling-stroke;
-         transition: stroke 600ms ease, opacity 300ms ease; }
-  .particle { fill: var(--_c); transition: fill 600ms ease; }
+         transition: var(--talos-still, stroke 600ms ease, opacity 300ms ease); }
+  .particle { fill: var(--_c); transition: var(--talos-still, fill 600ms ease); }
   .link, .node { --_c: var(--_nominal); }
   [data-band="warning"] { --_c: var(--_warning); }
   [data-band="critical"] { --_c: var(--_critical); }
-  .node { cursor: pointer; transition: opacity 300ms ease; }
-  .dot { fill: var(--_c); stroke: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.5); stroke-width: 1; transition: fill 600ms ease; }
+  .node { cursor: pointer; transition: var(--talos-still, opacity 300ms ease); }
+  .dot { fill: var(--_c); stroke: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.5); stroke-width: 1; transition: var(--talos-still, fill 600ms ease); }
   .hit { fill: transparent; }
   .halo { fill: none; stroke: var(--_c); stroke-width: 1; vector-effect: non-scaling-stroke;
           transform-box: fill-box; transform-origin: center; opacity: 0;
-          animation: talos-orbital-pulse 1.6s ease-out infinite; }
+          animation: var(--talos-still, talos-orbital-pulse 1.6s ease-out infinite); }
   .node[data-band="critical"] .halo { display: inline; }
   .halo { display: none; }
   .sel, .focus { fill: none; stroke: var(--_fg); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0;
-                 transition: opacity 200ms ease; }
+                 transition: var(--talos-still, opacity 200ms ease); }
   .focus { stroke-dasharray: 2 3; }
   .node[aria-selected="true"] .sel { opacity: 0.9; }
   svg.is-focused .node.is-active .focus { opacity: 0.9; }
@@ -183,8 +183,8 @@ const STYLE = /* css */ `
   .core-fill { fill: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.6); }
   .core-ring { fill: none; stroke: var(--_ringStrong); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .core-band { fill: none; stroke: var(--_band); stroke-width: 1.5; vector-effect: non-scaling-stroke;
-               transition: stroke 600ms ease; }
-  .core-halo { fill: var(--_band); opacity: 0.08; transition: fill 600ms ease; }
+               transition: var(--talos-still, stroke 600ms ease); }
+  .core-halo { fill: var(--_band); opacity: 0.08; transition: var(--talos-still, fill 600ms ease); }
   .core-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.2em; fill: var(--_fg);
                 text-anchor: middle; dominant-baseline: middle; }
   .core-sub { font-size: 8px; text-transform: uppercase; letter-spacing: 0.18em; fill: var(--_muted);

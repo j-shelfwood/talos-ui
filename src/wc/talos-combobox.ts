@@ -116,7 +116,7 @@ const STYLE = /* css */ `
     background-repeat: no-repeat;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
     cursor: pointer;
-    transition: background-color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, background-color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
   }
   :host([aria-invalid="true"]) .field, :host([data-user-invalid]) .field { border-style: dashed; }
   :host([disabled]) .field, :host([data-form-disabled]) .field { opacity: 0.5; cursor: not-allowed; }
@@ -152,7 +152,7 @@ const STYLE = /* css */ `
     background: currentColor;
     color: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.5);
     clip-path: polygon(0 0, 50% 70%, 100% 0, 100% 18%, 50% 100%, 0 18%);
-    transition: transform var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, transform var(--_dur) var(--talos-ease-out, ease));
   }
   :host([data-open]) .chevron { transform: rotate(180deg); }
   /* Chips come after the control in tree order (focus delegation) but lead visually. */

@@ -2,8 +2,8 @@
 @layer components.talos {
 /* ============================================================================
    @j_shelfwood/talos-ui — TALOS-MOTION.CSS   (Tier 2, opt-in)
-   The decorative-motion layer: a staggered grid entrance and the HUD
-   viewfinder brackets. Pairs with the `BentoGrid.astro` `stagger` prop and the
+   The decorative-motion layer: a staggered grid entrance, the HUD viewfinder
+   brackets and the scroll reveal. Pairs with the `BentoGrid.astro` `stagger` prop and the
    `GlassPanel.astro` `brackets` prop.
 
      <link rel="stylesheet" href=".../talos-ui/talos-motion.css">
@@ -119,9 +119,58 @@
   transform: scale(1);
 }
 
+/* ----------------------------------------------------------------------------
+   SCROLL REVEAL — content that rises in as it enters the viewport, driven by
+   the scroll position itself (CSS scroll-driven animation: no script, no
+   observer, scrolling back reverses it). `.talos-reveal` on any block;
+   `.talos-section-title` (talos-layout.css) lifts its heading and draws its
+   rule. Where `animation-timeline` is unsupported the content is simply
+   present, as it is with motion off. `translate` (not `transform`) keeps a
+   panel's own hover transform free; first-frame opacity stays above zero
+   (see the FCP note above).
+   -------------------------------------------------------------------------- */
+@supports (animation-timeline: view()) {
+  .talos-reveal {
+    animation: talos-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 70%;
+  }
+  .talos-section-title {
+    view-timeline: --talos-section-title block;
+    animation: talos-reveal linear both;
+    animation-timeline: --talos-section-title;
+    animation-range: entry 0% entry 60%;
+  }
+  .talos-section-title::after {
+    animation: talos-rule-draw linear both;
+    animation-timeline: --talos-section-title;
+    animation-range: entry 20% cover 40%;
+  }
+}
+
+@keyframes talos-reveal {
+  from {
+    opacity: 0.01;
+    translate: 0 1.25rem;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0);
+  }
+}
+@keyframes talos-rule-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bento-stagger > *,
-  .cascade-in { animation: none; }
+  .cascade-in,
+  .talos-reveal,
+  .talos-section-title,
+  .talos-section-title::after { animation: none; }
   .hud-bracket { transition: none; }
 }
 

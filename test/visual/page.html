@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>talos-ui page behaviour</title>
+<link rel="stylesheet" href="../../src/all.css" />
+<link rel="stylesheet" href="../../src/talos-motion.css" />
+<!-- Fixture for test/visual/page.ts: the theme toggle, the motion switch, the icon set, the scroll reveal, the
+     section title, the text link, the cover, the text reveal and the ambient glow. The runner bundles page-demo.ts
+     (every element plus the page modules on window.talos) and injects it. -->
+<style>
+  body { margin: 0; padding: 24px; background: var(--talos-surface-0); color: var(--talos-text-primary); font-family: var(--talos-font-display); }
+  #icons { display: grid; grid-template-columns: repeat(10, 48px); gap: 12px; padding: 16px; font-size: 32px; width: max-content; }
+  #icons figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+  #icons figcaption { font-size: 7px; color: var(--talos-text-secondary); }
+  #chrome { display: flex; gap: 16px; align-items: center; padding: 16px; width: max-content; }
+  .spacer { height: 1400px; }
+</style>
+<div class="ambient-glow" aria-hidden="true"></div>
+<main>
+  <section id="chrome">
+    <talos-theme-toggle></talos-theme-toggle>
+    <talos-motion-switch></talos-motion-switch>
+    <a class="talos-link" href="#x">Runbook</a>
+    <a class="talos-link" href="https://example.com" target="_blank">Status page</a>
+    <talos-led live state="nominal"></talos-led>
+    <span class="cascade-in">entrance</span>
+    <div id="blur" style="width: 80px; height: 40px; backdrop-filter: blur(4px)"></div>
+  </section>
+  <section id="icons"></section>
+  <talos-cover id="cover" style="width: 320px"><span slot="cover">Reveal launch window</span><p>T-0 14:32:07 UTC</p></talos-cover>
+  <talos-text-reveal id="prose" by="line" step="10" duration="10" style="width: 160px">Every relay in the constellation reports in under two seconds, day and night.</talos-text-reveal>
+  <div class="spacer"></div>
+  <h2 class="talos-section-title" id="title"><span class="talos-eyebrow">02 / Relays</span>Signal paths</h2>
+  <p class="talos-reveal" id="reveal">Revealed on scroll.</p>
+  <div class="spacer"></div>
+</main>
+<talos-back-to-top threshold="200"></talos-back-to-top>

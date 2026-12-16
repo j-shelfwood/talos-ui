@@ -116,7 +116,7 @@ export class TalosOdometer extends elementBase() {
         .strip {
           display: block;
           transform: translateY(0);
-          transition: transform var(--_dur, 400ms) cubic-bezier(0.22, 1, 0.36, 1);
+          transition: var(--talos-still, transform var(--_dur, 400ms) cubic-bezier(0.22, 1, 0.36, 1));
           will-change: transform;
         }
         /* Reduced motion (or first paint): no slide, the offset applies at once. */

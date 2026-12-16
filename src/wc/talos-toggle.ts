@@ -92,8 +92,8 @@ export class TalosToggle extends FormControl {
           letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
           padding: 0.4rem 0.85rem;
           cursor: pointer;
-          transition: color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease),
-                      background var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease);
+          transition: var(--talos-still, color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease),
+                      background var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease));
         }
         button + button { border-left: 1px solid var(--_edge); }
         button:hover { color: var(--_fg); }

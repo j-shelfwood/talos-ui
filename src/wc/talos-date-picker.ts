@@ -132,7 +132,7 @@ export class TalosDatePicker extends FormControl {
           background: var(--_fill);
           color: var(--_muted);
           cursor: pointer;
-          transition: color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease);
+          transition: var(--talos-still, color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
         }
         .button:hover:not(:disabled), .button[aria-expanded="true"] { color: var(--_fg); border-color: var(--_edge-strong); }
         .button:focus-visible { outline: var(--_ring-w) solid var(--_ring); outline-offset: 1px; }

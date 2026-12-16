@@ -107,6 +107,41 @@ The ambient grid needs the cursor position written to two custom properties:
 </script>
 ```
 
+(`initAmbientCursor()` from `@j_shelfwood/talos-ui/ambient` does this with a lerp and parks under reduced
+motion; `initDaylight()` tints the grid by the local hour and `glowFromImage(img)` lights `.ambient-glow` in a
+picture's dominant colour.)
+
+### Page behaviour: scheme, motion, slow devices
+
+Every switch is an attribute on `<html>` that the CSS and the elements already read:
+
+| Attribute | Set by | Effect |
+|---|---|---|
+| `data-talos-scheme="light"` | `setScheme()` (`/scheme`), `<talos-theme-toggle>` | the light token set; with no stored choice it follows `prefers-color-scheme` |
+| `data-talos-motion="off"` | `setMotion()` (`/motion`), `<talos-motion-switch>` | every talos animation and transition stops (`--talos-still: none` reaches the shadow roots) |
+| `data-talos-speed="low"` | `initSpeedGuard()` (`/speed`) | motion off plus no backdrop blur and no pointer crosshair |
+
+Inline the boot strings in `<head>`, before the stylesheets, so the stored scheme and motion choice apply before
+the first paint (no flash):
+
+```js
+import { SCHEME_BOOT } from "@j_shelfwood/talos-ui/scheme";
+import { MOTION_BOOT } from "@j_shelfwood/talos-ui/motion";
+// <script>${SCHEME_BOOT}${MOTION_BOOT}</script> in your layout's <head>
+```
+
+Classes: `.talos-link` (a text link outside `.prose`: underline, focus ring, visited and external cues),
+`.talos-section-title` (heading with a rule), and in `talos-motion.css` `.talos-reveal` (rises in as it scrolls into
+view, CSS scroll-driven). Elements: `<talos-back-to-top>`, `<talos-text-reveal>`, `<talos-cover>`. Touch:
+`gestures(el)` from `/gestures` emits `talos:swipe`, `talos:pinch`, `talos:longpress`.
+
+### Icons
+
+`@j_shelfwood/talos-ui/icons` is the talos icon set: 40 glyphs on a 24 grid, 1.5 stroke in `currentColor`, framed
+glyphs chamfered like the panels. `iconSvg("close", { label })` returns an inline `<svg>` string (no DOM, works in
+server templates), `iconSprite()` a hidden sprite of `<symbol id="talos-icon-<name>">`, `ICON_NAMES` the list.
+`<talos-icon name="download"></talos-icon>` renders one at text size.
+
 ## Use — Astro
 
 ```astro
@@ -152,7 +187,7 @@ import LinkCard from "@j_shelfwood/talos-ui/astro/LinkCard.astro";
 ```
 
 `Tag` styles come from `talos-feedback.css`; `BackButton` from `talos.css`.
-Icons are passed in by slot — the package ships no icon dependency.
+Icons are passed in by slot: use `<talos-icon>` or any icon component.
 
 ```astro
 ---
@@ -436,6 +471,33 @@ Events:
 - `talos:change`: `CustomEvent<{ value }>`
 
 Parts: `caption`, `dial`, `handle`, `readout`, `svg`, `track`, `value-arc`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-back-to-top&gt;</code> A jump back to the top of the page.</summary>
+
+A jump back to the top of the page. Hidden until the page has scrolled past `threshold`; a press scrolls to the top (instantly when motion is off) and moves focus to the top target, so keyboard and screen-reader users land where sighted users look.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-back-to-top`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `threshold` | number | `one viewport height` | scroll distance in px before it shows. |
+| `label` | string | `Back to top` | accessible name when there is no slotted text. |
+| `target` | string |  | id of the element that receives focus. Read on render, not observed: set it before the element connects. |
+
+Methods:
+
+- `jump(): void`: Scroll to the top and move focus to the top target.
+
+Events:
+
+- `talos:select`: `CustomEvent<{ target }>`
+
+Parts: `button`
+
+Slots: `(default)`
 
 </details>
 
@@ -884,6 +946,34 @@ Import: `@j_shelfwood/talos-ui/wc/talos-count`
 Properties:
 
 - `.value: number | null`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-cover&gt;</code> A cover that slides off to uncover the content behind it.</summary>
+
+A cover that slides off to uncover the content behind it (a spoiler, a sealed result, a credential under a shutter). The cover is a button: a click, Enter or Space slides it away and moves focus into the content; Escape inside the content slides it back and returns focus to the cover. While covered the content is inert, so nothing behind the shutter can be tabbed to or read out.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-cover`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `open` | boolean |  | uncovered (flag; reflected) |
+| `from` | string | `` | the edge the cover slides to: "right" , "left", "up", "down". |
+| `label` | string |  | the cover's accessible name when the cover slot has no text. |
+
+Properties:
+
+- `.open: boolean`
+
+Events:
+
+- `talos:close`: `CustomEvent`
+- `talos:open`: `CustomEvent`
+
+Parts: `content`, `cover`
+
+Slots: `(default)`, `cover`
 
 </details>
 
@@ -1491,6 +1581,23 @@ Parts: `axis`, `caption`, `plot`, `reading-line`, `rows`, `scale`, `svg`, `value
 </details>
 
 <details>
+<summary><code>&lt;talos-icon&gt;</code> One glyph of the talos icon set (`@j_shelfwood/talos-ui/icons`) in a shadow root.</summary>
+
+One glyph of the talos icon set (`@j_shelfwood/talos-ui/icons`) in a shadow root. It sizes with the text (1em) and paints in `currentColor`, so it sits in a button or a heading without styling.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-icon`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `name` | string |  | an icon of the set (ICON_NAMES); an unknown name renders nothing. |
+| `label` | string |  | accessible name; without one the icon is decorative (aria-hidden) |
+| `size` | string | `1em` | edge as a CSS length or px number. |
+
+Parts: `svg`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-led&gt;</code> A single status light.</summary>
 
 A single status light. The smallest instrument: one dot whose COLOUR is a state and whose PULSE means "live". The honest replacement for a hand-coloured `<span>` status dot — here the colour is bound, not decorative.
@@ -1713,6 +1820,23 @@ Methods:
 - `reportValidity(): boolean`
 - `stepUp(n?): void`
 - `stepDown(n?): void`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-motion-switch&gt;</code> The page-wide motion switch.</summary>
+
+The page-wide motion switch. Off sets `data-talos-motion="off"` on <html> through `@j_shelfwood/talos-ui/motion`, which stills every talos element, the light-DOM CSS motion and the ambient cursor; the choice persists. While the system asks for reduced motion, or the speed guard holds a slow device still, the switch shows Off and is disabled, with the reason as its title.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-motion-switch`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `Motion` | visible label and accessible name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.checked: boolean` (read-only): Whether the switch shows the setting as on.
 
 </details>
 
@@ -3136,6 +3260,49 @@ Events:
 - `talos:change`: `CustomEvent<{ value, added }>`
 
 Parts: `field`, `input`, `remove`, `tag`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-text-reveal&gt;</code> Prose that appears word by word or line by line as it enters the viewport.</summary>
+
+Prose that appears word by word or line by line as it enters the viewport. Unlike <talos-readout>'s decode (a value changing), this is an entrance for a sentence: each unit fades and rises in on a stagger.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-text-reveal`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `by` | string | `` | "word" or "line". |
+| `step` | number | `40` | ms between units. |
+| `duration` | string | `--talos-dur-slow` | ms each unit takes. |
+| `trigger` | string | `on entering the viewport` | "view" or "load". |
+
+Methods:
+
+- `reveal(): void`: Show the text now (the stagger still plays unless motion is off).
+
+Events:
+
+- `talos:done`: `CustomEvent`
+
+Parts: `sr`, `text`, `unit`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-theme-toggle&gt;</code> The dark/light switch.</summary>
+
+The dark/light switch. On means the light scheme. It drives `@j_shelfwood/talos-ui/scheme`: a press stores the choice and sets `data-talos-scheme` on <html>; any change to that attribute, from this toggle, another one or the system preference, is shown at once.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-theme-toggle`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `Light` | visible label and accessible name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.checked: boolean` (read-only): Whether the switch shows the setting as on.
 
 </details>
 

@@ -72,8 +72,8 @@ export class TalosSpacecraft extends elementBase() {
           font-family: var(--talos-font-display, system-ui);
         }
         svg { display: block; width: 100%; height: 100%; overflow: visible; }
-        .part { cursor: pointer; transition: opacity 160ms ease; }
-        .part rect, .part path, .part circle { transition: fill 200ms ease, stroke 160ms ease; }
+        .part { cursor: pointer; transition: var(--talos-still, opacity 160ms ease); }
+        .part rect, .part path, .part circle { transition: var(--talos-still, fill 200ms ease, stroke 160ms ease); }
         .body { fill: var(--_body); stroke: var(--_edge); stroke-width: 1; }
         .accent { stroke: var(--_band, var(--_nominal)); }
         .panel { fill: var(--_body); stroke: var(--_band, var(--_nominal)); stroke-width: 1.5; }

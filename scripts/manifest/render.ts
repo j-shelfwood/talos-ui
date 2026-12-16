@@ -186,11 +186,16 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./tokens.css") note = "the `--talos-*` tokens and the Oxanium font only";
     else if (key === "./tailwind.css") note = "Tailwind v4 theme mapping onto the tokens";
     else if (key === "./filament.css") note = "Filament 5 panel theme: import after the vendor theme (README \"Use — Filament 5\")";
-    else if (key === "./ambient") note = "`ambient.js`: the pointer-tracked ambient grid";
+    else if (key === "./ambient") note = "`ambient.js`: `initAmbientCursor()` (the pointer-tracked ambient grid), `initDaylight()` (the grid tinted by the local hour), `glowFromImage(img)` (`.ambient-glow` in an image's dominant colour)";
     else if (key === "./theme") note = "`brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)";
     else if (key === "./dialog") note = "`installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)"
     else if (key === "./toast") note = "`toast(opts)`: the `.talos-toast` queue in `.talos-toast-region` (auto-dismiss held on hover and focus, close button and Esc, `max` on screen, polite live region, critical as alert), `dismissAllToasts()` (in the CDN bundle)";
     else if (key === "./sound") note = "`sound`: opt-in Web Audio interface cues (no audio files), off by default with a persisted on/off and volume; `sound.play(cue)`, `sound.hold()`, `sound.loading()`, `bindSounds(root, { events })` for `data-talos-sound` and talos:* events (in the CDN bundle)";
+    else if (key === "./motion") note = "`setMotion(\"off\")`, `initMotion()`, `MOTION_BOOT`: the page-wide motion switch (`data-talos-motion=\"off\"` on <html> stills every talos motion; persisted)";
+    else if (key === "./speed") note = "`initSpeedGuard()`: device hints and a frame-rate probe set `data-talos-speed=\"low\"` on a slow device (motion still, no backdrop blur)";
+    else if (key === "./scheme") note = "`setScheme(\"light\"|\"dark\"|\"system\")`, `initScheme()`, `SCHEME_BOOT` (inline in <head>, no flash): dark/light over `data-talos-scheme`, persisted, follows `prefers-color-scheme` by default";
+    else if (key === "./gestures") note = "`gestures(el)`: `talos:swipe`, `talos:pinch`, `talos:longpress` from Pointer Events";
+    else if (key === "./icons") note = "`iconSvg(name)`, `iconSprite()`, `ICON_NAMES`: the talos icon set as SVG strings (no DOM); `<talos-icon name>` renders one";
     else if (key === "./livewire") note = "`installLivewireAdapter(Livewire)`: keeps open dialogs, accordion sections, menu buttons and popovers open (state, aria wiring, placement, generated ids) across a Livewire morph (not in the CDN bundle)";
     else if (key === "./canvas") note = "`createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`";
     else if (key === "./astro/*") note = "Astro wrapper source, e.g. `/astro/GlassPanel.astro`";

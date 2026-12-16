@@ -124,12 +124,55 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
+ * The root attributes that hold the whole page still: `data-talos-motion="off"`
+ * (the page motion switch, `@j_shelfwood/talos-ui/motion`) and
+ * `data-talos-speed="low"` (the slow-device guard, `@j_shelfwood/talos-ui/speed`).
+ * tokens.css turns either into `--talos-still: none`, which every shadow-root
+ * animation and transition reads, and talos.css stops light-DOM motion.
+ */
+export const PAGE_MOTION_ATTRS = ["data-talos-motion", "data-talos-speed"] as const;
+
+/** Whether the page root holds every talos motion still. SSR-safe (false). */
+export function pageStill(): boolean {
+  const root = typeof document === "undefined" ? null : document.documentElement;
+  if (!root) return false;
+  return root.getAttribute("data-talos-motion") === "off" || root.getAttribute("data-talos-speed") === "low";
+}
+
+/**
+ * Whether the page as a whole wants no motion: the user's reduced-motion
+ * preference or a root switch ({@link pageStill}). Page-level layers (the
+ * ambient crosshair) gate on this; elements use {@link motionOff}.
+ */
+export function pageMotionOff(): boolean {
+  return prefersReducedMotion() || pageStill();
+}
+
+/**
  * Whether `el` should hold still: its own `static` attribute (a per-element
- * motion off switch: no tween, no scramble, no orbit) or the user's
- * reduced-motion preference. Every animated instrument gates on this.
+ * motion off switch: no tween, no scramble, no orbit), the user's
+ * reduced-motion preference, or the page switch. Every animated instrument
+ * gates on this.
  */
 export function motionOff(el: Element): boolean {
-  return el.hasAttribute("static") || prefersReducedMotion();
+  return el.hasAttribute("static") || pageMotionOff();
+}
+
+/**
+ * Call `onChange(off)` whenever {@link pageMotionOff} may have flipped: the
+ * reduced-motion query or a root switch attribute. Returns the unsubscribe.
+ */
+export function watchPageMotion(onChange: (off: boolean) => void): () => void {
+  const fire = () => onChange(pageMotionOff());
+  const unwatch = watchReducedMotion(fire);
+  const root = typeof document === "undefined" ? null : document.documentElement;
+  if (!root || typeof MutationObserver === "undefined") return unwatch;
+  const mo = new MutationObserver(fire);
+  mo.observe(root, { attributes: true, attributeFilter: [...PAGE_MOTION_ATTRS] });
+  return () => {
+    unwatch();
+    mo.disconnect();
+  };
 }
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
