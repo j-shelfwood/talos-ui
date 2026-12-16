@@ -52,7 +52,7 @@ import { TalosDownload } from "./talos-download";
 import { TalosCopy } from "./talos-copy";
 
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker };
 import { TalosRating } from "./talos-rating";
 
 import { TalosRangeSlider } from "./talos-range-slider";
@@ -62,6 +62,8 @@ import { TalosArcPicker } from "./talos-arc-picker";
 import { TalosWheelPicker } from "./talos-wheel-picker";
 
 import { TalosTimePicker } from "./talos-time-picker";
+
+import { TalosColorPicker } from "./talos-color-picker";
 
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
@@ -80,6 +82,7 @@ export type { ListboxItem } from "./listbox";
 export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
+export type { ColorChangeDetail, Hsv } from "./talos-color-picker";
 export type { TimeChangeDetail } from "./talos-time-picker";
 export type { WheelOption } from "./talos-wheel-picker";
 export type { ArcPickerChangeDetail } from "./talos-arc-picker";
@@ -141,6 +144,7 @@ if (typeof customElements !== "undefined") {
   define("talos-download", TalosDownload);
   define("talos-copy", TalosCopy);
   define("talos-action", TalosAction);
+  define("talos-color-picker", TalosColorPicker);
   define("talos-time-picker", TalosTimePicker);
   define("talos-wheel-picker", TalosWheelPicker);
   define("talos-arc-picker", TalosArcPicker);

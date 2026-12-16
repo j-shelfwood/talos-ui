@@ -547,6 +547,49 @@ Parts: `axis`, `brush`, `caption`, `delta`, `forecast`, `grid`, `legend`, `plot`
 </details>
 
 <details>
+<summary><code>&lt;talos-color-picker&gt;</code> Choose an exact colour.</summary>
+
+Choose an exact colour: a saturation/brightness area, a hue strip and a hex field, all bound to one `#rrggbb` value; form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-color-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | `#rrggbb` (reflects, lowercase); absent = no colour (the controls show white, nothing is submitted) |
+| `label` | string |  | accessible name of the group. |
+| `disabled` | string |  | no input; out of the tab order. |
+| `required` | boolean |  | no colour is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `area`, `area-thumb`, `hex`, `hue`, `hue-thumb`, `panel`, `swatch`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-combobox&gt;</code> A form-associated select with a listbox popup (WAI-ARIA APG Combobox).</summary>
 
 A form-associated select with a listbox popup (WAI-ARIA APG Combobox). Options are light-DOM `<option value>` children, optionally grouped in `<optgroup label>`, so a server-rendered list (and a Livewire morph of it) is the source of truth; the shadow listbox is rebuilt whenever they change.
