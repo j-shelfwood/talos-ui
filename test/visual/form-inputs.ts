@@ -18,6 +18,7 @@ const FORM = /* html */ `
     <talos-money-input id="mi" name="price" label="Price" currency="EUR" locale="nl" min="0"></talos-money-input>
     <talos-password-field id="pw" strength><input class="talos-input" type="password" name="pw" autocomplete="new-password"></talos-password-field>
     <talos-one-time-code id="otp" name="code" length="4"></talos-one-time-code>
+    <talos-tag-input id="tags" name="tags" label="Tags" value="ops"></talos-tag-input>
   </form>`;
 
 /** The active element through shadow roots. */
@@ -123,8 +124,23 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   assertEq(check, "one-time code: a paste fills every cell and completes", otp, { cells: "9876", done: ["9876"] });
   assertEq(check, "one-time code: the form submits the code", (await formData(page)).find((e) => e.startsWith("code=")), "code=9876");
 
+  // Tags: real keys add with Enter and comma, Backspace removes, FormData has one entry per tag.
+  await page.focus("#tags");
+  await page.keyboard.type("nightly");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("release,");
+  assertEq(check, "tags: Enter and comma add tags", (await formData(page)).filter((e) => e.startsWith("tags=")), ["tags=ops", "tags=nightly", "tags=release"]);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Delete");
+  const tags = await page.evaluate(() => {
+    const root = document.getElementById("tags")!.shadowRoot!;
+    return { value: (document.getElementById("tags") as HTMLElement & { value: string[] }).value, focus: (root.activeElement as HTMLElement | null)?.className };
+  });
+  assertEq(check, "tags: Backspace removes the last, Left onto a chip and Delete removes it, focus moves to the field", tags, { value: ["ops"], focus: "control" });
+
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
-  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw="]);
+  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw=", "tags=ops"]);
   await page.close();
 }
 

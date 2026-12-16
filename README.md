@@ -1583,6 +1583,58 @@ Parts: `bar`, `caption`, `counts`, `label`, `word`
 </details>
 
 <details>
+<summary><code>&lt;talos-tag-input&gt;</code> Free-entry tags.</summary>
+
+Free-entry tags. Text typed into the field becomes a tag on Enter, a comma or blur; a paste splits on commas and new lines. Tags show as chips before the text; a repeated tag is ignored.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-tag-input`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the tags, a comma-separated list (reflects) |
+| `label` | string |  | accessible name of the field. |
+| `placeholder` | string |  | text shown while the field is empty. |
+| `max` | number | `100` | most tags allowed, 1-100. |
+| `disabled` | boolean |  | no editing; not submitted. |
+| `required` | boolean |  | no tags is invalid (valueMissing) |
+| `remove-label` | string | `Remove {tag}` | chip remove button name; {tag} is the tag. |
+| `required-message` | string |  |  |
+| `aria-invalid` | string |  |  |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `added-label` | string | `{tag} added` | announcement after an add; {tag}. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string[]`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.max: number` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `addTag(tag: string): boolean`: Add a tag (no events). False when blank, repeated or over `max`.
+- `removeTag(tag: string): boolean`: Remove a tag (no events). False when it is not there.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, added }>`
+
+Parts: `field`, `input`, `remove`, `tag`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-ticker&gt;</code> A live event stream.</summary>
 
 A live event stream. Where <talos-trend> is a moving window over a CONTINUOUS value, this is the discrete sibling: a scrolling log of timestamped events where SEVERITY is the colour and ARRIVAL is the motion (PHILOSOPHY.md, principle 3 — "motion is telemetry, not transition"). A new row sliding in IS an event happening; the scroll is the data advancing, not a decorative reveal. The CSS `.talos-log` is the static markup for this signal; <talos-ticker> is its live instrument — you push() events and the newest arrives at the top while the oldest falls off a fixed window.
