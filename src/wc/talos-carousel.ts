@@ -101,6 +101,7 @@ export class TalosCarousel extends elementBase() {
         .tick { flex: 1; max-width: 1.5rem; height: 2px; background: var(--talos-edge-default, hsl(0 0% 100% / 0.36)); }
         .tick[data-current] { background: var(--talos-foreground, #fff); height: 4px; }
         .rotation[hidden] { display: none; }
+        [part="prev"], [part="next"] { font-size: 1rem; }
         ${MEDIA_BUTTON_CSS}
         @media (forced-colors: active) {
           .tick { background: GrayText; }
