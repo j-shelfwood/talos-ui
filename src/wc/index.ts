@@ -89,6 +89,7 @@ import { TalosSunburst } from "./talos-sunburst";
 import { TalosRibbon } from "./talos-ribbon";
 
 // Media and studies.
+import { TalosJourney } from "./talos-journey";
 import { TalosSeatMap } from "./talos-seat-map";
 import { TalosWorldClock } from "./talos-world-clock";
 import { TalosAudio } from "./talos-audio";
@@ -100,7 +101,8 @@ import { TalosPictureViewer } from "./talos-picture-viewer";
 import { TalosBeforeAfter } from "./talos-before-after";
 import { TalosPicture } from "./talos-picture";
 
-export { TalosPicture, TalosBeforeAfter, TalosPictureViewer, TalosGallery, TalosCarousel, TalosPreviewRail, TalosPalette, TalosAudio, TalosWorldClock, TalosSeatMap };
+export { TalosPicture, TalosBeforeAfter, TalosPictureViewer, TalosGallery, TalosCarousel, TalosPreviewRail, TalosPalette, TalosAudio, TalosWorldClock, TalosSeatMap, TalosJourney };
+export type { JourneyStage } from "./talos-journey";
 export type { SeatChangeDetail } from "./talos-seat-map";
 export type { ClockZone } from "./talos-world-clock";
 export type { AudioChangeDetail } from "./talos-audio";
@@ -261,4 +263,5 @@ if (typeof customElements !== "undefined") {
   define("talos-audio", TalosAudio);
   define("talos-world-clock", TalosWorldClock);
   define("talos-seat-map", TalosSeatMap);
+  define("talos-journey", TalosJourney);
 }

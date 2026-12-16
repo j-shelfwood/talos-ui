@@ -62,6 +62,7 @@
     "./dist/wc/talos-hold.js",
     "./dist/wc/talos-horizon.js",
     "./dist/wc/talos-icon.js",
+    "./dist/wc/talos-journey.js",
     "./dist/wc/talos-led.js",
     "./dist/wc/talos-load-more.js",
     "./dist/wc/talos-matrix.js",
