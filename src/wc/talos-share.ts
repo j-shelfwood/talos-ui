@@ -1,12 +1,11 @@
 import { STATE_ATTRS, syncState, releaseState, bandShown } from "./state";
-import { coord, formatNumber, formatShare, FORMAT_ATTRS } from "./format";
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, emitBand, markRange, num, rangeState, readValue, upgradeProps, writeValue } from "./bands";
 import { setImageA11y } from "./a11y";
 import { elementBase } from "./base";
 import {
   CHART_HOST_CSS, KEY_CSS, MAX_ITEMS, MOTION_ATTRS, SERIES_CSS, apportion, chartItems, motionCss, renderKey,
-  sectorPath, seriesClass, seriesDefs, seriesFill, syncMotion, type ChartItem,
-} from "./chart";
+  sectorPath, seriesClass, seriesDefs, seriesFill, syncMotion, type ChartItem, shareText } from "./chart";
 
 /** The shapes a share can take. */
 export type ShareShape = "donut" | "pie" | "bar" | "waffle";
@@ -181,7 +180,7 @@ export class TalosShare extends elementBase() {
     this.caption.textContent = label ?? "";
     const summary = single
       ? Number.isFinite(raw)
-        ? `${this.withUnit(formatNumber(this, raw), raw)} of ${formatNumber(this, max)} (${formatShare(this, oneFrac)})${showBand && band !== "nominal" ? `, ${band}` : ""}`
+        ? `${this.withUnit(formatNumber(this, raw), raw)} of ${formatNumber(this, max)} (${shareText(this, oneFrac)})${showBand && band !== "nominal" ? `, ${band}` : ""}`
         : "no data"
       : hasData
         ? `${items.length} parts of ${this.withUnit(formatNumber(this, total), total)}: ${items.map((it, i) => `${it.label} ${this.partText(it, fracs[i])}`).join(", ")}`
@@ -192,7 +191,7 @@ export class TalosShare extends elementBase() {
   /** "30 (30%)", or "—" for a part with no value. */
   private partText(it: ChartItem, frac: number): string {
     const v = this.withUnit(formatNumber(this, it.value), it.value);
-    return Number.isFinite(it.value) ? `${v} (${formatShare(this, frac)})` : v;
+    return Number.isFinite(it.value) ? `${v} (${shareText(this, frac)})` : v;
   }
 
   private draw(shape: ShareShape, single: boolean, fracs: number[]): void {

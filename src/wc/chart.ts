@@ -1,11 +1,12 @@
 import { motionOff, num } from "./bands";
-import { coord, formatValue } from "./format";
+import { CHART_PATTERNS, patternDefs, patternFill, type ChartPattern } from "./chart-frame";
+import { coord, formatPlain, formatValue } from "./format";
 
 /**
  * The categorical chart kit: what bars, share, treemap, rings, sunburst,
  * waterfall and ribbon have in common, so each instrument file holds only its
- * own geometry. A time-series chart adopts the same pieces (series fills, the
- * key, motion) rather than writing its own.
+ * own geometry. Series fills reuse chart-frame.ts's pattern vocabulary, so a
+ * categorical and a time-series chart draw the same five patterns.
  *
  *   - ITEMS   `chartItems(raw)` normalises a property value into labelled
  *             items. A missing or non-numeric value stays NaN: it is no data,
@@ -75,57 +76,47 @@ export function motionCss(selector: string, props: readonly string[]): string {
 
 // ── series fills without hue ────────────────────────────────────────────────
 
-/** Distinct series styles; series past this repeat, and their labels still tell them apart. */
-export const SERIES_STYLES = 6;
+/** The pattern id prefix of the categorical charts (chart-frame.ts `patternDefs`). */
+const PATTERN_PREFIX = "talos-series";
 
-/** Series style names, in order: solid, hatch, dots, back-hatch, rules, cross. */
-export const SERIES_NAMES = ["solid", "hatch", "dots", "backhatch", "rules", "cross"] as const;
+/** Distinct series styles (chart-frame.ts CHART_PATTERNS); series past this repeat, and their labels still tell them apart. */
+export const SERIES_STYLES = CHART_PATTERNS.length;
 
-/** The SVG fill for series `i`: a solid tone or a pattern from {@link seriesDefs}. */
+const patternOf = (i: number): ChartPattern => CHART_PATTERNS[((i % SERIES_STYLES) + SERIES_STYLES) % SERIES_STYLES];
+
+/** The SVG fill for series `i`: the frame's pattern vocabulary (solid, hatched, dotted, outline, crosshatch). */
 export function seriesFill(i: number): string {
-  const k = ((i % SERIES_STYLES) + SERIES_STYLES) % SERIES_STYLES;
-  return k === 0 ? "var(--_ink)" : `url(#talos-series-${k})`;
+  return patternFill(PATTERN_PREFIX, patternOf(i));
 }
 
-/** The HTML class for series `i` (styled by {@link SERIES_CSS}). */
+/** The HTML class for series `i`, styled by {@link SERIES_CSS} with the same patterns. */
 export function seriesClass(i: number): string {
-  return `series s${((i % SERIES_STYLES) + SERIES_STYLES) % SERIES_STYLES}`;
+  return `series ${patternOf(i)}`;
+}
+
+/** The SVG `<defs>` behind {@link seriesFill}. */
+export function seriesDefs(): string {
+  return `<defs>${patternDefs(PATTERN_PREFIX)}</defs>`;
 }
 
 /**
- * The SVG `<defs>` behind {@link seriesFill}: one pattern per style, drawn in
- * the svg's `color` (`--_ink`), at `scale` user units per tile.
+ * HTML counterparts of the frame's SVG patterns (`.series.solid` …), and the
+ * stroke an outline fill needs in SVG so it is not invisible.
  */
-export function seriesDefs(scale = 1): string {
-  const s = (n: number) => coord(n * scale, 2);
-  const tile = (id: number, body: string, rotate = 0) =>
-    `<pattern id="talos-series-${id}" patternUnits="userSpaceOnUse" width="${s(4)}" height="${s(4)}"${rotate ? ` patternTransform="rotate(${rotate})"` : ""}>` +
-    `<rect width="${s(4)}" height="${s(4)}" fill="currentColor" fill-opacity="0.16"></rect>${body}</pattern>`;
-  return (
-    `<defs>` +
-    tile(1, `<rect width="${s(1.5)}" height="${s(4)}" fill="currentColor"></rect>`, 45) +
-    tile(2, `<circle cx="${s(2)}" cy="${s(2)}" r="${s(0.9)}" fill="currentColor"></circle>`) +
-    tile(3, `<rect width="${s(1.5)}" height="${s(4)}" fill="currentColor"></rect>`, -45) +
-    tile(4, `<rect width="${s(4)}" height="${s(1.2)}" fill="currentColor"></rect>`) +
-    tile(5, `<rect width="${s(1)}" height="${s(4)}" fill="currentColor"></rect><rect width="${s(4)}" height="${s(1)}" fill="currentColor"></rect>`, 45) +
-    `</defs>`
-  );
-}
-
-/** HTML counterparts of the SVG series patterns, on `.series.s0` … `.s5`. */
 export const SERIES_CSS = /* css */ `
-  .series { --_tint: color-mix(in srgb, var(--_ink) 16%, transparent); background-color: var(--_tint); }
-  .series.s0 { background: var(--_ink); }
-  .series.s1 { background-image: repeating-linear-gradient(45deg, var(--_ink) 0 1.5px, transparent 1.5px 5px); }
-  .series.s2 { background-image: radial-gradient(var(--_ink) 0.9px, transparent 1.2px); background-size: 4px 4px; }
-  .series.s3 { background-image: repeating-linear-gradient(-45deg, var(--_ink) 0 1.5px, transparent 1.5px 5px); }
-  .series.s4 { background-image: repeating-linear-gradient(0deg, var(--_ink) 0 1.2px, transparent 1.2px 4px); }
-  .series.s5 { background-image: repeating-linear-gradient(45deg, var(--_ink) 0 1px, transparent 1px 5px),
-                                 repeating-linear-gradient(-45deg, var(--_ink) 0 1px, transparent 1px 5px); }`;
+  .series { background-color: color-mix(in srgb, var(--_ink) 16%, transparent); }
+  .series.solid { background: var(--_ink); }
+  .series.hatched { background-image: repeating-linear-gradient(-45deg, var(--_ink) 0 1.6px, transparent 1.6px 5px); }
+  .series.dotted { background-image: radial-gradient(var(--_ink) 0.9px, transparent 1.2px); background-size: 4px 4px; }
+  .series.outline { background: transparent; box-shadow: inset 0 0 0 1px var(--_ink); }
+  .series.crosshatch { background-image: repeating-linear-gradient(45deg, var(--_ink) 0 0.8px, transparent 0.8px 6px),
+                                         repeating-linear-gradient(-45deg, var(--_ink) 0 0.8px, transparent 0.8px 6px); }
+  svg [fill="none"] { stroke: var(--_ink); stroke-width: 1; }`;
 
 /** The ink and text tokens a chart's `:host` opens with (after BAND_TOKENS_CSS). */
 export const CHART_HOST_CSS = /* css */ `
   --_ink: var(--talos-foreground, hsl(0 0% 90%));
+  --_pattern-ink: var(--_ink);
   --_muted: var(--talos-muted-foreground, hsl(0 0% 60%));
   --_edge: var(--talos-edge-subtle, hsl(0 0% 100% / 0.1));
   --_bg: var(--talos-background, hsl(0 0% 4%));
@@ -169,6 +160,11 @@ export function renderKey(box: HTMLElement, rows: readonly KeyRow[]): void {
 }
 
 // ── text and geometry ───────────────────────────────────────────────────────
+
+/** A share of a whole as a whole percent in the element's locale, whatever its `format`. */
+export function shareText(el: Element, fraction: number): string {
+  return formatPlain(el, fraction, { style: "percent", maximumFractionDigits: 0 });
+}
 
 /** "label value" for each item, formatted by the host; no data reads `—`. */
 export function itemsSummary(el: Element, items: readonly ChartItem[], extra?: (it: ChartItem, i: number) => string): string {

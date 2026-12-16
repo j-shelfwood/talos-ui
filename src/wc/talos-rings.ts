@@ -1,12 +1,11 @@
 import { STATE_ATTRS, syncState, releaseState, bandShown } from "./state";
-import { formatNumber, formatShare, FORMAT_ATTRS } from "./format";
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandCue, bandOf, num, upgradeProps, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 import { elementBase } from "./base";
 import {
   CHART_HOST_CSS, KEY_CSS, MOTION_ATTRS, SERIES_CSS, chartItems, finite, hasReading, motionCss, renderKey,
-  sectorPath, seriesClass, seriesDefs, seriesFill, syncMotion,
-} from "./chart";
+  sectorPath, seriesClass, seriesDefs, seriesFill, syncMotion, shareText } from "./chart";
 
 /** Upper bound on rings: past a dozen the rings are thinner than a stroke. */
 export const MAX_RINGS = 12;
@@ -151,7 +150,7 @@ export class TalosRings extends elementBase() {
 
     const ringText = (r: (typeof rows)[number]) =>
       Number.isFinite(r.it.value)
-        ? `${this.valueText(r.it.value)}${r.hasGoal ? ` of ${this.valueText(r.goal)}` : ""} (${formatShare(this, r.progress)})`
+        ? `${this.valueText(r.it.value)}${r.hasGoal ? ` of ${this.valueText(r.goal)}` : ""} (${shareText(this, r.progress)})`
         : this.valueText(NaN);
     renderKey(
       this.key,

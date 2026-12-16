@@ -20,8 +20,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
   - `<talos-sunburst>`: a hierarchy as rings; arrows move over the focused node's children, Enter or Space drills in (or selects a leaf), Escape or Backspace climbs; `talos:select` {path, value, leaf}.
   - `<talos-waterfall>`: steps floating to a total, subtotals via `{ total: true }`; increases solid, decreases hatched; a step with no value makes every later total no data. The total is banded and emits `talos:band`.
   - `<talos-ribbon>`: per category a column stacked largest on top (height = total, order = rank), ribbons joining each series between columns.
-- `src/wc/chart.ts`: what the charts share (item normalisation, series fills that differ in pattern as well as tone for SVG and HTML, the key, sector paths, apportionment, motion sync), for the time-series charts to adopt.
-- `format.ts` `formatShare(el, fraction)`: a share as a percent in the element's locale, independent of its `format`.
+- `src/wc/chart.ts`: what the categorical charts share (item normalisation, series fills on chart-frame's pattern vocabulary with HTML counterparts, the value key, `shareText` over `formatPlain`, sector paths, apportionment, motion sync).
 
 ## [0.17.3] — 2026-12-14
 

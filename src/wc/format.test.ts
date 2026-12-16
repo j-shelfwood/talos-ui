@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { coord, formatNumber, formatShare, formatValue, localeOf, NO_DATA } from "./format";
+import { coord, formatNumber, formatValue, localeOf, NO_DATA } from "./format";
 
 function el(attrs: Record<string, string> = {}): HTMLElement {
   const e = document.createElement("span");
@@ -84,14 +84,6 @@ describe("coord", () => {
   test("fixed decimals for geometry", () => {
     expect(coord(1.23456)).toBe("1.23");
     expect(coord(1.25, 1)).toBe("1.3");
-  });
-});
-
-describe("formatShare", () => {
-  test("a share is a percent in the element's locale, whatever its format", () => {
-    expect(formatShare(el({ locale: "en", format: "currency" }), 0.425)).toBe("43%");
-    expect(formatShare(el({ locale: "nl" }), 0.425, 1)).toBe("42,5%");
-    expect(formatShare(el(), NaN)).toBe(NO_DATA);
   });
 });
 

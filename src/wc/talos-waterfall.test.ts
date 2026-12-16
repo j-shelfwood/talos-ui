@@ -37,7 +37,7 @@ describe("<talos-waterfall> steps", () => {
   test("increases and decreases differ in fill pattern, not only colour", () => {
     const el = make({}, STEPS);
     const cls = cols(el).map((c) => c.querySelector(".bar")!.className);
-    expect(cls).toEqual(["bar series s0", "bar series s1", "bar", "bar series s1", "bar"]);
+    expect(cls).toEqual(["bar series solid", "bar series hatched", "bar", "bar series hatched", "bar"]);
     expect(cols(el).map((c) => c.dataset.kind)).toEqual(["up", "down", "total", "down", "total"]);
   });
 

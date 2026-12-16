@@ -35,7 +35,7 @@ describe("<talos-share> parts", () => {
     const el = make({}, PARTS);
     const fills = $(el, "path.part").map((p) => p.getAttribute("fill"));
     expect(new Set(fills).size).toBe(3);
-    expect($(el, '[part~="swatch"]').map((s) => s.className)).toEqual(["series s0", "series s1", "series s2"]);
+    expect($(el, '[part~="swatch"]').map((s) => s.className)).toEqual(["series solid", "series hatched", "series dotted"]);
   });
 
   test("a part with no value takes no share and reads —", () => {
@@ -68,7 +68,7 @@ describe("<talos-share> shapes", () => {
     const tiles = $(el, ".tile");
     expect(tiles.length).toBe(WAFFLE_TILES);
     const count = (c: string) => tiles.filter((t) => t.classList.contains(c)).length;
-    expect([count("s0"), count("s1"), count("s2")]).toEqual([34, 33, 33]);
+    expect([count("solid"), count("hatched"), count("dotted")]).toEqual([34, 33, 33]);
   });
 
   test("switching shape replaces the figure", () => {

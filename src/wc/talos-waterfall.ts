@@ -4,7 +4,7 @@ import { BAND_TOKENS_CSS, BAND_CUE_CSS, bandColorVar, bandOf, emitBand, num, upg
 import { setImageA11y } from "./a11y";
 import { elementBase } from "./base";
 import { clamp } from "../util";
-import { CHART_HOST_CSS, MAX_ITEMS, MOTION_ATTRS, SERIES_CSS, chartItems, motionCss, syncMotion } from "./chart";
+import { CHART_HOST_CSS, MAX_ITEMS, MOTION_ATTRS, SERIES_CSS, chartItems, motionCss, seriesClass, syncMotion } from "./chart";
 
 /** One drawn column. */
 interface Column {
@@ -177,7 +177,7 @@ export class TalosWaterfall extends elementBase() {
       col.dataset.kind = c.kind;
       col.toggleAttribute("data-nodata", !known);
       const bar = col.querySelector(".bar") as HTMLElement;
-      bar.className = c.kind === "up" ? "bar series s0" : c.kind === "down" ? "bar series s1" : "bar";
+      bar.className = c.kind === "total" ? "bar" : `bar ${seriesClass(c.kind === "up" ? 0 : 1)}`;
       col.style.setProperty("--_a", coord(known ? frac(Math.min(c.from, c.to)) : 0, 4));
       col.style.setProperty("--_f", coord(known ? Math.abs(frac(c.to) - frac(c.from)) : 0, 4));
       col.style.setProperty("--_l", coord(known ? frac(c.to) : 0, 4));

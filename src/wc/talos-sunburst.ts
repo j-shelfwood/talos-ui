@@ -1,12 +1,11 @@
 import { STATE_ATTRS, syncState, releaseState, stateNote } from "./state";
-import { formatNumber, formatShare, FORMAT_ATTRS } from "./format";
+import { formatNumber, FORMAT_ATTRS } from "./format";
 import { upgradeProps } from "./bands";
 import { elementBase } from "./base";
 import { svgEl } from "./render";
 import {
   CHART_HOST_CSS, KEY_CSS, MAX_ITEMS, MOTION_ATTRS, SERIES_CSS, finite, renderKey, sectorPath, seriesClass,
-  seriesDefs, seriesFill, syncMotion,
-} from "./chart";
+  seriesDefs, seriesFill, syncMotion, shareText } from "./chart";
 
 /** Rings drawn below the focused node; deeper levels appear as you drill. */
 export const MAX_RINGS_SHOWN = 4;
@@ -336,7 +335,7 @@ export class TalosSunburst extends elementBase() {
   /** "30 (30%)" against the parent, or "—" for no data. */
   private optionText(node: SunNode, parent: SunNode): string {
     const v = this.valueText(node.size);
-    return Number.isFinite(node.size) && parent.size > 0 ? `${v} (${formatShare(this, node.size / parent.size)})` : v;
+    return Number.isFinite(node.size) && parent.size > 0 ? `${v} (${shareText(this, node.size / parent.size)})` : v;
   }
 }
 

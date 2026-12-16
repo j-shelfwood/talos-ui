@@ -1,9 +1,9 @@
 import { STATE_ATTRS, syncState, releaseState, bandShown } from "./state";
-import { coord, formatNumber, formatShare, FORMAT_ATTRS } from "./format";
+import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandColorVar, bandCue, bandOf, num, upgradeProps, type Band } from "./bands";
 import { setImageA11y } from "./a11y";
 import { elementBase } from "./base";
-import { CHART_HOST_CSS, MAX_ITEMS, MOTION_ATTRS, chartItems, hasReading, motionCss, syncMotion } from "./chart";
+import { CHART_HOST_CSS, MAX_ITEMS, MOTION_ATTRS, chartItems, hasReading, motionCss, syncMotion, shareText } from "./chart";
 
 /** A laid-out tile, in layout units. */
 export interface TreemapRect {
@@ -189,7 +189,7 @@ export class TalosTreemap extends elementBase() {
       tile.dataset.index = String(r.index);
       (tile.querySelector(".name") as HTMLElement).textContent = it.label;
       (tile.querySelector(".val") as HTMLElement).textContent =
-        `${showBand ? bandCue(band) : ""}${this.valueText(it.value)} · ${formatShare(this, it.value / total)}`;
+        `${showBand ? bandCue(band) : ""}${this.valueText(it.value)} · ${shareText(this, it.value / total)}`;
     });
     for (let k = tiles.length - 1; k >= rects.length; k--) tiles[k].remove();
 
@@ -197,7 +197,7 @@ export class TalosTreemap extends elementBase() {
     this.caption.textContent = label ?? "";
     const parts = items.map((it) => {
       const band = Number.isFinite(it.value) ? bandOf(this, it.value) : null;
-      const share = it.value > 0 ? ` (${formatShare(this, it.value / total)})` : "";
+      const share = it.value > 0 ? ` (${shareText(this, it.value / total)})` : "";
       return `${it.label} ${this.valueText(it.value)}${share}${showBand && band && band !== "nominal" ? ` ${band}` : ""}`;
     });
     setImageA11y(this, { label, summary: items.length && total > 0 ? `${rects.length} tiles by area: ${parts.join(", ")}` : "no data" });
