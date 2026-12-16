@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-41 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+42 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -99,6 +99,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
 | `<talos-copy>` | A copy button. | state, busy-label, done-label, failed-label, value, for, reset | .state, run(), .text (read-only) |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
+| `<talos-count>` | A count badge. | value, max, label, show-zero, tone, locale, corner | .value |
 | `<talos-date-picker>` | A date text field with a button that opens a <talos-calendar> in an anchored popover. | value, disabled, required, label, button-label, placeholder, placement, open, min, max, weekdays-only, locale, prev-label, next-label, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, .input (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-delete>` | Delete with a way back. | window, undo-label, done-label, pending-label, restored-label, locale | .state (read-only), undo(), commit(), talos:commit, talos:delete, talos:undo |
 | `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, eps, label, format, precision, currency, locale, state, updated-at, stale-after | .value, update(value) |

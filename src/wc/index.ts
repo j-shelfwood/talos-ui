@@ -41,13 +41,14 @@ import { TalosChart } from "./talos-chart";
 import { TalosStatChart } from "./talos-stat-chart";
 import { TalosMultiples } from "./talos-multiples";
 import { TalosAction } from "./talos-action";
+import { TalosCount } from "./talos-count";
 import { TalosHold } from "./talos-hold";
 import { TalosDelete } from "./talos-delete";
 import { TalosDownload } from "./talos-download";
 import { TalosCopy } from "./talos-copy";
 
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload, TalosDelete, TalosHold };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload, TalosDelete, TalosHold, TalosCount };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -111,6 +112,7 @@ if (typeof customElements !== "undefined") {
   define("talos-chart", TalosChart);
   define("talos-stat-chart", TalosStatChart);
   define("talos-multiples", TalosMultiples);
+  define("talos-count", TalosCount);
   define("talos-hold", TalosHold);
   define("talos-delete", TalosDelete);
   define("talos-download", TalosDownload);

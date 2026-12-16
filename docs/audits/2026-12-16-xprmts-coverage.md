@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 64 | 20 | 39 |
+| Core UI | 123 | 65 | 19 | 39 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **80** | **26** | **83** |
+| **all** | **189** | **81** | **25** | **83** |
 
 ## Core UI
 
@@ -58,7 +58,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | command-menu | Run any command by typing | `<talos-command>` |
 | [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
 | [x] | copy-button | Copy text with one press | `<talos-copy>` (wires `.talos-code__copy`: clipboard write, "Copied" + `[data-copied]`, announced) |
-| [~] | count-badge | Show an unread count | `.talos-tab__count`, `.talos-badge`; no count anchored on an icon |
+| [x] | count-badge | Show an unread count | `<talos-count corner>` (99+ cap via `max`, full count spoken, hidden at 0) |
 | [x] | delete-button | Delete with a way to undo | `<talos-delete>` (undo window counting down, pauses on hover/focus, `talos:commit`) |
 | [x] | dialog | Decide in a pop-up | `.talos-dialog` (native dialog) |
 | [x] | divider | Split sections with a line | `.talos-rule` |

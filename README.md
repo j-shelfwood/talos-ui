@@ -656,6 +656,29 @@ Methods:
 </details>
 
 <details>
+<summary><code>&lt;talos-count&gt;</code> A count badge.</summary>
+
+A count badge: the number of unread, pending or failing things, capped at `max` ("99+"), anchored on the corner of an icon or button with `corner`. Zero and no data hide it; the full count and its noun are in the accessible text, the capped figure is what shows.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-count`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the count; missing or non-finite is no data (hidden) |
+| `max` | number | `99, clamped to MAX_CAP` | the highest figure shown before "max+". |
+| `label` | string |  | the noun read after the full count ("unread" → "128 unread") |
+| `show-zero` | boolean |  | show 0 instead of hiding. |
+| `tone` | string |  | the severity word (nominal \| warning \| critical, ok \| warn \| crit, 0-2); default and unknown: neutral. |
+| `locale` | string |  | number locale. |
+| `corner` | string |  | anchor on the parent's top-right corner (the parent becomes the positioning box) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: number | null`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-date-picker&gt;</code> A date text field with a button that opens a &lt;talos-calendar&gt; in an anchored popover.</summary>
 
 A date text field with a button that opens a <talos-calendar> in an anchored popover: the WAI-ARIA APG Date Picker Dialog, form-associated, valued as `Y-m-d`.

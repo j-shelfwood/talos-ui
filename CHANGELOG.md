@@ -19,6 +19,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-hold>`: confirm by holding the button (pointer, or Space/Enter held) for `duration`; a danger fill tracks the hold, early release fires `talos:cancel`, completion fires `talos:confirm` and is announced. A plain click only announces the hint (also the accessible description) and never submits a form. Covers xprmts hold-to-burn.
 - `.talos-button-group`: related buttons joined into one control: inner buttons square, the last keeps the bottom-right cut, neighbours share one hairline, the hovered, focused or pressed button rises. Works one level down (`<talos-action>`, `<talos-menu-button>`). Covers xprmts button-group.
 - `.talos-split-button`: a main action joined to a `<talos-menu-button>` whose trigger is the narrow `.talos-split-button__toggle`. Covers xprmts split-button.
+- `<talos-count>`: a count badge capped at `max` ("99+") with the full count and its `label` noun in the accessible text; zero and no data hide it (`show-zero` keeps 0); `tone` takes the severity vocabulary; `corner` hangs it on the parent's top-right corner, inside the corner on a clipped button or panel. Covers xprmts count-badge.
 
 ## [0.17.3] — 2026-12-14
 
