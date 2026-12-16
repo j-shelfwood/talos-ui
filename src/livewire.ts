@@ -3,7 +3,7 @@
  * morph. A component update diffs the server's HTML onto the live DOM, and the
  * server never renders what the browser set at runtime: a modal dialog's `open`
  * (Livewire closes it), a `<details open>` the user toggled, an open
- * `<talos-menu-button>` or `<talos-popover>` with its `aria-expanded` trigger,
+ * `<talos-menu-button>`, `<talos-context-menu>` or `<talos-popover>` with its trigger,
  * its `popover` box and inline placement, and the ids talos generated. A lost
  * id changes the element's morph key, so the morph replaces the whole overlay.
  *
@@ -61,8 +61,10 @@ const TRIGGER: Rule = { state: ["aria-expanded"], decor: ["aria-haspopup", "aria
 const MENU_PART: Rule = { state: [], decor: ["role", "tabindex", "type", "aria-checked", "aria-disabled"], style: [] };
 
 /** Elements whose generated id is their morph key. */
-const HOSTS = new Set(["talos-menu-button", "talos-popover"]);
-const HOST_SELECTOR = "talos-menu-button, talos-popover";
+/** Menu hosts: <talos-context-menu> is a <talos-menu-button> with a different trigger. */
+const MENU_HOSTS = new Set(["talos-menu-button", "talos-context-menu"]);
+const HOSTS = new Set([...MENU_HOSTS, "talos-popover"]);
+const HOST_SELECTOR = [...HOSTS].join(", ");
 
 type Host = Element & { trigger?: Element | null; menu?: Element | null };
 
@@ -100,12 +102,13 @@ function ruleFor(el: Element): Rule | null {
     case "details":
       return el.classList.contains("talos-accordion__item") || el.parentElement?.closest(".talos-accordion") ? OPEN : null;
     case "talos-menu-button":
+    case "talos-context-menu":
       return OPEN;
     case "talos-popover":
       return POPOVER;
   }
   const parent = el.parentElement as Host | null;
-  if (parent?.localName === "talos-menu-button") {
+  if (parent && MENU_HOSTS.has(parent.localName)) {
     if (parent.menu === el) return MENU;
     if (parent.trigger === el) return TRIGGER;
   }
@@ -115,7 +118,7 @@ function ruleFor(el: Element): Rule | null {
     if (box?.localName === "talos-popover" && box.trigger === el) return TRIGGER;
   }
   const menu = el.closest(".talos-menu, [role='menu']");
-  if (menu && (menu.parentElement as Host | null)?.localName === "talos-menu-button" && (menu.parentElement as Host).menu === menu) return MENU_PART;
+  if (menu && MENU_HOSTS.has((menu.parentElement as Host | null)?.localName ?? "") && (menu.parentElement as Host).menu === menu) return MENU_PART;
   return null;
 }
 
