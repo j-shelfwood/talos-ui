@@ -142,7 +142,7 @@ export class TalosAudio extends elementBase() {
     this.muteBtn = $(".mute");
     this.volume = $(".volume");
     this.own = document.createElement("audio");
-    this.own.preload = "metadata";
+    this.own.setAttribute("preload", "metadata");
     this.playBtn.addEventListener("click", () => this.userToggle());
     this.muteBtn.addEventListener("click", () => this.userMute());
     this.scrubber.addEventListener("input", () => this.userSeek(Number(this.scrubber.value)));
@@ -205,7 +205,7 @@ export class TalosAudio extends elementBase() {
 
   private syncOwn(): void {
     const src = this.getAttribute("src");
-    this.own.preload = this.getAttribute("preload") ?? "metadata";
+    this.own.setAttribute("preload", this.getAttribute("preload") ?? "metadata");
     if (src && this.own.getAttribute("src") !== src) this.own.src = src;
     else if (!src) this.own.removeAttribute("src");
   }
