@@ -741,4 +741,65 @@
   .talos-status__item::before { animation: none; }
 }
 
+/* --- Action buttons --------------------------------------------------------- */
+/* <talos-action> and the elements built on it (<talos-copy>, <talos-download>)
+   plus <talos-delete> and <talos-hold> wrap a light-DOM button and write
+   data-state on it (idle | busy | done | failed | pending | holding). The
+   label text changes with the state, so the cues below are never colour-only.
+   --talos-progress (0..1) on the host fills the button from the start edge;
+   the clip-path of the chamfer engine cuts the fill to the button's shape. */
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) {
+  display: inline-flex;
+  position: relative;
+  vertical-align: middle;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) > button {
+  position: relative;
+  isolation: isolate;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold)[style*="--talos-progress"] > button::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: calc(var(--talos-progress, 0) * 100%);
+  background: hsl(var(--talos-foreground-hsl) / 0.16);
+  transition: width var(--talos-dur-fast) linear;
+  pointer-events: none;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) > button[data-state="busy"] { cursor: progress; }
+:is(talos-action, talos-copy, talos-download) > button[data-state="done"] {
+  --_edge: hsl(var(--talos-success-hsl) / 0.7);
+  --_ink: var(--talos-success);
+  color: var(--talos-success);
+}
+:is(talos-action, talos-copy, talos-download) > button[data-state="failed"] {
+  --_edge: hsl(var(--talos-danger-hsl) / 0.7);
+  --_ink: var(--talos-danger);
+  color: var(--talos-danger);
+}
+/* Refresh: an icon in the button turns while the run is busy. */
+.talos-action__icon {
+  display: inline-block;
+  flex: none;
+  line-height: 1;
+}
+button[data-state="busy"] .talos-action__icon {
+  animation: talos-button-spin calc(var(--talos-dur-slow) * 2) linear infinite;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold)[static] > button::before { transition: none; }
+:is(talos-action, talos-copy, talos-download)[static] .talos-action__icon { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) > button::before { transition: none; }
+  /* Busy is state, so the icon keeps turning, slowly. */
+  button[data-state="busy"] .talos-action__icon { animation-duration: calc(var(--talos-dur-slow) * 8); }
+}
+@media (forced-colors: active) {
+  :is(talos-action, talos-copy, talos-download, talos-delete, talos-hold)[style*="--talos-progress"] > button::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    opacity: 0.4;
+  }
+}
+
 } /* @layer components.talos */

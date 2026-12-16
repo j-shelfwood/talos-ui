@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 56 | 23 | 44 | 0 |
-| Sounds | 19 | 0 | 0 | 19 | 0 |
-| Media and lists | 5 | 0 | 0 | 5 | 0 |
-| Charts | 36 | 16 | 3 | 17 | 0 |
-| Studies | 12 | 0 | 3 | 3 | 6 |
-| **all** | **195** | **72** | **29** | **88** | **6** |
+| Core UI | 123 | 58 | 22 | 43 |
+| Sounds | 19 | 0 | 0 | 19 |
+| Media and lists | 5 | 0 | 0 | 5 |
+| Charts | 36 | 16 | 3 | 17 |
+| Studies | 6 | 0 | 3 | 3 |
+| **all** | **189** | **74** | **28** | **87** |
 
 ## Core UI
 
@@ -51,7 +51,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | button-group | Related buttons together | `.talos-toolbar`; no joined group |
 | [x] | card | Group content in a box | `.glass-panel`, `<talos-panel>` |
 | [ ] | carousel | Browse items sideways | |
-| [~] | changing-label | Button's changing state | `.talos-button--loading`; no idle/busy/done label sequence |
+| [x] | changing-label | Button's changing state | `<talos-action>` (idle/busy/done/failed label, live region) |
 | [x] | checkbox | Tick options | `.talos-checkbox`, `.talos-check-row` |
 | [x] | code-block | Show code to read or copy | `.talos-code` (copy button is styling only, see copy-button) |
 | [ ] | color-picker | Choose an exact color | |
@@ -104,7 +104,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | radio-group | Pick exactly one | `.talos-radio` |
 | [ ] | range-slider | Pick a low and high value | `.talos-range` is a single native thumb |
 | [ ] | rating | Give a star rating | |
-| [ ] | refresh-button | Reload and see what changed | |
+| [x] | refresh-button | Reload and see what changed | `<talos-action>` + `.talos-action__icon` (spins while busy, `done-label="Updated"`) |
 | [ ] | release-notes | What changed per release | |
 | [ ] | reorderable-list | Change the order of items | |
 | [~] | right-click-menu | Actions for what I pressed | `.talos-menu`; no contextmenu trigger |

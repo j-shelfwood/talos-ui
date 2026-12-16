@@ -12,6 +12,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-stat-chart>`: a stat that opens into the `<talos-chart>` of its series (button with `aria-expanded`, `open` attribute, `talos:open`/`talos:close`), replaying the line on open when motion is on.
 - `<talos-multiples>`: small multiples, one cell per series on a shared y scale (`scale="independent"` to opt out), with one keyboard reading line through every cell.
 - `format.ts` `formatPlain(el, n, intlOptions)`: locale-aware text with fixed Intl options, for axis ticks and percentages that ignore the element's `format`.
+- `<talos-action>`: wraps a light-DOM button and moves its label idle → busy → done | failed. A `talos:action` listener calls `detail.waitUntil(promise)` (and `detail.progress(f)`); fulfilled ends in `done-label`, rejected in `failed-label`, each announced through a polite live region, back to idle after `reset` ms. A press while busy is ignored; the `state` attribute drives it from the server. `.talos-action__icon` turns while busy (the refresh button). `--talos-progress` on the host fills the button. Covers xprmts changing-label and refresh-button.
 
 ## [0.17.3] — 2026-12-14
 

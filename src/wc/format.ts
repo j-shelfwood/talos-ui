@@ -137,6 +137,12 @@ export function formatValue(el: Element, n: number, defaults: FormatDefaults = {
   return unit && text !== NO_DATA ? `${text} ${unit}` : text;
 }
 
+/** A 0..1 fraction as a whole percent in the element's locale ("42 %" in nl), whatever its `format`: progress text. */
+export function formatPercent(el: Element, fraction: number): string {
+  if (!Number.isFinite(fraction)) return NO_DATA;
+  return formatter(localeOf(el), { style: "percent", maximumFractionDigits: 0 }).format(fraction);
+}
+
 function formatBytes(
   locale: string | undefined,
   n: number,

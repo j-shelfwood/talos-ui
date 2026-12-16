@@ -87,10 +87,11 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-36 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+37 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
+| `<talos-action>` | A button that reports its own run. | state, busy-label, done-label, failed-label, reset, static | .state, run(), talos:action, talos:done, talos:failed |
 | `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label, next-label, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .min, .max, .activeDate, focus(options), change, input, talos:change, talos:select |
 | `<talos-chart>` | A multi-series time-series chart on the shared chart frame. | data, kind, stacked, x-type, min, max, warn, crit, invert, limit, forecast, marks, legend, brush, replay, duration, static, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, .zoom (read-only), zoomTo(from, to), resetZoom(), replay(), talos:band, talos:hover, talos:select, talos:zoom |
 | `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, remove-label, required-message, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
@@ -193,6 +194,7 @@ Data-display chrome for dashboards & content: tables, stat/KPI cards, definition
 
 HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skeleton, empty state, and the status legend. Plain CSS so it works in Blade / plain HTML as well as Astro. Import AFTER talos.css.
 
+- `.talos-action`: elements `__icon`
 - `.talos-alert`: elements `__body` `__close` `__icon` `__title`; modifiers `--animated` `--bare` `--critical` `--danger` `--info` `--nominal` `--success` `--warning`
 - `.talos-badge`: modifiers `--critical` `--danger` `--dot` `--info` `--neutral` `--nominal` `--sm` `--solid` `--success` `--warning`
 - `.talos-empty`: elements `__actions` `__body` `__icon` `__title`; modifiers `--compact`
@@ -204,7 +206,7 @@ HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skelet
 - `.talos-toast`: elements `__body` `__close` `__icon` `__title`; modifiers `--critical` `--danger` `--info` `--nominal` `--success` `--warning`
 - `.talos-toast-region`
 - `.talos-tooltip`
-- Knobs: `--talos-spinner-size` `--talos-toast-width` `--talos-tooltip-delay` `--talos-tooltip-max-width` `--talos-value`
+- Knobs: `--talos-progress` `--talos-spinner-size` `--talos-toast-width` `--talos-tooltip-delay` `--talos-tooltip-max-width` `--talos-value`
 
 ### Forms: `talos-forms.css`
 
