@@ -1,0 +1,241 @@
+# talos-ui vs ui.xprmts.com: component coverage, 2026-12-16
+
+Source: https://ui.xprmts.com/all, scraped 2026-12-16, 195 components (one page each; the
+one-line purpose below is the page's own meta description). Talos side: main e81865e (v0.17.3),
+read from `llms.txt`, `src/wc/`, `src/*.css`, `src/astro/`.
+
+Covering a component means shipping its *function* in talos's own language (dark HUD, chamfer,
+bands, the 0.13 instrument contract), not copying xprmts markup or look.
+
+Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing.
+
+## Totals
+
+| group | rows | covered | partial | missing |
+|---|---|---|---|---|
+| Core UI | 123 | 55 | 24 | 44 |
+| Sounds | 19 | 0 | 0 | 19 |
+| Media and lists | 5 | 0 | 0 | 5 |
+| Charts | 36 | 4 | 8 | 24 |
+| Studies | 12 | 0 | 3 | 9 |
+| **all** | **195** | **59** | **35** | **101** |
+
+## Core UI
+
+| | xprmts | purpose | talos today / gap |
+|---|---|---|---|
+| [~] | picture-frame | Keep a picture's shape before it loads | `.talos-skeleton`; no aspect-ratio image frame |
+| [ ] | icon-set | One consistent set of icons | no icon set ships |
+| [x] | film-grain | Film grain texture | `.noise-overlay-subtle` |
+| [~] | call-to-action | Prompt one clear next step | `.talos-button`, `LinkCard.astro`; no CTA section |
+| [x] | avatar | Show who someone is | `.talos-avatar`, `.talos-avatar-group` |
+| [x] | date-picker | Pick a date | `<talos-date-picker>`, `<talos-calendar>` |
+| [ ] | date-range-picker | Pick a start and end date, drag either end | calendar picks one date only |
+| [ ] | cursor-caption | Label what a press will do | |
+| [x] | accordion | Open one section at a time | `.talos-accordion` (native details, `name` group) |
+| [x] | alert | Show an important notice | `.talos-alert` |
+| [ ] | ambient-light | Light a page from its picture | `.ambient-overlay` is the grid, not image-derived |
+| [~] | article-grid | Browse the latest articles | `BentoGrid.astro` + `LinkCard.astro`; no article card |
+| [ ] | audio-player | Play a sound or song | |
+| [ ] | back-to-top | Jump back to the page top | |
+| [x] | badge | Label something with a tag | `.talos-badge`, `Tag.astro` |
+| [ ] | before-and-after | Compare two pictures with a slider | |
+| [x] | breadcrumb | See where I am | `.talos-breadcrumbs` |
+| [x] | button | Press to do something | `.talos-button`, `Button.astro` |
+| [~] | button-group | Related buttons together | `.talos-toolbar`; no joined group |
+| [x] | card | Group content in a box | `.glass-panel`, `<talos-panel>` |
+| [ ] | carousel | Browse items sideways | |
+| [~] | changing-label | Button's changing state | `.talos-button--loading`; no idle/busy/done label sequence |
+| [x] | checkbox | Tick options | `.talos-checkbox`, `.talos-check-row` |
+| [x] | code-block | Show code to read or copy | `.talos-code` (copy button is styling only, see copy-button) |
+| [ ] | color-picker | Choose an exact color | |
+| [x] | command-menu | Run any command by typing | `<talos-command>` |
+| [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
+| [~] | copy-button | Copy text with one press | `.talos-code__copy` styling; no clipboard behaviour or confirmation |
+| [~] | count-badge | Show an unread count | `.talos-tab__count`, `.talos-badge`; no count anchored on an icon |
+| [ ] | delete-button | Delete with a way to undo | |
+| [x] | dialog | Decide in a pop-up | `.talos-dialog` (native dialog) |
+| [x] | divider | Split sections with a line | `.talos-rule` |
+| [ ] | download-button | Download and see progress | |
+| [x] | drawer | Panel from the edge | `.talos-drawer` + `.talos-scrim` (in talos-timeline.css) |
+| [ ] | edit-in-place | Rename without a form | |
+| [x] | empty-state | Page with nothing yet | `.talos-empty` |
+| [x] | error-signal | Show an entry is wrong | `.talos-field--error`, `.talos-field__error` |
+| [ ] | expanding-picker | Open each option, then choose | |
+| [~] | feature-grid | List what a product does | `BentoGrid.astro`; no feature block |
+| [ ] | file-upload | Upload a file or picture | |
+| [~] | filter-toolbar | Narrow a list with filters | `.talos-toolbar`, `.talos-chip`; no filter pattern |
+| [ ] | following-highlight | Slide a highlight between items | |
+| [x] | form-field | Field with its error | `.talos-field` |
+| [ ] | hold-to-burn | Confirm by holding | |
+| [x] | input-group | Input paired with an action | `.talos-input-group`, `.talos-input-addon` |
+| [x] | key-cap | Show a key to press | `.talos-kbd` |
+| [~] | line-chart | Value over time | `<talos-trend>`: one series, no axes |
+| [ ] | list-row | One item in a list | |
+| [x] | live-readout | One live number | `<talos-readout>`, `<talos-stat>` |
+| [ ] | load-more | Keep loading more items | |
+| [x] | loading-placeholder | Hold space while loading | `.talos-skeleton` |
+| [ ] | logo-row | Companies that trust a product | |
+| [x] | menu | Choose an action | `<talos-menu-button>`, `.talos-menu` |
+| [ ] | money-input | Enter an amount of money | `format=currency` is display only |
+| [~] | motion-switch | Stop all movement on the page | per-element `static`, reduced motion; no page-wide switch |
+| [x] | navigation-menu | Go to a section of the site | `Navbar.astro`, `.talos-navbar` |
+| [ ] | number-field | Enter or nudge a number | no stepper |
+| [ ] | number-pad | Quantity keypad | |
+| [ ] | one-time-code | Enter a code sent to me | |
+| [~] | page-heading | Title a page | `.talos-eyebrow`; no page header block |
+| [~] | page-not-found | Page is missing | `.talos-empty`; no 404 pattern |
+| [x] | pagination | Pages of results | `.talos-pagination` |
+| [ ] | password-field | Type a password safely | no reveal toggle or strength |
+| [ ] | phone-number | Enter a phone number | |
+| [ ] | picture-viewer | View a picture large | |
+| [x] | popover | Detail next to a control | `<talos-popover>` |
+| [~] | preview-card | Peek at a person or link | `<talos-popover>` + `.talos-chip`; no card content pattern |
+| [ ] | pricing-card | Compare plans and prices | |
+| [ ] | private-balance | Hide figures until held | |
+| [x] | progress | How far a task has got | `.talos-progress`, `<talos-meter>` |
+| [x] | questions-and-answers | Common questions | `.talos-accordion` |
+| [x] | radio-group | Pick exactly one | `.talos-radio` |
+| [ ] | range-slider | Pick a low and high value | `.talos-range` is a single native thumb |
+| [ ] | rating | Give a star rating | |
+| [ ] | refresh-button | Reload and see what changed | |
+| [ ] | release-notes | What changed per release | |
+| [ ] | reorderable-list | Change the order of items | |
+| [~] | right-click-menu | Actions for what I pressed | `.talos-menu`; no contextmenu trigger |
+| [x] | rolling-number | Watch a number change | `<talos-odometer>` |
+| [x] | scroll-area | Scroll a box | `.talos-scroll` |
+| [~] | scroll-reveal | Content appears as it scrolls | `.cascade-in` runs on load, not on scroll |
+| [x] | search-field | Search by typing | `.talos-search` |
+| [x] | searchable-select | Find and pick from a long list | `<talos-combobox searchable>` |
+| [~] | section-title | Introduce a section as it scrolls in | `.talos-eyebrow`; no scroll-in |
+| [x] | segmented-switch | Two or three views | `<talos-toggle>`, `.talos-tabs--segmented` |
+| [x] | select | Choose one from a list | `.talos-select`, `<talos-combobox>` |
+| [x] | show-and-hide | Show or hide extra content | native details + `.talos-accordion` |
+| [x] | sidebar | Move around an app | `.talos-sidebar`, `.talos-nav-item` |
+| [ ] | sign-in-form | Log in | |
+| [ ] | signature-pad | Sign by hand | |
+| [x] | footer | Links at the page end | `Footer.astro`, `.talos-footer` |
+| [x] | header-and-phone-menu | Site nav on a phone | `.talos-navbar-menu` |
+| [x] | slider | Pick a value by dragging | `.talos-range` |
+| [ ] | sliding-cover | Uncover content behind a cover | |
+| [ ] | sound-kit | Turn all interface sounds on/off | see Sounds |
+| [ ] | speed-guard | Scale back effects on slow devices | |
+| [ ] | split-button | Main action or alternatives | |
+| [x] | stat-card | Number and how it changed | `<talos-stat>`, `<talos-delta>`, `.talos-stat` |
+| [x] | status-light | Is something working | `<talos-led>` |
+| [x] | steady-phone-height | Stop a page jumping on phones | `dvh` in console, dialog, marketing |
+| [x] | steps | Which step I am on | `.talos-steps` |
+| [x] | switch | Setting on or off | `.talos-switch` |
+| [x] | table | Rows and columns | `.talos-table` |
+| [x] | table-of-contents | Jump to a section | `.talos-toc` |
+| [x] | tabs | Switch panels | `.talos-tabs` (CSS; consumer wires roles) |
+| [~] | tag-input | Add several short tags | `<talos-combobox multiple>` picks from a list; no free entry |
+| [ ] | task-list | Tick off things to do | |
+| [ ] | testimonials | What customers say | |
+| [x] | text-area | Several lines | `.talos-textarea` |
+| [x] | text-input | A short line | `.talos-input` |
+| [~] | text-link | Link in text | `.prose a`; no standalone link class |
+| [~] | text-reveal | Text as it appears | `<talos-readout>` decode on change; no reveal of prose |
+| [~] | theme-toggle | Light and dark | light token set exists; no toggle |
+| [ ] | time-picker | Pick a time of day | |
+| [~] | toast | Something just happened | `.talos-toast`, `.talos-toast-region`; no queue or dismiss JS |
+| [x] | toggle-button | Setting on or off | `aria-pressed` on `.talos-button` |
+| [~] | toggle-group | Toggle several options | `<talos-toggle>` is single-select |
+| [x] | tooltip | Hint on hover | `.talos-tooltip`, `.talos-has-tooltip` |
+| [ ] | touch-gestures | Control the page by touch | |
+| [x] | type-styles | Text styles for the site | type-scale tokens, `.prose` |
+| [x] | viewfinder-frame | Frame what has attention | `.hud-bracket` |
+| [x] | waiting-indicator | Work is running | `.talos-spinner`, `--indeterminate` progress |
+| [ ] | daylight-demo | Light a page by hour of day | |
+
+## Sounds (19, all missing; talos ships no audio)
+
+| | xprmts | purpose |
+|---|---|---|
+| [ ] | click-sound | Click on press |
+| [ ] | notification-sound | Bell for something new |
+| [ ] | success-sound | A task worked |
+| [ ] | reward-sound | Small reward |
+| [ ] | drag-and-drop-sound | Lift and set down |
+| [ ] | error-sound | Something failed |
+| [ ] | toggle-sound | Switch flip |
+| [ ] | page-change-sound | Page change |
+| [ ] | send-sound | Message leaves |
+| [ ] | select-sound | Each option as I move |
+| [ ] | typing-sound | Keys as I type |
+| [ ] | warning-sound | A caution |
+| [ ] | delete-sound | Something removed |
+| [ ] | camera-sound | Photo taken |
+| [ ] | paper-sounds | Paper slide and settle |
+| [ ] | hold-sound | A hold builds and finishes |
+| [ ] | open-sound | Something opens |
+| [ ] | close-sound | Something closes |
+| [ ] | tick-and-loading-sound | Each step of a wait |
+
+## Media and lists
+
+| | xprmts | purpose | gap |
+|---|---|---|---|
+| [ ] | color-palette | Colors in a picture | |
+| [ ] | preview-rail | Jump along a rail with previews | |
+| [ ] | image-gallery | Browse a set of pictures | |
+| [ ] | pin-button | Pin an item to keep it | |
+| [ ] | bulk-actions-bar | Act on many selected rows | |
+
+## Charts
+
+| | xprmts | purpose | talos today / gap |
+|---|---|---|---|
+| [ ] | bar-chart | Compare amounts with bars | `<talos-histogram>` bins one value; no categorical bars |
+| [~] | goal-rings | Progress against a goal | `<talos-gauge>` one arc; no concentric rings |
+| [x] | bulb-chart | Value from lit bulbs | `<talos-dots>` |
+| [ ] | dot-swarm | Every item as a dot | |
+| [ ] | ridge-chart | Distributions across groups | `<talos-histogram>` is one group |
+| [ ] | ring-chart-by-level | Hierarchy as rings (sunburst) | |
+| [ ] | usage-forecast | When I will hit a limit | |
+| [x] | gauge | One value on a dial | `<talos-gauge>` |
+| [ ] | ribbon-chart | Ranking and total together | |
+| [ ] | folded-line-chart | Many trends in little space (horizon) | |
+| [ ] | step-by-step-total | How steps reach a total (waterfall) | |
+| [x] | tiny-trend-line | Trend in a cell | `<talos-spark>` |
+| [~] | number-that-opens-into-a-chart | Number opens into its trend | `<talos-stat>` + `<talos-trend>` exist apart |
+| [ ] | replay-a-line-chart | Replay a trend as it happened | |
+| [ ] | ranking-over-time | Ranks change over time (bump) | |
+| [ ] | stream-chart | Layers drifting over time | |
+| [~] | area-chart | Volume under a trend line | `<talos-trend fill>` single series |
+| [ ] | bars-and-lines-together | Bars and a line | |
+| [ ] | chart-reading-line | Exact values on hover | trend/spark have no pointer readout |
+| [ ] | chart-point-marks | Lines apart without color | |
+| [~] | chart-legend | Which color is which series | canvas legend, `.talos-status`; no chart legend |
+| [ ] | chart-range-selector | Zoom a chart to a range | graph scrubber is canvas-only |
+| [~] | chart-patterns | Fill areas without color | timeline `__bar--hatched/--dotted`; not a chart fill set |
+| [ ] | shares-over-time | Shares shift over time | |
+| [ ] | pie-and-donut-chart | Shares of a whole | |
+| [ ] | tree-map | Parts by area | |
+| [~] | hundred-square-chart | A share as tiles (waffle) | `<talos-dots>` counts filled of total; no 10x10 share |
+| [ ] | single-split-bar | One total split into parts | |
+| [ ] | radial-chart | Values as rings | |
+| [~] | grid-of-small-charts | Many charts at once | `.talos-grid` + trends by hand; no shared scale |
+| [x] | heat-map | Hot and cold cells | `<talos-matrix>` |
+| [ ] | scatter-chart | Two measures relate | |
+| [ ] | compare-two-periods | This period vs last | `<talos-delta>` covers one number only |
+| [ ] | before-and-after-lines | Names across two dates (slope) | |
+| [ ] | rank-changes | Rank positions over time | |
+| [~] | ranked-list-with-bars | Ranking with bars | rows of `<talos-meter>`; no rank or label column |
+
+## Studies
+
+| | xprmts | purpose | talos today / gap |
+|---|---|---|---|
+| [ ] | crop-selector | Crop a picture | |
+| [ ] | card-stack | Flip through a pile of cards | |
+| [~] | arc-picker | Turn a dial to set a level | `<talos-gauge>` is read-only |
+| [ ] | world-clock | Local times across cities | |
+| [ ] | film-strip-with-color-barcode | Scrub a film strip | |
+| [~] | seat-map | Choose seats | `<talos-matrix>` emits `talos:cell`; no seat selection model |
+| [ ] | wheel-picker | Roll through values | |
+| [~] | delivery-tracker | A parcel's journey | `.talos-steps`, `.talos-timeline` |
+| [ ] | color-wash-editor | Blended color background | |
+| [ ] | print-dots | A shape in dots | |
+| [ ] | turning-page | Turn pages like a book | |
+| [ ] | tear-off-ticket | Tear a ticket to use it | |
