@@ -35,7 +35,8 @@
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { coord, formatPlain } from "./format";
-import { HATCH_CSS, clamp, parseRatio } from "./media";
+import { HATCH_CSS, parseRatio } from "./media";
+import { clamp } from "../util";
 
 export interface CropRect {
   x: number;

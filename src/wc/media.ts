@@ -16,13 +16,9 @@ export function parseRatio(raw: string | null | undefined): number | null {
   return Number.isFinite(r) && r > 0 ? r : null;
 }
 
-/** `n` held inside [lo, hi]. */
-export const clamp = (n: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, n));
-
 /**
- * The chamfered frame: bottom-right corner cut by `--_cut` (the
- * `--talos-chamfer` token), a hairline along the cut. For a selector that
- * already has a 1px border in `--_edge`.
+ * The chamfered frame: the bottom-right corner cut by `--_cut` (a chamfer
+ * token), for a selector with its own 1px border.
  */
 export const CUT_CSS = /* css */ `
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);`;

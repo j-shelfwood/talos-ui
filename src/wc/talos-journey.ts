@@ -37,8 +37,8 @@
 import { BAND_TOKENS_CSS, bandCue, bandColorVar, emitBand, num, severityOf, upgradeProps, type Band } from "./bands";
 import { elementBase } from "./base";
 import { NO_DATA, coord, localeOf } from "./format";
-import { clamp } from "./media";
 import { STATE_ATTRS, parseTime, releaseState, stateNote, syncState } from "./state";
+import { clamp } from "../util";
 
 export interface JourneyStage {
   label: string;

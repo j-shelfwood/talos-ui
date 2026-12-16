@@ -28,7 +28,8 @@
  */
 import { elementBase } from "./base";
 import { NO_DATA, coord, formatPlain } from "./format";
-import { MEDIA_BUTTON_CSS, clamp } from "./media";
+import { MEDIA_BUTTON_CSS } from "./media";
+import { clamp } from "../util";
 
 const SEEK = 5;
 const SEEK_PAGE = 30;

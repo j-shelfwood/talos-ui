@@ -30,7 +30,8 @@
  */
 import { motionOff, num, watchReducedMotion } from "./bands";
 import { elementBase } from "./base";
-import { MEDIA_BUTTON_CSS, clamp } from "./media";
+import { MEDIA_BUTTON_CSS } from "./media";
+import { clamp } from "../util";
 
 const DEFAULT_INTERVAL = 5000;
 /** Most tick marks drawn in the position indicator; past it the text alone shows the position. */

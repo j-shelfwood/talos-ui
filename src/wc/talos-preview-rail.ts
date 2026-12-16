@@ -35,7 +35,7 @@
 import { motionOff, num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
 import { coord } from "./format";
-import { clamp } from "./media";
+import { clamp } from "../util";
 
 export interface RailItem {
   label: string;

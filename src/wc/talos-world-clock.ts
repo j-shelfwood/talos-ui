@@ -30,8 +30,9 @@
 import { num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
 import { NO_DATA, coord, localeOf } from "./format";
-import { MEDIA_BUTTON_CSS, clamp } from "./media";
+import { MEDIA_BUTTON_CSS } from "./media";
 import { STATE_ATTRS, parseTime, releaseState, stateNote, syncState } from "./state";
+import { clamp } from "../util";
 
 export interface ClockZone {
   zone: string;

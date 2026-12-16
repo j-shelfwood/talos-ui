@@ -31,7 +31,8 @@
 import { num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
 import { coord, formatPlain } from "./format";
-import { MEDIA_BUTTON_CSS, clamp } from "./media";
+import { MEDIA_BUTTON_CSS } from "./media";
+import { clamp } from "../util";
 
 export interface ViewerItem {
   src: string;

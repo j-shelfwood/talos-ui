@@ -37,8 +37,8 @@
  */
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
-import { clamp } from "./media";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";
+import { clamp } from "../util";
 
 export const MAX_ROWS = 26;
 export const MAX_COLS = 60;
