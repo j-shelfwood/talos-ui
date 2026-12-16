@@ -97,7 +97,7 @@ describe("<talos-world-clock>", () => {
   test("following now, it sets one wake at the next minute boundary and none with a fixed value", () => {
     const saved = globalThis.setTimeout;
     const waits: number[] = [];
-    globalThis.setTimeout = ((fn: () => void, ms: number) => (waits.push(ms), 1)) as unknown as typeof setTimeout;
+    globalThis.setTimeout = ((_fn: () => void, ms: number) => (waits.push(ms), 1)) as unknown as typeof setTimeout;
     try {
       mount(``);
       expect(waits.length).toBeGreaterThan(0);
