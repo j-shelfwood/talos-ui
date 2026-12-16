@@ -48,7 +48,9 @@ describe("<talos-date-picker>", async () => {
   });
 
   const mount = (attrs = `value="2026-12-14" locale="nl-NL"`, inner = `<input class="talos-input" id="txt">`) => {
-    document.body.innerHTML = `<form><talos-date-picker name="due" ${attrs}>${inner}</talos-date-picker></form><button id="after">after</button>`;
+    const parsed = document.createElement("div");
+    parsed.innerHTML = `<form><talos-date-picker name="due" ${attrs}>${inner}</talos-date-picker></form><button id="after">after</button>`;
+    document.body.replaceChildren(...parsed.childNodes);
     const el = document.querySelector("talos-date-picker") as DP;
     const root = el.shadowRoot!;
     const input = el.input!;
@@ -89,6 +91,20 @@ describe("<talos-date-picker>", async () => {
     expect(el.input?.className).toBe("talos-input");
     expect(el.input?.value).toBe("2026-12-14");
     expect(el.input?.hasAttribute("name")).toBe(false);
+  });
+
+  test("an input appended after connect replaces the created one: one field, the consumer's", async () => {
+    document.body.innerHTML = `<form></form>`;
+    const el = document.createElement("talos-date-picker") as DP;
+    el.setAttribute("value", "2026-12-14");
+    document.querySelector("form")!.append(el);
+    const own = document.createElement("input");
+    own.className = "talos-input";
+    el.append(own);
+    await Promise.resolve();
+    expect(el.querySelectorAll("input").length).toBe(1);
+    expect(el.input).toBe(own);
+    expect(own.value).toBe("2026-12-14");
   });
 
   test("the button opens the calendar on the value, focused, in the popover", () => {

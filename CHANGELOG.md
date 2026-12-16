@@ -7,6 +7,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 ## [Unreleased]
 
 ### Fixed
+- `<talos-date-picker>`: a picker connected before its own `<input>` child arrives (a script-built tree, or a definition that runs before the parser reaches the children) no longer ends with two inputs; the created field gives way to the markup's.
 - Livewire adapter: `<talos-context-menu>` keeps its ids, its target wiring, the menu's `popover` and item roles across a morph, like `<talos-menu-button>`.
 
 ### Added

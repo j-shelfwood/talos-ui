@@ -194,9 +194,18 @@ export class TalosDatePicker extends FormControl {
     this.useAnchor = supportsAnchor();
     if (supportsPopover() && !this.pop.hasAttribute("popover")) this.pop.setAttribute("popover", "auto");
     if (!this.input) {
-      const input = document.createElement("input");
-      input.className = "talos-input";
-      this.prepend(input);
+      const created = document.createElement("input");
+      created.className = "talos-input";
+      this.prepend(created);
+      const settle = () => {
+        const own = ([...this.children] as HTMLElement[]).filter((c) => c.localName === "input" && c !== created);
+        if (!this.isConnected || own.length === 0 || created.parentElement !== this) return;
+        created.remove();
+        this.render();
+        this.sync();
+      };
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", settle, { once: true });
+      else queueMicrotask(settle);
     }
     this.render();
     this.sync();
