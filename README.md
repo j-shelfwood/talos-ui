@@ -1975,6 +1975,54 @@ Parts: `caption`, `dot`, `list`, `msg`, `row`, `time`
 </details>
 
 <details>
+<summary><code>&lt;talos-time-picker&gt;</code> A time of day typed or stepped in segments.</summary>
+
+A time of day typed or stepped in segments (hour, minute, and AM/PM where the locale counts 12 hours), each an APG spinbutton. Valued as 24-hour `HH:MM` whatever it shows; form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-time-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | `HH:MM`, 24-hour (reflects); absent = no time. |
+| `step` | number | `1` | minutes per minute step. |
+| `min` | string |  |  |
+| `max` | string |  |  |
+| `hour-cycle` | string |  |  |
+| `locale` | string |  |  |
+| `label` | string |  |  |
+| `disabled` | string |  |  |
+| `required` | boolean |  |  |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `field`, `hour`, `minute`, `period`, `separator`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-toggle&gt;</code> A segmented control where the SELECTION is state.</summary>
 
 A segmented control where the SELECTION is state. A row of mutually-exclusive options; the active segment is the current value of a live setting (mode, range, channel), not a decorative tab. Changing it emits a `talos:change` event and reflects `value`, so it both shows and drives state.
