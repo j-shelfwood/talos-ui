@@ -1690,6 +1690,39 @@ Parts: `group`, `segment`
 </details>
 
 <details>
+<summary><code>&lt;talos-treemap&gt;</code> Parts by area.</summary>
+
+Parts by area. Each item is a tile whose area is its value, laid out squarified so tiles stay close to square and comparable; the largest sits top-left. Every tile carries its label, value and share as text, so identity never rides on colour. A tile whose value crosses warn/crit gets a band outline and leads its value with ▲ or ■.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-treemap`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `ratio` | number | `1.6` | width / height of the map. |
+| `warn` | number |  | per-tile band thresholds. |
+| `crit` | number |  | per-tile band thresholds. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the map. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | tiles jump to new places, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The tiles: `[{ label, value }]`.
+
+Parts: `caption`, `map`, `name`, `tile`, `value`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-trend&gt;</code> A live trend line / sparkline.</summary>
 
 A live trend line / sparkline. The clearest demonstration of "motion is telemetry, not transition" (PHILOSOPHY.md, principle 3): the line is a moving window over a value stream, so its *shape and slope are the rate*. Push a value and the window scrolls; the motion is the data advancing, not a decorative transition.
