@@ -728,7 +728,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-carousel`
 | `per-view` | number | `1` | slides visible at once. |
 | `loop` | boolean |  | previous / next wrap at the ends. |
 | `autoplay` | number |  | rotate every N ms (bare attribute: 5000); wraps at the end. |
-| `static` | string |  | no smooth scroll and no rotation (also under reduced motion) |
+| `static` | string |  | no smooth scroll and no rotation (also under reduced motion and the page-wide motion switch) |
 
 Properties:
 
