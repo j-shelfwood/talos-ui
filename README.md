@@ -725,7 +725,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-carousel`
 |---|---|---|---|
 | `index` | number | `0` | the current slide, 0-based (reflects) |
 | `label` | string | `Carousel` | accessible name of the carousel. |
-| `per-view` | number | `1` | slides visible at once. |
+| `per-view` | number | `1` | slides visible at once; the index then stops at count − per-view, the last position the track can rest on. |
 | `loop` | boolean |  | previous / next wrap at the ends. |
 | `autoplay` | number |  | rotate every N ms (bare attribute: 5000); wraps at the end. |
 | `static` | string |  | no smooth scroll and no rotation (also under reduced motion and the page-wide motion switch) |

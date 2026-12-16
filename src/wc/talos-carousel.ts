@@ -18,7 +18,8 @@
  * Attributes:
  *   index       the current slide, 0-based (reflects)
  *   label       accessible name of the carousel             (default "Carousel")
- *   per-view    slides visible at once                      (default 1)
+ *   per-view    slides visible at once; the index then stops at
+ *               count − per-view, the last position the track can rest on (default 1)
  *   loop        previous / next wrap at the ends
  *   autoplay    rotate every N ms (bare attribute: 5000); wraps at the end
  *   static      no smooth scroll and no rotation (also under reduced motion
@@ -177,9 +178,18 @@ export class TalosCarousel extends elementBase() {
     return this.slides().length;
   }
 
+  /** Slides visible at once, at most the number of slides. */
+  private perView(): number {
+    return Math.max(1, Math.min(this.count, Math.trunc(num(this, "per-view", 1))));
+  }
+
+  /** The last index the track can rest on: with several slides in view, the end stops short of the last slide. */
+  private last(): number {
+    return Math.max(0, this.count - this.perView());
+  }
+
   get index(): number {
-    const n = this.count;
-    return n ? clamp(Math.trunc(num(this, "index", 0)), 0, n - 1) : 0;
+    return this.count ? clamp(Math.trunc(num(this, "index", 0)), 0, this.last()) : 0;
   }
   set index(v: number) {
     this.setAttribute("index", String(v));
@@ -193,21 +203,20 @@ export class TalosCarousel extends elementBase() {
   goTo(i: number): void {
     const n = this.count;
     if (!n) return;
-    const next = clamp(Math.trunc(i), 0, n - 1);
+    const next = clamp(Math.trunc(i), 0, this.last());
     if (next === this.index) return this.scrollToIndex();
     this.index = next;
     this.dispatchEvent(new CustomEvent("talos:change", { detail: { index: next }, bubbles: true, composed: true }));
   }
 
   next(): void {
-    const n = this.count;
     const i = this.index + 1;
-    this.goTo(i >= n && (this.hasAttribute("loop") || this.playing) ? 0 : i);
+    this.goTo(i > this.last() && (this.hasAttribute("loop") || this.playing) ? 0 : i);
   }
 
   prev(): void {
     const i = this.index - 1;
-    this.goTo(i < 0 && this.hasAttribute("loop") ? this.count - 1 : i);
+    this.goTo(i < 0 && this.hasAttribute("loop") ? this.last() : i);
   }
 
   /** Start rotation (with `autoplay` set and motion allowed). */
@@ -251,7 +260,7 @@ export class TalosCarousel extends elementBase() {
       case "ArrowRight": this.next(); break;
       case "ArrowLeft": this.prev(); break;
       case "Home": this.goTo(0); break;
-      case "End": this.goTo(this.count - 1); break;
+      case "End": this.goTo(this.last()); break;
       default: return;
     }
     e.preventDefault();
@@ -305,6 +314,8 @@ export class TalosCarousel extends elementBase() {
     const slides = this.slides();
     const n = slides.length;
     const i = this.index;
+    const p = this.perView();
+    const shown = (k: number) => k >= i && k < i + p;
     this.section.setAttribute("aria-label", this.getAttribute("label") ?? "Carousel");
     this.track.style.setProperty("--_n", String(Math.max(1, Math.trunc(num(this, "per-view", 1)))));
     slides.forEach((s, k) => {
@@ -314,17 +325,17 @@ export class TalosCarousel extends elementBase() {
         s.setAttribute("aria-label", `${k + 1} of ${n}`);
         s.dataset.talosSlide = "auto";
       }
-      s.toggleAttribute("data-current", k === i);
+      s.toggleAttribute("data-current", shown(k));
     });
     const loop = this.hasAttribute("loop");
     this.prevBtn.disabled = n < 2 || (!loop && i <= 0);
-    this.nextBtn.disabled = n < 2 || (!loop && i >= n - 1);
-    this.position.textContent = n ? `${i + 1} / ${n}` : "—";
+    this.nextBtn.disabled = n < 2 || (!loop && i >= this.last());
+    this.position.textContent = n ? `${p > 1 ? `${i + 1}–${i + p}` : i + 1} / ${n}` : "—";
     const ticks = n <= MAX_TICKS ? n : 0;
     if (this.ticks.childElementCount !== ticks) {
       this.ticks.replaceChildren(...Array.from({ length: ticks }, () => Object.assign(document.createElement("span"), { className: "tick" })));
     }
-    [...this.ticks.children].forEach((t, k) => t.toggleAttribute("data-current", k === i));
+    [...this.ticks.children].forEach((t, k) => t.toggleAttribute("data-current", shown(k)));
     this.renderRotation();
   }
 }

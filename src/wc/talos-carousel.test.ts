@@ -132,4 +132,13 @@ describe("<talos-carousel>", () => {
     expect(still.playing).toBe(false);
     expect(intervals.length).toBe(0);
   });
+
+  test("with two slides in view the end is the last pair: End stops at count - 2, Next disables, the position names the range", () => {
+    const { el, $, slides } = mount(`per-view="2"`, 5);
+    el.goTo(9);
+    expect(el.index).toBe(3);
+    expect($("position").textContent).toBe("4–5 / 5");
+    expect(($("next") as HTMLButtonElement).disabled).toBe(true);
+    expect(slides.map((s) => s.hasAttribute("data-current"))).toEqual([false, false, false, true, true]);
+  });
 });
