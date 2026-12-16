@@ -1386,6 +1386,46 @@ Parts: `caption`, `readout`
 </details>
 
 <details>
+<summary><code>&lt;talos-share&gt;</code> Parts of one whole.</summary>
+
+Parts of one whole. The same data draws as a donut, a pie, a single split bar or a 10 × 10 waffle (one tile per percent), chosen by `shape`. Each part gets a series fill that differs in pattern as well as tone, and the key names every part with its value and share, so the parts read apart without colour.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-share`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `shape` | string | `donut` | donut \| pie \| bar \| waffle. |
+| `value` | number |  | the one share, when there are no items. |
+| `max` | number | `100` | the whole the value is a share of. |
+| `warn` | number |  | band thresholds for the one share. |
+| `crit` | number |  | band thresholds for the one share. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to the readout. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | parts jump to new sizes, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown> | null`: The parts: `[{ label, value }]`. Null or empty uses `value` of `max` instead.
+- `.value: number | null`: The one share, mirroring the `value` attribute.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+
+Parts: `caption`, `figure`, `key`, `part`, `readout`, `svg`, `tile`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-sheen&gt;</code> Activates the dormant pointer sheen on .glass-panel chrome.</summary>
 
 Import: `@j_shelfwood/talos-ui/wc/talos-sheen`

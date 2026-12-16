@@ -137,6 +137,22 @@ export function formatValue(el: Element, n: number, defaults: FormatDefaults = {
   return unit && text !== NO_DATA ? `${text} ${unit}` : text;
 }
 
+/**
+ * A share of a whole (0.42 → "42%") in the element's locale, independent of
+ * its `format`: a chart in euros still states each part's share as a percent.
+ * Whole percents unless `digits` says otherwise; non-finite reads {@link NO_DATA}.
+ */
+export function formatShare(el: Element, fraction: number, digits = 0): string {
+  if (!Number.isFinite(fraction)) return NO_DATA;
+  return formatter(localeOf(el), { style: "percent", ...upTo(digits) }).format(fraction);
+}
+
+/** At most `d` fraction digits. */
+function upTo(d: number): Intl.NumberFormatOptions {
+  const p = Math.max(0, Math.min(MAX_FRACTION, Math.round(d)));
+  return { minimumFractionDigits: 0, maximumFractionDigits: p };
+}
+
 function formatBytes(
   locale: string | undefined,
   n: number,
