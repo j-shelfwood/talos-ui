@@ -47,10 +47,19 @@ describe("<talos-sunburst> hierarchy", () => {
     expect(fill("1")).not.toBe(fill("0"));
   });
 
-  test("a node with no value has no sector and reads — in the key", () => {
+  test("a node with no value has an empty sector and reads — in the key", () => {
     const el = make({ locale: "en" }, [{ label: "a", value: 10 }, { label: "b" }]);
-    expect(options(el).length).toBe(1);
+    expect(options(el).map((o) => o.getAttribute("d") === "")).toEqual([false, true]);
     expect(key(el)).toEqual(["› a10 (100%)", "b—"]);
+  });
+
+  test("a focused child with no data is still the named active option", () => {
+    const el = make({ locale: "en" }, [{ label: "x", children: [{ label: "x1" }, { label: "x2", value: 2 }] }, { label: "y", value: 3 }]);
+    press(el, "Enter");
+    expect(el.path).toEqual(["x"]);
+    const id = svg(el).getAttribute("aria-activedescendant")!;
+    expect(id).toBe("n-0");
+    expect(el.shadowRoot!.getElementById(id)!.getAttribute("aria-label")).toBe("x1 —");
   });
 
   test("no values anywhere is no data", () => {

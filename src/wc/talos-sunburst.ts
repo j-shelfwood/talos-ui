@@ -267,14 +267,18 @@ export class TalosSunburst extends elementBase() {
     this.tree.label = this.getAttribute("label") || "All";
 
     // Rings below the focus, one sector per node with a size; the trail is the child-index path from the focus.
+    // Every child of the focus is an option, so one with no data gets an empty sector the listbox can still name.
     const depth = Math.min(MAX_RINGS_SHOWN, Math.max(1, height(focus)));
     const w = (48 - 18) / depth;
     const sectors: Array<{ node: SunNode; trail: number[]; t0: number; t1: number; d: number; branch: number }> = [];
     const lay = (node: SunNode, trail: number[], t0: number, span: number, d: number, branch: number) => {
-      if (d > depth || !(node.size > 0)) return;
+      if (d > depth || (d > 1 && !(node.size > 0))) return;
       let t = t0;
       node.children.forEach((c, i) => {
-        if (!(c.size > 0)) return;
+        if (!(c.size > 0) || !(node.size > 0)) {
+          if (d === 1) sectors.push({ node: c, trail: [i], t0: t, t1: t, d, branch: i });
+          return;
+        }
         const s = (c.size / node.size) * span;
         const b = d === 1 ? i : branch;
         sectors.push({ node: c, trail: [...trail, i], t0: t, t1: t + s, d, branch: b });
@@ -314,9 +318,7 @@ export class TalosSunburst extends elementBase() {
       }),
     );
 
-    // Children with no data have no sector; the listbox still offers them so the key and keyboard agree.
-    const activeChild = focus.children[this.active];
-    if (activeChild && this.root.getElementById(`n-${this.active}`)) this.svg.setAttribute("aria-activedescendant", `n-${this.active}`);
+    if (focus.children[this.active]) this.svg.setAttribute("aria-activedescendant", `n-${this.active}`);
     else this.svg.removeAttribute("aria-activedescendant");
 
     this.centre.textContent = focus.parent ? focus.label : this.tree.label;
