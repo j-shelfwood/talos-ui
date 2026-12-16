@@ -2067,6 +2067,59 @@ Parts: `area`, `baseline`, `caption`, `dot`, `line`, `readout`, `svg`
 
 </details>
 
+<details>
+<summary><code>&lt;talos-wheel-picker&gt;</code> Roll through values on a scroll-snap wheel: the centred row is the value.</summary>
+
+Roll through values on a scroll-snap wheel: the centred row is the value. A listbox with one selected option, form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-wheel-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `options` | string |  | comma-separated "value" or "value:Label" tokens; when absent the rows are the numbers min..max by step. |
+| `min` | number | `0` |  |
+| `max` | number | `10` |  |
+| `step` | number | `1` |  |
+| `value` | string |  |  |
+| `rows` | number | `5` |  |
+| `label` | string |  |  |
+| `unit` | string |  |  |
+| `disabled` | string |  |  |
+| `static` | string |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `band`, `frame`, `item`, `wheel`
+
+</details>
+
 <!-- talos:reference:end -->
 
 ## Use — timeline
