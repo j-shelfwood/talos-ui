@@ -1386,6 +1386,39 @@ Parts: `caption`, `readout`
 </details>
 
 <details>
+<summary><code>&lt;talos-rings&gt;</code> Values as concentric rings, outermost first.</summary>
+
+Values as concentric rings, outermost first: a radial bar chart, or with a `goal` per item, progress rings against goals. Each ring's arc runs clockwise from 12 o'clock for value / goal (or value / max) of a full turn; past its goal the ring closes and the key states the true percentage. Rings are told apart by position, series fill and the key (label, value, goal, percent), never by hue alone; a ring whose value crosses warn/crit takes the band colour and its key row leads with ▲ / ■.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-rings`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `max` | number | `100` | full turn for items without a goal. |
+| `warn` | number |  | band thresholds on each ring's value. |
+| `crit` | number |  | band thresholds on each ring's value. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the rings. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | arcs jump to new lengths, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The rings, outermost first: `[{ label, value, goal? }]`.
+
+Parts: `caption`, `key`, `ring`, `svg`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-share&gt;</code> Parts of one whole.</summary>
 
 Parts of one whole. The same data draws as a donut, a pie, a single split bar or a 10 × 10 waffle (one tile per percent), chosen by `shape`. Each part gets a series fill that differs in pattern as well as tone, and the key names every part with its value and share, so the parts read apart without colour.
