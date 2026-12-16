@@ -17,30 +17,43 @@
  * value and the text is rewritten as `Y-m-d`; other text empties the value and
  * makes the picker invalid (badInput) until it is fixed.
  *
+ * RANGE MODE (`range`): the calendar picks a start and an end, and the value is
+ * the ISO 8601 interval `start/end` (`2026-12-14/2026-12-18`), shown in the
+ * field and submitted as one `name=start/end` entry. The calendar stays open
+ * after the first end and closes when the second commits the range (or a drag
+ * does). Typed text is `start/end` in ISO, or two locale dates joined by ` – `,
+ * ` - ` or ` to `; the text is rewritten as the interval.
+ *
+ *   <talos-date-picker range name="stay" value="2026-12-14/2026-12-18" label="Stay"></talos-date-picker>
+ *
  * Keys: Alt+ArrowDown in the input or Enter/Space on the button open the
  * calendar with focus on the selected (else today's) day; the calendar's APG
  * grid keys apply; Enter/Space or a click on a day selects it, closes and
- * focuses the button; Esc closes and returns focus to the button. A press
+ * focuses the button; Esc closes and returns focus to the button (in range mode a
+ * pending start is dropped first). A press
  * outside closes (light dismiss).
  *
  * Attributes:
- *   value          the date, `Y-m-d` (reflects); absent = none
+ *   value          the date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d`
+ *                  (reflects); absent = none
  *   name           form field name
- *   min, max, weekdays-only, locale, prev-label, next-label   passed to the calendar
+ *   range          pick a start and an end date (flag)
+ *   min, max, weekdays-only, locale, prev-label, next-label, range, span-unit
+ *                  passed to the calendar
  *                  (see <talos-calendar>); also validate the typed value
  *   disabled       input and button disabled
  *   required       an empty value is invalid (valueMissing)
  *   label          accessible name of the input (when it has no label of its
  *                  own) and of the calendar dialog
- *   button-label   name of the calendar button (default "Choose date")
- *   placeholder    input placeholder (default "YYYY-MM-DD")
+ *   button-label   name of the calendar button (default "Choose date", range "Choose dates")
+ *   placeholder    input placeholder (default "YYYY-MM-DD", range "YYYY-MM-DD/YYYY-MM-DD")
  *   placement      bottom-start | bottom-end | top-start | top-end | start | end
  *                  (default bottom-start)
  *   open           present while the calendar is shown; set or remove it (reflects)
  *
  * Property: el.value (string), el.open (boolean); both reflect.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }
- *           — fired on a user change (typed or picked). talos:open, talos:close —
+ *           (range: { value, start, end }) — fired on a user change (typed or picked). talos:open, talos:close —
  *           detail = { trigger }. The inner input's and calendar's own input and
  *           change events stop at the picker.
  * Parts:    field, button, popover, calendar.
@@ -50,13 +63,15 @@ import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
 import { parsePlacement } from "./place";
 import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
-import { dateValidity, isIso, parseDateText, todayIso } from "./date";
+import { dateValidity, isIso, parseDateText, parseIsoRange, rangeValidity, todayIso } from "./date";
 import type { TalosCalendar, CalendarChangeDetail } from "./talos-calendar";
 
 const GAP = 4;
 const MARGIN = 8;
 /** Attributes the picker hands to its calendar unchanged. */
-const PASSED = ["min", "max", "weekdays-only", "locale", "prev-label", "next-label"] as const;
+const PASSED = ["min", "max", "weekdays-only", "locale", "prev-label", "next-label", "range", "span-unit"] as const;
+/** Two typed locale dates of a range: `14-12-2026 – 18-12-2026`, `… - …`, `… to …`. */
+const RANGE_JOIN = /\s+(?:[-–—]|to)\s+/;
 
 let seq = 0;
 
@@ -78,6 +93,8 @@ export class TalosDatePicker extends FormControl {
   private badText = false;
   /** The open state when the pointer pressed the button, so the click after a light dismiss does not reopen. */
   private openAtPress: boolean | null = null;
+  /** Range mode: ends picked since the calendar opened. */
+  private picks = 0;
   private frame = 0;
   private useAnchor = false;
   private anchorName = "";
@@ -163,6 +180,7 @@ export class TalosDatePicker extends FormControl {
     // The calendar's own events stop here; the picker announces its own value.
     for (const type of ["input", "change", "talos:change"]) this.calendar.addEventListener(type, (e) => e.stopPropagation());
     this.calendar.addEventListener("talos:select", this.onPick as EventListener);
+    this.calendar.addEventListener("talos:change", this.onRangeCommit as EventListener);
     // The inner input's events stop at the host; its `change` commits the text.
     this.addEventListener("input", this.onInnerEvent);
     this.addEventListener("change", this.onInnerEvent);
@@ -244,7 +262,7 @@ export class TalosDatePicker extends FormControl {
   private commitText(): void {
     const input = this.input!;
     const text = input.value.trim();
-    const iso = text ? parseDateText(text, localeOf(this)) : "";
+    const iso = text ? (this.isRange() ? this.parseRangeText(text) : parseDateText(text, localeOf(this))) : "";
     if (iso === null) {
       this.badText = true;
       this.change("");
@@ -256,21 +274,62 @@ export class TalosDatePicker extends FormControl {
     this.change(iso);
   }
 
-  /** A user change to `iso`: set it and announce it. No-op if unchanged. */
+  /** Range mode: typed text as a `start/end` interval in order; null when it is none. */
+  private parseRangeText(text: string): string | null {
+    const iso = parseIsoRange(text);
+    if (iso) return `${iso[0]}/${iso[1]}`;
+    const parts = text.split(RANGE_JOIN);
+    if (parts.length !== 2) return null;
+    const ends = parts.map((p) => parseDateText(p, localeOf(this)));
+    if (!ends[0] || !ends[1]) return null;
+    const [a, b] = ends.sort();
+    return `${a}/${b}`;
+  }
+
+  /** A user change to `iso` (an interval in range mode): set it and announce it. No-op if unchanged. */
   private change(iso: string): void {
     const bad = this.badText;
     if (iso === this.value) return;
     this.value = iso;
     this.badText = bad;
     this.render();
-    fireValueChange<CalendarChangeDetail>(this, { value: iso });
+    const range = this.isRange() ? parseIsoRange(iso) : null;
+    fireValueChange<CalendarChangeDetail>(this, range ? { value: iso, start: range[0], end: range[1] } : { value: iso });
+  }
+
+  private isRange(): boolean {
+    return this.hasAttribute("range");
   }
 
   // --- calendar --------------------------------------------------------------
 
-  /** Any pick closes, also of the day already selected (Enter right after opening confirms). */
+  /**
+   * Any pick closes, also of the day already selected (Enter right after opening
+   * confirms). In range mode only the second end closes: the calendar commits
+   * the interval right after this event, so the close waits a microtask.
+   */
   private onPick = (e: CustomEvent<CalendarChangeDetail>): void => {
     e.stopPropagation();
+    if (this.isRange()) {
+      if (++this.picks < 2) return;
+      this.picks = 0;
+      queueMicrotask(() => {
+        if (!this.shown) return;
+        this.badText = false;
+        this.change(this.calendar.value);
+        this.hide(true);
+      });
+      return;
+    }
+    this.badText = false;
+    this.change(e.detail.value);
+    this.hide(true);
+  };
+
+  /** Range mode: the calendar committed an interval (second pick or a drag): take it and close. */
+  private onRangeCommit = (e: CustomEvent<CalendarChangeDetail>): void => {
+    if (!this.isRange() || !this.shown) return;
+    this.picks = 0;
     this.badText = false;
     this.change(e.detail.value);
     this.hide(true);
@@ -285,6 +344,11 @@ export class TalosDatePicker extends FormControl {
 
   private onPopKeydown = (e: KeyboardEvent): void => {
     if (e.key === "Escape") {
+      // Range mode: the calendar's Escape dropped a pending start; the next one closes.
+      if (e.defaultPrevented) {
+        this.picks = 0;
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       this.hide(true);
@@ -323,9 +387,11 @@ export class TalosDatePicker extends FormControl {
 
   private show(): void {
     this.shown = true;
+    this.picks = 0;
     this.passToCalendar();
-    // APG: the dialog opens on the selected date, else today.
-    this.calendar.activeDate = isIso(this.value) ? this.value : todayIso();
+    // APG: the dialog opens on the selected date (the start of a range), else today.
+    const first = this.isRange() ? parseIsoRange(this.value)?.[0] : this.value;
+    this.calendar.activeDate = isIso(first) ? first : todayIso();
     this.pop.setAttribute("data-open", "true");
     if (this.pop.hasAttribute("popover") && !this.pop.matches(":popover-open")) {
       try {
@@ -390,7 +456,7 @@ export class TalosDatePicker extends FormControl {
       else if (cal.getAttribute(name) !== v) cal.setAttribute(name, v);
     }
     const v = this.value;
-    if (isIso(v)) cal.setAttribute("value", v);
+    if (this.isRange() ? parseIsoRange(v) : isIso(v)) cal.setAttribute("value", v);
     else cal.removeAttribute("value");
     if (!cal.hasAttribute("locale")) {
       const lang = localeOf(this);
@@ -403,7 +469,9 @@ export class TalosDatePicker extends FormControl {
   protected render(): void {
     const input = this.input;
     const raw = this.getAttribute("value");
-    const value = isIso(raw) ? raw : null;
+    const ranged = this.isRange();
+    const range = ranged ? parseIsoRange(raw) : null;
+    const value = ranged ? (range ? `${range[0]}/${range[1]}` : null) : isIso(raw) ? raw : null;
     const disabled = this.isDisabled();
     const label = this.getAttribute("label");
 
@@ -411,32 +479,33 @@ export class TalosDatePicker extends FormControl {
       // Text being typed is left alone unless it reads as another date than the value.
       const typing = (input.getRootNode() as Document | ShadowRoot).activeElement === input;
       if (!this.badText && !typing) input.value = raw ?? "";
-      else if (!this.badText && value && parseDateText(input.value, localeOf(this)) !== value) input.value = value;
+      else if (!this.badText && value && (ranged ? this.parseRangeText(input.value) : parseDateText(input.value, localeOf(this))) !== value) input.value = value;
       input.disabled = disabled;
       if (!input.hasAttribute("autocomplete")) input.autocomplete = "off";
-      input.placeholder = this.getAttribute("placeholder") ?? "YYYY-MM-DD";
+      input.placeholder = this.getAttribute("placeholder") ?? (ranged ? "YYYY-MM-DD/YYYY-MM-DD" : "YYYY-MM-DD");
       if (this.hasAttribute("required")) input.setAttribute("aria-required", "true");
       else input.removeAttribute("aria-required");
       const labelled = (input.labels?.length ?? 0) > 0 || input.hasAttribute("aria-labelledby");
       if (label && !labelled) input.setAttribute("aria-label", label);
     }
     this.button.disabled = disabled;
-    this.button.setAttribute("aria-label", this.getAttribute("button-label") || "Choose date");
+    this.button.setAttribute("aria-label", this.getAttribute("button-label") || (ranged ? "Choose dates" : "Choose date"));
     if (label) this.pop.setAttribute("aria-label", label);
     else this.pop.removeAttribute("aria-label");
     if (disabled && this.shown) this.hide(false);
     if (this.shown) this.passToCalendar();
 
     this.setFormValue(value);
+    const rules = {
+      min: this.getAttribute("min"),
+      max: this.getAttribute("max"),
+      weekdaysOnly: this.hasAttribute("weekdays-only"),
+      required: this.hasAttribute("required"),
+      locale: localeOf(this),
+    };
     const { flags, message } = this.badText
-      ? { flags: { badInput: true }, message: "Enter a date as YYYY-MM-DD." }
-      : dateValidity(raw, {
-          min: this.getAttribute("min"),
-          max: this.getAttribute("max"),
-          weekdaysOnly: this.hasAttribute("weekdays-only"),
-          required: this.hasAttribute("required"),
-          locale: localeOf(this),
-        });
+      ? { flags: { badInput: true }, message: ranged ? "Enter a range as YYYY-MM-DD/YYYY-MM-DD." : "Enter a date as YYYY-MM-DD." }
+      : ranged ? rangeValidity(raw, rules) : dateValidity(raw, rules);
     const invalid = Object.values(flags).some(Boolean) && !flags.valueMissing;
     if (input) {
       if (invalid) input.setAttribute("aria-invalid", "true");

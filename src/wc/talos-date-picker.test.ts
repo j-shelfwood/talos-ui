@@ -290,6 +290,103 @@ describe("<talos-date-picker>", async () => {
     expect(button.getAttribute("aria-label")).toBe("Kies datum");
   });
 
+  describe("range", () => {
+    const rangeMount = (value = "2026-12-14/2026-12-18") => mount(`range value="${value}" span-unit="days" locale="nl-NL"`);
+
+    test("passes range to the calendar; the field shows and the form submits the interval", () => {
+      const { el, input, button, cal, fake } = rangeMount();
+      expect(input.value).toBe("2026-12-14/2026-12-18");
+      expect(input.placeholder).toBe("YYYY-MM-DD/YYYY-MM-DD");
+      expect(button.getAttribute("aria-label")).toBe("Choose dates");
+      expect(fake().formValue).toBe("2026-12-14/2026-12-18");
+      expect(fake().flags).toEqual({});
+      button.click();
+      expect(cal.hasAttribute("range")).toBe(true);
+      expect(cal.getAttribute("span-unit")).toBe("days");
+      expect(cal.value).toBe("2026-12-14/2026-12-18");
+      expect(cal.start).toBe("2026-12-14");
+      expect(el.open).toBe(true);
+    });
+
+    test("the first pick keeps the calendar open; the second commits start/end and closes", async () => {
+      const { el, root, button, input, dayKey, events, fake } = rangeMount();
+      button.click();
+      events.length = 0;
+      dayKey("ArrowRight");
+      dayKey("Enter");
+      await Promise.resolve();
+      expect(el.open).toBe(true);
+      expect(el.value).toBe("2026-12-14/2026-12-18");
+      dayKey("ArrowDown");
+      dayKey("Enter");
+      await Promise.resolve();
+      expect(el.value).toBe("2026-12-15/2026-12-22");
+      expect(input.value).toBe("2026-12-15/2026-12-22");
+      expect(fake().formValue).toBe("2026-12-15/2026-12-22");
+      expect(el.open).toBe(false);
+      expect(root.activeElement).toBe(button);
+      expect(events).toEqual([
+        "input@talos-date-picker:2026-12-15/2026-12-22",
+        "change@talos-date-picker:2026-12-15/2026-12-22",
+        "talos:change@talos-date-picker:2026-12-15/2026-12-22",
+        "talos:close@talos-date-picker:2026-12-15/2026-12-22",
+      ]);
+    });
+
+    test("talos:change carries start and end", () => {
+      const { el, type } = rangeMount("");
+      let detail: unknown;
+      el.addEventListener("talos:change", (e) => (detail = (e as CustomEvent).detail));
+      type("2026-12-20/2026-12-10");
+      expect(detail).toEqual({ value: "2026-12-10/2026-12-20", start: "2026-12-10", end: "2026-12-20" });
+    });
+
+    test("re-picking the same range closes without an event", async () => {
+      const { el, button, dayKey, events } = rangeMount();
+      button.click();
+      events.length = 0;
+      dayKey("Enter");
+      dayKey("ArrowDown");
+      dayKey("ArrowLeft");
+      dayKey("ArrowLeft");
+      dayKey("ArrowLeft");
+      dayKey("Enter");
+      await Promise.resolve();
+      expect(el.open).toBe(false);
+      expect(el.value).toBe("2026-12-14/2026-12-18");
+      expect(events).toEqual(["talos:close@talos-date-picker:2026-12-14/2026-12-18"]);
+    });
+
+    test("Escape drops a pending start first, then closes", () => {
+      const { el, dayKey, button } = rangeMount();
+      button.click();
+      dayKey("Enter");
+      dayKey("Escape");
+      expect(el.open).toBe(true);
+      dayKey("Escape");
+      expect(el.open).toBe(false);
+    });
+
+    test("typed locale dates joined by a dash become the interval; other text is badInput", () => {
+      const { el, input, type, fake } = rangeMount("");
+      type("14-12-2026 – 18-12-2026");
+      expect(el.value).toBe("2026-12-14/2026-12-18");
+      expect(input.value).toBe("2026-12-14/2026-12-18");
+      type("2026-12-14");
+      expect(el.value).toBe("");
+      expect(fake().flags).toEqual({ badInput: true });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+    });
+
+    test("ends outside min/max are a range error; required and empty is valueMissing", () => {
+      const { el, fake } = mount(`range required min="2026-12-10" value="2026-12-01/2026-12-18"`);
+      expect(fake().flags).toEqual({ rangeUnderflow: true });
+      el.value = "";
+      expect(fake().flags).toEqual({ valueMissing: true });
+      expect(fake().formValue).toBe(null);
+    });
+  });
+
   test("a property set before upgrade reaches the setter", () => {
     const el = document.createElement("talos-date-picker-late") as DP;
     (el as unknown as { value: string }).value = "2026-02-03";

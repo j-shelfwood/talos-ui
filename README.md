@@ -872,7 +872,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-date-picker`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string |  | the date, `Y-m-d` (reflects); absent = none. |
+| `value` | string |  | the date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d` (reflects); absent = none. |
 | `disabled` | string |  |  |
 | `required` | boolean |  |  |
 | `label` | string |  |  |
@@ -886,6 +886,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-date-picker`
 | `locale` | string |  |  |
 | `prev-label` | string |  |  |
 | `next-label` | string |  |  |
+| `range` | boolean |  | pick a start and an end date. |
+| `span-unit` | string |  |  |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -912,7 +914,7 @@ Events:
 
 - `change`: `Event`
 - `input`: `Event`
-- `talos:change`: `CustomEvent<{ value }>`
+- `talos:change`: `CustomEvent`
 - `talos:close`: `CustomEvent<{ trigger }>`
 - `talos:open`: `CustomEvent<{ trigger }>`
 
