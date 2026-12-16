@@ -88,6 +88,11 @@ import { TalosWaterfall } from "./talos-waterfall";
 import { TalosSunburst } from "./talos-sunburst";
 import { TalosRibbon } from "./talos-ribbon";
 
+// Media and studies.
+import { TalosPicture } from "./talos-picture";
+
+export { TalosPicture };
+
 export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosSoundToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope, TalosPin, TalosFilterToolbar, TalosBulkActions, TalosLoadMore, TalosReorderList, TalosIcon, TalosThemeToggle, TalosMotionSwitch, TalosBackToTop, TalosTextReveal, TalosCover };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
@@ -229,4 +234,5 @@ if (typeof customElements !== "undefined") {
   define("talos-bulk-actions", TalosBulkActions);
   define("talos-load-more", TalosLoadMore);
   define("talos-reorder-list", TalosReorderList);
+  define("talos-picture", TalosPicture);
 }
