@@ -67,6 +67,9 @@ const STATE: Partial<Record<Shared, Probe | true>> = {
   "stale-after": { base: `updated-at="@ago"` },
 };
 
+/** Categorical items for the chart instruments; 12345.5 makes locale and precision visible. */
+const CATEGORIES = [{ label: "a", value: 5 }, { label: "b", value: 45 }, { label: "c", value: 12345.5 }];
+
 const INSTRUMENTS: Instrument[] = [
   {
     tag: "talos-stat", base: `value="40"`,
@@ -271,6 +274,62 @@ const INSTRUMENTS: Instrument[] = [
   {
     tag: "talos-groundtrack", base: ``, canvas: true, setup: (el) => (el.sats = [{ lon: 0, lat: 0, band: 1 }]),
     probes: { label: true, ...STATE },
+  },
+  {
+    tag: "talos-bars", base: ``, setup: (el) => (el.items = CATEGORIES),
+    probes: {
+      min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true,
+      precision: true, format: true, currency: { base: `format="currency"` }, locale: true,
+      duration: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-treemap", base: ``, setup: (el) => (el.items = CATEGORIES),
+    probes: {
+      warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true, precision: true, format: true,
+      currency: { base: `format="currency"` }, locale: true, duration: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-rings", base: ``, setup: (el) => (el.items = CATEGORIES),
+    probes: {
+      max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true, precision: true,
+      format: true, currency: { base: `format="currency"` }, locale: true, duration: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-waterfall", base: ``, setup: (el) => (el.items = CATEGORIES),
+    probes: {
+      min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true,
+      precision: true, format: true, currency: { base: `format="currency"` }, locale: true,
+      duration: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-sunburst", base: ``, setup: (el) => (el.items = CATEGORIES),
+    probes: {
+      label: true, unit: true, precision: true, format: true, currency: { base: `format="currency"` }, locale: true,
+      duration: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-ribbon", base: ``,
+    setup: (el) => {
+      el.categories = ["x", "y"];
+      el.series = [{ label: "a", values: [5, 12345.5] }, { label: "b", values: [45, 3] }];
+    },
+    probes: {
+      label: true, unit: true, precision: true, format: true, currency: { base: `format="currency"` }, locale: true,
+      duration: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-share", base: `value="40"`,
+    probes: {
+      value: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true,
+      precision: true, format: true, currency: { base: `format="currency"` }, locale: { base: `value="12345.5" max="20000"` },
+      duration: true, static: true, ...STATE,
+    },
   },
 ];
 

@@ -73,8 +73,15 @@ import { TalosColorPicker } from "./talos-color-picker";
 import { TalosFileUpload } from "./talos-file-upload";
 import { TalosSignaturePad } from "./talos-signature-pad";
 import { TalosExpandingPicker } from "./talos-expanding-picker";
+import { TalosBars } from "./talos-bars";
+import { TalosShare } from "./talos-share";
+import { TalosTreemap } from "./talos-treemap";
+import { TalosRings } from "./talos-rings";
+import { TalosWaterfall } from "./talos-waterfall";
+import { TalosSunburst } from "./talos-sunburst";
+import { TalosRibbon } from "./talos-ribbon";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -89,6 +96,9 @@ export type { ComboboxOption } from "./talos-combobox";
 export type { MenuSelectDetail } from "./talos-menu-button";
 export type { CommandItem, CommandSelectDetail } from "./talos-command";
 export type { ListboxItem } from "./listbox";
+export type { SunburstSelectDetail } from "./talos-sunburst";
+export type { ShareShape } from "./talos-share";
+export type { RibbonSeries } from "./talos-ribbon";
 export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { RidgeGroupInput } from "./talos-ridge";
@@ -182,4 +192,11 @@ if (typeof customElements !== "undefined") {
   define("talos-edit-in-place", TalosEditInPlace);
   define("talos-number-pad", TalosNumberPad);
   define("talos-phone-number", TalosPhoneNumber);
+  define("talos-bars", TalosBars);
+  define("talos-share", TalosShare);
+  define("talos-treemap", TalosTreemap);
+  define("talos-rings", TalosRings);
+  define("talos-waterfall", TalosWaterfall);
+  define("talos-sunburst", TalosSunburst);
+  define("talos-ribbon", TalosRibbon);
 }

@@ -432,6 +432,42 @@ Parts: `caption`, `dial`, `handle`, `readout`, `svg`, `track`, `value-arc`
 </details>
 
 <details>
+<summary><code>&lt;talos-bars&gt;</code> Amounts per category as bars.</summary>
+
+Amounts per category as bars: a bar chart, or with `ranked` a ranked list (rank, label, bar, value per row, largest first). Bar length is the value against a shared scale from zero; bar colour is that bar's band, and a warning or critical bar also leads its value with ▲ or ■, so the band reads without colour.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-bars`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `orientation` | string | `horizontal` | horizontal \| vertical. |
+| `ranked` | boolean |  | sort largest first and show the rank column. |
+| `min` | number |  | scale ends. |
+| `max` | number |  | scale ends. |
+| `warn` | number |  | per-bar band thresholds. |
+| `crit` | number |  | per-bar band thresholds. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | bars jump to new lengths, no tween. |
+| `duration` | string | `--talos-dur-mid` | bar tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The bars: `[{ label, value }]`.
+
+Parts: `bar`, `caption`, `name`, `plot`, `rank`, `row`, `track`, `value`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-calendar&gt;</code> An inline month grid that picks one calendar date.</summary>
 
 An inline month grid that picks one calendar date: the WAI-ARIA APG Date Picker grid, form-associated, valued as `Y-m-d`.
@@ -2277,6 +2313,36 @@ Parts: `caption`, `readout`
 </details>
 
 <details>
+<summary><code>&lt;talos-ribbon&gt;</code> Ranking and total together.</summary>
+
+Ranking and total together. Each category is a column stacked from its parts, largest on top, so the column height is the total and the stacking order is the ranking. A ribbon joins each series from one column to the next: where ribbons cross, the ranking changed. Series carry a fill pattern as well as a tone, the key names them, and every column states its total, so nothing rides on hue.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-ribbon`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | segments jump, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.categories: ArrayLike<string>`: The column labels.
+- `.series: ArrayLike<RibbonSeries>`: The series: `[{ label, values }]`, one value per category.
+
+Parts: `caption`, `key`, `ribbon`, `segment`, `svg`, `total`, `totals`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-ridge&gt;</code> The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis.</summary>
 
 The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis (a ridgeline chart). It answers "how does the spread shift from group to group?": a peak further right is a higher typical value, a wider ridge is more spread.
@@ -2309,6 +2375,39 @@ Events:
 - `talos:hover`: `CustomEvent<{ index, id, label, n, median, q1, q3 }>`
 
 Parts: `axis`, `caption`, `plot`, `ridges`, `svg`, `values`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-rings&gt;</code> Values as concentric rings, outermost first.</summary>
+
+Values as concentric rings, outermost first: a radial bar chart, or with a `goal` per item, progress rings against goals. Each ring's arc runs clockwise from 12 o'clock for value / goal (or value / max) of a full turn; past its goal the ring closes and the key states the true percentage. Rings are told apart by position, series fill and the key (label, value, goal, percent), never by hue alone; a ring whose value crosses warn/crit takes the band colour and its key row leads with ▲ / ■.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-rings`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `max` | number | `100` | full turn for items without a goal. |
+| `warn` | number |  | band thresholds on each ring's value. |
+| `crit` | number |  | band thresholds on each ring's value. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the rings. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | arcs jump to new lengths, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The rings, outermost first: `[{ label, value, goal? }]`.
+
+Parts: `caption`, `key`, `ring`, `svg`
 
 </details>
 
@@ -2353,6 +2452,46 @@ Events:
 - `talos:select`: `CustomEvent<{ id, visible }>`
 
 Parts: `axis`, `caption`, `fit`, `grid`, `legend`, `marks`, `plot`, `reading-line`, `svg`, `values`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-share&gt;</code> Parts of one whole.</summary>
+
+Parts of one whole. The same data draws as a donut, a pie, a single split bar or a 10 × 10 waffle (one tile per percent), chosen by `shape`. Each part gets a series fill that differs in pattern as well as tone, and the key names every part with its value and share, so the parts read apart without colour.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-share`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `shape` | string | `donut` | donut \| pie \| bar \| waffle. |
+| `value` | number |  | the one share, when there are no items. |
+| `max` | number | `100` | the whole the value is a share of. |
+| `warn` | number |  | band thresholds for the one share. |
+| `crit` | number |  | band thresholds for the one share. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to the readout. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | parts jump to new sizes, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown> | null`: The parts: `[{ label, value }]`. Null or empty uses `value` of `max` instead.
+- `.value: number | null`: The one share, mirroring the `value` attribute.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+
+Parts: `caption`, `figure`, `key`, `part`, `readout`, `svg`, `tile`
 
 </details>
 
@@ -2634,6 +2773,44 @@ Parts: `bar`, `caption`, `counts`, `label`, `word`
 </details>
 
 <details>
+<summary><code>&lt;talos-sunburst&gt;</code> A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent.</summary>
+
+A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent. Focus a node to make it the centre and see its descendants; the centre names the focus and its total. The focused node's children are a keyboard listbox: arrows move between them, Enter or Space drills into one (or selects a leaf), Escape or Backspace goes up a level. Each top child carries a series fill that its descendants inherit, so a branch reads as one pattern without hue, and the key lists the children with value and share.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-sunburst`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `All` | name of the top level, centre and caption. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | no ring transition on drill. |
+| `duration` | string | `--talos-dur-mid` | transition in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The top-level nodes: `[{ label, value?, children? }]`.
+- `.path: string[]` (read-only): Labels from the top level down to the focused node.
+
+Methods:
+
+- `up(): void`: Go up one level; the node we came from becomes the active option.
+
+Events:
+
+- `talos:select`: `CustomEvent<{ path, value, leaf }>`
+
+Parts: `centre`, `key`, `readout`, `svg`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-swarm&gt;</code> Every item as one dot along a value axis (a beeswarm).</summary>
 
 Every item as one dot along a value axis (a beeswarm). Where <talos-histogram> counts items into bins, the swarm keeps each one: a dense stretch piles dots up and down from the centre line, a lone outlier sits by itself, and every dot can be read.
@@ -2848,6 +3025,39 @@ Parts: `group`, `segment`
 </details>
 
 <details>
+<summary><code>&lt;talos-treemap&gt;</code> Parts by area.</summary>
+
+Parts by area. Each item is a tile whose area is its value, laid out squarified so tiles stay close to square and comparable; the largest sits top-left. Every tile carries its label, value and share as text, so identity never rides on colour. A tile whose value crosses warn/crit gets a band outline and leads its value with ▲ or ■.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-treemap`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `ratio` | number | `1.6` | width / height of the map. |
+| `warn` | number |  | per-tile band thresholds. |
+| `crit` | number |  | per-tile band thresholds. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the map. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | tiles jump to new places, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The tiles: `[{ label, value }]`.
+
+Parts: `caption`, `map`, `name`, `tile`, `value`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-trend&gt;</code> A live trend line / sparkline.</summary>
 
 A live trend line / sparkline. The clearest demonstration of "motion is telemetry, not transition" (PHILOSOPHY.md, principle 3): the line is a moving window over a value stream, so its *shape and slope are the rate*. Push a value and the window scrolls; the motion is the data advancing, not a decorative transition.
@@ -2891,6 +3101,45 @@ Events:
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `area`, `baseline`, `caption`, `dot`, `line`, `readout`, `svg`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-waterfall&gt;</code> How steps add up to a total.</summary>
+
+How steps add up to a total. Each step floats from the running total before it to the one after; increases are solid, decreases hatched, totals outlined from zero, so direction reads without colour. A thin level line carries each running total across to the next column.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-waterfall`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `total-label` | string | `Total` | label of the closing column. |
+| `min` | number |  | scale ends. |
+| `max` | number |  | scale ends. |
+| `warn` | number |  | band thresholds for the total. |
+| `crit` | number |  | band thresholds for the total. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | columns jump, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The steps: `[{ label, value }]`, `{ label, total: true }` for a subtotal.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+
+Parts: `bar`, `caption`, `column`, `name`, `plot`, `readout`, `value`
 
 </details>
 
