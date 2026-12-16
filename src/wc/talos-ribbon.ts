@@ -51,7 +51,7 @@ interface Segment {
  *   label     caption above the chart              (optional)
  *   unit      appended to each value               (optional)
  *   static    segments jump, no tween              (flag)
- *   duration  tween in ms                          (default --talos-dur-mid)
+ *   duration  tween in ms  (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosRibbon extends elementBase() {
   static get observedAttributes(): string[] {

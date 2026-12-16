@@ -285,11 +285,14 @@ function unquote(v: string): string {
   return v.replace(/^"(.*)"$/, "$1");
 }
 
-/** "(default X)" → per-name defaults; a "a / b" default splits across a two-name entry. */
+/**
+ * "(default X)" → per-name defaults; a "a / b" default splits across a two-name entry.
+ * "(default: the idle label)", with a colon, is prose, not a value: no default.
+ */
 function docDefaults(e: DocAttr): Map<string, string> {
   const g = defaultGroup(e.text);
   const map = new Map<string, string>();
-  if (!g) return map;
+  if (!g || /\(default:/.test(e.text.slice(g.start, g.end))) return map;
   const raw = g.inner.replace(/;.*$/, "").trim();
   const pieces = raw.split(/\s+\/\s+/);
   if (pieces.length === e.names.length && e.names.length > 1) e.names.forEach((n, i) => map.set(n, unquote(pieces[i])));
@@ -857,7 +860,8 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
     else if (name === "warn" || name === "crit") type = "number";
     else if (isFlag || (r.length > 0 && r.every((x) => x.kind === "has"))) type = "boolean";
     const def = d ? docDefaults(d).get(name) : undefined;
-    const sharedDef = s && s !== d ? docDefaults(s).get(name) : undefined;
+    // An own union replaces the shared vocabulary, and with it the shared default (led `state`).
+    const sharedDef = s && s !== d && !(d && docUnion(d)) ? docDefaults(s).get(name) : undefined;
     const numFallback = r.find((x) => x.kind === "num")?.fallback;
     const reactive = observed.includes(name);
     // A numeric attribute keeps a non-numeric default ("auto", a CSS token) as prose.

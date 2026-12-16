@@ -22,6 +22,7 @@
  * Attributes:
  *   selector   which descendants to track   (default ".glass-panel")
  *   radius     sheen ramp-down, px           (informational; CSS owns the size)
+ *              (range 0..600 step 10)
  *
  * The ring-lag the reference pen uses for its cursor is unnecessary here: the
  * @property transition on --talos-mx/--talos-my already eases the spotlight in

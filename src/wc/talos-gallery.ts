@@ -20,7 +20,8 @@
  *   label      accessible name of the grid
  *   min        minimum thumbnail width, a CSS length           (default 9rem)
  *   ratio      thumbnail aspect ratio                          (default 1)
- *   max-zoom   passed to the viewer                            (default 4)
+ *   max-zoom   zoom ceiling, passed to the viewer
+ *              (default 4) (range 1..10 step 0.5)
  *
  * Methods:  open(index), close().
  * Property: .pictures (read-only) — the items handed to the viewer.

@@ -74,10 +74,16 @@ describe("attribute metadata for the sandbox controls", () => {
     expect(gaps).toEqual([]);
   });
 
-  test("knob-worthy numeric attributes carry a range", () => {
+  test("knob-worthy attributes carry a range, unless documented as a date, time or CSS length", () => {
+    // A plain `string` knob counts too: a helper module may parse it (chart.ts num(el, "duration")).
+    const notNumeric = /`Y-m-d`|`HH:MM`|CSS length/;
     const missing = decls.flatMap((d) =>
       d.attributes
-        .filter((a) => a.type?.text.split("|").map((t) => t.trim()).includes("number") && KNOBS.includes(a.name) && !a["x-talos-range"])
+        .filter((a) => {
+          const parts = a.type?.text.split("|").map((t) => t.trim()) ?? [];
+          const candidate = parts.includes("number") || (a.type?.text === "string" && !notNumeric.test(a.description ?? ""));
+          return candidate && KNOBS.includes(a.name) && !a["x-talos-range"];
+        })
         .map((a) => `<${d.tagName}> ${a.name}`),
     );
     expect(missing).toEqual([]);
@@ -92,7 +98,12 @@ describe("attribute metadata for the sandbox controls", () => {
         if (!r) continue;
         const where = `<${d.tagName}> ${a.name}`;
         if (!(r.step > 0)) bad.push(`${where}: step ${r.step}`);
-        for (const b of [r.min, r.max]) if (typeof b === "string" && !names.has(b)) bad.push(`${where}: bound "${b}" is not an attribute`);
+        for (const b of [r.min, r.max]) {
+          const bound = typeof b === "string" ? d.attributes.find((x) => x.name === b) : undefined;
+          if (typeof b === "string" && !names.has(b)) bad.push(`${where}: bound "${b}" is not an attribute`);
+          // A named bound must resolve: the attribute has a default or a range of its own.
+          else if (bound && bound.default === undefined && !bound["x-talos-range"]) bad.push(`${where}: bound "${b}" has no default or range`);
+        }
         if (typeof r.min === "number" && typeof r.max === "number" && !(r.min < r.max)) bad.push(`${where}: ${r.min}..${r.max}`);
         const def = a.default !== undefined ? Number(a.default) : NaN;
         if (Number.isFinite(def) && ((typeof r.min === "number" && def < r.min) || (typeof r.max === "number" && def > r.max))) {

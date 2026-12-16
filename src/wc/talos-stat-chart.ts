@@ -20,9 +20,9 @@
  *   unit           appended to the number
  *   warn / crit    band thresholds on the current reading
  *   invert         low = bad                                           (flag)
- *   min / max      the chart's y domain
+ *   min / max      the chart's y domain; absent: auto, nice (range -1000..1000 step 1)
  *   x-type         number | time, passed to the chart
- *   duration       replay length in ms, passed to the chart
+ *   duration       replay length in ms, passed to the chart (range 0..10000 step 100)
  *   static         no fold or replay animation                         (flag)
  *
  * Properties: `.series`, `.x` (as on <talos-chart>). Requires <talos-chart>

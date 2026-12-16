@@ -392,7 +392,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-action`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
-| `busy-label` | string | `the idle label` | label while busy; `{progress}` becomes the percent. |
+| `busy-label` | string |  | label while busy; `{progress}` becomes the percent. Default: the idle label. |
 | `done-label` | string | `Done` | label after success. |
 | `failed-label` | string | `Failed` | label after failure. |
 | `reset` | number (0..10000, step 250) | `2000` | ms before done or failed returns to idle; 0 keeps it. Read on render, not observed: set it before the element connects. |
@@ -632,7 +632,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-bulk-actions`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `for` | string | `the parent` | id of the table or list holding the checkboxes. |
+| `for` | string |  | id of the table or list holding the checkboxes. Default: the parent. |
 | `select` | string | ``input[type="checkbox"]:not([data-select-all])`` | selector of the row checkboxes inside it. |
 | `count-label` | string | `{count} selected` | count text, `{count}` filled. |
 | `label` | string | `Bulk actions` | accessible name of the bar. |
@@ -1017,7 +1017,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-copy`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
-| `busy-label` | string | `the idle label` | label while busy; `{progress}` becomes the percent. |
+| `busy-label` | string |  | label while busy; `{progress}` becomes the percent. Default: the idle label. |
 | `done-label` | string | `Copied` | label after a copy. |
 | `failed-label` | string | `Copy failed` | label when the clipboard refuses. |
 | `value` | string |  | the text to copy. |
@@ -1186,12 +1186,12 @@ Import: `@j_shelfwood/talos-ui/wc/talos-date-picker`
 | `disabled` | boolean |  | input and button disabled. |
 | `required` | boolean |  | an empty value is invalid (valueMissing) |
 | `label` | string |  | accessible name of the input (when it has no label of its own) and of the calendar dialog. |
-| `button-label` | string | `Choose date", range "Choose dates` | name of the calendar button. |
-| `placeholder` | string | `YYYY-MM-DD", range "YYYY-MM-DD/YYYY-MM-DD` | input placeholder. |
+| `button-label` | string | `Choose date` | name of the calendar button; with `range` "Choose dates". |
+| `placeholder` | string | `YYYY-MM-DD` | input placeholder; with `range` "YYYY-MM-DD/YYYY-MM-DD". |
 | `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the calendar opens. |
 | `open` | boolean |  | present while the calendar is shown; set or remove it (reflects) |
-| `min` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
-| `max` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
+| `min` | string |  | `Y-m-d` bounds, passed to the calendar; also validate the typed value. |
+| `max` | string |  | `Y-m-d` bounds, passed to the calendar; also validate the typed value. |
 | `weekdays-only` | boolean |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
 | `locale` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
 | `prev-label` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
@@ -1346,7 +1346,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-download`
 | `done-label` | string | `Downloaded` | label after the save. |
 | `failed-label` | string | `Download failed` | label on a network or HTTP error. |
 | `href` | string |  | the file URL. |
-| `filename` | string | `the last path segment of href` | the saved name. |
+| `filename` | string |  | the saved name. Default: the last path segment of href. |
 
 Properties:
 
@@ -1600,7 +1600,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-gallery`
 | `label` | string |  | accessible name of the grid. |
 | `min` | string | `9rem` | minimum thumbnail width, a CSS length. |
 | `ratio` | string | `1` | thumbnail aspect ratio. |
-| `max-zoom` | string | `4` | passed to the viewer. |
+| `max-zoom` | number (1..10, step 0.5) | `4` | zoom ceiling, passed to the viewer. |
 
 Properties:
 
@@ -1853,7 +1853,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-led`
 | `live` | boolean |  | pulse to signal an actively-reporting channel. |
 | `label` | string |  | accessible label / state caption. |
 | `size` | number (4..48, step 1) | `10` | px diameter. |
-| `state` | "ok" \| "warn" \| "crit" \| "idle" \| "nominal" \| "warning" \| "critical" \| "0" \| "1" \| "2" \| "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | the severity word, or a data state (state.ts); with no `state` and no `value` the light reads idle, data-state unknown. |
+| `state` | "ok" \| "warn" \| "crit" \| "idle" \| "nominal" \| "warning" \| "critical" \| "0" \| "1" \| "2" \| "live" \| "loading" \| "stale" \| "offline" \| "unknown" |  | the severity word, or a data state (state.ts); with no `state` and no `value` the light reads idle, data-state unknown. |
 | `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
 | `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
@@ -1881,12 +1881,12 @@ Import: `@j_shelfwood/talos-ui/wc/talos-load-more`
 |---|---|---|---|
 | `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
 | `busy-label` | string | `Loading` | label while loading. |
-| `done-label` | string | `the idle label` | label after the last page loads. |
+| `done-label` | string | `Done` | label after the last page loads. Default: the idle label. |
 | `failed-label` | string | `Failed` | label after a failed load. |
 | `auto` | boolean |  | load on scroll into view. |
 | `complete` | boolean |  | nothing more to load. |
 | `margin` | string |  | auto mode: how far before the viewport edge it loads (rootMargin, default "200px") |
-| `for` | string | `the previous sibling` | id of the list the items are appended to. Read on render, not observed: set it before the element connects. |
+| `for` | string |  | id of the list the items are appended to. Default: the previous sibling. Read on render, not observed: set it before the element connects. |
 | `added-label` | string | `{count} more loaded` | announced after a load, `{count}` filled. Read on render, not observed: set it before the element connects. |
 | `reset` | number (0..10000, step 250) |  | as <talos-action>. Read on render, not observed: set it before the element connects. |
 | `static` | boolean |  | no spin or fill transition. Read on render, not observed: set it before the element connects. |
@@ -2025,11 +2025,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-money-input`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | number (min..max, step 1) |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
-| `min` | string |  | bounds; absent is unbounded. |
-| `max` | string |  | bounds; absent is unbounded. |
-| `step` | string | `1` | nudge size, > 0; set, it shows the stepper buttons. |
+| `min` | number (-100000..100000, step 1) |  | bounds; absent is unbounded. |
+| `max` | number (-100000..100000, step 1) |  | bounds; absent is unbounded. |
+| `step` | number (0.01..1000, step 0.01) | `1` | nudge size, > 0; set, it shows the stepper buttons. |
 | `precision` | number (0..6, step 1) |  | fraction digits. Default: the currency's minor unit. |
-| `locale` | string | `nearest lang` | BCP 47 tag for display, symbol side and typed text. |
+| `locale` | string |  | BCP 47 tag for display, symbol side and typed text. Default: nearest lang. |
 | `currency` | string | `EUR` | ISO 4217 code. |
 | `label` | string |  | accessible name of the input. |
 | `placeholder` | string |  | text shown while empty. |
@@ -2157,7 +2157,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-number-field`
 | `max` | number (-1000..1000, step 1) |  | bounds; absent is unbounded. |
 | `step` | number (0.01..100, step 0.01) | `1` | nudge size, > 0. |
 | `precision` | number (0..6, step 1) |  | fraction digits shown and kept. Default: the step's digits. |
-| `locale` | string | `nearest lang` | BCP 47 tag for display and typed text. |
+| `locale` | string |  | BCP 47 tag for display and typed text. Default: nearest lang. |
 | `label` | string |  | accessible name of the input. |
 | `placeholder` | string |  | text shown while empty. |
 | `disabled` | boolean |  | no typing or stepping; not submitted. |
@@ -2214,7 +2214,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-number-pad`
 | `max-length` | number (1..15, step 1) | `6` | most digits, 1-15. |
 | `label` | string | `Number pad` | accessible name of the pad. |
 | `placeholder` | string | `0` | readout text while empty. |
-| `locale` | string | `nearest lang` | BCP 47 tag for the readout's grouping. |
+| `locale` | string |  | BCP 47 tag for the readout's grouping. Default: nearest lang. |
 | `clear-label` | string | `Clear` | clear key name. |
 | `enter-label` | string | `Enter` | enter key name. |
 | `disabled` | boolean |  | no input; not submitted. |
@@ -2352,7 +2352,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-orbital`
 | `crit` | number (0..100, step 1) | `90` | band thresholds on node.value. |
 | `size` | number (200..960, step 20) | `520` | intrinsic size in px; host width is min(100%, size), square; CSS width overrides. |
 | ~~`core-label`~~ | string |  | deprecated alias of `label` (warns once) |
-| `core-sub` | string | `counts` | sub-line in the core. |
+| `core-sub` | string |  | sub-line in the core. Default: counts. |
 | `selected` | string |  | id of the selected node. |
 | `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
 | `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
@@ -2530,9 +2530,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-phone-number`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the number in E.164 form; sets the country too (reflects) |
-| `country` | string | `the locale's region, else US` | ISO 3166-1 alpha-2 of the selected country (reflects) |
-| `countries` | string | `all` | comma list of ISO codes to offer, in that order. |
-| `locale` | string | `nearest lang` | BCP 47 tag for the country names. |
+| `country` | string |  | ISO 3166-1 alpha-2 of the selected country (reflects) Default: the locale's region, else US. |
+| `countries` | string |  | comma list of ISO codes to offer, in that order. Default: all. |
+| `locale` | string |  | BCP 47 tag for the country names. Default: nearest lang. |
 | `label` | string |  | accessible name of the number field. |
 | `country-label` | string | `Country` | accessible name of the country select. |
 | `placeholder` | string |  | text shown while the number is empty. |
@@ -2619,7 +2619,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture-viewer`
 | `caption` | string |  | a single picture (when `.items` is not set) |
 | `index` | number | `0` | the picture shown, 0-based (reflects) |
 | `max-zoom` | number (1..10, step 0.5) | `4` | the zoom ceiling. |
-| `label` | string | `the picture's alt` | the dialog's accessible name. |
+| `label` | string |  | the dialog's accessible name. Default: the picture's alt. |
 | `static` | string |  | zoom and pan jump instead of easing (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -2736,7 +2736,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-popover`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
-| `anchor` | string | `previous element sibling` | id of the trigger element. |
+| `anchor` | string |  | id of the trigger element. Default: previous element sibling. |
 | `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the popover opens. |
 | `trigger` | "click" \| "hover" | `click` | what opens it. |
 | `label` | string |  | accessible name when the content has no heading. |
@@ -3054,7 +3054,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-ribbon`
 | `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
 | `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | segments jump, no tween. |
-| `duration` | string | `--talos-dur-mid` | tween in ms. |
+| `duration` | number (0..2000, step 50) |  | tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -3279,7 +3279,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-sheen`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `selector` | string | `.glass-panel` | which descendants to track. |
-| `radius` | string |  | sheen ramp-down, px (informational; CSS owns the size) Read on render, not observed: set it before the element connects. |
+| `radius` | number (0..600, step 10) |  | sheen ramp-down, px (informational; CSS owns the size) Read on render, not observed: set it before the element connects. |
 
 </details>
 
@@ -3522,10 +3522,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-stat-chart`
 | `warn` | number (min..max, step 1) |  | band thresholds on the current reading. |
 | `crit` | number (min..max, step 1) |  | band thresholds on the current reading. |
 | `invert` | boolean |  | low = bad. |
-| `min` | string |  | the chart's y domain. |
-| `max` | string |  | the chart's y domain. |
+| `min` | number (-1000..1000, step 1) |  | the chart's y domain; absent: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | the chart's y domain; absent: auto, nice. |
 | `x-type` | "number" \| "time" | `number` | number \| time, passed to the chart. |
-| `duration` | string |  | replay length in ms, passed to the chart. |
+| `duration` | number (0..10000, step 100) |  | replay length in ms, passed to the chart. |
 | `static` | boolean |  | no fold or replay animation. |
 | `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
 | `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
@@ -3591,7 +3591,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-sunburst`
 | `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
 | `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | no ring transition on drill. |
-| `duration` | string | `--talos-dur-mid` | transition in ms. |
+| `duration` | number (0..2000, step 50) |  | transition in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -3833,7 +3833,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `options` | string |  | comma-separated list; each "value" or "value:Label". |
-| `value` | string | `first option` | the selected option value; with `multiple`, a comma-separated list (default: none) |
+| `value` | string |  | the selected option value; with `multiple`, a comma-separated list (default: none) Default: first option. |
 | `label` | string |  | accessible group label. |
 | `disabled` | boolean |  | no selection by click or keyboard; segments dimmed. |
 | `multiple` | boolean |  | toggle group: any number of options on. |
