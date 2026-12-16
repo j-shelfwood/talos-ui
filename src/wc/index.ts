@@ -89,10 +89,12 @@ import { TalosSunburst } from "./talos-sunburst";
 import { TalosRibbon } from "./talos-ribbon";
 
 // Media and studies.
+import { TalosPictureViewer } from "./talos-picture-viewer";
 import { TalosBeforeAfter } from "./talos-before-after";
 import { TalosPicture } from "./talos-picture";
 
-export { TalosPicture, TalosBeforeAfter };
+export { TalosPicture, TalosBeforeAfter, TalosPictureViewer };
+export type { ViewerItem } from "./talos-picture-viewer";
 export type { BeforeAfterChangeDetail } from "./talos-before-after";
 
 export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosSoundToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope, TalosPin, TalosFilterToolbar, TalosBulkActions, TalosLoadMore, TalosReorderList, TalosIcon, TalosThemeToggle, TalosMotionSwitch, TalosBackToTop, TalosTextReveal, TalosCover };
@@ -238,4 +240,5 @@ if (typeof customElements !== "undefined") {
   define("talos-reorder-list", TalosReorderList);
   define("talos-picture", TalosPicture);
   define("talos-before-after", TalosBeforeAfter);
+  define("talos-picture-viewer", TalosPictureViewer);
 }
