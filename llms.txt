@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-42 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+43 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -119,6 +119,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, label, delay, popover | .open, .trigger (read-only), talos:close, talos:open |
 | `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration, invert | .value, talos:band |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
+| `<talos-ribbon>` | Ranking and total together. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .categories, .series |
 | `<talos-rings>` | Values as concentric rings, outermost first. | max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |
 | `<talos-share>` | Parts of one whole. | shape, value, max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items, .value, talos:band |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |

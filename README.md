@@ -1386,6 +1386,36 @@ Parts: `caption`, `readout`
 </details>
 
 <details>
+<summary><code>&lt;talos-ribbon&gt;</code> Ranking and total together.</summary>
+
+Ranking and total together. Each category is a column stacked from its parts, largest on top, so the column height is the total and the stacking order is the ranking. A ribbon joins each series from one column to the next: where ribbons cross, the ranking changed. Series carry a fill pattern as well as a tone, the key names them, and every column states its total, so nothing rides on hue.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-ribbon`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | segments jump, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.categories: ArrayLike<string>`: The column labels.
+- `.series: ArrayLike<RibbonSeries>`: The series: `[{ label, values }]`, one value per category.
+
+Parts: `caption`, `key`, `ribbon`, `segment`, `svg`, `total`, `totals`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-rings&gt;</code> Values as concentric rings, outermost first.</summary>
 
 Values as concentric rings, outermost first: a radial bar chart, or with a `goal` per item, progress rings against goals. Each ring's arc runs clockwise from 12 o'clock for value / goal (or value / max) of a full turn; past its goal the ring closes and the key states the true percentage. Rings are told apart by position, series fill and the key (label, value, goal, percent), never by hue alone; a ring whose value crosses warn/crit takes the band colour and its key row leads with ▲ / ■.

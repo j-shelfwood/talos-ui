@@ -46,8 +46,9 @@ import { TalosTreemap } from "./talos-treemap";
 import { TalosRings } from "./talos-rings";
 import { TalosWaterfall } from "./talos-waterfall";
 import { TalosSunburst } from "./talos-sunburst";
+import { TalosRibbon } from "./talos-ribbon";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -64,6 +65,7 @@ export type { CommandItem, CommandSelectDetail } from "./talos-command";
 export type { ListboxItem } from "./listbox";
 export type { SunburstSelectDetail } from "./talos-sunburst";
 export type { ShareShape } from "./talos-share";
+export type { RibbonSeries } from "./talos-ribbon";
 export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
@@ -116,4 +118,5 @@ if (typeof customElements !== "undefined") {
   define("talos-rings", TalosRings);
   define("talos-waterfall", TalosWaterfall);
   define("talos-sunburst", TalosSunburst);
+  define("talos-ribbon", TalosRibbon);
 }

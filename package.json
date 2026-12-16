@@ -52,6 +52,7 @@
     "./dist/wc/talos-popover.js",
     "./dist/wc/talos-range.js",
     "./dist/wc/talos-readout.js",
+    "./dist/wc/talos-ribbon.js",
     "./dist/wc/talos-rings.js",
     "./dist/wc/talos-share.js",
     "./dist/wc/talos-sheen.js",

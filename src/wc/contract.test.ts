@@ -281,6 +281,17 @@ const INSTRUMENTS: Instrument[] = [
     },
   },
   {
+    tag: "talos-ribbon", base: ``,
+    setup: (el) => {
+      el.categories = ["x", "y"];
+      el.series = [{ label: "a", values: [5, 12345.5] }, { label: "b", values: [45, 3] }];
+    },
+    probes: {
+      label: true, unit: true, precision: true, format: true, currency: { base: `format="currency"` }, locale: true,
+      duration: true, static: true, ...STATE,
+    },
+  },
+  {
     tag: "talos-share", base: `value="40"`,
     probes: {
       value: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true,
