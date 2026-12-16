@@ -131,7 +131,7 @@ per-component import `@j_shelfwood/talos-ui/wc/talos-<name>` works with no confi
 edit. Export any imperative-input type from `index.ts`.
 
 **Event + a11y contract.** Interactive instruments emit `composed`, bubbling
-`talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`/`open`/`close`; panel chrome emits `talos:decorator-changed`) and are keyboard
+`talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`/`open`/`close`/`zoom`; panel chrome emits `talos:decorator-changed`) and are keyboard
 operable (tabindex + arrows + Enter/Space). Every instrument with one current band
 also emits `talos:band` {from, to, value} when it changes (via `emitBand`). A keyboard-operable instrument is
 never `role="img"`: orbital, matrix, plane and spacecraft put a `role="listbox"`
