@@ -1011,6 +1011,55 @@ Methods:
 </details>
 
 <details>
+<summary><code>&lt;talos-edit-in-place&gt;</code> Text that becomes an input when activated, to rename something without a form.</summary>
+
+Text that becomes an input when activated, to rename something without a form. At rest it is a button showing the value; a click, Enter or Space swaps in a text field with the value selected. Enter or blur commits, Esc reverts; either way focus returns to the button.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-edit-in-place`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the text (reflects) |
+| `label` | string |  | what is being edited; names the field and the button. |
+| `placeholder` | string | `Untitled` | shown when the value is empty. |
+| `edit-label` | string | `Edit` | the button's action word. |
+| `maxlength` | number |  | longest text accepted. |
+| `disabled` | boolean |  | not editable; not submitted. |
+| `required` | boolean |  | a blank commit reverts. |
+| `editing` | boolean |  | the field is open; set it to open, remove it to cancel (reflects) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.editing: boolean`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `edit(): void`: Open the field with the text selected.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, previous }>`
+
+Parts: `display`, `field`, `input`, `text`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-expanding-picker&gt;</code> Options that open to a preview, then one is chosen.</summary>
 
 Options that open to a preview, then one is chosen: an accordion of options where each panel holds the option's preview and a choose button; form-associated.
@@ -1422,6 +1471,56 @@ Parts: `caption`, `fill`, `rail`, `readout`, `ticks`
 </details>
 
 <details>
+<summary><code>&lt;talos-money-input&gt;</code> An amount of money.</summary>
+
+An amount of money. The field shows the amount grouped and to the currency's minor unit in the element's locale ("1,234.50"), with the currency symbol on the side the locale writes it; the form submits the raw number ("1234.5"). Typing, committing and the keyboard are those of <talos-number-field>: Up / Down nudge by `step` (default 1), Enter commits, Esc reverts; the stepper buttons show only when `step` is set.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-money-input`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
+| `min` | string |  | bounds; absent is unbounded. |
+| `max` | string |  | bounds; absent is unbounded. |
+| `step` | string | `1` | nudge size, > 0; set, it shows the stepper buttons. |
+| `precision` | number | `the currency's minor unit` | fraction digits. |
+| `locale` | string | `nearest lang` | BCP 47 tag for display, symbol side and typed text. |
+| `currency` | string | `EUR` | ISO 4217 code. |
+| `label` | string |  | accessible name of the input. |
+| `placeholder` | string |  | text shown while empty. |
+| `disabled` | boolean |  | no typing or stepping; not submitted. |
+| `readonly` | boolean |  | shown and submitted, not editable. |
+| `required` | boolean |  | an empty value is invalid (valueMissing) |
+| `decrement-label` | string | `Decrease` | decrement button name. |
+| `increment-label` | string | `Increase` | increment button name. |
+| `required-message` | string | `Enter a number.` | validation message when required and empty. |
+| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.valueAsNumber: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `stepUp(n?): void`
+- `stepDown(n?): void`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-multiples&gt;</code> A grid of small charts, one per series, on one shared scale.</summary>
 
 A grid of small charts, one per series, on one shared scale. Small multiples answer "which of these is different?": because every cell uses the same y domain and the same x range, a taller line is a bigger number and a later rise is a later time, read across the grid at a glance. One reading line moves through every cell at once.
@@ -1483,6 +1582,114 @@ Methods:
 </details>
 
 <details>
+<summary><code>&lt;talos-number-field&gt;</code> A number you type or nudge (WAI-ARIA APG Spinbutton).</summary>
+
+A number you type or nudge (WAI-ARIA APG Spinbutton). A text input with a decrement and an increment button on either side; the buttons step once on press and repeat while held. The typed text is read in the element's locale and committed on Enter or blur, clamped to [min, max]; a nudge also snaps to the step grid that starts at `min` (else 0).
+
+Import: `@j_shelfwood/talos-ui/wc/talos-number-field`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
+| `min` | number |  | bounds; absent is unbounded. |
+| `max` | number |  | bounds; absent is unbounded. |
+| `step` | number | `1` | nudge size, > 0. |
+| `precision` | number | `the step's digits` | fraction digits shown and kept. |
+| `locale` | string | `nearest lang` | BCP 47 tag for display and typed text. |
+| `label` | string |  | accessible name of the input. |
+| `placeholder` | string |  | text shown while empty. |
+| `disabled` | boolean |  | no typing or stepping; not submitted. |
+| `readonly` | boolean |  | shown and submitted, not editable. |
+| `required` | boolean |  | an empty value is invalid (valueMissing) |
+| `decrement-label` | string | `Decrease` | decrement button name. |
+| `increment-label` | string | `Increase` | increment button name. |
+| `required-message` | string | `Enter a number.` | validation message when required and empty. |
+| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.valueAsNumber: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `stepUp(n?): void`
+- `stepDown(n?): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `affix`, `decrement`, `field`, `increment`, `input`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-number-pad&gt;</code> A keypad for entering a quantity by touch: digits 0-9, clear and enter, under a readout of the number so far.</summary>
+
+A keypad for entering a quantity by touch: digits 0-9, clear and enter, under a readout of the number so far. Each key press changes the value; Enter announces it as done with `talos:submit`.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-number-pad`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the number entered, a whole number ≥ 0 (reflects) |
+| `max` | number |  | largest number accepted. |
+| `max-length` | number | `6` | most digits, 1-15. |
+| `label` | string | `Number pad` | accessible name of the pad. |
+| `placeholder` | string | `0` | readout text while empty. |
+| `locale` | string | `nearest lang` | BCP 47 tag for the readout's grouping. |
+| `clear-label` | string | `Clear` | clear key name. |
+| `enter-label` | string | `Enter` | enter key name. |
+| `disabled` | boolean |  | no input; not submitted. |
+| `required` | boolean |  | empty is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.valueAsNumber: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+- `talos:submit`: `CustomEvent<{ value }>`
+
+Parts: `key`, `keys`, `readout`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-odometer&gt;</code> A rolling big-number total where the DIGIT MOTION is the throughput.</summary>
 
 A rolling big-number total where the DIGIT MOTION is the throughput. A large running counter that ticks up: requests served, bytes transferred, uptime seconds, events processed.
@@ -1515,6 +1722,57 @@ Methods:
 - `set(value: number): void`: Imperative setter.
 
 Parts: `caption`, `readout`, `unit`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-one-time-code&gt;</code> A code sent to the user (SMS, mail, authenticator), entered in N single-character cells.</summary>
+
+A code sent to the user (SMS, mail, authenticator), entered in N single-character cells. Typing a character fills the cell and moves on; a paste, or the platform's one-time-code autofill, fills every cell from the focused one; Backspace clears and steps back. The first cell carries `autocomplete="one-time-code"`, so iOS and Android offer the code.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-one-time-code`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the code typed so far (reflects) |
+| `length` | number | `6` | number of cells, 1-12. |
+| `mode` | string | `numeric` | numeric \| alphanumeric (upper-cased) |
+| `label` | string | `One-time code` | accessible name of the group. |
+| `cell-label` | string | `Character {n} of {total}` | each cell's name; {n} and {total}. |
+| `disabled` | boolean |  | no input; not submitted. |
+| `required` | boolean |  | an incomplete code is invalid. |
+| `required-message` | string | `Enter the full code.` | validation message when required and incomplete. |
+| `aria-invalid` | string |  | "true" marks every cell invalid (a wrong code from the server) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.length: number` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`: Focus the first empty cell, or the last one when the code is full.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, complete }>`
+- `talos:complete`: `CustomEvent<{ value }>`
+
+Parts: `cell`, `cells`
 
 </details>
 
@@ -1591,6 +1849,37 @@ Slots: `(default)`
 </details>
 
 <details>
+<summary><code>&lt;talos-password-field&gt;</code> A password input with a reveal toggle, a Caps Lock hint and an optional strength meter.</summary>
+
+A password input with a reveal toggle, a Caps Lock hint and an optional strength meter. The input stays a light-DOM native `<input type="password">` (styled by `.talos-input`), so password managers, autofill and the form see a plain field: the element adds controls around it and holds no value of its own. Without a child input it creates one, copying `name`, `autocomplete`, `required`, `minlength` and `placeholder`.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-password-field`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `strength` | boolean |  | show the strength meter under the input. |
+| `show-label` | string | `Show password` | reveal button name while hidden. |
+| `hide-label` | string | `Hide password` | reveal button name while shown. |
+| `caps-label` | string | `Caps Lock is on` | Caps Lock hint text. |
+| `strength-labels` | string | `Very weak,Weak,Fair,Good,Strong` | comma list of five words for scores 0-4. |
+
+Properties:
+
+- `.input: HTMLInputElement | null` (read-only)
+- `.revealed: boolean`
+- `.score: number` (read-only)
+
+Events:
+
+- `talos:change`: `CustomEvent<{ revealed }>`
+
+Parts: `bar`, `caps`, `reveal`, `strength`, `word`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-percentile&gt;</code> The canonical ops summary of a value's SPREAD across a population or time-window.</summary>
 
 The canonical ops summary of a value's SPREAD across a population or time-window. Where <talos-histogram> draws the distribution's full SHAPE, this draws what latency dashboards actually live on: the five- number summary as markers on a horizontal scale. p50/p90/p99 (and optionally p25/p75/p05) of a live metric, read at a glance. It is a box-plot in HUD clothing — the box is the body of the distribution (p25→p75), the whiskers reach toward the percentile tail, and the labelled percentile lines are the ones an SRE quotes in an incident.
@@ -1632,6 +1921,59 @@ Events:
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `box`, `caption`, `marks`, `rail`, `svg`, `whiskers`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-phone-number&gt;</code> A phone number as a country.</summary>
+
+A phone number as a country (with its calling code) and a national number, submitted in E.164 form ("+31612345678"). The country is a native select, listed by name in the element's locale; the national number is typed freely. Typing or pasting an international number ("+44 20 7946 0000", "0044...") switches the country to match.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-phone-number`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the number in E.164 form; sets the country too (reflects) |
+| `country` | string | `the locale's region, else US` | ISO 3166-1 alpha-2 of the selected country (reflects) |
+| `countries` | string | `all` | comma list of ISO codes to offer, in that order. |
+| `locale` | string | `nearest lang` | BCP 47 tag for the country names. |
+| `label` | string |  | accessible name of the number field. |
+| `country-label` | string | `Country` | accessible name of the country select. |
+| `placeholder` | string |  | text shown while the number is empty. |
+| `disabled` | boolean |  | no editing; not submitted. |
+| `required` | boolean |  | an empty number is invalid (valueMissing) |
+| `required-message` | string | `Enter a phone number.` | validation message when required and empty. |
+| `invalid-message` | string | `Enter a valid phone number.` | validation message for a number too short or too long, or from a country not in `countries`. |
+| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.country: string`
+- `.national: string` (read-only): The national digits of the current value.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, country }>`
+
+Parts: `country`, `field`, `input`
 
 </details>
 
@@ -2133,6 +2475,58 @@ Import: `@j_shelfwood/talos-ui/wc/talos-status`
 | `static` | string |  |  |
 
 Parts: `bar`, `caption`, `counts`, `label`, `word`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-tag-input&gt;</code> Free-entry tags.</summary>
+
+Free-entry tags. Text typed into the field becomes a tag on Enter, a comma or blur; a paste splits on commas and new lines. Tags show as chips before the text; a repeated tag is ignored.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-tag-input`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `name` | string |  | form field name. |
+| `value` | string |  | the tags, a comma-separated list (reflects) |
+| `label` | string |  | accessible name of the field. |
+| `placeholder` | string |  | text shown while the field is empty. |
+| `max` | number | `100` | most tags allowed, 1-100. |
+| `disabled` | boolean |  | no editing; not submitted. |
+| `required` | boolean |  | no tags is invalid (valueMissing) |
+| `remove-label` | string | `Remove {tag}` | chip remove button name; {tag} is the tag. |
+| `required-message` | string |  |  |
+| `aria-invalid` | string |  |  |
+| `added-label` | string | `{tag} added` | announcement after an add; {tag}. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string[]`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.max: number` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `addTag(tag: string): boolean`: Add a tag (no events). False when blank, repeated or over `max`.
+- `removeTag(tag: string): boolean`: Remove a tag (no events). False when it is not there.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, added }>`
+
+Parts: `field`, `input`, `remove`, `tag`
 
 </details>
 

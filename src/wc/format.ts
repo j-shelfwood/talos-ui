@@ -118,8 +118,7 @@ export function formatNumber(el: Element, n: number, defaults: FormatDefaults = 
     case "percent":
       return formatter(locale, { ...base, style: "percent", ...digits(prec) }).format(n);
     case "currency": {
-      const currency = (el.getAttribute("currency") ?? "EUR").trim().toUpperCase() || "EUR";
-      return formatter(locale, { ...base, style: "currency", currency, ...digits(prec) }).format(n);
+      return formatter(locale, { ...base, style: "currency", currency: currencyOf(el), ...digits(prec) }).format(n);
     }
     case "bytes":
       return formatBytes(locale, n, prec, base);
@@ -163,7 +162,8 @@ function formatBytes(
   return `${formatter(locale, { ...base, ...digits(p) }).format(scaled)} ${BYTE_UNITS[exp]}`;
 }
 
-function roundTo(n: number, decimals: number): number {
+/** `n` rounded to `decimals` fraction digits (half up), as a number. */
+export function roundTo(n: number, decimals: number): number {
   const f = 10 ** decimals;
   return Math.round(n * f) / f;
 }
@@ -185,6 +185,50 @@ function formatDuration(locale: string | undefined, seconds: number, prec: numbe
     if (parts.length === 2 || (parts.length === 1 && q === 0)) break;
   }
   return sign + parts.join(" ");
+}
+
+/** The element's `currency`, upper-cased; EUR when absent or blank. */
+export function currencyOf(el: Element): string {
+  return (el.getAttribute("currency") ?? "EUR").trim().toUpperCase() || "EUR";
+}
+
+/** A currency's symbol, which side of the amount it sits on, and its minor-unit digits. */
+export interface CurrencyParts {
+  symbol: string;
+  /** True when the locale writes the symbol before the amount (€ 12,50, $12.50). */
+  leading: boolean;
+  digits: number;
+}
+
+/** {@link CurrencyParts} for the element's `currency` in its locale. */
+export function currencyParts(el: Element): CurrencyParts {
+  const f = formatter(localeOf(el), { style: "currency", currency: currencyOf(el) });
+  const parts = f.formatToParts(1);
+  const at = parts.findIndex((p) => p.type === "currency");
+  const num = parts.findIndex((p) => p.type === "integer");
+  return {
+    symbol: at < 0 ? currencyOf(el) : parts[at].value,
+    leading: at < 0 || at < num,
+    digits: f.resolvedOptions().maximumFractionDigits ?? 2,
+  };
+}
+
+/**
+ * Typed number text back to a number, in the element's locale: the locale's
+ * group separator is dropped and its decimal separator read as the point. A
+ * plain `.` is also read as the point when the text has no locale decimal, so
+ * "12.5" types the same in every locale. Blank or unreadable text is NaN.
+ */
+export function parseNumber(el: Element, text: string): number {
+  const parts = formatter(localeOf(el), { useGrouping: true }).formatToParts(12345.6);
+  const group = parts.find((p) => p.type === "group")?.value ?? ",";
+  const decimal = parts.find((p) => p.type === "decimal")?.value ?? ".";
+  let s = text.trim().replace(/[\s\u00a0\u202f'\u2019]/g, "").replace(/[\u2212\u2012\u2013]/g, "-");
+  if (!s) return NaN;
+  if (s.includes(decimal)) s = s.split(group).join("").replace(decimal, ".");
+  else if (decimal !== "." && group === "." && /\.\d{3}(?!\d)/.test(s)) s = s.split(group).join("");
+  else if (group !== ".") s = s.split(group).join("");
+  return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
 }
 
 /**

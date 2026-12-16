@@ -38,3 +38,8 @@ export function stubInternals(): (el: Element) => FakeInternals {
   });
   return (el) => map.get(el)!;
 }
+
+/** The submitted value of a FormData-valued control, as name/value pairs. */
+export function entries(v: unknown): [string, string][] {
+  return v instanceof FormData ? ([...v.entries()] as [string, string][]) : [];
+}

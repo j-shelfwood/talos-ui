@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 79 | 16 | 28 | 0 |
+| Core UI | 123 | 87 | 15 | 21 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
 | Media and lists | 5 | 0 | 0 | 5 | 0 |
 | Charts | 36 | 16 | 3 | 17 | 0 |
 | Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **97** | **21** | **71** | **6** |
+| **all** | **195** | **105** | **20** | **64** | **6** |
 
 ## Core UI
 
@@ -64,7 +64,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | divider | Split sections with a line | `.talos-rule` |
 | [x] | download-button | Download and see progress | `<talos-download>` (fetch with byte progress fill + percent label, then save) |
 | [x] | drawer | Panel from the edge | `.talos-drawer` + `.talos-scrim` (in talos-timeline.css) |
-| [ ] | edit-in-place | Rename without a form | |
+| [x] | edit-in-place | Rename without a form | `<talos-edit-in-place>` |
 | [x] | empty-state | Page with nothing yet | `.talos-empty` |
 | [x] | error-signal | Show an entry is wrong | `.talos-field--error`, `.talos-field__error` |
 | [x] | expanding-picker | Open each option, then choose | `<talos-expanding-picker>` |
@@ -83,17 +83,17 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | loading-placeholder | Hold space while loading | `.talos-skeleton` |
 | [ ] | logo-row | Companies that trust a product | |
 | [x] | menu | Choose an action | `<talos-menu-button>`, `.talos-menu` |
-| [ ] | money-input | Enter an amount of money | `format=currency` is display only |
+| [x] | money-input | Enter an amount of money | `<talos-money-input>` |
 | [~] | motion-switch | Stop all movement on the page | per-element `static`, reduced motion; no page-wide switch |
 | [x] | navigation-menu | Go to a section of the site | `Navbar.astro`, `.talos-navbar` |
-| [ ] | number-field | Enter or nudge a number | no stepper |
-| [ ] | number-pad | Quantity keypad | |
-| [ ] | one-time-code | Enter a code sent to me | |
+| [x] | number-field | Enter or nudge a number | `<talos-number-field>` |
+| [x] | number-pad | Quantity keypad | `<talos-number-pad>` |
+| [x] | one-time-code | Enter a code sent to me | `<talos-one-time-code>` |
 | [~] | page-heading | Title a page | `.talos-eyebrow`; no page header block |
 | [~] | page-not-found | Page is missing | `.talos-empty`; no 404 pattern |
 | [x] | pagination | Pages of results | `.talos-pagination` |
-| [ ] | password-field | Type a password safely | no reveal toggle or strength |
-| [ ] | phone-number | Enter a phone number | |
+| [x] | password-field | Type a password safely | `<talos-password-field>` |
+| [x] | phone-number | Enter a phone number | `<talos-phone-number>` |
 | [ ] | picture-viewer | View a picture large | |
 | [x] | popover | Detail next to a control | `<talos-popover>` |
 | [~] | preview-card | Peek at a person or link | `<talos-popover>` + `.talos-chip`; no card content pattern |
@@ -135,7 +135,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | table | Rows and columns | `.talos-table` |
 | [x] | table-of-contents | Jump to a section | `.talos-toc` |
 | [x] | tabs | Switch panels | `.talos-tabs` (CSS; consumer wires roles) |
-| [~] | tag-input | Add several short tags | `<talos-combobox multiple>` picks from a list; no free entry |
+| [x] | tag-input | Add several short tags | `<talos-tag-input>` |
 | [ ] | task-list | Tick off things to do | |
 | [ ] | testimonials | What customers say | |
 | [x] | text-area | Several lines | `.talos-textarea` |
