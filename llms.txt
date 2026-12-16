@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-38 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+39 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -99,6 +99,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-date-picker>` | A date text field with a button that opens a <talos-calendar> in an anchored popover. | value, disabled, required, label, button-label, placeholder, placement, open, min, max, weekdays-only, locale, prev-label, next-label, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, .input (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, eps, label, format, precision, currency, locale, state, updated-at, stale-after | .value, update(value) |
 | `<talos-dots>` | A dot-matrix: a discrete COUNT shown as filled-of-total marks. | value, total, warn, crit, invert, state, updated-at, stale-after, label | .value, talos:band |
+| `<talos-edit-in-place>` | Text that becomes an input when activated, to rename something without a form. | value, label, placeholder, edit-label, maxlength, disabled, required, editing, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .editing, edit(), change, input, talos:change |
 | `<talos-flow>` | An edge/connection that shows THROUGHPUT as motion. | rate, max, warn, crit, invert, x1, y1, x2, y2, curve, reverse, width, height, format, precision, currency, locale, state, updated-at, stale-after, static, label | talos:band |
 | `<talos-gauge>` | A radial gauge that renders a VALUE'S MEANING, not a value. | value, min, max, warn, crit, invert, label, unit, sweep, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
 | `<talos-groundtrack>` | An equirectangular world strip showing where a constellation IS. | inclination, tracks, label, state, updated-at, stale-after | .sats, .gateways |

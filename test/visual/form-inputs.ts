@@ -19,6 +19,7 @@ const FORM = /* html */ `
     <talos-password-field id="pw" strength><input class="talos-input" type="password" name="pw" autocomplete="new-password"></talos-password-field>
     <talos-one-time-code id="otp" name="code" length="4"></talos-one-time-code>
     <talos-tag-input id="tags" name="tags" label="Tags" value="ops"></talos-tag-input>
+    <talos-edit-in-place id="eip" name="title" label="Run name" value="Nightly"></talos-edit-in-place>
   </form>`;
 
 /** The active element through shadow roots. */
@@ -139,8 +140,23 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   });
   assertEq(check, "tags: Backspace removes the last, Left onto a chip and Delete removes it, focus moves to the field", tags, { value: ["ops"], focus: "control" });
 
+  // Edit in place: Enter on the button opens, typing replaces the selection, Enter commits; Esc reverts.
+  await page.focus("#eip");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Weekly");
+  await page.keyboard.press("Enter");
+  assertEq(check, "edit in place: Enter opens, Enter commits, focus back on the button", [await page.$eval("#eip", (e) => (e as HTMLElement & { value: string }).value), await deepActive(page)], ["Weekly", "eip:display"]);
+  await page.keyboard.press("Space");
+  await page.keyboard.type("Nope");
+  await page.keyboard.press("Escape");
+  assertEq(check, "edit in place: Esc reverts", await page.$eval("#eip", (e) => (e as HTMLElement & { value: string }).value), "Weekly");
+  await page.locator("#eip").click();
+  await page.keyboard.type("Blurred");
+  await page.mouse.click(700, 850);
+  assertEq(check, "edit in place: a click elsewhere commits", (await formData(page)).find((e) => e.startsWith("title=")), "title=Blurred");
+
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
-  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw=", "tags=ops"]);
+  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw=", "tags=ops", "title=Nightly"]);
   await page.close();
 }
 

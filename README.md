@@ -659,6 +659,55 @@ Parts: `cue`, `wrap`
 </details>
 
 <details>
+<summary><code>&lt;talos-edit-in-place&gt;</code> Text that becomes an input when activated, to rename something without a form.</summary>
+
+Text that becomes an input when activated, to rename something without a form. At rest it is a button showing the value; a click, Enter or Space swaps in a text field with the value selected. Enter or blur commits, Esc reverts; either way focus returns to the button.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-edit-in-place`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the text (reflects) |
+| `label` | string |  | what is being edited; names the field and the button. |
+| `placeholder` | string | `Untitled` | shown when the value is empty. |
+| `edit-label` | string | `Edit` | the button's action word. |
+| `maxlength` | number |  | longest text accepted. |
+| `disabled` | boolean |  | not editable; not submitted. |
+| `required` | boolean |  | a blank commit reverts. |
+| `editing` | boolean |  | the field is open; set it to open, remove it to cancel (reflects) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.editing: boolean`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `edit(): void`: Open the field with the text selected.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, previous }>`
+
+Parts: `display`, `field`, `input`, `text`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-flow&gt;</code> An edge/connection that shows THROUGHPUT as motion.</summary>
 
 An edge/connection that shows THROUGHPUT as motion. A dashed stroke travels along the path; its speed is bound to `rate`, so the animation is the flow, not a decorative shimmer (PHILOSOPHY.md principle 3). Zero rate = no motion = nothing flowing. This is the link primitive for pipeline diagrams.
