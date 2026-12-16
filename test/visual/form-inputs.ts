@@ -17,6 +17,7 @@ const FORM = /* html */ `
     <talos-number-field id="nf" name="qty" label="Quantity" min="0" max="50" value="5"></talos-number-field>
     <talos-money-input id="mi" name="price" label="Price" currency="EUR" locale="nl" min="0"></talos-money-input>
     <talos-password-field id="pw" strength><input class="talos-input" type="password" name="pw" autocomplete="new-password"></talos-password-field>
+    <talos-one-time-code id="otp" name="code" length="4"></talos-one-time-code>
   </form>`;
 
 /** The active element through shadow roots. */
@@ -99,6 +100,28 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).requestSubmit());
   assertEq(check, "password: a submit hides it again", await page.$eval("#pw input", (e) => (e as HTMLInputElement).type), "password");
   assertEq(check, "password: the native input submits itself", (await formData(page)).find((e) => e.startsWith("pw=")), "pw=kitchen-Sink");
+
+  // One-time code: real keys fill and advance; Backspace steps back; a real paste fills all.
+  await page.focus("#otp");
+  await page.keyboard.type("12");
+  assertEq(check, "one-time code: typing fills and advances", [await page.$eval("#otp", (e) => (e as HTMLElement & { value: string }).value), await deepActive(page)], ["12", "otp:cell"]);
+  await page.keyboard.press("Backspace");
+  assertEq(check, "one-time code: Backspace on the empty cell clears the previous one", await page.$eval("#otp", (e) => (e as HTMLElement & { value: string }).value), "1");
+  await page.evaluate(() => {
+    const w = window as unknown as { done: string[] };
+    w.done = [];
+    document.getElementById("otp")!.addEventListener("talos:complete", (e) => w.done.push((e as CustomEvent).detail.value));
+    const cell = document.getElementById("otp")!.shadowRoot!.querySelector("input")!;
+    const dt = new DataTransfer();
+    dt.setData("text", "98 76");
+    cell.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  const otp = await page.evaluate(() => ({
+    cells: [...document.getElementById("otp")!.shadowRoot!.querySelectorAll("input")].map((c) => c.value).join(""),
+    done: (window as unknown as { done: string[] }).done,
+  }));
+  assertEq(check, "one-time code: a paste fills every cell and completes", otp, { cells: "9876", done: ["9876"] });
+  assertEq(check, "one-time code: the form submits the code", (await formData(page)).find((e) => e.startsWith("code=")), "code=9876");
 
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
   assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw="]);

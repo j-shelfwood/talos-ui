@@ -40,8 +40,9 @@ import { TalosCommand } from "./talos-command";
 import { TalosNumberField } from "./talos-number-field";
 import { TalosMoneyInput } from "./talos-money-input";
 import { TalosPasswordField } from "./talos-password-field";
+import { TalosOneTimeCode } from "./talos-one-time-code";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosNumberField, TalosMoneyInput, TalosPasswordField };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -100,4 +101,5 @@ if (typeof customElements !== "undefined") {
   define("talos-number-field", TalosNumberField);
   define("talos-money-input", TalosMoneyInput);
   define("talos-password-field", TalosPasswordField);
+  define("talos-one-time-code", TalosOneTimeCode);
 }

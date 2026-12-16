@@ -1096,6 +1096,57 @@ Parts: `caption`, `readout`, `unit`
 </details>
 
 <details>
+<summary><code>&lt;talos-one-time-code&gt;</code> A code sent to the user (SMS, mail, authenticator), entered in N single-character cells.</summary>
+
+A code sent to the user (SMS, mail, authenticator), entered in N single-character cells. Typing a character fills the cell and moves on; a paste, or the platform's one-time-code autofill, fills every cell from the focused one; Backspace clears and steps back. The first cell carries `autocomplete="one-time-code"`, so iOS and Android offer the code.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-one-time-code`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the code typed so far (reflects) |
+| `length` | number | `6` | number of cells, 1-12. |
+| `mode` | string | `numeric` | numeric \| alphanumeric (upper-cased) |
+| `label` | string | `One-time code` | accessible name of the group. |
+| `cell-label` | string | `Character {n} of {total}` | each cell's name; {n} and {total}. |
+| `disabled` | boolean |  | no input; not submitted. |
+| `required` | boolean |  | an incomplete code is invalid. |
+| `required-message` | string | `Enter the full code.` | validation message when required and incomplete. |
+| `aria-invalid` | string |  | "true" marks every cell invalid (a wrong code from the server) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.length: number` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`: Focus the first empty cell, or the last one when the code is full.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, complete }>`
+- `talos:complete`: `CustomEvent<{ value }>`
+
+Parts: `cell`, `cells`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-orbital&gt;</code> A radial system instrument.</summary>
 
 A radial system instrument. A central core with nodes on concentric rings. Every visual property and every motion is bound to live state (PHILOSOPHY.md — form encodes function):
