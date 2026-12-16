@@ -13,8 +13,22 @@
  * never leaves [min, max]; one day is in the tab order (roving tabindex). The
  * previous/next buttons change the month and keep focus on themselves.
  *
+ * RANGE MODE (`range`): pick a start and an end. The value is an ISO 8601
+ * interval `start/end`. The first pick sets the start (shown alone, the value
+ * unchanged); the days up to the pointer or the focused day preview the
+ * range; the second pick sets the end (either order) and commits. Drag a
+ * committed end to move it; press on any other day and drag to select a range
+ * in one stroke. Escape drops a pending start. Below the grid a live caption
+ * states the range and its length in nights (or days with `span-unit="days"`).
+ *
+ *   <talos-calendar range name="stay" value="2026-12-14/2026-12-18" locale="en-GB"></talos-calendar>
+ *
  * Attributes:
- *   value          the selected date, `Y-m-d` (reflects); absent = none
+ *   value          the selected date, `Y-m-d`, or with `range` the interval
+ *                  `Y-m-d/Y-m-d` (reflects); absent = none
+ *   range          pick a start and an end date (flag)
+ *   span-unit      range caption unit: `nights` (end − start) or `days`
+ *                  (inclusive)                                 (default nights)
  *   name           form field name
  *   min, max       `Y-m-d` bounds; days outside are disabled and unreachable
  *   weekdays-only  Saturday and Sunday are disabled (focusable, not selectable)
@@ -30,17 +44,20 @@
  *           el.activeDate (string) — the day holding the roving focus; set it to
  *           show another month without selecting.
  * Method:   el.focus() — focuses the active day.
+ *           el.start, el.end (string) — range mode: the committed ends, "" when none.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }
- *           — fired on a user selection that changes the value. talos:select —
- *           detail = { value } — on every pick, also of the selected day.
+ *           (range: { value, start, end }) — fired on a user selection that
+ *           changes the value. talos:select — detail = { value } — on every
+ *           pick, also of the selected day (range: each end as it is picked).
  * Parts:    panel, header, caption (the live month and year), prev, next, grid,
- *           day (each date cell).
+ *           day (each date cell), span (the range caption).
  *
  * Form-associated: submits `name=value` when the value is a valid date, resets to
  * its first `value` attribute, and a disabled fieldset disables it. Validity:
  * valueMissing (required, empty), badInput (not a `Y-m-d`), rangeUnderflow /
  * rangeOverflow (outside min/max), patternMismatch (a weekend under
- * weekdays-only).
+ * weekdays-only); in range mode the same for each end, and badInput for a
+ * value that is not an interval.
  */
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
@@ -53,8 +70,11 @@ import {
   dateFormat,
   dateValidity,
   firstDayOfWeek,
+  daysBetween,
   isIso,
   isoWeekday,
+  parseIsoRange,
+  rangeValidity,
   longDate,
   startOfMonth,
   todayIso,
@@ -70,11 +90,14 @@ const CHEVRON = (d: string) =>
 
 export interface CalendarChangeDetail {
   value: string;
+  /** Range mode: the committed ends. */
+  start?: string;
+  end?: string;
 }
 
 export class TalosCalendar extends FormControl {
   static get observedAttributes() {
-    return ["value", "min", "max", "locale", "weekdays-only", "disabled", "required", "label", "prev-label", "next-label"];
+    return ["value", "min", "max", "locale", "weekdays-only", "disabled", "required", "label", "prev-label", "next-label", "range", "span-unit"];
   }
 
   private root: ShadowRoot;
@@ -93,6 +116,15 @@ export class TalosCalendar extends FormControl {
   private gridFocused = false;
   /** Month, locale and first day the grid cells were built for. */
   private built = "";
+  private spanCaption: HTMLElement;
+  /** Range mode: the picked start awaiting its end. */
+  private anchor: IsoDate | null = null;
+  /** Range mode: the day under the pointer, for the preview. */
+  private hover: IsoDate | null = null;
+  /** Range mode: a pointer drag, `fixed` the end that stays. */
+  private drag: { fixed: IsoDate; at: IsoDate; moved: boolean } | null = null;
+  /** The click that follows a completed drag is not a pick. */
+  private swallowClick = false;
 
   constructor() {
     super();
@@ -198,6 +230,27 @@ export class TalosCalendar extends FormControl {
         td[data-date]:hover { background-color: var(--_hover); }
         td[aria-current="date"] { border-color: var(--_edge-strong); }
         td[aria-selected="true"], td[aria-selected="true"]:hover { background-color: var(--_on-bg); color: var(--_on-fg); }
+        /* Range: the ends are filled, the days between carry a tint and a
+           hairline top and bottom, so the run reads without colour alone. */
+        td[data-range="middle"], td[data-range="middle"]:hover {
+          background-color: var(--_hover); color: var(--_fg);
+          border-block-color: var(--_edge-strong); border-radius: 0;
+        }
+        td[data-range="start"], td[data-range="end"] { background-color: var(--_on-bg); color: var(--_on-fg); }
+        td[data-range="start"] { border-start-end-radius: 0; border-end-end-radius: 0; }
+        td[data-range="end"] { border-start-start-radius: 0; border-end-start-radius: 0; }
+        td[data-range="start"][data-range-end] { border-radius: var(--talos-radius-sm, 2px); }
+        .panel[data-preview] td[data-range] { opacity: 0.8; }
+        .span {
+          margin-top: 8px;
+          font-family: var(--talos-font-display, system-ui);
+          font-size: calc(0.68rem * var(--talos-type-scale, 1));
+          letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
+          color: var(--_muted);
+          text-align: center;
+          font-variant-numeric: tabular-nums;
+        }
+        .span:empty { display: none; }
         /* Disabled days: dimmed and struck through, so the cue is not colour alone. */
         td[aria-disabled="true"] { color: var(--_dim); text-decoration: line-through; cursor: not-allowed; }
         td[aria-disabled="true"]:hover { background-color: transparent; }
@@ -213,6 +266,7 @@ export class TalosCalendar extends FormControl {
           .nav:disabled { color: GrayText; border-color: GrayText; }
           td[aria-current="date"] { border-color: CanvasText; }
           td[aria-selected="true"], td[aria-selected="true"]:hover { forced-color-adjust: none; background-color: Highlight; color: HighlightText; }
+          td[data-range="middle"], td[data-range="middle"]:hover { forced-color-adjust: none; background-color: Canvas; color: CanvasText; border-block-color: Highlight; }
           td[aria-disabled="true"] { color: GrayText; }
           td[data-date]:focus-visible, td[aria-selected="true"]:focus-visible { outline-color: CanvasText; }
         }
@@ -227,6 +281,7 @@ export class TalosCalendar extends FormControl {
           <thead><tr></tr></thead>
           <tbody></tbody>
         </table>
+        <div class="span" part="span" aria-live="polite"></div>
       </div>`;
     this.panel = this.root.querySelector(".panel")!;
     this.caption = this.root.querySelector(".caption")!;
@@ -235,6 +290,12 @@ export class TalosCalendar extends FormControl {
     this.grid = this.root.querySelector("table")!;
     this.head = this.grid.querySelector("thead tr")!;
     this.body = this.grid.querySelector("tbody")!;
+    this.spanCaption = this.root.querySelector(".span")!;
+    this.grid.addEventListener("pointerdown", this.onPointerDown);
+    this.grid.addEventListener("pointermove", this.onPointerMove);
+    this.grid.addEventListener("pointerup", this.onPointerUp);
+    this.grid.addEventListener("pointercancel", () => { this.drag = null; this.render(); });
+    this.grid.addEventListener("pointerleave", () => { if (this.hover && !this.drag) { this.hover = null; this.render(); } });
     this.prev.addEventListener("click", this.onNav);
     this.next.addEventListener("click", this.onNav);
     this.grid.addEventListener("click", this.onCellClick);
@@ -260,6 +321,11 @@ export class TalosCalendar extends FormControl {
     if (v == null || v === "") this.removeAttribute("value");
     else this.setAttribute("value", String(v));
   }
+
+  /** Range mode: the committed start, "" when none. */
+  get start(): string { return this.range()?.[0] ?? ""; }
+  /** Range mode: the committed end, "" when none. */
+  get end(): string { return this.range()?.[1] ?? ""; }
 
   get min(): string { return this.getAttribute("min") ?? ""; }
   set min(v: string) { this.setAttribute("min", v); }
@@ -293,9 +359,53 @@ export class TalosCalendar extends FormControl {
   };
 
   private onCellClick = (e: MouseEvent): void => {
+    if (this.swallowClick) {
+      this.swallowClick = false;
+      return;
+    }
     const cell = (e.target as Element).closest<HTMLElement>("td[data-date]");
     if (!cell || this.isDisabled()) return;
     this.select(cell.dataset.date!);
+  };
+
+  /** The date cell under a pointer (touch keeps the first target, so ask the root). */
+  private cellAt(e: PointerEvent): IsoDate | null {
+    const root = this.root as ShadowRoot & { elementFromPoint?: (x: number, y: number) => Element | null };
+    const hit = (typeof root.elementFromPoint === "function" ? root.elementFromPoint(e.clientX, e.clientY) : null) ?? (e.target as Element);
+    const iso = hit?.closest?.<HTMLElement>("td[data-date]")?.dataset.date ?? null;
+    return iso && !this.dayDisabled(iso) ? iso : null;
+  }
+
+  /** Range mode: a press on a committed end grabs it; on another day it starts a stroke. */
+  private onPointerDown = (e: PointerEvent): void => {
+    if (!this.isRange() || this.isDisabled() || e.button > 0 || this.anchor) return;
+    const iso = this.cellAt(e);
+    if (!iso) return;
+    const range = this.range();
+    const fixed = range && iso === range[0] ? range[1] : range && iso === range[1] ? range[0] : iso;
+    this.drag = { fixed, at: iso, moved: false };
+  };
+
+  private onPointerMove = (e: PointerEvent): void => {
+    if (!this.isRange()) return;
+    const iso = this.cellAt(e);
+    if (this.drag) {
+      if (!iso || iso === this.drag.at) return;
+      this.drag.at = iso;
+      this.drag.moved = true;
+      this.render();
+    } else if (this.anchor && iso !== this.hover) {
+      this.hover = iso;
+      this.render();
+    }
+  };
+
+  private onPointerUp = (): void => {
+    const drag = this.drag;
+    this.drag = null;
+    if (!drag?.moved) return;
+    this.swallowClick = true;
+    this.commitRange(drag.fixed, drag.at);
   };
 
   private onKeydown = (e: KeyboardEvent): void => {
@@ -319,6 +429,12 @@ export class TalosCalendar extends FormControl {
         e.preventDefault();
         this.select(a);
         return;
+      case "Escape":
+        if (!this.anchor) return;
+        e.preventDefault();
+        this.anchor = null;
+        this.render();
+        return;
       default:
         return;
     }
@@ -331,6 +447,7 @@ export class TalosCalendar extends FormControl {
   /** A user selection: set the value and announce it. Disabled days do nothing. */
   private select(iso: IsoDate): void {
     if (this.dayDisabled(iso)) return;
+    if (this.isRange()) return this.pickEnd(iso);
     this.active = iso;
     if (iso === this.value) this.render();
     else {
@@ -341,7 +458,57 @@ export class TalosCalendar extends FormControl {
     this.dispatchEvent(new CustomEvent<CalendarChangeDetail>("talos:select", { detail: { value: iso }, bubbles: true, composed: true }));
   }
 
+  /** Range mode: the first pick anchors the start, the second commits the range. */
+  private pickEnd(iso: IsoDate): void {
+    this.active = iso;
+    this.dispatchEvent(new CustomEvent<CalendarChangeDetail>("talos:select", { detail: { value: iso }, bubbles: true, composed: true }));
+    if (!this.anchor) {
+      this.anchor = iso;
+      this.hover = null;
+      this.render();
+      return;
+    }
+    const start = this.anchor;
+    this.anchor = null;
+    this.commitRange(start, iso);
+  }
+
+  /** Range mode: set the interval (either order) and announce it when it changed. */
+  private commitRange(a: IsoDate, b: IsoDate): void {
+    const [start, end] = a <= b ? [a, b] : [b, a];
+    const value = `${start}/${end}`;
+    this.hover = null;
+    if (value === this.value) return this.render();
+    this.value = value;
+    this.cell(this.active)?.focus();
+    fireValueChange<CalendarChangeDetail>(this, { value, start, end });
+  }
+
   // --- model -----------------------------------------------------------------
+
+  private isRange(): boolean {
+    return this.hasAttribute("range");
+  }
+
+  /** Range mode: the committed `[start, end]`, or null. */
+  private range(): [IsoDate, IsoDate] | null {
+    return this.isRange() ? parseIsoRange(this.getAttribute("value")) : null;
+  }
+
+  /** The run of days shown as the range: a drag, a pending start with its preview, or the value. */
+  private shownRange(): { from: IsoDate; to: IsoDate; preview: boolean } | null {
+    if (this.drag?.moved) {
+      const [from, to] = [this.drag.fixed, this.drag.at].sort();
+      return { from, to, preview: true };
+    }
+    if (this.anchor) {
+      const other = this.hover ?? (this.gridFocused ? this.active : null) ?? this.anchor;
+      const [from, to] = [this.anchor, other].sort();
+      return { from, to, preview: true };
+    }
+    const r = this.range();
+    return r ? { from: r[0], to: r[1], preview: false } : null;
+  }
 
   private bound(name: "min" | "max"): IsoDate | null {
     const v = this.getAttribute(name);
@@ -382,11 +549,15 @@ export class TalosCalendar extends FormControl {
 
   protected render(): void {
     const raw = this.getAttribute("value");
-    const value = isIso(raw) ? raw : null;
+    const ranged = this.isRange();
+    const value = ranged ? null : isIso(raw) ? raw : null;
     if (raw !== this.followed) {
       this.followed = raw;
-      if (value) this.active = value;
+      const follow = ranged ? this.range()?.[0] : value;
+      if (follow && !this.gridFocused) this.active = follow;
+      if (!ranged) this.anchor = null;
     }
+    const shown = ranged ? this.shownRange() : null;
     this.active = this.clamp(this.active ?? value ?? todayIso());
 
     const locale = localeOf(this);
@@ -402,7 +573,15 @@ export class TalosCalendar extends FormControl {
     const today = todayIso();
     for (const cell of this.body.querySelectorAll<HTMLElement>("td[data-date]")) {
       const iso = cell.dataset.date!;
-      cell.setAttribute("aria-selected", String(iso === value));
+      const inRange = !!shown && iso >= shown.from && iso <= shown.to;
+      cell.setAttribute("aria-selected", String(ranged ? inRange : iso === value));
+      if (inRange) {
+        cell.dataset.range = iso === shown!.from ? "start" : iso === shown!.to ? "end" : "middle";
+        cell.toggleAttribute("data-range-end", iso === shown!.from && iso === shown!.to);
+      } else {
+        delete cell.dataset.range;
+        cell.removeAttribute("data-range-end");
+      }
       cell.tabIndex = !disabled && iso === this.active ? 0 : -1;
       if (this.dayDisabled(iso)) cell.setAttribute("aria-disabled", "true");
       else cell.removeAttribute("aria-disabled");
@@ -431,9 +610,32 @@ export class TalosCalendar extends FormControl {
       this.panel.setAttribute("aria-labelledby", this.caption.id);
     }
 
+    this.panel.toggleAttribute("data-preview", !!shown?.preview);
+    this.grid.setAttribute("aria-multiselectable", String(ranged));
+    this.spanCaption.textContent = shown ? this.spanText(shown.from, shown.to, locale, shown.preview && !!this.anchor) : "";
+
+    if (ranged) {
+      const r = this.range();
+      this.setFormValue(r ? `${r[0]}/${r[1]}` : null);
+      const { flags, message } = rangeValidity(raw, this.rules(locale));
+      this.setValidity(flags, message, this.grid);
+      return;
+    }
     this.setFormValue(value);
     const { flags, message } = dateValidity(raw, this.rules(locale));
     this.setValidity(flags, message, this.grid);
+  }
+
+  /** "14 Dec – 18 Dec · 4 nights"; a pending start alone reads "From 14 Dec". */
+  private spanText(from: IsoDate, to: IsoDate, locale: string | undefined, pending: boolean): string {
+    const sameYear = from.slice(0, 4) === to.slice(0, 4);
+    const fmt = (iso: IsoDate, year: boolean) =>
+      dateFormat(locale, year ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }).format(utcDate(iso));
+    if (pending && from === to) return `From ${fmt(from, false)}`;
+    const days = this.getAttribute("span-unit") === "days";
+    const n = daysBetween(from, to) + (days ? 1 : 0);
+    const unit = days ? (n === 1 ? "day" : "days") : n === 1 ? "night" : "nights";
+    return `${fmt(from, !sameYear)} – ${fmt(to, !sameYear)} · ${n} ${unit}`;
   }
 
   /** Rebuild the weekday header and the day cells for `month`. */

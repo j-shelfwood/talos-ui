@@ -440,7 +440,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string |  | the selected date, `Y-m-d` (reflects); absent = none. |
+| `value` | string |  | the selected date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d` (reflects); absent = none. |
 | `min` | string |  |  |
 | `max` | string |  |  |
 | `locale` | string |  |  |
@@ -450,6 +450,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 | `label` | string |  |  |
 | `prev-label` | string |  |  |
 | `next-label` | string |  |  |
+| `range` | boolean |  | pick a start and an end date. |
+| `span-unit` | string | `nights` | range caption unit: `nights` (end − start) or `days` (inclusive) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -461,6 +463,8 @@ Properties:
 - `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
 - `.validationMessage: string` (read-only)
 - `.willValidate: boolean` (read-only)
+- `.start: string` (read-only): Range mode: the committed start, "" when none.
+- `.end: string` (read-only): Range mode: the committed end, "" when none.
 - `.min: string`
 - `.max: string`
 - `.activeDate: string`: The day that holds the roving focus (`Y-m-d`); setting it shows its month (clamped to min/max).
@@ -481,7 +485,7 @@ Events:
 - `talos:change`: `CustomEvent<{ value }>`
 - `talos:select`: `CustomEvent<{ value }>`
 
-Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`
+Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`, `span`
 
 </details>
 

@@ -193,3 +193,27 @@ export function dateFormat(locale: string | undefined, opts: Intl.DateTimeFormat
 export function longDate(iso: IsoDate, locale: string | undefined): string {
   return dateFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(utcDate(iso));
 }
+
+/** Whole days from `a` to `b` (negative when `b` is earlier). */
+export function daysBetween(a: IsoDate, b: IsoDate): number {
+  return Math.round((dateOf(b).getTime() - dateOf(a).getTime()) / 86_400_000);
+}
+
+/** A `start/end` interval (ISO 8601) as its two dates in order; null for anything else. */
+export function parseIsoRange(raw: string | null | undefined): [IsoDate, IsoDate] | null {
+  const [a, b, extra] = (raw ?? "").split("/").map((s) => s.trim());
+  if (extra !== undefined || !isIso(a) || !isIso(b)) return null;
+  return a <= b ? [a, b] : [b, a];
+}
+
+/** {@link dateValidity} for a `start/end` interval: both ends against the rules. */
+export function rangeValidity(raw: string | null, r: DateRules): { flags: ValidityStateFlags; message: string } {
+  if (!raw) return r.required ? { flags: { valueMissing: true }, message: "Choose a start and an end date." } : { flags: {}, message: "" };
+  const range = parseIsoRange(raw);
+  if (!range) return { flags: { badInput: true }, message: "Enter a range as YYYY-MM-DD/YYYY-MM-DD." };
+  for (const iso of range) {
+    const v = dateValidity(iso, { ...r, required: false });
+    if (Object.keys(v.flags).length) return v;
+  }
+  return { flags: {}, message: "" };
+}
