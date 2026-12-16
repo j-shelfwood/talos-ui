@@ -107,6 +107,13 @@ describe("<talos-chart> area and bars", () => {
     expect($$(el, ".axis-y2 .tick").map((t) => t.textContent)).toContain("0.6");
     expect($$(el, ".grid .tick").at(-1)!.textContent).toBe("30");
   });
+
+  test("the outermost bars stay inside the plot", () => {
+    const el = mount(`width="480"`, [{ kind: "bar", values: [10, 20, 30, 40] }]);
+    const rects = $$(el, "rect.bar").map((r) => [Number(r.getAttribute("x")), Number(r.getAttribute("width"))]);
+    expect(Math.min(...rects.map(([x]) => x))).toBeGreaterThanOrEqual(44);
+    expect(Math.max(...rects.map(([x, w]) => x + w))).toBeLessThanOrEqual(480 - 14);
+  });
 });
 
 describe("<talos-chart> point marks", () => {

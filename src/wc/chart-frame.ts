@@ -726,7 +726,7 @@ export const CHART_CSS = /* css */ `
   .reading-line { stroke: var(--_fg); stroke-width: 1; stroke-dasharray: 2 2; opacity: 0.7; }
   .reading-dot { fill: var(--talos-background, #0b0c0e); stroke: currentColor; stroke-width: 1.5; }
   .brush { fill: hsl(0 0% 100% / 0.08); stroke: var(--_fg); stroke-width: 1; stroke-dasharray: 3 2; }
-  .swatch { display: inline-block; vertical-align: middle; color: var(--_fg); overflow: visible; }
+  .swatch { display: inline-block; flex: none; width: 20px; height: 10px; vertical-align: middle; color: var(--_fg); overflow: visible; }
   .swatch-line { stroke: currentColor; stroke-width: 1.5; }
   .swatch-fill { stroke: currentColor; stroke-width: 0.75; }
   .swatch-fill.pat-solid { fill-opacity: 0.5; }

@@ -456,7 +456,10 @@ export class TalosChart extends elementBase() {
     const span0 = full[1] - full[0] || 1;
     if (fc) x1 = Math.max(x1, Math.min(fc.x ?? full[1] + span0 * 0.25, full[1] + span0 * 3));
     const xDomain: [number, number] = this._zoom ?? [full[0], x1 === full[0] ? full[0] + 1 : x1];
-    const sx = linearScale(xDomain, [L, W - R]);
+    // Bars are centred on their x, so the outermost ones need half a slot of room inside the plot.
+    const barXs = xValues(vis.filter((s) => s.kind === "bar"), xDomain);
+    const inset = barXs.length ? plotW / (2 * Math.max(2, barXs.length)) : 0;
+    const sx = linearScale(xDomain, [L + inset, W - R - inset]);
 
     // y domains.
     const areas = vis.filter((s) => s.kind === "area" && s.axis === "left");
@@ -504,7 +507,7 @@ export class TalosChart extends elementBase() {
     replaceTextWithUnit(this.els.readout, Number.isFinite(current) ? formatNumber(this, current) : NO_DATA, Number.isFinite(current) ? unit : "");
     this.els.caption.textContent = this.getAttribute("label") ?? "";
 
-    this.drawLayers(vis, primary, sx, sy, sy2, stacked, xDomain, plotW);
+    this.drawLayers(vis, primary, sx, sy, sy2, stacked, xDomain);
     this.drawRules(sy, L, W - R, limit);
     this.drawForecast(fc, sx, sy, xDomain, limit, type, span);
     this.drawDelta(primary, ghost);
@@ -531,13 +534,13 @@ export class TalosChart extends elementBase() {
 
   private drawLayers(
     vis: ChartSeries[], primary: ChartSeries | undefined, sx: LinearScale, sy: LinearScale, sy2: LinearScale,
-    stacked: Map<string, StackedPoint[]> | undefined, xDomain: [number, number], plotW: number,
+    stacked: Map<string, StackedPoint[]> | undefined, xDomain: [number, number],
   ): void {
     const g = this.g.layers;
     g.replaceChildren();
     const bars = vis.filter((s) => s.kind === "bar");
     const barXs = xValues(bars, xDomain);
-    const slot = minGap(barXs, sx, plotW / Math.max(1, barXs.length));
+    const slot = minGap(barXs, sx, (sx.range[1] - sx.range[0]) / Math.max(1, barXs.length));
     const bw = (slot * 0.72) / Math.max(1, bars.length);
     const marksAttr = this.getAttribute("marks");
     const order = [...vis.filter((s) => s.kind === "bar"), ...vis.filter((s) => s.kind === "area"), ...vis.filter((s) => s.kind === "line")];
