@@ -2053,6 +2053,54 @@ Parts: `country`, `field`, `input`
 </details>
 
 <details>
+<summary><code>&lt;talos-pin&gt;</code> Pin an item to keep it.</summary>
+
+Pin an item to keep it. A toggle button (`aria-pressed`) with a pin mark: hollow and tilted when loose, filled and upright when pinned. The state reads in a static frame (fill + edge), so nothing is lost under reduced motion.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-pin`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `pinned` | boolean |  | the item is pinned (flag, reflects) |
+| `label` | string |  | accessible name of the button; without it the slot text names it, and with neither the name is "Pin". |
+| `disabled` | boolean |  | no toggling. |
+| `value` | string | `on` | submitted while pinned , as a checkbox does. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `static` | string |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.pinned: boolean`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `toggle(): void`: Flip the pin as a user press does, and announce it.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ pinned, value }>`
+
+Parts: `button`, `mark`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-plane&gt;</code> One orbital PLANE as the train it actually is.</summary>
 
 One orbital PLANE as the train it actually is: the N satellites of a single plane spaced along their shared orbit track, each following the one ahead (the "constellation train"). This is the middle magnification between the whole-shell matrix and a single spacecraft — drill from a plane-column in the fleet grid into the satellites that column represents, seen as a line on their orbit, not an abstraction.
