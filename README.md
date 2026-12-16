@@ -1007,6 +1007,53 @@ Methods:
 </details>
 
 <details>
+<summary><code>&lt;talos-expanding-picker&gt;</code> Options that open to a preview, then one is chosen.</summary>
+
+Options that open to a preview, then one is chosen: an accordion of options where each panel holds the option's preview and a choose button; form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-expanding-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the chosen option's value (reflects); absent = none chosen. |
+| `label` | string |  | accessible name of the group. |
+| `choose-label` | string | `Choose` | the choose button text. |
+| `disabled` | string |  | headers still open (preview), nothing can be chosen. |
+| `required` | boolean |  | no choice is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `static` | string |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.open: string`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+- `talos:open`: `CustomEvent<{ value }>`
+
+Parts: `choose`, `group`, `header`, `mark`, `option`, `panel`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-file-upload&gt;</code> Upload files or pictures.</summary>
 
 Upload files or pictures: a drop zone with a browse button, and the chosen files listed with their size and a remove button; form-associated, so the files submit with the form.
