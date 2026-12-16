@@ -81,7 +81,7 @@ import { TalosWaterfall } from "./talos-waterfall";
 import { TalosSunburst } from "./talos-sunburst";
 import { TalosRibbon } from "./talos-ribbon";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope, TalosPin, TalosFilterToolbar, TalosBulkActions, TalosLoadMore, TalosReorderList };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -114,6 +114,11 @@ export type { WheelOption } from "./talos-wheel-picker";
 export type { ArcPickerChangeDetail } from "./talos-arc-picker";
 export type { RangeSliderChangeDetail } from "./talos-range-slider";
 export type { RatingChangeDetail } from "./talos-rating";
+export type { PinChangeDetail } from "./talos-pin";
+export type { FilterChangeDetail } from "./talos-filter-toolbar";
+export type { BulkSelectDetail } from "./talos-bulk-actions";
+export type { LoadMoreDetail } from "./talos-load-more";
+export type { ReorderChangeDetail } from "./talos-reorder-list";
 export type { Placement } from "./place";
 export type { HoldState } from "./talos-hold";
 export type { DeleteState } from "./talos-delete";
@@ -121,6 +126,11 @@ export type { ActionDetail, ActionState } from "./talos-action";
 export { PanelShapeBuilder } from "./PanelShapeBuilder";
 export type { Segment, Edge, CornerEdge, PanelShapeOptions } from "./PanelShapeBuilder";
 
+import { TalosPin } from "./talos-pin";
+import { TalosFilterToolbar } from "./talos-filter-toolbar";
+import { TalosBulkActions } from "./talos-bulk-actions";
+import { TalosLoadMore } from "./talos-load-more";
+import { TalosReorderList } from "./talos-reorder-list";
 import { define } from "./register";
 
 if (typeof customElements !== "undefined") {
@@ -199,4 +209,9 @@ if (typeof customElements !== "undefined") {
   define("talos-waterfall", TalosWaterfall);
   define("talos-sunburst", TalosSunburst);
   define("talos-ribbon", TalosRibbon);
+  define("talos-pin", TalosPin);
+  define("talos-filter-toolbar", TalosFilterToolbar);
+  define("talos-bulk-actions", TalosBulkActions);
+  define("talos-load-more", TalosLoadMore);
+  define("talos-reorder-list", TalosReorderList);
 }

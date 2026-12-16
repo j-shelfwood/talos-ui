@@ -163,7 +163,7 @@
   .talos-input, .talos-textarea, .talos-select, .talos-input-group,
   .talos-toc-content, .talos-tabs--segmented,
   .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
-  .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel,
+  .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel, .talos-bulk-actions,
   .talos-dialog
 ) {
   --_edge: var(--talos-edge-default);
@@ -213,7 +213,7 @@
     .talos-input, .talos-textarea, .talos-select, .talos-input-group,
     .talos-toc-content, .talos-tabs--segmented,
     .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
-    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel, .talos-bulk-actions,
     .talos-dialog
   ) {
     --_cut-lines: none, none, none, none;
@@ -235,7 +235,7 @@
     .talos-input, .talos-textarea, .talos-select, .talos-input-group,
     .talos-toc-content, .talos-tabs--segmented,
     .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
-    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel, .talos-bulk-actions,
     .talos-dialog
   ) {
     clip-path: none !important;
@@ -249,7 +249,7 @@
     .talos-input, .talos-textarea, .talos-select, .talos-input-group,
     .talos-toc-content, .talos-tabs--segmented,
     .talos-timeline__head, .talos-timeline__lane, .talos-drawer,
-    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel,
+    .talos-graph__minimap, .talos-graph__scrubber, .talos-graph__panel, .talos-bulk-actions,
     .talos-dialog
   ):focus-visible,
   :where(.talos-input-group):focus-within,

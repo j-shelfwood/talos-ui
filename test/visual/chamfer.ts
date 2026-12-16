@@ -667,6 +667,108 @@ async function datePickerChecks(page: Page) {
     assert.deepEqual(reset, { cal: "2026-12-14", dp: "2026-12-14", text: "2026-12-14", valid: true }));
 }
 
+/** talos-list.css: rows lay out as one line, a stretched title link covers the row, and the task-list counters count. */
+async function listChecks(page: Page) {
+  await page.goto(kit);
+  await page.evaluate(() => {
+    const task = (i: number) => `<li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" id="task-${i}"><span class="talos-list-row__title">Task ${i}</span></label></li>`;
+    document.body.innerHTML = `
+      <ul class="talos-list" style="width:480px">
+        <li id="row" class="talos-list-row"><span class="talos-list-row__media">◆</span>
+          <span class="talos-list-row__body"><a id="row-link" class="talos-list-row__title talos-list-row__link" href="#r">nightly backup</a><span class="talos-list-row__meta">4m</span></span>
+          <span class="talos-list-row__actions"><button id="row-action" class="talos-button talos-button--sm">Retry</button></span></li>
+      </ul>
+      <div class="talos-task-list"><ul class="talos-list">${Array.from({ length: 10 }, (_, i) => task(i)).join("")}</ul>
+        <p class="talos-task-list__count"><span id="remaining" class="talos-task-list__remaining"></span> of <span id="total" class="talos-task-list__total"></span> left</p></div>`;
+  });
+  const s = await page.evaluate(() => {
+    const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+    const row = box("row"), action = box("row-action");
+    const at = (x: number, y: number) => (document.elementFromPoint(x, y) as HTMLElement | null)?.id || (document.elementFromPoint(x, y) as HTMLElement | null)?.className;
+    const before = box("remaining").width;
+    const total = box("total").width;
+    (document.getElementById("task-0") as HTMLInputElement).click();
+    const after = box("remaining").width;
+    const title = getComputedStyle(document.querySelector("#task-0 + .talos-list-row__title")!);
+    return {
+      display: getComputedStyle(document.getElementById("row")!).display,
+      oneLine: action.top < row.bottom && action.top >= row.top,
+      rowHit: at(row.left + 4, row.top + row.height / 2),
+      actionHit: at(action.left + action.width / 2, action.top + action.height / 2),
+      before, total, after,
+      struck: title.textDecorationLine,
+    };
+  });
+  check("an <li> list row is a flex row with its actions on the same line", () => assert.ok(s.display === "flex" && s.oneLine, JSON.stringify(s)));
+  check("a __link title covers the row; the row's actions stay their own target", () => {
+    assert.equal(s.rowHit, "row-link");
+    assert.equal(s.actionHit, "row-action");
+  });
+  check("the task-list counters render remaining and total (10 of 10, then 9 after a tick)", () => {
+    assert.ok(s.before > 0 && Math.abs(s.before - s.total) < 0.5, `remaining ${s.before}px vs total ${s.total}px`);
+    assert.ok(s.after < s.before - 2, `remaining ${s.before}px → ${s.after}px`);
+  });
+  check("a ticked task's title is struck through", () => assert.equal(s.struck, "line-through"));
+}
+
+/** The collection elements in a real engine: a mouse drag and a keyboard move keep focus, and the bulk bar's empty state. */
+async function collectionChecks(page: Page) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const bundle = await Bun.build({ entrypoints: ["talos-reorder-list", "talos-bulk-actions"].map((t) => join(here, `../../src/wc/register/${t}.ts`)), target: "browser" });
+  await page.goto(kit);
+  await page.evaluate(() => {
+    const row = (v: string) => `<li class="talos-list-row" data-value="${v}" style="height:40px"><span class="talos-reorder-list__handle" aria-hidden="true">::</span><span class="talos-list-row__title">${v}</span></li>`;
+    document.body.innerHTML = `
+      <talos-reorder-list id="rl" style="display:block;width:300px;margin:40px"><ul class="talos-list">${["a", "b", "c", "d"].map(row).join("")}</ul></talos-reorder-list>
+      <table id="bt" class="talos-table"><tbody><tr><td><input type="checkbox" id="bx" value="1"></td><td>one</td></tr></tbody></table>
+      <talos-bulk-actions for="bt" id="ba"><button>Archive</button><button data-clear id="bclear">Clear</button></talos-bulk-actions>`;
+  });
+  for (const out of bundle.outputs) await page.addScriptTag({ content: await out.text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-reorder-list") !== undefined && customElements.get("talos-bulk-actions") !== undefined);
+  const order = () => page.evaluate(() => (document.getElementById("rl") as unknown as { value: string }).value);
+
+  const h = await page.locator('[data-value="a"] .talos-reorder-list__handle').boundingBox();
+  await page.mouse.move(h!.x + h!.width / 2, h!.y + h!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h!.x + 4, h!.y + 50, { steps: 4 });
+  await page.mouse.move(h!.x + 4, h!.y + 95, { steps: 4 });
+  await page.mouse.up();
+  const dragged = await order();
+  check("reorder-list: a mouse drag on the handle moves the item two places", () => assert.equal(dragged, "b,c,a,d"));
+
+  await page.focus('[data-value="d"]');
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  const held = await page.evaluate(() => (document.activeElement as HTMLElement).dataset.value);
+  await page.keyboard.press("Space");
+  const keyed = await order();
+  check("reorder-list: Space, ArrowUp ×2, Space moves the item and focus stays on it through the moves", () => {
+    assert.equal(held, "d");
+    assert.equal(keyed, "b,d,c,a");
+  });
+
+  await page.click("#bx");
+  const shown = await page.evaluate(() => ({ display: getComputedStyle(document.getElementById("ba")!).display, clip: getComputedStyle(document.getElementById("ba")!).clipPath }));
+  await page.click("#bclear");
+  const cleared = await page.evaluate(() => {
+    const bar = document.getElementById("ba")!;
+    const live = bar.querySelector<HTMLElement>("[data-talos-live]")!;
+    return { display: getComputedStyle(bar).display, clear: getComputedStyle(document.getElementById("bclear")!).display, live: live.textContent, liveRendered: live.getClientRects().length > 0, focus: document.activeElement?.id };
+  });
+  check("bulk-actions: a selection shows the chamfered bar", () => {
+    assert.equal(shown.display, "flex");
+    assert.match(shown.clip, /^polygon/);
+  });
+  check("bulk-actions: clear hides the bar but keeps its live region rendered, and focus returns to the rows", () => {
+    assert.equal(cleared.display, "contents");
+    assert.equal(cleared.clear, "none");
+    assert.ok(cleared.liveRendered, "live region not rendered");
+    assert.equal(cleared.live, "Selection cleared");
+    assert.equal(cleared.focus, "bx");
+  });
+}
+
 async function focusChecks(page: Page) {
   const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
   for (const id of ids) {
@@ -1535,6 +1637,10 @@ try {
   await comboboxChecks(page);
   console.log("menu button");
   await menuButtonChecks(page);
+  console.log("lists");
+  await listChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
+  console.log("collections");
+  await collectionChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
   console.log("focus");
   await focusChecks(page);
   console.log("motion");

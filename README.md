@@ -468,6 +468,39 @@ Parts: `bar`, `caption`, `name`, `plot`, `rank`, `row`, `track`, `value`
 </details>
 
 <details>
+<summary><code>&lt;talos-bulk-actions&gt;</code> The bar a selection raises.</summary>
+
+The bar a selection raises. It watches the row checkboxes of a `.talos-table` or list, shows while one or more is checked, states the count, holds the actions and clears the selection.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-bulk-actions`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `for` | string | `the parent` | id of the table or list holding the checkboxes. |
+| `select` | string | ``input[type="checkbox"]:not([data-select-all])`` | selector of the row checkboxes inside it. |
+| `count-label` | string | `{count} selected` | count text, `{count}` filled. |
+| `label` | string | `Bulk actions` | accessible name of the bar. |
+| `cleared-label` | string | `Selection cleared` | announced on clear. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.target: Element | null` (read-only): The element holding the checkboxes: the `for` target, else the parent.
+- `.selected: HTMLInputElement[]` (read-only)
+- `.values: string[]` (read-only)
+- `.count: number` (read-only)
+
+Methods:
+
+- `clear(): void`: Uncheck every row, announce it, and keep focus in the table.
+- `refresh(): void`: Recount after the selection changed without a change event.
+
+Events:
+
+- `talos:select`: `CustomEvent<{ count, values }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-calendar&gt;</code> An inline month grid that picks one calendar date.</summary>
 
 An inline month grid that picks one calendar date: the WAI-ARIA APG Date Picker grid, form-associated, valued as `Y-m-d`.
@@ -513,6 +546,7 @@ Methods:
 - `checkValidity(): boolean`
 - `reportValidity(): boolean`
 - `focus(options?: FocusOptions): void`: Focus the active day (the one in the tab order).
+- `dropPendingStart(): boolean`: Range mode: forget a start picked without its end. Returns whether there was one.
 
 Events:
 
@@ -872,7 +906,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-date-picker`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string |  | the date, `Y-m-d` (reflects); absent = none. |
+| `value` | string |  | the date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d` (reflects); absent = none. |
 | `disabled` | string |  |  |
 | `required` | boolean |  |  |
 | `label` | string |  |  |
@@ -886,6 +920,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-date-picker`
 | `locale` | string |  |  |
 | `prev-label` | string |  |  |
 | `next-label` | string |  |  |
+| `range` | boolean |  | pick a start and an end date. |
+| `span-unit` | string |  |  |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -912,7 +948,7 @@ Events:
 
 - `change`: `Event`
 - `input`: `Event`
-- `talos:change`: `CustomEvent<{ value }>`
+- `talos:change`: `CustomEvent`
 - `talos:close`: `CustomEvent<{ trigger }>`
 - `talos:open`: `CustomEvent<{ trigger }>`
 
@@ -1193,6 +1229,50 @@ Slots: `(default)`
 </details>
 
 <details>
+<summary><code>&lt;talos-filter-toolbar&gt;</code> Narrow a list with filters.</summary>
+
+Narrow a list with filters. It wires server-rendered markup: a `.talos-toolbar` of `.talos-chip` filter toggles (each with its count in `__meta`), a summary of the active filters and a clear-all button.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-filter-toolbar`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the active filters, comma-separated in markup order (reflects); absent at first connect = the chips marked aria-pressed="true". |
+| `label` | string | `Filters` | accessible name of the group. |
+| `summary` | string | `{count} active: {filters}` | summary template; `{count}` and `{filters}` are filled. |
+| `empty-label` | string | `No filters` | summary with no filter on. |
+| `disabled` | boolean |  | filters and clear do nothing. |
+| `name` | string |  | form field name: one `name=filter` entry per active filter. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.values: string[]`: The active filters in markup order; unknown names in `value` are dropped.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `clear(): void`: Release every filter, announce it and move focus to the first filter.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, values }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-flow&gt;</code> An edge/connection that shows THROUGHPUT as motion.</summary>
 
 An edge/connection that shows THROUGHPUT as motion. A dashed stroke travels along the path; its speed is bound to `rate`, so the animation is the flow, not a decorative shimmer (PHILOSOPHY.md principle 3). Zero rate = no motion = nothing flowing. This is the link primitive for pipeline diagrams.
@@ -1432,6 +1512,41 @@ Events:
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `dot`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-load-more&gt;</code> A button that loads the next page of a list.</summary>
+
+A button that loads the next page of a list. A press dispatches `talos:action`; the listener appends the items and hands the promise to `detail.waitUntil`. While it runs the button reads busy-label ("Loading"); when it settles focus moves to the first new item and the number of new items is announced. Built on <talos-action>.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-load-more`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `state` | string |  |  |
+| `busy-label` | string |  |  |
+| `done-label` | string |  |  |
+| `failed-label` | string |  |  |
+| `auto` | boolean |  | load on scroll into view. |
+| `complete` | boolean |  | nothing more to load. |
+| `margin` | string |  | auto mode: how far before the viewport edge it loads (rootMargin, default "200px") |
+| `for` | string | `the previous sibling` | id of the list the items are appended to. Read on render, not observed: set it before the element connects. |
+| `added-label` | string | `{count} more loaded` | announced after a load, `{count}` filled. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.state: ActionState`
+- `.list: Element | null` (read-only): The list new items are appended to.
+- `.complete: boolean`
+
+Methods:
+
+- `run(): void`
+
+Events:
+
+- `talos:load`: `CustomEvent<{ count, first }>`
 
 </details>
 
@@ -2051,6 +2166,54 @@ Parts: `country`, `field`, `input`
 </details>
 
 <details>
+<summary><code>&lt;talos-pin&gt;</code> Pin an item to keep it.</summary>
+
+Pin an item to keep it. A toggle button (`aria-pressed`) with a pin mark: hollow and tilted when loose, filled and upright when pinned. The state reads in a static frame (fill + edge), so nothing is lost under reduced motion.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-pin`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `pinned` | boolean |  | the item is pinned (flag, reflects) |
+| `label` | string |  | accessible name of the button; without it the slot text names it, and with neither the name is "Pin". |
+| `disabled` | boolean |  | no toggling. |
+| `value` | string | `on` | submitted while pinned , as a checkbox does. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `static` | string |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.pinned: boolean`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `toggle(): void`: Flip the pin as a user press does, and announce it.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ pinned, value }>`
+
+Parts: `button`, `mark`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-plane&gt;</code> One orbital PLANE as the train it actually is.</summary>
 
 One orbital PLANE as the train it actually is: the N satellites of a single plane spaced along their shared orbit track, each following the one ahead (the "constellation train"). This is the middle magnification between the whole-shell matrix and a single spacecraft — drill from a plane-column in the fleet grid into the satellites that column represents, seen as a line on their orbit, not an abstraction.
@@ -2309,6 +2472,49 @@ Events:
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `caption`, `readout`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-reorder-list&gt;</code> Change the order of items by dragging or from the keyboard.</summary>
+
+Change the order of items by dragging or from the keyboard. It wires a server-rendered list; each item with a `data-value` is one entry, in DOM order, and the element moves the items themselves.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-reorder-list`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the order, comma-separated `data-value`s (reflects); setting it reorders the items (unknown values are ignored, unlisted items keep their relative order after the listed ones) |
+| `label` | string | `Reorder list` | accessible name of the group. |
+| `instructions` | string | `Press Space to pick up. Arrow keys move, Space drops, Escape cancels.` | the key help. |
+| `disabled` | boolean |  | no moving. |
+| `orientation` | string | `vertical` | vertical \| horizontal. |
+| `name` | string |  | form field name: one `name=value` entry per item, in order. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.values: string[]`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, values, item, from, to }>`
 
 </details>
 

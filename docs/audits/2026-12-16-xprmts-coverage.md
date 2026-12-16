@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 87 | 15 | 21 | 0 |
+| Core UI | 123 | 92 | 14 | 17 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
-| Media and lists | 5 | 0 | 0 | 5 | 0 |
+| Media and lists | 5 | 2 | 0 | 3 | 0 |
 | Charts | 36 | 36 | 0 | 0 | 0 |
 | Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **125** | **17** | **47** | **6** |
+| **all** | **195** | **132** | **16** | **41** | **6** |
 
 ## Core UI
 
@@ -70,16 +70,16 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | expanding-picker | Open each option, then choose | `<talos-expanding-picker>` |
 | [~] | feature-grid | List what a product does | `BentoGrid.astro`; no feature block |
 | [x] | file-upload | Upload a file or picture | `<talos-file-upload>` |
-| [~] | filter-toolbar | Narrow a list with filters | `.talos-toolbar`, `.talos-chip`; no filter pattern |
+| [x] | filter-toolbar | Narrow a list with filters | `<talos-filter-toolbar>` on `.talos-toolbar` + `.talos-chip` (counts, summary, clear-all, form value) |
 | [x] | following-highlight | Slide a highlight between items | `<talos-highlight>` (box follows hover and focus, rests on the selected item) |
 | [x] | form-field | Field with its error | `.talos-field` |
 | [x] | hold-to-burn | Confirm by holding | `<talos-hold>` (pointer or Space/Enter hold, danger fill, `talos:confirm`; click alone only announces the hint) |
 | [x] | input-group | Input paired with an action | `.talos-input-group`, `.talos-input-addon` |
 | [x] | key-cap | Show a key to press | `.talos-kbd` |
 | [x] | line-chart | Value over time | `<talos-chart>` (multi-series, axes, ticks); `<talos-trend>` the sparkline |
-| [ ] | list-row | One item in a list | |
+| [x] | list-row | One item in a list | `.talos-list-row` in `talos-list.css` (media, title, meta, trail, actions; `<li>`, `<a>`, `<button>`) |
 | [x] | live-readout | One live number | `<talos-readout>`, `<talos-stat>` |
-| [ ] | load-more | Keep loading more items | |
+| [x] | load-more | Keep loading more items | `<talos-load-more>` (busy label, focus on the first new item, `auto` IntersectionObserver mode) |
 | [x] | loading-placeholder | Hold space while loading | `.talos-skeleton` |
 | [ ] | logo-row | Companies that trust a product | |
 | [x] | menu | Choose an action | `<talos-menu-button>`, `.talos-menu` |
@@ -106,7 +106,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | rating | Give a star rating | `<talos-rating>` |
 | [x] | refresh-button | Reload and see what changed | `<talos-action>` + `.talos-action__icon` (spins while busy, `done-label="Updated"`) |
 | [ ] | release-notes | What changed per release | |
-| [ ] | reorderable-list | Change the order of items | |
+| [x] | reorderable-list | Change the order of items | `<talos-reorder-list>` (keyboard and drag, announced, `talos:change`, form value) |
 | [x] | right-click-menu | Actions for what I pressed | `<talos-context-menu>` (contextmenu at the pointer, Shift+F10 / ContextMenu key; `.talos-menu` keys from `<talos-menu-button>`) |
 | [x] | rolling-number | Watch a number change | `<talos-odometer>` |
 | [x] | scroll-area | Scroll a box | `.talos-scroll` |
@@ -136,7 +136,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | table-of-contents | Jump to a section | `.talos-toc` |
 | [x] | tabs | Switch panels | `.talos-tabs` (CSS; consumer wires roles) |
 | [x] | tag-input | Add several short tags | `<talos-tag-input>` |
-| [ ] | task-list | Tick off things to do | |
+| [x] | task-list | Tick off things to do | `.talos-task-list` in `talos-list.css` (native checkboxes, done state, remaining count by CSS counters) |
 | [ ] | testimonials | What customers say | |
 | [x] | text-area | Several lines | `.talos-textarea` |
 | [x] | text-input | A short line | `.talos-input` |
@@ -185,8 +185,8 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | color-palette | Colors in a picture | |
 | [ ] | preview-rail | Jump along a rail with previews | |
 | [ ] | image-gallery | Browse a set of pictures | |
-| [ ] | pin-button | Pin an item to keep it | |
-| [ ] | bulk-actions-bar | Act on many selected rows | |
+| [x] | pin-button | Pin an item to keep it | `<talos-pin>` (`aria-pressed`, `talos:change`, form value) |
+| [x] | bulk-actions-bar | Act on many selected rows | `<talos-bulk-actions>` (count, actions, clear selection, select-all, announced) |
 
 ## Charts
 

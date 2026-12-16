@@ -26,6 +26,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/talos-feedback.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-chip.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-data.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-list.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-nav.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-accordion.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-dialog.css`: one CSS module
@@ -93,19 +94,21 @@ Consumers rebuilt these although the package ships them:
 - KPI / statistic cell: `.talos-stat`, `<talos-stat>`
 - Inline sparkline: `<talos-spark>`, `<talos-trend>`
 - Zoned full-viewport console grid (rail, scope, aside, status): `.talos-console`, `.console-rail`, `.console-scope`, `.console-aside`, `.console-status`, `.console-cell`
+- List of items: row with media, title, meta and trailing actions; task list on checkboxes: `.talos-list`, `.talos-list-row`, `.talos-task-list`
 - Code block and syntax colours: `.talos-code`, `.talos-inline-code`, `--talos-code-*`
 - Corner radius, type scale and monospace stack: `--talos-radius-*`, `--talos-text-*`, `--talos-font-mono`
 
 ## Web components
 
-75 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+80 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
 | `<talos-action>` | A button that reports its own run. | state, busy-label, done-label, failed-label, reset, static | .state, run(), talos:action, talos:done, talos:failed |
 | `<talos-arc-picker>` | Turn a dial to set a level. | value, min, max, step, warn, crit, invert, label, unit, sweep, size, disabled, required, format, precision, currency, locale, state, updated-at, stale-after | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:band, talos:change |
 | `<talos-bars>` | Amounts per category as bars. | orientation, ranked, min, max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |
-| `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label, next-label, range, span-unit, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .start (read-only), .end (read-only), .min, .max, .activeDate, focus(options), change, input, talos:change, talos:select |
+| `<talos-bulk-actions>` | The bar a selection raises. | for, select, count-label, label, cleared-label | .target (read-only), .selected (read-only), .values (read-only), .count (read-only), clear(), refresh(), talos:select |
+| `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label, next-label, range, span-unit, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .start (read-only), .end (read-only), .min, .max, .activeDate, focus(options), dropPendingStart(), change, input, talos:change, talos:select |
 | `<talos-chart>` | A multi-series time-series chart on the shared chart frame. | data, kind, stacked, x-type, min, max, warn, crit, invert, limit, forecast, marks, legend, brush, replay, duration, static, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, .zoom (read-only), zoomTo(from, to), resetZoom(), replay(), talos:band, talos:hover, talos:select, talos:zoom |
 | `<talos-color-picker>` | Choose an exact colour. | value, label, disabled, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), change, input, talos:change |
 | `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, remove-label, required-message, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
@@ -116,7 +119,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-count>` | A count badge. | value, max, label, show-zero, tone, locale, corner | .value |
 | `<talos-cursor-caption>` | A caption that follows the pointer and says what a press will do here ("Open run", "Drag to pan"). | caption, offset | captionFor(node) |
-| `<talos-date-picker>` | A date text field with a button that opens a <talos-calendar> in an anchored popover. | value, disabled, required, label, button-label, placeholder, placement, open, min, max, weekdays-only, locale, prev-label, next-label, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, .input (read-only), change, input, talos:change, talos:close, talos:open |
+| `<talos-date-picker>` | A date text field with a button that opens a <talos-calendar> in an anchored popover. | value, disabled, required, label, button-label, placeholder, placement, open, min, max, weekdays-only, locale, prev-label, next-label, range, span-unit, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, .input (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-delete>` | Delete with a way back. | window, undo-label, done-label, pending-label, restored-label, locale | .state (read-only), undo(), commit(), talos:commit, talos:delete, talos:undo |
 | `<talos-delta>` | The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. | value, from, good, eps, label, format, precision, currency, locale, state, updated-at, stale-after | .value, update(value) |
 | `<talos-dots>` | A dot-matrix: a discrete COUNT shown as filled-of-total marks. | value, total, warn, crit, invert, state, updated-at, stale-after, label | .value, talos:band |
@@ -124,6 +127,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-edit-in-place>` | Text that becomes an input when activated, to rename something without a form. | value, label, placeholder, edit-label, maxlength, disabled, required, editing, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .editing, edit(), change, input, talos:change |
 | `<talos-expanding-picker>` | Options that open to a preview, then one is chosen. | value, label, choose-label, disabled, required, name, static | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .open, change, input, talos:change, talos:open |
 | `<talos-file-upload>` | Upload files or pictures. | accept, multiple, max-size, label, button-label, disabled, required, name | .value, formResetCallback(), formStateRestoreCallback(), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .files (read-only), clear(), change, input, talos:change |
+| `<talos-filter-toolbar>` | Narrow a list with filters. | value, label, summary, empty-label, disabled, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .values, clear(), change, input, talos:change |
 | `<talos-flow>` | An edge/connection that shows THROUGHPUT as motion. | rate, max, warn, crit, invert, x1, y1, x2, y2, curve, reverse, width, height, format, precision, currency, locale, state, updated-at, stale-after, static, label | talos:band |
 | `<talos-gauge>` | A radial gauge that renders a VALUE'S MEANING, not a value. | value, min, max, warn, crit, invert, label, unit, sweep, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
 | `<talos-groundtrack>` | An equirectangular world strip showing where a constellation IS. | inclination, tracks, label, state, updated-at, stale-after | .sats, .gateways |
@@ -132,6 +136,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-hold>` | Confirm a serious action by holding the button down. | duration, hint, done-label, reset | .state (read-only), talos:cancel, talos:confirm |
 | `<talos-horizon>` | Many trends in little space (a horizon chart). | bands, max, row-height, x-type, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
 | `<talos-led>` | A single status light. | value, warn, crit, invert, live, label, size, state, updated-at, stale-after, static | .value, talos:band |
+| `<talos-load-more>` | A button that loads the next page of a list. | state, busy-label, done-label, failed-label, auto, complete, margin, for, added-label | .state, run(), .list (read-only), .complete, talos:load |
 | `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label, state, updated-at, stale-after, format, precision, currency, locale | .cells, .highlight, talos:cell |
 | `<talos-menu-button>` | A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items. | open, placement, static | .open, .trigger (read-only), .menu (read-only), talos:close, talos:open, talos:select |
 | `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
@@ -147,6 +152,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-password-field>` | A password input with a reveal toggle, a Caps Lock hint and an optional strength meter. | strength, show-label, hide-label, caps-label, strength-labels | .input (read-only), .revealed, .score (read-only), talos:change |
 | `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .stats, talos:band |
 | `<talos-phone-number>` | A phone number as a country. | value, country, countries, locale, label, country-label, placeholder, disabled, required, required-message, invalid-message, aria-invalid, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .country, .national (read-only), change, input, talos:change |
+| `<talos-pin>` | Pin an item to keep it. | pinned, label, disabled, value, name, static | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .pinned, toggle(), change, input, talos:change |
 | `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, state, updated-at, stale-after, label | .sats, talos:sat |
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, label, delay, popover | .open, .trigger (read-only), talos:close, talos:open |
 | `<talos-private>` | Figures masked until the user asks: balances, keys, salaries on a screen others can see. | revealed, mode | .revealed, talos:change |
@@ -154,6 +160,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-range-slider>` | Pick a low and a high value on one track: two thumbs, the APG multi-thumb slider pattern, form-associated. | value, min, max, step, label, low-label, high-label, unit, disabled, format, precision, currency, locale | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .low, .high, change, input, talos:change |
 | `<talos-rating>` | Give a score out of N marks. | value, max, step, label, locale, disabled, readonly, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
+| `<talos-reorder-list>` | Change the order of items by dragging or from the keyboard. | value, label, instructions, disabled, orientation, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .values, change, input, talos:change |
 | `<talos-ribbon>` | Ranking and total together. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .categories, .series |
 | `<talos-ridge>` | The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis. | min, max, overlap, row-height, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .groups, talos:hover |
 | `<talos-rings>` | Values as concentric rings, outermost first. | max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |
@@ -240,6 +247,18 @@ Data-display chrome for dashboards & content: tables, stat/KPI cards, definition
 - `.talos-table`: elements `__empty` `__loading` `__num` `__sort`; modifiers `--dense` `--sticky` `--zebra`
 - `.talos-table-wrap`: modifiers `--scroll`
 - Knobs: `--talos-avatar-size` `--talos-table-head-bg` `--talos-table-max-h` `--talos-value`
+
+### Lists and collections: `talos-list.css`
+
+Lists and collections: the row of one item, a task list on native checkboxes, a filter toolbar, the bulk-actions bar a selection raises, a reorderable list and a load-more button. Plain CSS; import AFTER talos.css, talos-forms.css and talos-chip.css. The behaviour elements (<talos-filter- toolbar>, <talos-bulk-actions>, <talos-reorder-list>, <talos-load-more>) only read and write this markup.
+
+- `.talos-bulk-actions`: elements `__count`; modifiers `--sticky`
+- `.talos-filter-toolbar`: elements `__clear` `__summary`
+- `.talos-list`: modifiers `--divided`
+- `.talos-list-row`: elements `__actions` `__body` `__link` `__media` `__meta` `__select` `__title` `__trail`; modifiers `--dense`
+- `.talos-reorder-list`: elements `__handle`
+- `.talos-task`
+- `.talos-task-list`: elements `__count` `__remaining` `__total`
 
 ### Feedback: `talos-feedback.css`
 
