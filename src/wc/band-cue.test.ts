@@ -43,6 +43,7 @@ const CUES: Record<string, { html: string; cue: Cue; setup?: (el: HTMLElement) =
   "talos-stat": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
   "talos-trend": { html: `data="10 50 95" warn="70" crit="90"`, cue: "readout" },
   "talos-chart": { html: `data="10 50 95" warn="70" crit="90"`, cue: "readout" },
+  "talos-stat-chart": { html: `data="10 50 95" warn="70" crit="90"`, cue: "readout" },
   "talos-range": { html: `value="120" low="40" high="60"`, cue: "readout" },
   "talos-compass": { html: `heading="120" target="0" warn="20" crit="90"`, cue: "readout" },
   "talos-dots": { html: `value="7" total="8" warn="4" crit="6"`, cue: "part" },

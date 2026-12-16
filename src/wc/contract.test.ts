@@ -178,6 +178,20 @@ const INSTRUMENTS: Instrument[] = [
     },
   },
   {
+    tag: "talos-stat-chart", base: `data="10 40"`,
+    probes: {
+      warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true, precision: true, format: true,
+      currency: { base: `format="currency"` }, locale: { base: `data="1 12345"` }, data: true, static: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-multiples", base: ``, setup: (el) => (el.series = [{ values: [10, 40, 60] }, { values: [5, 95] }]),
+    probes: {
+      min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true,
+      precision: true, format: true, currency: { base: `format="currency"` }, locale: { base: `precision="1"` }, ...STATE,
+    },
+  },
+  {
     tag: "talos-percentile", base: `p50="10" p90="30" p99="45"`,
     probes: {
       min: true, max: true, warn: { set: "40" }, crit: { set: "40" }, invert: { base: `warn="40"` }, label: true,

@@ -28,6 +28,7 @@
 import { coord, formatPlain, localeOf } from "./format";
 import { dateFormat } from "./date";
 import { svgEl } from "./render";
+import { clamp } from "../util";
 
 /** Upper bound on series per chart: one legend button and one path group each. */
 export const MAX_SERIES = 24;
@@ -507,18 +508,17 @@ export const PAGE_STEP = 10;
 export function stepIndex(key: string, index: number, count: number): number | null {
   if (count <= 0) return null;
   const last = count - 1;
-  const clamp = (i: number) => Math.max(0, Math.min(last, i));
   switch (key) {
     case "ArrowRight":
     case "ArrowUp":
-      return index < 0 ? 0 : clamp(index + 1);
+      return index < 0 ? 0 : clamp(index + 1, 0, last);
     case "ArrowLeft":
     case "ArrowDown":
-      return index < 0 ? last : clamp(index - 1);
+      return index < 0 ? last : clamp(index - 1, 0, last);
     case "PageUp":
-      return index < 0 ? 0 : clamp(index + PAGE_STEP);
+      return index < 0 ? 0 : clamp(index + PAGE_STEP, 0, last);
     case "PageDown":
-      return index < 0 ? last : clamp(index - PAGE_STEP);
+      return index < 0 ? last : clamp(index - PAGE_STEP, 0, last);
     case "Home":
       return 0;
     case "End":
