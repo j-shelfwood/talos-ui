@@ -46,6 +46,7 @@
     "./dist/wc/talos-edit-in-place.js",
     "./dist/wc/talos-expanding-picker.js",
     "./dist/wc/talos-file-upload.js",
+    "./dist/wc/talos-filter-toolbar.js",
     "./dist/wc/talos-flow.js",
     "./dist/wc/talos-gauge.js",
     "./dist/wc/talos-groundtrack.js",

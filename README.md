@@ -1195,6 +1195,50 @@ Slots: `(default)`
 </details>
 
 <details>
+<summary><code>&lt;talos-filter-toolbar&gt;</code> Narrow a list with filters.</summary>
+
+Narrow a list with filters. It wires server-rendered markup: a `.talos-toolbar` of `.talos-chip` filter toggles (each with its count in `__meta`), a summary of the active filters and a clear-all button.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-filter-toolbar`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the active filters, comma-separated in markup order (reflects); absent at first connect = the chips marked aria-pressed="true". |
+| `label` | string | `Filters` | accessible name of the group. |
+| `summary` | string | `{count} active: {filters}` | summary template; `{count}` and `{filters}` are filled. |
+| `empty-label` | string | `No filters` | summary with no filter on. |
+| `disabled` | boolean |  | filters and clear do nothing. |
+| `name` | string |  | form field name: one `name=filter` entry per active filter. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.values: string[]`: The active filters in markup order; unknown names in `value` are dropped.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `clear(): void`: Release every filter, announce it and move focus to the first filter.
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, values }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-flow&gt;</code> An edge/connection that shows THROUGHPUT as motion.</summary>
 
 An edge/connection that shows THROUGHPUT as motion. A dashed stroke travels along the path; its speed is bound to `rate`, so the animation is the flow, not a decorative shimmer (PHILOSOPHY.md principle 3). Zero rate = no motion = nothing flowing. This is the link primitive for pipeline diagrams.
