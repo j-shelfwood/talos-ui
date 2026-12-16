@@ -303,6 +303,10 @@
   outline-offset: calc(var(--talos-focus-ring-width) * -1 - 2px);
 }
 
+/* --- Password field --------------------------------------------------------- */
+/* <talos-password-field> lays its reveal button over the input's end. */
+talos-password-field > .talos-input { width: 100%; padding-right: 3rem; }
+
 /* --- Select ----------------------------------------------------------------- */
 /* Native <select> on the same engine + geometry as .talos-input; the chevron
    is one more background layer stacked over the engine's corner lines. */

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { coord, formatNumber, formatValue, localeOf, NO_DATA } from "./format";
+import { coord, currencyParts, formatNumber, formatValue, localeOf, NO_DATA, parseNumber } from "./format";
 
 function el(attrs: Record<string, string> = {}): HTMLElement {
   const e = document.createElement("span");
@@ -125,5 +125,34 @@ describe("instruments format through the shared helper", () => {
     el.setAttribute("format", "percent");
     await new Promise((r) => setTimeout(r, 0));
     expect(shadowText(el, ".readout")).toBe("50%");
+  });
+});
+
+describe("parseNumber", () => {
+  test.each([
+    ["en", "1,234.5", 1234.5],
+    ["en", "-12", -12],
+    ["en", "\u221212.5", -12.5],
+    ["en", ".5", 0.5],
+    ["nl", "1.234,5", 1234.5],
+    ["nl", "12,5", 12.5],
+    ["nl", "12.5", 12.5],
+    ["nl", "1.234", 1234],
+    ["de-CH", "1\u2019234.5", 1234.5],
+    ["fr", "1\u202f234,5", 1234.5],
+  ])("%s reads %p as %p", (locale, text, n) => {
+    expect(parseNumber(el({ locale }), text)).toBe(n);
+  });
+  test("blank and unreadable text is NaN", () => {
+    for (const t of ["", "  ", "abc", "1.2.3,4,5", "12abc", "--1"]) expect(parseNumber(el({ locale: "en" }), t)).toBeNaN();
+  });
+});
+
+describe("currencyParts", () => {
+  test("symbol side and minor digits follow the locale and currency", () => {
+    expect(currencyParts(el({ locale: "en", currency: "usd" }))).toEqual({ symbol: "$", leading: true, digits: 2 });
+    expect(currencyParts(el({ locale: "de", currency: "EUR" }))).toEqual({ symbol: "€", leading: false, digits: 2 });
+    expect(currencyParts(el({ locale: "en", currency: "JPY" })).digits).toBe(0);
+    expect(currencyParts(el({ locale: "en" })).symbol).toBe("€");
   });
 });

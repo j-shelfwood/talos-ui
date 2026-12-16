@@ -91,6 +91,14 @@ const INSTRUMENTS: Instrument[] = [
     },
   },
   {
+    tag: "talos-arc-picker", base: `value="40"`,
+    probes: {
+      value: true, min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true,
+      unit: true, precision: true, format: true, currency: { base: `format="currency"` },
+      locale: { base: `value="12345" max="20000"` }, ...STATE,
+    },
+  },
+  {
     tag: "talos-meter", base: `value="40"`,
     probes: {
       value: true, min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true,

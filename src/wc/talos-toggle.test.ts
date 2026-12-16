@@ -1,6 +1,26 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { parseToggleOptions } from "./parse";
 
+// happy-dom 21 ships no ElementInternals: no attachInternals, and neither
+// FormData nor form.reset() look at custom elements. So the form contract is
+// tested against a recording internals stub and the lifecycle callbacks a
+// browser would call.
+type Fake = { formValue: unknown; state?: unknown; setFormValue(v: unknown, s?: unknown): void };
+const internals = new WeakMap<HTMLElement, Fake>();
+const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+const saved = proto.attachInternals;
+beforeAll(() => {
+  proto.attachInternals = function (this: HTMLElement) {
+    const fake: Fake = { formValue: undefined, setFormValue(v, s) { this.formValue = v; this.state = s; } };
+    internals.set(this, fake);
+    return fake;
+  };
+});
+afterAll(() => {
+  if (saved === undefined) delete proto.attachInternals;
+  else proto.attachInternals = saved;
+});
+
 describe("parseToggleOptions", () => {
   test("parses value-only tokens as matching labels", () => {
     expect(parseToggleOptions("day,week")).toEqual([
@@ -93,34 +113,15 @@ describe("<talos-toggle> element", async () => {
   test("the selected segment has an inverted focus ring", () => {
     const { el } = mount();
     const css = el.shadowRoot!.querySelector("style")!.textContent!;
-    expect(css).toMatch(/button\[aria-checked="true"\]:focus-visible\s*\{\s*outline-color:\s*var\(--_on-fg\)/);
+    expect(css).toMatch(/button\[aria-checked="true"\]:focus-visible, button\[aria-pressed="true"\]:focus-visible\s*\{\s*outline-color:\s*var\(--_on-fg\)/);
   });
 });
 
-// happy-dom 21 ships no ElementInternals: no attachInternals, and neither
-// FormData nor form.reset() look at custom elements. So the form contract is
-// tested against a recording internals stub and the lifecycle callbacks a
-// browser would call.
 describe("<talos-toggle> form association", async () => {
   const { define } = await import("./register");
   const { TalosToggle } = await import("./talos-toggle");
   define("talos-toggle", TalosToggle);
 
-  type Fake = { formValue: unknown; setFormValue(v: unknown): void };
-  const internals = new WeakMap<HTMLElement, Fake>();
-  const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
-  const saved = proto.attachInternals;
-  beforeAll(() => {
-    proto.attachInternals = function (this: HTMLElement) {
-      const fake: Fake = { formValue: undefined, setFormValue(v) { this.formValue = v; } };
-      internals.set(this, fake);
-      return fake;
-    };
-  });
-  afterAll(() => {
-    if (saved === undefined) delete proto.attachInternals;
-    else proto.attachInternals = saved;
-  });
 
   type Toggle = InstanceType<typeof TalosToggle> & {
     formResetCallback(): void;
@@ -220,5 +221,80 @@ describe("<talos-toggle> property upgrade", async () => {
     document.body.replaceChildren(el);
     expect(el.hasAttribute("disabled")).toBe(true);
     expect(el.getAttribute("name")).toBe("mode");
+  });
+});
+
+describe("<talos-toggle multiple> (toggle group)", async () => {
+  const { define } = await import("./register");
+  const { TalosToggle } = await import("./talos-toggle");
+  define("talos-toggle", TalosToggle);
+
+
+  const mount = (attrs = `value="b"`) => {
+    document.body.innerHTML = `<talos-toggle multiple name="ch" options="a:A,b:B,c:C" ${attrs}></talos-toggle>`;
+    const el = document.querySelector("talos-toggle") as InstanceType<typeof TalosToggle>;
+    const buttons = () => [...el.shadowRoot!.querySelectorAll("button")];
+    const key = (k: string) => {
+      const t = (el.shadowRoot!.activeElement as HTMLElement) ?? buttons()[0];
+      t.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    };
+    return { el, buttons, key, fake: () => internals.get(el)! };
+  };
+
+  test("renders toggle buttons in a group, pressed state from the value list", () => {
+    const { el, buttons } = mount(`value="c,a"`);
+    expect(el.shadowRoot!.querySelector(".group")!.getAttribute("role")).toBe("group");
+    expect(buttons().map((b) => b.getAttribute("aria-pressed"))).toEqual(["true", "false", "true"]);
+    expect(buttons().every((b) => !b.hasAttribute("role"))).toBe(true);
+    expect(el.values).toEqual(["a", "c"]);
+    expect(el.value).toBe("a,c");
+  });
+
+  test("no value means nothing pressed (not the first option)", () => {
+    const { el, buttons, fake } = mount("");
+    expect(el.values).toEqual([]);
+    expect(buttons().map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "false"]);
+    expect(fake().formValue).toBeNull();
+  });
+
+  test("a click flips one option and announces the whole set", () => {
+    const { el, buttons } = mount();
+    const seen: unknown[] = [];
+    el.addEventListener("talos:change", (e) => seen.push((e as CustomEvent).detail));
+    buttons()[2].click();
+    expect(el.values).toEqual(["b", "c"]);
+    buttons()[1].click();
+    expect(el.values).toEqual(["c"]);
+    expect(seen).toEqual([{ value: "b,c", values: ["b", "c"] }, { value: "c", values: ["c"] }]);
+  });
+
+  test("arrows move focus without changing the value; Space flips the focused option", () => {
+    const { el, buttons, key } = mount();
+    buttons()[0].focus();
+    key("ArrowRight");
+    key("ArrowRight");
+    expect(el.shadowRoot!.activeElement).toBe(buttons()[2]);
+    expect(buttons().map((b) => b.tabIndex)).toEqual([-1, -1, 0]);
+    expect(el.values).toEqual(["b"]);
+    key(" ");
+    expect(el.values).toEqual(["b", "c"]);
+    key("Home");
+    key("Enter");
+    expect(el.values).toEqual(["a", "b", "c"]);
+  });
+
+  test("submits one entry per pressed option, with the list as restore state", () => {
+    const { buttons, fake } = mount();
+    buttons()[0].click();
+    const data = fake().formValue as FormData;
+    expect(data.getAll("ch")).toEqual(["a", "b"]);
+    expect(fake().state).toBe("a,b");
+  });
+
+  test("dropping multiple returns to a single-select radiogroup", () => {
+    const { el, buttons } = mount(`value="b"`);
+    el.multiple = false;
+    expect(el.shadowRoot!.querySelector(".group")!.getAttribute("role")).toBe("radiogroup");
+    expect(buttons().map((b) => b.getAttribute("aria-checked"))).toEqual(["false", "true", "false"]);
   });
 });
