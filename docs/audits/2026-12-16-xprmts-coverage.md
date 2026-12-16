@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 56 | 23 | 44 | 0 |
+| Core UI | 123 | 65 | 22 | 36 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
 | Media and lists | 5 | 0 | 0 | 5 | 0 |
 | Charts | 36 | 16 | 3 | 17 | 0 |
-| Studies | 12 | 0 | 3 | 3 | 6 |
-| **all** | **195** | **72** | **29** | **88** | **6** |
+| Studies | 12 | 2 | 2 | 2 | 6 |
+| **all** | **195** | **83** | **27** | **79** | **6** |
 
 ## Core UI
 
@@ -36,7 +36,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | call-to-action | Prompt one clear next step | `.talos-button`, `LinkCard.astro`; no CTA section |
 | [x] | avatar | Show who someone is | `.talos-avatar`, `.talos-avatar-group` |
 | [x] | date-picker | Pick a date | `<talos-date-picker>`, `<talos-calendar>` |
-| [ ] | date-range-picker | Pick a start and end date, drag either end | calendar picks one date only |
+| [x] | date-range-picker | Pick a start and end date, drag either end | `<talos-calendar range>` |
 | [ ] | cursor-caption | Label what a press will do | |
 | [x] | accordion | Open one section at a time | `.talos-accordion` (native details, `name` group) |
 | [x] | alert | Show an important notice | `.talos-alert` |
@@ -54,7 +54,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | changing-label | Button's changing state | `.talos-button--loading`; no idle/busy/done label sequence |
 | [x] | checkbox | Tick options | `.talos-checkbox`, `.talos-check-row` |
 | [x] | code-block | Show code to read or copy | `.talos-code` (copy button is styling only, see copy-button) |
-| [ ] | color-picker | Choose an exact color | |
+| [x] | color-picker | Choose an exact color | `<talos-color-picker>` |
 | [x] | command-menu | Run any command by typing | `<talos-command>` |
 | [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
 | [~] | copy-button | Copy text with one press | `.talos-code__copy` styling; no clipboard behaviour or confirmation |
@@ -67,9 +67,9 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | edit-in-place | Rename without a form | |
 | [x] | empty-state | Page with nothing yet | `.talos-empty` |
 | [x] | error-signal | Show an entry is wrong | `.talos-field--error`, `.talos-field__error` |
-| [ ] | expanding-picker | Open each option, then choose | |
+| [x] | expanding-picker | Open each option, then choose | `<talos-expanding-picker>` |
 | [~] | feature-grid | List what a product does | `BentoGrid.astro`; no feature block |
-| [ ] | file-upload | Upload a file or picture | |
+| [x] | file-upload | Upload a file or picture | `<talos-file-upload>` |
 | [~] | filter-toolbar | Narrow a list with filters | `.talos-toolbar`, `.talos-chip`; no filter pattern |
 | [ ] | following-highlight | Slide a highlight between items | |
 | [x] | form-field | Field with its error | `.talos-field` |
@@ -102,8 +102,8 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | progress | How far a task has got | `.talos-progress`, `<talos-meter>` |
 | [x] | questions-and-answers | Common questions | `.talos-accordion` |
 | [x] | radio-group | Pick exactly one | `.talos-radio` |
-| [ ] | range-slider | Pick a low and high value | `.talos-range` is a single native thumb |
-| [ ] | rating | Give a star rating | |
+| [x] | range-slider | Pick a low and high value | `<talos-range-slider>` |
+| [x] | rating | Give a star rating | `<talos-rating>` |
 | [ ] | refresh-button | Reload and see what changed | |
 | [ ] | release-notes | What changed per release | |
 | [ ] | reorderable-list | Change the order of items | |
@@ -119,7 +119,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | show-and-hide | Show or hide extra content | native details + `.talos-accordion` |
 | [x] | sidebar | Move around an app | `.talos-sidebar`, `.talos-nav-item` |
 | [ ] | sign-in-form | Log in | |
-| [ ] | signature-pad | Sign by hand | |
+| [x] | signature-pad | Sign by hand | `<talos-signature-pad>` |
 | [x] | footer | Links at the page end | `Footer.astro`, `.talos-footer` |
 | [x] | header-and-phone-menu | Site nav on a phone | `.talos-navbar-menu` |
 | [x] | slider | Pick a value by dragging | `.talos-range` |
@@ -143,10 +143,10 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | text-link | Link in text | `.prose a`; no standalone link class |
 | [~] | text-reveal | Text as it appears | `<talos-readout>` decode on change; no reveal of prose |
 | [~] | theme-toggle | Light and dark | light token set exists; no toggle |
-| [ ] | time-picker | Pick a time of day | |
+| [x] | time-picker | Pick a time of day | `<talos-time-picker>` |
 | [~] | toast | Something just happened | `.talos-toast`, `.talos-toast-region`; no queue or dismiss JS |
 | [x] | toggle-button | Setting on or off | `aria-pressed` on `.talos-button` |
-| [~] | toggle-group | Toggle several options | `<talos-toggle>` is single-select |
+| [x] | toggle-group | Toggle several options | `<talos-toggle multiple>` |
 | [x] | tooltip | Hint on hover | `.talos-tooltip`, `.talos-has-tooltip` |
 | [ ] | touch-gestures | Control the page by touch | |
 | [x] | type-styles | Text styles for the site | type-scale tokens, `.prose` |
@@ -235,11 +235,11 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 |---|---|---|---|
 | [ ] | crop-selector | Crop a picture | |
 | [-] | card-stack | Flip through a pile of cards | |
-| [~] | arc-picker | Turn a dial to set a level | `<talos-gauge>` is read-only |
+| [x] | arc-picker | Turn a dial to set a level | `<talos-arc-picker>` |
 | [ ] | world-clock | Local times across cities | |
 | [-] | film-strip-with-color-barcode | Scrub a film strip | |
 | [~] | seat-map | Choose seats | `<talos-matrix>` emits `talos:cell`; no seat selection model |
-| [ ] | wheel-picker | Roll through values | |
+| [x] | wheel-picker | Roll through values | `<talos-wheel-picker>` |
 | [~] | delivery-tracker | A parcel's journey | `.talos-steps`, `.talos-timeline` |
 | [-] | color-wash-editor | Blended color background | |
 | [-] | print-dots | A shape in dots | |
