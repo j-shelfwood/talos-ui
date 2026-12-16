@@ -41,7 +41,7 @@ import { TalosChart } from "./talos-chart";
 import { TalosStatChart } from "./talos-stat-chart";
 import { TalosMultiples } from "./talos-multiples";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";

@@ -1580,9 +1580,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `options` | string |  | comma-separated list; each "value" or "value:Label". |
-| `value` | string | `first option` | the selected option value. |
+| `value` | string | `first option` | the selected option value ; with `multiple`, a comma-separated list (default: none) |
 | `label` | string |  | accessible group label. |
 | `disabled` | boolean |  | no selection by click or keyboard; segments dimmed. |
+| `multiple` | boolean |  | toggle group: any number of options on. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -1594,6 +1595,8 @@ Properties:
 - `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
 - `.validationMessage: string` (read-only)
 - `.willValidate: boolean` (read-only)
+- `.multiple: boolean`
+- `.values: string[]`: The pressed options in option order (multiple), or the one selected value.
 
 Methods:
 
@@ -1607,7 +1610,7 @@ Events:
 
 - `change`: `Event`
 - `input`: `Event`
-- `talos:change`: `CustomEvent<{ value }>`
+- `talos:change`: `CustomEvent<{ value, values }>`
 
 Parts: `group`, `segment`
 

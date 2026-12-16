@@ -12,6 +12,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-stat-chart>`: a stat that opens into the `<talos-chart>` of its series (button with `aria-expanded`, `open` attribute, `talos:open`/`talos:close`), replaying the line on open when motion is on.
 - `<talos-multiples>`: small multiples, one cell per series on a shared y scale (`scale="independent"` to opt out), with one keyboard reading line through every cell.
 - `format.ts` `formatPlain(el, n, intlOptions)`: locale-aware text with fixed Intl options, for axis ticks and percentages that ignore the element's `format`.
+- `<talos-toggle multiple>`: a toggle group. Each segment is a toggle button (`aria-pressed`) in a `role="group"`; any number may be on, none included. `value` is the comma-separated list of pressed options in option order, `.values` the same as an array; the form submits one `name=option` entry per pressed option. Arrow keys, Home and End move focus only, Enter, Space and a click flip the focused segment. Forced-colors rules for the toggle in both modes.
 
 ## [0.17.3] — 2026-12-14
 
