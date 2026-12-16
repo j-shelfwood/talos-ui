@@ -823,6 +823,56 @@ Parts: `cue`, `wrap`
 </details>
 
 <details>
+<summary><code>&lt;talos-file-upload&gt;</code> Upload files or pictures.</summary>
+
+Upload files or pictures: a drop zone with a browse button, and the chosen files listed with their size and a remove button; form-associated, so the files submit with the form.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-file-upload`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `accept` | string |  | as on <input type=file>: `.ext`, `type/*`, `type/subtype`, comma-separated. |
+| `multiple` | boolean |  | keep several files. |
+| `max-size` | number |  | largest file in bytes. |
+| `label` | string |  | accessible name of the zone and the button text's context. |
+| `button-label` | string | `Browse` | the button text. |
+| `disabled` | string |  | no drop, no browse, no remove. |
+| `required` | boolean |  | no file is invalid (valueMissing) |
+| `name` | string |  | form field name; one entry per file. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string[]`: Only clearing is possible: a script cannot choose files for the user.
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.files: File[]` (read-only): The chosen files, in the order they were added.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `clear(): void`: Remove every file (no change event: not a user action).
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ files, rejected }>`
+
+Parts: `button`, `file`, `file-name`, `file-size`, `list`, `prompt`, `remove`, `status`, `zone`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-flow&gt;</code> An edge/connection that shows THROUGHPUT as motion.</summary>
 
 An edge/connection that shows THROUGHPUT as motion. A dashed stroke travels along the path; its speed is bound to `rate`, so the animation is the flow, not a decorative shimmer (PHILOSOPHY.md principle 3). Zero rate = no motion = nothing flowing. This is the link primitive for pipeline diagrams.
