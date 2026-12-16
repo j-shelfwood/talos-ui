@@ -17,7 +17,7 @@
  *   zones        IANA zones, space or comma separated; label = the city part
  *   value        the instant: epoch ms or ISO 8601 (reflects on a user move;
  *                absent = now)
- *   span         hours shown across the scale, 6..48           (default 24)
+ *   span         hours shown across the scale, 6..48           (default 24) (range 6..48 step 1)
  *   label        caption and accessible name
  *   locale       time formatting (12/24 hour follows it)
  *   state, updated-at, stale-after   the data state (state.ts)

@@ -19,9 +19,10 @@
  *   index       the current slide, 0-based (reflects)
  *   label       accessible name of the carousel             (default "Carousel")
  *   per-view    slides visible at once; the index then stops at
- *               count − per-view, the last position the track can rest on (default 1)
+ *               count − per-view, the last position the track can rest on
+ *               (default 1) (range 1..6 step 1)
  *   loop        previous / next wrap at the ends
- *   autoplay    rotate every N ms (bare attribute: 5000); wraps at the end
+ *   autoplay    rotate every N ms (bare attribute: 5000); wraps at the end (range 1000..15000 step 500)
  *   static      no smooth scroll and no rotation (also under reduced motion
  *               and the page-wide motion switch)
  *

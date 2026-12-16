@@ -13,7 +13,7 @@
  *
  * Attributes (all reactive):
  *   open    uncovered (flag; reflected)
- *   from    the edge the cover slides to: "right" (default), "left", "up", "down"
+ *   from    {"right" | "left" | "up" | "down"} the edge the cover slides to (default right)
  *   label   the cover's accessible name when the cover slot has no text
  *
  * Property: el.open (boolean, get/set). Events: talos:open, talos:close

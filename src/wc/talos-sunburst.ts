@@ -50,7 +50,7 @@ export interface SunburstSelectDetail {
  *   label     name of the top level, centre and caption  (default "All")
  *   unit      appended to each value                     (optional)
  *   static    no ring transition on drill                (flag)
- *   duration  transition in ms                           (default --talos-dur-mid)
+ *   duration  transition in ms  (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosSunburst extends elementBase() {
   static get observedAttributes(): string[] {

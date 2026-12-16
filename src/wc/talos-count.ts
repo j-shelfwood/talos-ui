@@ -12,11 +12,13 @@
  *
  * Attributes:
  *   value       the count; missing or non-finite is no data (hidden)
- *   max         the highest figure shown before "max+" (default 99, clamped to MAX_CAP)
+ *   max         the highest figure shown before "max+", clamped to MAX_CAP
+ *               (default 99) (range 1..9999 step 1)
  *   label       the noun read after the full count ("unread" → "128 unread")
  *   corner      anchor on the parent's top-right corner (the parent becomes the positioning box)
  *   show-zero   show 0 instead of hiding
- *   tone        the severity word (nominal | warning | critical, ok | warn | crit, 0-2); default and unknown: neutral
+ *   tone        {"nominal" | "warning" | "critical" | "idle" | "ok" | "warn" | "crit" | "0" | "1" | "2"}
+ *               the severity word; absent: neutral, unknown: idle
  *   locale      number locale
  *
  * Property: el.value (mirrors the attribute). Host: data-empty while hidden, data-capped while over max.

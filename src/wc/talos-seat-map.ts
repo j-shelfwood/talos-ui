@@ -18,16 +18,20 @@
  * seat, Space or Enter selects or releases the focused seat.
  *
  * Attributes:
- *   rows, cols    grid size                       (1..MAX_ROWS, 1..MAX_COLS; default 6 × 8)
+ *   rows, cols    grid size, 1..MAX_ROWS by 1..MAX_COLS (default 6 / 8)
+ *                 (range 1..26 step 1)
  *   aisles        column numbers an aisle follows ("3 7")
  *   taken         seats that cannot be chosen, space separated
  *   value         the selected seats, space separated (reflects)
- *   max           most seats selectable at once
- *   pairs         select seats two at a time
+ *   max           most seats selectable at once  (range 1..20 step 1)
+ *   pairs         select seats two at a time (flag)
  *   label         caption and accessible name
  *   front         the caption at the front of the room ("Screen", "Stage")
- *   name, disabled, required   form behaviour (required: at least one seat)
- *   state, updated-at, stale-after   the data state of the availability (state.ts)
+ *   name          form field name; submits the selected seats
+ *   disabled      no selection; out of the tab order (flag)
+ *   required      no seat selected is invalid (valueMissing) (flag)
+ *
+ * state, updated-at and stale-after carry the data state of the availability (state.ts).
  *
  * Property: el.value (string[]) — get/set; setting reflects to the attribute.
  * Events:   input, change (native, bubbling) then talos:change — detail =

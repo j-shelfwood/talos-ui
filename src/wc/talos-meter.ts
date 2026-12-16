@@ -12,16 +12,17 @@
  *             information (level + colour + number) is complete in any frame.
  *
  * Attributes:
- *   value          current value; missing or non-numeric reads "—" (no data),
+ *   value          current value; missing or non-numeric reads "—" (no data), (range min..max step 1)
  *                  bar empty at min, no band
- *   min / max      domain                               (default 0 / 100)
+ *   min / max      domain          (default 0 / 100) (range -1000..1000 step 1)
  *   warn / crit    band thresholds; also drawn as ticks (optional)
  *   label          caption above the bar                (optional)
  *   unit           appended to the readout              (optional)
- *   width          px; height tracks via --_h           (default 200; ignored
- *                  with `compact`, which fills its container or --talos-meter-w)
- *   ticks          if present, draw warn/crit tick marks (default on when
- *                  warn/crit set; pass ticks="off" to suppress)
+ *   width          px; height tracks via --_h; ignored with `compact`, which
+ *                  fills its container or --talos-meter-w
+ *                  (default 200) (range 60..600 step 10)
+ *   ticks          {boolean | "off"} warn/crit tick marks: on when warn/crit are
+ *                  set; ticks="off" suppresses them
  *   compact        bare micro-bar, no caption/readout chrome (flag)
  *
  * A value outside [min, max] fills to the end stop, but the readout and aria

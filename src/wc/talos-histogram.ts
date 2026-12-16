@@ -25,13 +25,14 @@ import { elementBase } from "./base";
  *              is no motion-only information here.
  *
  * Attributes (reactive):
- *   bins        number of buckets                (default 24, 1..MAX_BINS)
- *   min / max   value range to bucket across            (default 0 / 100)
+ *   bins        number of buckets, 1..MAX_BINS   (default 24) (range 4..128 step 1)
+ *   min / max   value range to bucket across
+ *               (default 0 / 100) (range -1000..1000 step 1)
  *   warn / crit band thresholds for bar colour          (optional)
  *   invert      low = bad                               (flag)
  *   label       accessible label                        (optional)
  *   static      bars jump to new heights, no tween      (flag)
- *   duration    bar tween in ms                         (default --talos-dur-mid)
+ *   duration    bar tween in ms   (default --talos-dur-mid) (range 0..2000 step 50)
  *
  * Non-finite values (NaN, Infinity) are not readings: they are dropped, and a
  * population with no finite value is no data.

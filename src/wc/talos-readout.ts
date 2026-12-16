@@ -24,12 +24,14 @@
  *
  * Attributes (all reactive):
  *   value     the value to display (string or number); missing reads "—"
- *   warn      numeric value at/after which band = warning     (optional)
- *   crit      numeric value at/after which band = critical    (optional)
+ *   warn      numeric value at/after which band = warning
+ *             (range 0..100 step 1)
+ *   crit      numeric value at/after which band = critical
+ *             (range 0..100 step 1)
  *   invert    low = bad (band trips as value FALLS)           (flag)
  *   unit      appended after the resolved value (e.g. "%")     (optional)
  *   label     uppercase caption above the readout             (optional)
- *   duration  scramble length in ms                            (default 420)
+ *   duration  scramble length in ms   (default 420) (range 0..2000 step 50)
  *
  * Bands apply only when `value` parses as a number; non-numeric values render
  * nominal. Nominal text is foreground (monochrome); warning/critical tint it. Banding uses the shared bandOf() helper (bands.ts), so warn/crit are

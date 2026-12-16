@@ -17,8 +17,8 @@
  * Attributes:
  *   src, alt, caption   a single picture (when `.items` is not set)
  *   index               the picture shown, 0-based (reflects)
- *   max-zoom            the zoom ceiling                         (default 4)
- *   label               the dialog's accessible name             (default the picture's alt)
+ *   max-zoom            the zoom ceiling   (default 4) (range 1..10 step 0.5)
+ *   label               the dialog's accessible name             (default: the picture's alt)
  *   static              zoom and pan jump instead of easing (also under reduced motion)
  *
  * Methods:  show(index?), close(), zoomTo(level), next(), prev().

@@ -18,15 +18,15 @@
  *                        understood would be decoration wearing a function coat.
  *
  * Attributes (all reactive):
- *   value            current value; missing or non-numeric reads "—" (no data),
+ *   value            current value; missing or non-numeric reads "—" (no data), (range min..max step 1)
  *                    needle parked at min, no band
- *   min / max        domain range                         (default 0 / 100)
+ *   min / max        domain range         (default 0 / 100) (range -1000..1000 step 1)
  *   warn             value at/after which band = warning   (optional)
  *   crit             value at/after which band = critical  (optional)
  *   label            caption under the readout             (optional)
  *   unit             appended to the readout (e.g. "%")    (optional)
- *   sweep            arc sweep in degrees (180–300)        (default 240)
- *   size             px square                             (default 160)
+ *   sweep            arc sweep in degrees   (default 240) (range 180..300 step 10)
+ *   size             px square              (default 160) (range 48..320 step 8)
  *
  * A value outside [min, max] pins the needle at the end stop, but the readout
  * and aria still state the true value and the host carries

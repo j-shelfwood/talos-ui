@@ -33,7 +33,7 @@
  *                 keep their relative order after the listed ones)
  *   name          form field name: one `name=value` entry per item, in order
  *   label         accessible name of the group (default "Reorder list")
- *   orientation   vertical | horizontal (default vertical)
+ *   orientation   {"vertical" | "horizontal"} list direction and arrow keys (default vertical)
  *   instructions  the key help (default "Press Space to pick up. Arrow keys
  *                 move, Space drops, Escape cancels.")
  *   disabled      no moving (flag)

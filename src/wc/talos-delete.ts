@@ -19,7 +19,7 @@
  * pending cancels the window without a commit: nothing was deleted.
  *
  * Attributes:
- *   window          undo window in ms (default 5000)
+ *   window          undo window in ms (default 5000) (range 1000..30000 step 500)
  *   undo-label      the button label during the window; {seconds} is the time left (default "Undo {seconds}s")
  *   pending-label   announced when the window opens (default "Deleted. Press undo to restore.")
  *   restored-label  announced on undo (default "Restored")

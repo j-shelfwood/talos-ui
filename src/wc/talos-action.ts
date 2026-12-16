@@ -30,11 +30,13 @@
  * for a server that drives it through the `state` attribute.
  *
  * Attributes:
- *   state         idle | busy | done | failed (reflects; absent = idle; set it to drive the element)
+ *   state         {"idle" | "busy" | "done" | "failed"} the phase shown; reflects,
+ *                 set it to drive the element                 (default idle)
  *   busy-label    label while busy; `{progress}` becomes the percent (default: the idle label)
  *   done-label    label after success (default "Done")
  *   failed-label  label after failure (default "Failed")
- *   reset         ms before done or failed returns to idle (default 2000; 0 keeps it)
+ *   reset         ms before done or failed returns to idle; 0 keeps it
+ *                 (default 2000) (range 0..10000 step 250)
  *   static        no spin or fill transition (as under reduced motion)
  *
  * Property: el.state (reflects). CSS: --talos-progress (0..1) on the host while a progress is known.

@@ -16,8 +16,8 @@
  * Attributes:
  *   name          form field name                                 (optional)
  *   value         the number entered, a whole number ≥ 0          (reflects)
- *   max           largest number accepted                         (optional)
- *   max-length    most digits, 1-15                              (default 6)
+ *   max           largest number accepted   (range 1..999999 step 1)
+ *   max-length    most digits, 1-15                              (default 6) (range 1..15 step 1)
  *   label         accessible name of the pad          (default "Number pad")
  *   placeholder   readout text while empty                      (default "0")
  *   locale        BCP 47 tag for the readout's grouping  (default: nearest lang)

@@ -22,13 +22,14 @@
  *
  * Attributes:
  *   current       index of the stage reached, 0-based (default the last stage with a past `at`, else 0)
- *   progress      0..1 along the current leg
- *   orientation   horizontal | vertical                           (default horizontal)
+ *   progress      0..1 along the current leg (range 0..1 step 0.05)
+ *   orientation   {"horizontal" | "vertical"} stage direction     (default horizontal)
  *   label         caption and accessible name
  *   locale        date and time formatting
  *   time-zone     IANA zone the times are shown in              (default the viewer's)
- *   static        no pulse on the current stage (also under reduced motion)
- *   state, updated-at, stale-after   the data state of the tracking (state.ts)
+ *   static        no pulse on the current stage (also under reduced motion) (flag)
+ *
+ * state, updated-at and stale-after carry the data state of the tracking (state.ts).
  *
  * Property: .stages — [{ label, at?, place?, note?, severity? }].
  * Events:   talos:band { from, to, value } when the current stage's band changes (value = current index).

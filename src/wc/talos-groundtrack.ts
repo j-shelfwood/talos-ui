@@ -22,8 +22,9 @@ import { BAND_TOKENS_CSS, num, upgradeProps, severityOf, type Severity } from ".
  *   - TRACKS    `inclination` draws faint reference ground-track sinusoids.
  *
  * Attributes (reactive):
- *   inclination   orbit inclination in degrees for the track lines (default 53)
- *   tracks        number of reference track sinusoids (default 6, 0..MAX_TRACKS)
+ *   inclination   orbit inclination in degrees for the track lines (default 53) (range 0..90 step 1)
+ *   tracks        number of reference track sinusoids, 0..MAX_TRACKS
+ *                 (default 6) (range 0..24 step 1)
  *   label         accessible label                                  (optional)
  *
  * Coordinates: lon in [-180, 180], lat in [-90, 90].

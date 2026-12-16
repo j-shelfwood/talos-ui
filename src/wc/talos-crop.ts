@@ -22,10 +22,14 @@
  *   value         "x y width height" in source pixels (reflects); absent = the
  *                 centred default box (80 % of the image, at `aspect`)
  *   aspect        lock the box's ratio ("1", "16/9", "4:3")
- *   min-size      smallest box side in source pixels              (default 16)
- *   width, height source size (else the image's natural size)
+ *   min-size      smallest box side in source pixels
+ *                 (default 16) (range 4..256 step 4)
+ *   width, height source size; absent: the image's natural size
+ *                 (range 16..4000 step 1)
  *   label         accessible name                                 (default "Crop")
- *   name, disabled, required   form behaviour
+ *   name          form field name; submits the box
+ *   disabled      no interaction; out of the tab order (flag)
+ *   required      an absent box is invalid (valueMissing) (flag)
  *
  * Property: .rect — { x, y, width, height } | null (read-only); .value — the string.
  * Events:   input, change (native, bubbling) then talos:change — detail =

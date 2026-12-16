@@ -5,6 +5,9 @@
  * an instrument at rest schedules no requestAnimationFrame at all. A change
  * calls `start()` again; `start()` is idempotent while a frame is pending, so a
  * burst of attribute writes never stacks loops.
+ *
+ * Attributes (read by easeFactor):
+ *   duration  tween time in ms; 0 snaps    (default 320) (range 0..2000 step 50)
  */
 export class FrameLoop {
   private id: number | null = null;

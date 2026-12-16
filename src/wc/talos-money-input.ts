@@ -12,8 +12,9 @@
  *   name          form field name                                 (optional)
  *   value         the number, a plain decimal ("12.5"); absent or blank is
  *                 no value                                        (reflects)
- *   min / max     bounds; absent is unbounded
- *   step          nudge size, > 0; set, it shows the stepper buttons (default 1)
+ *   min / max     bounds; absent is unbounded   (range -100000..100000 step 1)
+ *   step          nudge size, > 0; set, it shows the stepper buttons
+ *                 (default 1) (range 0.01..1000 step 0.01)
  *   precision     fraction digits     (default: the currency's minor unit)
  *   locale        BCP 47 tag for display, symbol side and typed text
  *                 (default: nearest lang)

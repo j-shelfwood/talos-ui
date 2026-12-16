@@ -16,9 +16,10 @@
  * Attributes:
  *   src       image URL
  *   for       id of an <img> to read
- *   count     colours to find, 1..MAX_COLORS                   (default 5)
+ *   count     colours to find, 1..MAX_COLORS
+ *             (default 5) (range 1..12 step 1)
  *   label     accessible name of the list                      (default "Palette")
- *   format    swatch text: hex | rgb                            (default hex)
+ *   format    {"hex" | "rgb"} swatch text                       (default hex)
  *   locale    share percentages                                 (format.ts)
  *
  * Property: .colors — the palette, largest share first ([] until found).

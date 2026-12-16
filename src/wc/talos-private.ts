@@ -23,7 +23,7 @@
  *
  * Attributes:
  *   revealed    present while the figures show (reflects; set it to reveal from code)
- *   mode        hold | toggle (default hold)
+ *   mode        {"hold" | "toggle"} reveal while held, or toggle on press (default hold)
  *
  * Property: el.revealed (boolean, reflects).
  * Events:   talos:change {revealed} on every change from the button. Composed, bubbling.

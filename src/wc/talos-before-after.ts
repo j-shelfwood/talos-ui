@@ -13,9 +13,9 @@
  * steps, Home/End all after / all before.
  *
  * Attributes:
- *   value         divider position, percent of the width from the left edge,
+ *   value         divider position, percent of the width from the left edge, (range 0..100 step 1)
  *                 snapped to `step` (reflects; default 50)
- *   step          key step in percent                         (default 1)
+ *   step          key step in percent       (default 1) (range 1..25 step 1)
  *   ratio         frame aspect ratio ("16/9"); default the before img's
  *                 width/height attributes, else 16/9
  *   before-label / after-label   the corner captions           (default Before / After)

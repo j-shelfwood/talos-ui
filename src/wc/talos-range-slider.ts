@@ -18,13 +18,14 @@
  *
  * Attributes:
  *   value        `low,high` (reflects); absent = `min,max`
- *   min, max     domain                                    (default 0 / 100)
- *   step         snap interval                             (default 1)
+ *   min, max     domain             (default 0 / 100) (range -1000..1000 step 1)
+ *   step         snap interval              (default 1) (range 0.1..50 step 0.1)
  *   name         form field name
  *   label        accessible name of the group
- *   low-label, high-label   thumb names (default "Minimum", "Maximum")
- *   unit, format, precision, currency, locale   readout and announced text
- *   disabled     no interaction; thumbs out of the tab order
+ *   low-label, high-label   thumb names (default "Minimum" / "Maximum")
+ *   disabled     no interaction; thumbs out of the tab order (flag)
+ *
+ * unit, format, precision, currency and locale shape the readout and announced text.
  *
  * Properties: el.value (string `low,high`), el.low, el.high (numbers) — get/set;
  *             setting reflects to the `value` attribute.

@@ -20,7 +20,7 @@
  *
  * Attributes:
  *   caption   the text for the whole region when no [data-caption] is nearer
- *   offset    px between the pointer and the caption (default 14)
+ *   offset    px between the pointer and the caption (default 14) (range 0..48 step 2)
  *
  * Host: data-showing while the caption is visible.
  */

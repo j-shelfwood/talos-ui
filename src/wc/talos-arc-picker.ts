@@ -17,21 +17,21 @@
  * one step down, PageUp/PageDown ten steps, Home/End min/max.
  *
  * Attributes:
- *   value        the level, snapped to `step` (reflects); absent = not set:
+ *   value        the level, snapped to `step` (reflects); absent = not set: (range min..max step 1)
  *                the readout shows —, the handle parks at min, no band
- *   min / max    domain                                      (default 0 / 100)
- *   step         snap interval                               (default 1)
- *   warn, crit, invert   band thresholds, as on <talos-gauge>
+ *   min / max    domain                (default 0 / 100) (range -1000..1000 step 1)
+ *   step         snap interval                 (default 1) (range 0.1..50 step 0.1)
  *   label        caption and accessible name
- *   unit, format, precision, currency, locale   readout and announced text
- *   sweep        arc sweep in degrees (180–300)              (default 240)
- *   size         px square                                   (default 160)
+ *   sweep        arc sweep in degrees      (default 240) (range 180..300 step 10)
+ *   size         px square                  (default 160) (range 48..320 step 8)
  *   name         form field name
- *   disabled     no interaction; out of the tab order
- *   required     no value is invalid (valueMissing)
- *   state, updated-at, stale-after   the data state of the level it shows
- *                (a remote setting): `data-state`, the age caption, the
- *                announced text (state.ts)
+ *   disabled     no interaction; out of the tab order (flag)
+ *   required     no value is invalid (valueMissing) (flag)
+ *
+ * warn, crit and invert band the level as on <talos-gauge>; unit, format,
+ * precision, currency and locale shape the readout and announced text; state,
+ * updated-at and stale-after carry the data state of the level it shows (a
+ * remote setting): `data-state`, the age caption, the announced text.
  *
  * Property: el.value (number | null) — get/set; setting reflects to the attribute.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }

@@ -23,9 +23,10 @@ import { elementBase } from "./base";
  *   label        eyebrow caption                         (optional)
  *   unit         appended after the number               (optional)
  *   precision    decimals for the displayed value        (default 0)
- *   warn / crit  band thresholds                         (optional)
+ *   warn / crit  band thresholds          (range 0..1000 step 1)
  *   invert       low = bad                               (optional)
- *   duration     count animation ms, at least 1          (default 500)
+ *   duration     count animation ms, at least 1
+ *                (default 500) (range 1..2000 step 50)
  *
  * Imperative API: el.set(value).
  */

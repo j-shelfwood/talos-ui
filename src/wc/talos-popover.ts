@@ -28,10 +28,11 @@
  * Attributes:
  *   open        present while shown; set or remove it to show or hide (reflects)
  *   anchor      id of the trigger element (default: previous element sibling)
- *   placement   bottom-start | bottom-end | top-start | top-end | start | end
- *               (default bottom-start)
- *   trigger     click | hover                               (default click)
- *   delay       hover open/close delay in ms; read at each hover (default 300)
+ *   placement   {"bottom-start" | "bottom-end" | "top-start" | "top-end" | "start" | "end"}
+ *               where the popover opens                     (default bottom-start)
+ *   trigger     {"click" | "hover"} what opens it            (default click)
+ *   delay       hover open/close delay in ms; read at each hover
+ *               (default 300) (range 0..2000 step 50)
  *   label       accessible name when the content has no heading
  *
  * Property: el.open (boolean), reflects to the attribute.

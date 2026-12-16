@@ -12,7 +12,7 @@
  *
  * Attributes:
  *   ratio     aspect ratio of the frame
- *   fit       cover | contain                                (default cover)
+ *   fit       {"cover" | "contain"} how the image fills the frame (default cover)
  *   static    no fade: the image appears at once (also under reduced motion)
  *
  * Host state: `data-loaded` once the image has loaded; `data-failed` when it

@@ -67,13 +67,13 @@ export function squarify(areas: readonly { index: number; value: number }[], w: 
  *             accessible summary as `—` (no data) or its value.
  *
  * Attributes:
- *   ratio        width / height of the map              (default 1.6)
- *   warn / crit  per-tile band thresholds               (optional)
+ *   ratio        width / height of the map              (default 1.6) (range 0.5..3 step 0.1)
+ *   warn / crit  per-tile band thresholds    (range 0..1000 step 1)
  *   invert       low = bad                              (flag)
  *   label        caption above the map                  (optional)
  *   unit         appended to each value                 (optional)
  *   static       tiles jump to new places, no tween     (flag)
- *   duration     tween in ms                            (default --talos-dur-mid)
+ *   duration     tween in ms    (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosTreemap extends elementBase() {
   static get observedAttributes(): string[] {

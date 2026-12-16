@@ -17,14 +17,15 @@
  *
  * Attributes:
  *   value        `HH:MM`, 24-hour (reflects); absent = no time
- *   step         minutes per minute step               (default 1; 1–60)
+ *   step         minutes per minute step, 1–60   (default 1) (range 1..60 step 1)
  *   min, max     `HH:MM` bounds; outside is invalid (rangeUnderflow / rangeOverflow)
- *   hour-cycle   `h12` or `h23`; default the locale's
+ *   hour-cycle   {"h12" | "h23" | "h11" | "h24"} 12- or 24-hour display; absent:
+ *                the locale's
  *   locale       BCP 47 tag; else the nearest `lang`, else the browser's
  *   name         form field name
  *   label        accessible name of the group
- *   disabled     no input; segments out of the tab order
- *   required     no time is invalid (valueMissing)
+ *   disabled     no input; segments out of the tab order (flag)
+ *   required     no time is invalid (valueMissing) (flag)
  *
  * Property: el.value (string) — get/set; setting reflects to the attribute.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }

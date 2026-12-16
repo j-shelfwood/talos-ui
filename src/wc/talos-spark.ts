@@ -24,10 +24,12 @@ import { elementBase } from "./base";
  *   data          initial series, comma/space separated   (optional)
  *                 (`points` is a deprecated alias; warns once)
  *   label         accessible name, part="caption" (hidden) (optional)
- *   min / max     domain for the y-scale                  (default 0 / 100)
+ *   min / max     domain for the y-scale
+ *                 (default 0 / 100) (range -1000..1000 step 1)
  *   warn / crit   band thresholds on the current value    (optional)
  *   invert        low = bad (flips band direction)        (optional)
- *   cap           max samples retained          (default 32, 1..MAX_CAP)
+ *   cap           max samples retained, 1..MAX_CAP
+ *                 (default 32) (range 2..256 step 1)
  *   fill          if present, fill under the line
  *
  * Imperative API: el.push(value) — preferred for streams.

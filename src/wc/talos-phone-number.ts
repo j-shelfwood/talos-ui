@@ -28,7 +28,7 @@
  *   invalid-message  validation message for a number too short or too long,
  *                 or from a country not in `countries`
  *                 (default "Enter a valid phone number.")
- *   aria-invalid  "true" draws the danger edge (server-side validation)
+ *   aria-invalid  {"true" | "false"} "true" draws the danger edge (server-side validation)
  *
  * Property: el.value: string (E.164, "" for none); el.country: string (ISO);
  *           el.national: string (the digits typed, read-only).

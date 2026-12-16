@@ -21,7 +21,7 @@
  *              part (name, value, band) is announced.
  *
  * Attributes (reactive):
- *   selected   the highlighted part id            (optional)
+ *   selected   {PART_IDS} the highlighted part id
  *   eclipse    solar wings dark (no sun)          (flag)
  *   label      accessible label                   (optional)
  */

@@ -26,8 +26,10 @@
  * arrive — the announcement is the telemetry, not chrome.
  *
  * Attributes (reactive, getter observedAttributes):
- *   cap      max rows retained/shown      (default 8, 1..MAX_CAP)
+ *   cap      max rows retained/shown, 1..MAX_CAP
+ *            (default 8) (range 1..32 step 1)
  *   label    caption (optional)
+ *   duration row slide-in ms; absent: the shared ease (range 0..2000 step 50)
  *
  * Severity is per-event (a `level` field), not an attribute — so warn/crit
  * thresholds don't apply here. Levels take the shared severity words
