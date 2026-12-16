@@ -143,6 +143,7 @@ export class TalosPictureViewer extends elementBase() {
           top: 50%;
           transform: translateY(-50%);
           height: 3rem;
+          font-size: 1.1rem;
         }
         .nav[hidden] { display: none; }
         .prev { left: 0.5rem; }

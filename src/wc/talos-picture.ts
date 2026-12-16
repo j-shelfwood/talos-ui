@@ -123,8 +123,10 @@ export class TalosPicture extends elementBase() {
     img?.addEventListener("error", this.onError);
     this.toggleAttribute("data-loaded", false);
     this.toggleAttribute("data-failed", false);
-    // An image already in the cache has loaded before we listened.
+    // The image may have settled before this element upgraded: a decoded
+    // image has loaded, a complete one with a source and no pixels failed.
     if (img?.complete && img.naturalWidth > 0) this.onLoad();
+    else if (img?.complete && img.getAttribute("src")) this.onError();
     this.render();
   }
 

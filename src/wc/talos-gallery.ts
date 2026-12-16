@@ -34,6 +34,8 @@ import { elementBase } from "./base";
 import { parseRatio } from "./media";
 import type { TalosPictureViewer, ViewerItem } from "./talos-picture-viewer";
 
+const FILL: [string, string][] = [["display", "block"], ["width", "100%"], ["height", "100%"], ["object-fit", "cover"]];
+
 export class TalosGallery extends elementBase() {
   static get observedAttributes() {
     return ["label", "min", "ratio", "max-zoom"];
@@ -60,6 +62,11 @@ export class TalosGallery extends elementBase() {
           --_cut: var(--talos-chamfer-btn, 10px);
           position: relative;
           display: block;
+          box-sizing: border-box;
+          width: 100%;
+          min-width: 0;
+          height: auto;
+          object-fit: cover;
           aspect-ratio: var(--_ratio, 1);
           overflow: hidden;
           border: 1px solid var(--talos-edge-subtle, hsl(0 0% 100% / 0.12));
@@ -195,6 +202,8 @@ export class TalosGallery extends elementBase() {
       if (!(t instanceof HTMLAnchorElement || t instanceof HTMLButtonElement)) t.setAttribute("role", "button");
       t.setAttribute("aria-haspopup", "dialog");
       const img = t instanceof HTMLImageElement ? t : t.querySelector("img");
+      // A slotted tile is styled from here; an img inside a link tile is not, so it fills its tile inline.
+      if (img && img !== t) for (const [k, v] of FILL) img.style.setProperty(k, v);
       t.setAttribute("aria-label", `${img?.alt || `Picture ${i + 1}`}, ${i + 1} of ${n}`);
     });
     this.syncTabStops();
