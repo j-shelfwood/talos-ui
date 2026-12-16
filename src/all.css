@@ -25,6 +25,7 @@
 @import "./talos-feedback.css"; /* T2 badges, alerts, toasts, progress, spinner */
 @import "./talos-chip.css";   /* T2 entity chips: kind, title, meta, tones     */
 @import "./talos-data.css";   /* T2 tables, stats, code, log, avatar, meter     */
+@import "./talos-list.css";   /* T2 list rows, task list, filters, bulk bar, reorder */
 @import "./talos-nav.css";    /* T2 tabs, breadcrumbs, menu, sidebar, stepper   */
 @import "./talos-accordion.css"; /* T2 accordion on native details/summary       */
 @import "./talos-dialog.css"; /* T2 modal dialog on native <dialog>            */

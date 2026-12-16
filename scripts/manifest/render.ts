@@ -13,6 +13,7 @@ const NEEDS: Array<[file: string, label: string]> = [
   ["talos.css", "Core: tokens, panels, buttons, flags, rules, focus"],
   ["talos-layout.css", "Layout"],
   ["talos-data.css", "Data"],
+  ["talos-list.css", "Lists and collections"],
   ["talos-feedback.css", "Feedback"],
   ["talos-forms.css", "Forms"],
   ["talos-nav.css", "Navigation"],
@@ -66,6 +67,7 @@ export const DO_NOT_REIMPLEMENT: Array<{ need: string; use: string[] }> = [
   { need: "KPI / statistic cell", use: [".talos-stat", "<talos-stat>"] },
   { need: "Inline sparkline", use: ["<talos-spark>", "<talos-trend>"] },
   { need: "Zoned full-viewport console grid (rail, scope, aside, status)", use: [".talos-console", ".console-rail", ".console-scope", ".console-aside", ".console-status", ".console-cell"] },
+  { need: "List of items: row with media, title, meta and trailing actions; task list on checkboxes", use: [".talos-list", ".talos-list-row", ".talos-task-list"] },
   { need: "Code block and syntax colours", use: [".talos-code", ".talos-inline-code", "--talos-code-*"] },
   { need: "Corner radius, type scale and monospace stack", use: ["--talos-radius-*", "--talos-text-*", "--talos-font-mono"] },
 ];

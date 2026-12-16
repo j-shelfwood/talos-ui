@@ -1,0 +1,258 @@
+@layer components.talos {
+/* ============================================================================
+   @j_shelfwood/talos-ui — TALOS-LIST.CSS  (Tier 2)
+   Lists and collections: the row of one item, a task list on native
+   checkboxes, a filter toolbar, the bulk-actions bar a selection raises, a
+   reorderable list and a load-more button. Plain CSS; import AFTER talos.css,
+   talos-forms.css and talos-chip.css. The behaviour elements (<talos-filter-
+   toolbar>, <talos-bulk-actions>, <talos-reorder-list>, <talos-load-more>)
+   only read and write this markup.
+
+   LIST ROW: one item. Leading media, a title over a meta line, trailing
+   actions; works as <li>, <a> or <button>.
+
+     <ul class="talos-list">
+       <li class="talos-list-row">
+         <span class="talos-list-row__media">…icon, avatar, dot…</span>
+         <span class="talos-list-row__body">
+           <a class="talos-list-row__title talos-list-row__link" href="/runs/42">nightly backup</a>
+           <span class="talos-list-row__meta">4m ago · 12 GB</span>
+         </span>
+         <span class="talos-list-row__actions"><button class="talos-button talos-button--sm">Retry</button></span>
+       </li>
+       <a class="talos-list-row" href="/runs/43">…</a>
+     </ul>
+
+   A row that holds buttons cannot be an <a>: put `__link` on the title and
+   the whole row becomes its target while the actions stay their own targets.
+   States: [aria-current], [aria-selected="true"], a checked row checkbox (a
+   direct child, or `.talos-list-row__select` anywhere in the row),
+   [data-dragging]. Modifiers: .talos-list--divided (hairline between rows),
+   .talos-list-row--dense.
+
+   TASK LIST: rows on native .talos-checkbox inputs; a checked row reads done
+   (struck title, dimmed), and the count elements are filled by CSS counters.
+
+     <div class="talos-task-list">
+       <ul class="talos-list">
+         <li class="talos-list-row"><label class="talos-task">
+           <input type="checkbox" class="talos-checkbox" name="done" value="a">
+           <span class="talos-list-row__title">Rotate the backup key</span></label></li>
+       </ul>
+       <p class="talos-task-list__count"><span class="talos-task-list__remaining"></span>
+          of <span class="talos-task-list__total"></span> left</p>
+     </div>
+
+   FILTER TOOLBAR: a .talos-toolbar of .talos-chip filter toggles with a
+   count in __meta, a summary and a clear-all; <talos-filter-toolbar> wires it.
+   BULK ACTIONS: <talos-bulk-actions> (the element adds the class) is the bar.
+   ========================================================================== */
+
+/* --- List ------------------------------------------------------------------ */
+.talos-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-list > li:not(.talos-list-row) { display: block; }
+.talos-list--divided > * + * { border-top: 1px solid var(--talos-edge-subtle); }
+
+/* --- Row ------------------------------------------------------------------- */
+.talos-list-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--talos-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--talos-space-2) var(--talos-space-3);
+  border: 0;
+  border-left: 2px solid transparent;
+  background: transparent;
+  color: var(--talos-text-primary);
+  font-family: var(--talos-font-body);
+  font-size: var(--talos-text-sm);
+  line-height: 1.35;
+  text-align: start;
+  text-decoration: none;
+  transition: background-color var(--talos-dur-fast) var(--talos-ease-out),
+              border-color var(--talos-dur-fast) var(--talos-ease-out);
+}
+.talos-list > li > .talos-list-row:only-child { height: 100%; }
+.talos-list-row--dense { gap: var(--talos-space-2); padding-block: var(--talos-space-1); font-size: var(--talos-text-xs); }
+
+.talos-list-row__media {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  color: var(--talos-text-secondary);
+}
+.talos-list-row__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.talos-list-row__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+.talos-list-row__meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--talos-text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--talos-text-tertiary);
+}
+.talos-list-row__trail {
+  flex: none;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-secondary);
+}
+.talos-list-row__actions {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--talos-space-1);
+}
+
+/* Interactive: the row itself (<a>, <button>) or its stretched title link. */
+:is(a, button).talos-list-row { cursor: pointer; appearance: none; font: inherit; font-size: var(--talos-text-sm); }
+.talos-list-row__link { outline: none; }
+.talos-list-row__link::after { content: ""; position: absolute; inset: 0; }
+:is(a, button).talos-list-row:hover,
+.talos-list-row:has(.talos-list-row__link:hover) { background: hsl(var(--talos-foreground-hsl) / 0.04); }
+:is(a, button).talos-list-row:focus-visible,
+.talos-list-row:has(.talos-list-row__link:focus-visible) {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: calc(var(--talos-focus-ring-width) * -1);
+}
+.talos-list-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+  border-left-color: var(--talos-foreground);
+  background: hsl(var(--talos-foreground-hsl) / 0.06);
+}
+.talos-list-row:has(> input[type="checkbox"]:checked, .talos-list-row__select:checked) {
+  background: hsl(var(--talos-foreground-hsl) / 0.06);
+}
+:is(button, [aria-disabled="true"]).talos-list-row:is(:disabled, [aria-disabled="true"]) { cursor: not-allowed; opacity: 0.45; }
+
+/* --- Task list ------------------------------------------------------------- */
+.talos-task-list { counter-reset: talos-task-remaining talos-task-total; }
+.talos-task-list .talos-list-row:has(input[type="checkbox"]) { counter-increment: talos-task-total; }
+.talos-task-list .talos-list-row:has(input[type="checkbox"]:not(:checked)) { counter-increment: talos-task-total talos-task-remaining; }
+.talos-task {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--talos-space-3);
+  min-width: 0;
+  cursor: pointer;
+}
+.talos-task .talos-checkbox { margin: 0; }
+.talos-list-row:has(.talos-task input:checked) .talos-list-row__title {
+  text-decoration: line-through;
+  text-decoration-color: var(--talos-text-tertiary);
+  color: var(--talos-text-tertiary);
+}
+.talos-task-list__count {
+  margin: var(--talos-space-2) 0 0;
+  padding: 0 var(--talos-space-3);
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-secondary);
+}
+.talos-task-list__remaining::before { content: counter(talos-task-remaining); color: var(--talos-text-primary); }
+.talos-task-list__total::before { content: counter(talos-task-total); }
+
+/* --- Filter toolbar -------------------------------------------------------- */
+.talos-filter-toolbar__summary {
+  font-size: var(--talos-text-2xs);
+  color: var(--talos-text-tertiary);
+}
+.talos-filter-toolbar__clear[disabled] { visibility: hidden; }
+
+/* --- Selected table rows (a bulk selection) -------------------------------- */
+.talos-table tbody tr:has(> td > input[type="checkbox"]:checked) { background: hsl(var(--talos-foreground-hsl) / 0.06); }
+
+/* --- Bulk actions bar ------------------------------------------------------ */
+.talos-bulk-actions {
+  --_fill: var(--talos-surface-2);
+  --_edge: var(--talos-edge-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--talos-space-2);
+  padding: var(--talos-space-2) var(--talos-space-3);
+}
+.talos-bulk-actions[data-empty] { display: none; }
+.talos-bulk-actions__count {
+  margin-inline-end: auto;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-xs);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-bulk-actions--sticky { position: sticky; bottom: var(--talos-space-3); z-index: var(--talos-z-sticky); }
+
+/* --- Reorderable list ------------------------------------------------------ */
+.talos-reorder-list__handle {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  color: var(--talos-text-tertiary);
+  cursor: grab;
+  touch-action: none;
+}
+talos-reorder-list [data-reorder-item] { cursor: default; }
+talos-reorder-list:not(:has(.talos-reorder-list__handle)) [data-reorder-item] { cursor: grab; touch-action: none; }
+talos-reorder-list [data-reorder-item]:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: calc(var(--talos-focus-ring-width) * -1);
+}
+talos-reorder-list [data-reorder-item][data-grabbed] {
+  border-left-color: var(--talos-foreground);
+  background: var(--talos-surface-2);
+  box-shadow: 0 0 0 1px var(--talos-edge-strong);
+}
+talos-reorder-list [data-reorder-item][data-grabbed],
+talos-reorder-list [data-reorder-item][data-grabbed] .talos-reorder-list__handle { cursor: grabbing; }
+talos-reorder-list[disabled] [data-reorder-item] { cursor: default; }
+talos-reorder-list[disabled] .talos-reorder-list__handle { cursor: not-allowed; opacity: 0.45; }
+
+/* --- Load more ------------------------------------------------------------- */
+talos-load-more { display: flex; justify-content: center; padding: var(--talos-space-3) 0; }
+talos-load-more[complete] { display: none; }
+
+/* --- Reduced motion + forced colors ---------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .talos-list-row { transition: none; }
+}
+@media (forced-colors: active) {
+  .talos-list-row:is([aria-current]:not([aria-current="false"]), [aria-selected="true"]),
+  talos-reorder-list [data-reorder-item][data-grabbed] { border-left-color: Highlight; }
+  talos-reorder-list [data-reorder-item][data-grabbed] { outline: 2px solid Highlight; }
+  .talos-list-row:has(.talos-task input:checked) .talos-list-row__title { color: GrayText; }
+}
+
+} /* @layer components.talos */

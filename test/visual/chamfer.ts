@@ -667,6 +667,50 @@ async function datePickerChecks(page: Page) {
     assert.deepEqual(reset, { cal: "2026-12-14", dp: "2026-12-14", text: "2026-12-14", valid: true }));
 }
 
+/** talos-list.css: rows lay out as one line, a stretched title link covers the row, and the task-list counters count. */
+async function listChecks(page: Page) {
+  await page.goto(kit);
+  await page.evaluate(() => {
+    const task = (i: number) => `<li class="talos-list-row"><label class="talos-task"><input type="checkbox" class="talos-checkbox" id="task-${i}"><span class="talos-list-row__title">Task ${i}</span></label></li>`;
+    document.body.innerHTML = `
+      <ul class="talos-list" style="width:480px">
+        <li id="row" class="talos-list-row"><span class="talos-list-row__media">◆</span>
+          <span class="talos-list-row__body"><a id="row-link" class="talos-list-row__title talos-list-row__link" href="#r">nightly backup</a><span class="talos-list-row__meta">4m</span></span>
+          <span class="talos-list-row__actions"><button id="row-action" class="talos-button talos-button--sm">Retry</button></span></li>
+      </ul>
+      <div class="talos-task-list"><ul class="talos-list">${Array.from({ length: 10 }, (_, i) => task(i)).join("")}</ul>
+        <p class="talos-task-list__count"><span id="remaining" class="talos-task-list__remaining"></span> of <span id="total" class="talos-task-list__total"></span> left</p></div>`;
+  });
+  const s = await page.evaluate(() => {
+    const box = (id: string) => document.getElementById(id)!.getBoundingClientRect();
+    const row = box("row"), action = box("row-action");
+    const at = (x: number, y: number) => (document.elementFromPoint(x, y) as HTMLElement | null)?.id || (document.elementFromPoint(x, y) as HTMLElement | null)?.className;
+    const before = box("remaining").width;
+    const total = box("total").width;
+    (document.getElementById("task-0") as HTMLInputElement).click();
+    const after = box("remaining").width;
+    const title = getComputedStyle(document.querySelector("#task-0 + .talos-list-row__title")!);
+    return {
+      display: getComputedStyle(document.getElementById("row")!).display,
+      oneLine: action.top < row.bottom && action.top >= row.top,
+      rowHit: at(row.left + 4, row.top + row.height / 2),
+      actionHit: at(action.left + action.width / 2, action.top + action.height / 2),
+      before, total, after,
+      struck: title.textDecorationLine,
+    };
+  });
+  check("an <li> list row is a flex row with its actions on the same line", () => assert.ok(s.display === "flex" && s.oneLine, JSON.stringify(s)));
+  check("a __link title covers the row; the row's actions stay their own target", () => {
+    assert.equal(s.rowHit, "row-link");
+    assert.equal(s.actionHit, "row-action");
+  });
+  check("the task-list counters render remaining and total (10 of 10, then 9 after a tick)", () => {
+    assert.ok(s.before > 0 && Math.abs(s.before - s.total) < 0.5, `remaining ${s.before}px vs total ${s.total}px`);
+    assert.ok(s.after < s.before - 2, `remaining ${s.before}px → ${s.after}px`);
+  });
+  check("a ticked task's title is struck through", () => assert.equal(s.struck, "line-through"));
+}
+
 async function focusChecks(page: Page) {
   const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
   for (const id of ids) {
@@ -1535,6 +1579,8 @@ try {
   await comboboxChecks(page);
   console.log("menu button");
   await menuButtonChecks(page);
+  console.log("lists");
+  await listChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
   console.log("focus");
   await focusChecks(page);
   console.log("motion");

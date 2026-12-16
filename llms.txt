@@ -26,6 +26,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/talos-feedback.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-chip.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-data.css`: one CSS module
+- `@j_shelfwood/talos-ui/talos-list.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-nav.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-accordion.css`: one CSS module
 - `@j_shelfwood/talos-ui/talos-dialog.css`: one CSS module
@@ -93,6 +94,7 @@ Consumers rebuilt these although the package ships them:
 - KPI / statistic cell: `.talos-stat`, `<talos-stat>`
 - Inline sparkline: `<talos-spark>`, `<talos-trend>`
 - Zoned full-viewport console grid (rail, scope, aside, status): `.talos-console`, `.console-rail`, `.console-scope`, `.console-aside`, `.console-status`, `.console-cell`
+- List of items: row with media, title, meta and trailing actions; task list on checkboxes: `.talos-list`, `.talos-list-row`, `.talos-task-list`
 - Code block and syntax colours: `.talos-code`, `.talos-inline-code`, `--talos-code-*`
 - Corner radius, type scale and monospace stack: `--talos-radius-*`, `--talos-text-*`, `--talos-font-mono`
 
@@ -191,6 +193,7 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 - `.glass-panel`: modifiers `--navbar-dense` `--reading`
 - `.glass-panel-content`
 - `.interactive-panel`
+- `.talos-bulk-actions`: elements `__count`; modifiers `--sticky`
 - `.talos-button`: elements `__label`; modifiers `--ghost` `--lg` `--loading` `--secondary` `--sm` `--solid` `--xs`
 - `.talos-button-group`
 - `.talos-chamfer`: modifiers `--btn` `--flag` `--md` `--sm`
@@ -240,6 +243,17 @@ Data-display chrome for dashboards & content: tables, stat/KPI cards, definition
 - `.talos-table`: elements `__empty` `__loading` `__num` `__sort`; modifiers `--dense` `--sticky` `--zebra`
 - `.talos-table-wrap`: modifiers `--scroll`
 - Knobs: `--talos-avatar-size` `--talos-table-head-bg` `--talos-table-max-h` `--talos-value`
+
+### Lists and collections: `talos-list.css`
+
+Lists and collections: the row of one item, a task list on native checkboxes, a filter toolbar, the bulk-actions bar a selection raises, a reorderable list and a load-more button. Plain CSS; import AFTER talos.css, talos-forms.css and talos-chip.css. The behaviour elements (<talos-filter- toolbar>, <talos-bulk-actions>, <talos-reorder-list>, <talos-load-more>) only read and write this markup.
+
+- `.talos-filter-toolbar`: elements `__clear` `__summary`
+- `.talos-list`: modifiers `--divided`
+- `.talos-list-row`: elements `__actions` `__body` `__link` `__media` `__meta` `__select` `__title` `__trail`; modifiers `--dense`
+- `.talos-reorder-list`: elements `__handle`
+- `.talos-task`
+- `.talos-task-list`: elements `__count` `__remaining` `__total`
 
 ### Feedback: `talos-feedback.css`
 
