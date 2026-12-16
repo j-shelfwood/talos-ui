@@ -12,6 +12,16 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-stat-chart>`: a stat that opens into the `<talos-chart>` of its series (button with `aria-expanded`, `open` attribute, `talos:open`/`talos:close`), replaying the line on open when motion is on.
 - `<talos-multiples>`: small multiples, one cell per series on a shared y scale (`scale="independent"` to opt out), with one keyboard reading line through every cell.
 - `format.ts` `formatPlain(el, n, intlOptions)`: locale-aware text with fixed Intl options, for axis ticks and percentages that ignore the element's `format`.
+- Categorical and composition charts, each with a property API (`.items`, or `.categories` + `.series` on the ribbon), the 0.13 state, format and motion contract, `role="img"` with a live summary (the sunburst is a listbox), and missing values shown as `—` with nothing drawn:
+  - `<talos-bars>`: amounts per category, `orientation="horizontal|vertical"`, `ranked` for a ranked list (rank, label, bar, value; no data last). Each bar takes its own warn/crit band and leads its value with ▲ / ■.
+  - `<talos-share>`: parts of one whole as `shape="donut|pie|bar|waffle"` (the waffle is 100 tiles, one per percent, apportioned by largest remainder). Without items, `value` of `max` is one banded share with `talos:band`.
+  - `<talos-treemap>`: parts by area, squarified; each tile states label, value and share.
+  - `<talos-rings>`: values as concentric rings; a per-item `goal` makes them progress rings, closing past the goal while the key states the true percent.
+  - `<talos-sunburst>`: a hierarchy as rings; arrows move over the focused node's children, Enter or Space drills in (or selects a leaf), Escape or Backspace climbs; `talos:select` {path, value, leaf}.
+  - `<talos-waterfall>`: steps floating to a total, subtotals via `{ total: true }`; increases solid, decreases hatched; a step with no value makes every later total no data. The total is banded and emits `talos:band`.
+  - `<talos-ribbon>`: per category a column stacked largest on top (height = total, order = rank), ribbons joining each series between columns.
+- `src/wc/chart.ts`: what the charts share (item normalisation, series fills that differ in pattern as well as tone for SVG and HTML, the key, sector paths, apportionment, motion sync), for the time-series charts to adopt.
+- `format.ts` `formatShare(el, fraction)`: a share as a percent in the element's locale, independent of its `format`.
 
 ## [0.17.3] — 2026-12-14
 

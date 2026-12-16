@@ -22,9 +22,9 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | Core UI | 123 | 56 | 23 | 44 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
 | Media and lists | 5 | 0 | 0 | 5 | 0 |
-| Charts | 36 | 16 | 3 | 17 | 0 |
+| Charts | 36 | 27 | 0 | 9 | 0 |
 | Studies | 12 | 0 | 3 | 3 | 6 |
-| **all** | **195** | **72** | **29** | **88** | **6** |
+| **all** | **195** | **83** | **26** | **80** | **6** |
 
 ## Core UI
 
@@ -192,17 +192,17 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | | xprmts | purpose | talos today / gap |
 |---|---|---|---|
-| [ ] | bar-chart | Compare amounts with bars | `<talos-histogram>` bins one value; no categorical bars |
-| [~] | goal-rings | Progress against a goal | `<talos-gauge>` one arc; no concentric rings |
+| [x] | bar-chart | Compare amounts with bars | `<talos-bars>` (`orientation` horizontal / vertical) |
+| [x] | goal-rings | Progress against a goal | `<talos-rings>` with a `goal` per item |
 | [x] | bulb-chart | Value from lit bulbs | `<talos-dots>` |
 | [ ] | dot-swarm | Every item as a dot | |
 | [ ] | ridge-chart | Distributions across groups | `<talos-histogram>` is one group |
-| [ ] | ring-chart-by-level | Hierarchy as rings (sunburst) | |
+| [x] | ring-chart-by-level | Hierarchy as rings (sunburst) | `<talos-sunburst>` (keyboard drill) |
 | [x] | usage-forecast | When I will hit a limit | `<talos-chart limit forecast>` (projection, crossing x) |
 | [x] | gauge | One value on a dial | `<talos-gauge>` |
-| [ ] | ribbon-chart | Ranking and total together | |
+| [x] | ribbon-chart | Ranking and total together | `<talos-ribbon>` |
 | [ ] | folded-line-chart | Many trends in little space (horizon) | |
-| [ ] | step-by-step-total | How steps reach a total (waterfall) | |
+| [x] | step-by-step-total | How steps reach a total (waterfall) | `<talos-waterfall>` |
 | [x] | tiny-trend-line | Trend in a cell | `<talos-spark>` |
 | [x] | number-that-opens-into-a-chart | Number opens into its trend | `<talos-stat-chart>` |
 | [x] | replay-a-line-chart | Replay a trend as it happened | `<talos-chart replay>`, `replay()` |
@@ -216,18 +216,18 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | chart-range-selector | Zoom a chart to a range | `<talos-chart brush>`, `zoomTo()` |
 | [x] | chart-patterns | Fill areas without color | chart-frame `CHART_PATTERNS` / `patternDefs` (area and bar fills) |
 | [ ] | shares-over-time | Shares shift over time | |
-| [ ] | pie-and-donut-chart | Shares of a whole | |
-| [ ] | tree-map | Parts by area | |
-| [~] | hundred-square-chart | A share as tiles (waffle) | `<talos-dots>` counts filled of total; no 10x10 share |
-| [ ] | single-split-bar | One total split into parts | |
-| [ ] | radial-chart | Values as rings | |
+| [x] | pie-and-donut-chart | Shares of a whole | `<talos-share shape="donut\|pie">` |
+| [x] | tree-map | Parts by area | `<talos-treemap>` |
+| [x] | hundred-square-chart | A share as tiles (waffle) | `<talos-share shape="waffle">` |
+| [x] | single-split-bar | One total split into parts | `<talos-share shape="bar">` |
+| [x] | radial-chart | Values as rings | `<talos-rings>` |
 | [x] | grid-of-small-charts | Many charts at once | `<talos-multiples>` (shared scale) |
 | [x] | heat-map | Hot and cold cells | `<talos-matrix>` |
 | [ ] | scatter-chart | Two measures relate | |
 | [x] | compare-two-periods | This period vs last | `<talos-chart>` ghost series + period delta |
 | [ ] | before-and-after-lines | Names across two dates (slope) | |
 | [ ] | rank-changes | Rank positions over time | |
-| [~] | ranked-list-with-bars | Ranking with bars | rows of `<talos-meter>`; no rank or label column |
+| [x] | ranked-list-with-bars | Ranking with bars | `<talos-bars ranked>` |
 
 ## Studies
 
