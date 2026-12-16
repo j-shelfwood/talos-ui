@@ -18,10 +18,12 @@
  *
  * Attributes:
  *   data           values, comma/space separated (when `.items` is unset)
- *   min / max      axis domain                                  (default auto, nice)
- *   radius         dot radius in px                             (default 3.5)
- *   legend         auto | on | off (auto: on with two or more groups)
- *   width / height viewBox size in px; height grows to fit      (default 480 / 120)
+ *   min / max      axis domain       (default auto, nice) (range -1000..1000 step 1)
+ *   radius         dot radius in px        (default 3.5) (range 1..10 step 0.5)
+ *   legend         {"auto" | "on" | "off"} group legend; auto: on with two or more
+ *                  groups                                       (default auto)
+ *   width / height viewBox size in px; height grows to fit
+ *                  (default 480 / 120) (range 80..1200 step 20)
  *   label          caption
  *   unit           appended to values
  *

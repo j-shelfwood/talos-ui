@@ -44,8 +44,8 @@
  *
  * Attributes:
  *   open        present while shown; set or remove it to show or hide (reflects)
- *   placement   bottom-start | bottom-end | top-start | top-end | start | end
- *               (default bottom-start)
+ *   placement   {"bottom-start" | "bottom-end" | "top-start" | "top-end" | "start" | "end"}
+ *               where the menu opens                         (default bottom-start)
  *   static      no open/close transition (as under reduced motion)
  *
  * Property: el.open (boolean), reflects to the attribute.

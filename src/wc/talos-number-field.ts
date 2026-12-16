@@ -13,10 +13,10 @@
  *
  * Attributes:
  *   name          form field name                                 (optional)
- *   value         the number, a plain decimal ("12.5"); absent or blank is
+ *   value         the number, a plain decimal ("12.5"); absent or blank is (range min..max step 1)
  *                 no value                                        (reflects)
- *   min / max     bounds; absent is unbounded
- *   step          nudge size, > 0                                 (default 1)
+ *   min / max     bounds; absent is unbounded   (range -1000..1000 step 1)
+ *   step          nudge size, > 0     (default 1) (range 0.01..100 step 0.01)
  *   precision     fraction digits shown and kept    (default: the step's digits)
  *   locale        BCP 47 tag for display and typed text  (default: nearest lang)
  *   label         accessible name of the input                    (optional)
@@ -28,7 +28,7 @@
  *   increment-label  increment button name                 (default "Increase")
  *   required-message validation message when required and empty
  *                 (default "Enter a number.")
- *   aria-invalid  "true" draws the danger edge (server-side validation)
+ *   aria-invalid  {"true" | "false"} "true" draws the danger edge (server-side validation)
  *
  * Property: el.value: string — the raw number, "" for none. el.valueAsNumber:
  *           number — NaN for none. stepUp(n = 1) / stepDown(n = 1).

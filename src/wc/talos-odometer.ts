@@ -38,11 +38,12 @@
  *
  * Attributes (all reactive):
  *   value      current total; missing or non-numeric reads "—" (no data)
- *   digits     minimum digit count, zero-padded; else natural  (optional)
+ *   digits     minimum digit count, zero-padded; else natural
+ *              (range 0..12 step 1)
  *   group      if present, insert thousands separators         (flag)
  *   label      caption above the counter                       (optional)
  *   unit       suffix after the number                         (optional)
- *   duration   roll duration in ms                             (default 400)
+ *   duration   roll duration in ms     (default 400) (range 0..2000 step 50)
  *
  * Monochrome by design — a running total has no health band (it only ever goes
  * up; there is no "bad" reading), so the canonical band-token block is omitted

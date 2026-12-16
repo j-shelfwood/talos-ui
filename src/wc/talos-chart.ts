@@ -36,22 +36,26 @@
  *
  * Attributes:
  *   data           one series, comma/space separated (when `.series` is unset)
- *   kind           default series kind: line | area | bar       (default line)
- *   stacked        stack the area series: on (from 0) | expand (shares of the
- *                  whole, 0-100 %) | stream (centred layers, no y scale)
- *   x-type         number | time (x as epoch ms or dates)       (default number)
- *   min / max      left y domain                                (default auto, nice)
+ *   kind           {"line" | "area" | "bar"} default series kind (default line)
+ *   stacked        {"on" | "expand" | "stream"} stack the area series: on stacks from
+ *                  0 (also the bare attribute or any other value), expand shows
+ *                  shares of the whole (0-100 %), stream centres the layers (no y scale)
+ *   x-type         {"number" | "time"} x as numbers, or as epoch ms or dates (default number)
+ *   min / max      left y domain        (default auto, nice) (range -1000..1000 step 1)
  *   warn / crit    band thresholds on the primary series' current reading; drawn as rules
  *   invert         low = bad                                    (flag)
  *   limit          a ceiling (or floor) drawn as a rule
  *   forecast       project the primary series to `limit`; a number fits only the last N readings
- *   marks          auto | on | off: point marks (auto: on up to 60 points per series)
- *   legend         auto | on | off (auto: on with two or more series)
+ *   marks          {"auto" | "on" | "off"} point marks; auto: on up to 60 points per series
+ *                  (default auto)
+ *   legend         {"auto" | "on" | "off"} series legend; auto: on with two or more series
+ *                  (default auto)
  *   brush          drag to zoom                                 (flag)
  *   replay         draw the series in time order on connect     (flag)
- *   duration       replay length in ms                          (default 2400)
+ *   duration       replay length in ms   (default 2400) (range 0..10000 step 100)
  *   static         no replay animation                          (flag)
  *   width / height viewBox size in px; the chart scales to its box (default 480 / 220)
+ *                  (range 120..1200 step 20)
  *   label          caption
  *   unit           appended to the readout
  *

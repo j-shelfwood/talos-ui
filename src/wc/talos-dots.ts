@@ -17,10 +17,11 @@ import { elementBase } from "./base";
  *   - HONEST     no animation to lose; a frozen frame shows the exact count.
  *
  * Attributes:
- *   value        number of lit dots                     (default 0)
- *   total        number of dots                (default 8, 0..MAX_DOTS)
- *   warn / crit  band thresholds on `value`             (optional)
- *   invert       low = bad                              (optional)
+ *   value        number of lit dots                     (default 0) (range 0..total step 1)
+ *   total        number of dots, 0..MAX_DOTS     (default 8) (range 1..64 step 1)
+ *   warn / crit  band thresholds on `value`   (range 0..total step 1)
+ *   invert       low = bad                              (flag)
+ *   label        accessible name, part="caption" (hidden)
  */
 /** Upper bound on `total`: past this the marks stop being countable. */
 export const MAX_DOTS = 256;

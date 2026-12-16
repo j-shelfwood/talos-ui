@@ -20,15 +20,16 @@ import { CHART_HOST_CSS, MAX_ITEMS, MOTION_ATTRS, chartItems, hasReading, motion
  *             so negative values grow left (or down) from the zero line.
  *
  * Attributes:
- *   orientation  horizontal | vertical             (default horizontal)
+ *   orientation  {"horizontal" | "vertical"} bar direction (default horizontal)
  *   ranked       sort largest first and show the rank column (flag)
- *   min / max    scale ends                         (default data range with 0)
+ *   min / max    scale ends; absent: the data range with 0
+ *                (range -1000..1000 step 1)
  *   warn / crit  per-bar band thresholds            (optional)
  *   invert       low = bad                          (flag)
  *   label        caption above the chart            (optional)
  *   unit         appended to each value             (optional)
  *   static       bars jump to new lengths, no tween (flag)
- *   duration     bar tween in ms                    (default --talos-dur-mid)
+ *   duration     bar tween in ms        (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosBars extends elementBase() {
   static get observedAttributes(): string[] {

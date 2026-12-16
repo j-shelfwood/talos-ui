@@ -37,12 +37,14 @@ import { elementBase } from "./base";
  *                re-identified per move instead of one node per cell.
  *
  * Attributes (reactive):
- *   cols / rows        grid dimensions   (default 72 / 22, 1..MAX_COLS / MAX_ROWS)
- *   warn / crit        band thresholds on each cell value   (default 70 / 90)
+ *   cols / rows        grid dimensions, 1..MAX_COLS / MAX_ROWS
+ *                      (default 72 / 22) (range 1..128 step 1)
+ *   warn / crit        band thresholds on each cell value
+ *                      (default 70 / 90) (range 0..100 step 1)
  *   invert             low = bad                            (flag)
- *   terminator         shadow-band centre, 0..1             (optional)
- *   terminator-width   shadow-band width fraction           (default 0.35)
- *   gap                px gap between cells                  (default 1)
+ *   terminator         shadow-band centre, 0..1             (optional) (range 0..1 step 0.01)
+ *   terminator-width   shadow-band width fraction           (default 0.35) (range 0.05..1 step 0.05)
+ *   gap                px gap between cells   (default 1) (range 0..8 step 1)
  *   label              accessible label                     (optional)
  */
 /** Upper bounds on `cols` / `rows`: every cell is painted per frame on one canvas. */

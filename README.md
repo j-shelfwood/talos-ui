@@ -391,11 +391,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-action`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `state` | string |  | idle \| busy \| done \| failed (reflects; absent = idle; set it to drive the element) |
+| `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
 | `busy-label` | string | `the idle label` | label while busy; `{progress}` becomes the percent. |
 | `done-label` | string | `Done` | label after success. |
 | `failed-label` | string | `Failed` | label after failure. |
-| `reset` | number | `2000` | ms before done or failed returns to idle. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) | `2000` | ms before done or failed returns to idle; 0 keeps it. Read on render, not observed: set it before the element connects. |
 | `static` | string |  | no spin or fill transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -423,26 +423,27 @@ Import: `@j_shelfwood/talos-ui/wc/talos-arc-picker`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | the level, snapped to `step` (reflects); absent = not set: the readout shows —, the handle parks at min, no band. |
-| `min` | number | `0` | domain. |
-| `max` | number | `100` | domain. |
-| `step` | number | `1` | snap interval. |
-| `warn` | number |  | value at/after which band = warning. |
-| `crit` | number |  | value at/after which band = critical. |
-| `invert` | boolean |  | low = bad (the band trips as the value falls) |
-| `label` | string |  |  |
-| `unit` | string |  |  |
-| `sweep` | number | `240` |  |
-| `size` | number | `160` |  |
-| `disabled` | string |  |  |
-| `required` | boolean |  |  |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `value` | number (min..max, step 1) |  | the level, snapped to `step` (reflects); absent = not set: the readout shows —, the handle parks at min, no band. |
+| `min` | number (-1000..1000, step 1) | `0` | domain. |
+| `max` | number (-1000..1000, step 1) | `100` | domain. |
+| `step` | number (0.1..50, step 0.1) | `1` | snap interval. |
+| `warn` | number (min..max, step 1) |  | value at/after which the band is warning; absent: never warning. |
+| `crit` | number (min..max, step 1) |  | value at/after which the band is critical; absent: never critical. |
+| `invert` | boolean |  | low = bad: the band trips as the value falls. |
+| `label` | string |  | caption and accessible name. |
+| `unit` | string |  | unit text after the number, e.g. "%" or "ms". |
+| `sweep` | number (180..300, step 10) | `240` | arc sweep in degrees. |
+| `size` | number (48..320, step 8) | `160` | px square. |
+| `disabled` | boolean |  | no interaction; out of the tab order. |
+| `required` | boolean |  | no value is invalid (valueMissing) |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -519,7 +520,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-back-to-top`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `threshold` | number | `one viewport height` | scroll distance in px before it shows. |
+| `threshold` | number |  | scroll distance in px before it shows. Default: one viewport height. |
 | `label` | string | `Back to top` | accessible name when there is no slotted text. |
 | `target` | string |  | id of the element that receives focus. Read on render, not observed: set it before the element connects. |
 
@@ -546,24 +547,24 @@ Import: `@j_shelfwood/talos-ui/wc/talos-bars`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `orientation` | string | `horizontal` | horizontal \| vertical. |
+| `orientation` | "horizontal" \| "vertical" | `horizontal` | bar direction. |
 | `ranked` | boolean |  | sort largest first and show the rank column. |
-| `min` | number |  | scale ends. |
-| `max` | number |  | scale ends. |
-| `warn` | number |  | per-bar band thresholds. |
-| `crit` | number |  | per-bar band thresholds. |
+| `min` | number (-1000..1000, step 1) |  | scale ends; absent: the data range with 0. |
+| `max` | number (-1000..1000, step 1) |  | scale ends; absent: the data range with 0. |
+| `warn` | number (min..max, step 1) |  | per-bar band thresholds. |
+| `crit` | number (min..max, step 1) |  | per-bar band thresholds. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | caption above the chart. |
 | `unit` | string |  | appended to each value. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | bars jump to new lengths, no tween. |
-| `duration` | string | `--talos-dur-mid` | bar tween in ms. |
+| `duration` | number (0..2000, step 50) |  | bar tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -582,13 +583,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-before-after`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `50` | divider position, percent of the width from the left edge, snapped to `step` (reflects; default 50) |
-| `step` | number | `1` | key step in percent. |
+| `value` | number (0..100, step 1) | `50` | divider position, percent of the width from the left edge, snapped to `step` (reflects; default 50) |
+| `step` | number (1..25, step 1) | `1` | key step in percent. |
 | `ratio` | string |  | frame aspect ratio ("16/9"); default the before img's width/height attributes, else 16/9. |
 | `before-label` | string | `Before` | the corner captions. |
 | `after-label` | string | `After` | the corner captions. |
 | `label` | string | `Before and after` | accessible name of the divider. |
-| `disabled` | string |  | no interaction; out of the tab order. |
+| `disabled` | boolean |  | no interaction; out of the tab order. |
 | `name` | string |  | form field name; submits the position. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -665,18 +666,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the selected date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d` (reflects); absent = none. |
-| `min` | string |  |  |
-| `max` | string |  |  |
-| `locale` | string |  |  |
-| `weekdays-only` | boolean |  |  |
-| `disabled` | string |  |  |
-| `required` | boolean |  |  |
-| `label` | string |  |  |
-| `prev-label` | string |  |  |
-| `next-label` | string |  |  |
+| `min` | string |  | `Y-m-d` bounds; days outside are disabled and unreachable. |
+| `max` | string |  | `Y-m-d` bounds; days outside are disabled and unreachable. |
+| `locale` | string |  | BCP 47 tag for month and weekday names and the first day of the week; else the nearest `lang`, else the browser's. |
+| `weekdays-only` | boolean |  | Saturday and Sunday are disabled, focusable but not selectable. |
+| `disabled` | boolean |  | no selection; nothing in the tab order. |
+| `required` | boolean |  | an empty value is invalid (valueMissing) |
+| `label` | string |  | accessible name of the calendar. |
+| `prev-label` | string | `Previous month` | month button names. |
+| `next-label` | string | `Next month` | month button names. |
 | `range` | boolean |  | pick a start and an end date. |
-| `span-unit` | string | `nights` | range caption unit: `nights` (end − start) or `days` (inclusive) |
+| `span-unit` | "nights" \| "days" | `nights` | range caption unit: nights counts end − start, days counts inclusive. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `static` | string |  | no colour transitions (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -725,10 +727,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-carousel`
 |---|---|---|---|
 | `index` | number | `0` | the current slide, 0-based (reflects) |
 | `label` | string | `Carousel` | accessible name of the carousel. |
-| `per-view` | number | `1` | slides visible at once; the index then stops at count − per-view, the last position the track can rest on. |
+| `per-view` | number (1..6, step 1) | `1` | slides visible at once; the index then stops at count − per-view, the last position the track can rest on. |
 | `loop` | boolean |  | previous / next wrap at the ends. |
-| `autoplay` | number |  | rotate every N ms (bare attribute: 5000); wraps at the end. |
-| `static` | string |  | no smooth scroll and no rotation (also under reduced motion and the page-wide motion switch) |
+| `autoplay` | number (1000..15000, step 500) |  | rotate every N ms (bare attribute: 5000); wraps at the end. |
+| `static` | boolean |  | no smooth scroll and no rotation (also under reduced motion and the page-wide motion switch) |
 
 Properties:
 
@@ -764,33 +766,33 @@ Import: `@j_shelfwood/talos-ui/wc/talos-chart`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `data` | string |  | one series, comma/space separated (when `.series` is unset) |
-| `kind` | string | `line` | default series kind: line \| area \| bar. |
-| `stacked` | string |  | stack the area series: on (from 0) \| expand (shares of the whole, 0-100 %) \| stream (centred layers, no y scale) |
-| `x-type` | string | `number` | number \| time (x as epoch ms or dates) |
-| `min` | number |  | left y domain. |
-| `max` | number |  | left y domain. |
-| `warn` | number |  | band thresholds on the primary series' current reading; drawn as rules. |
-| `crit` | number |  | band thresholds on the primary series' current reading; drawn as rules. |
+| `kind` | "line" \| "area" \| "bar" | `line` | default series kind. |
+| `stacked` | "on" \| "expand" \| "stream" |  | stack the area series: on stacks from 0 (also the bare attribute or any other value), expand shows shares of the whole (0-100 %), stream centres the layers (no y scale) |
+| `x-type` | "number" \| "time" | `number` | x as numbers, or as epoch ms or dates. |
+| `min` | number (-1000..1000, step 1) |  | left y domain. Default: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | left y domain. Default: auto, nice. |
+| `warn` | number (min..max, step 1) |  | band thresholds on the primary series' current reading; drawn as rules. |
+| `crit` | number (min..max, step 1) |  | band thresholds on the primary series' current reading; drawn as rules. |
 | `invert` | boolean |  | low = bad. |
 | `limit` | number |  | a ceiling (or floor) drawn as a rule. |
 | `forecast` | number |  | project the primary series to `limit`; a number fits only the last N readings. |
-| `marks` | string |  | auto \| on \| off: point marks (auto: on up to 60 points per series) |
-| `legend` | string |  | auto \| on \| off (auto: on with two or more series) |
+| `marks` | "auto" \| "on" \| "off" | `auto` | point marks; auto: on up to 60 points per series. |
+| `legend` | "auto" \| "on" \| "off" | `auto` | series legend; auto: on with two or more series. |
 | `brush` | boolean |  | drag to zoom. |
 | `replay` | boolean |  | draw the series in time order on connect. |
-| `duration` | number | `2400` | replay length in ms. |
+| `duration` | number (0..10000, step 100) | `2400` | replay length in ms. |
 | `static` | boolean |  | no replay animation. |
-| `width` | number | `480` | viewBox size in px; the chart scales to its box. |
-| `height` | number | `220` | viewBox size in px; the chart scales to its box. |
+| `width` | number (120..1200, step 20) | `480` | viewBox size in px; the chart scales to its box. |
+| `height` | number (120..1200, step 20) | `220` | viewBox size in px; the chart scales to its box. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to the readout. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -826,7 +828,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-color-picker`
 |---|---|---|---|
 | `value` | string |  | `#rrggbb` (reflects, lowercase); absent = no colour (the controls show white, nothing is submitted) |
 | `label` | string |  | accessible name of the group. |
-| `disabled` | string |  | no input; out of the tab order. |
+| `disabled` | boolean |  | no input; out of the tab order. |
 | `required` | boolean |  | no colour is invalid (valueMissing) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
@@ -878,7 +880,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-combobox`
 | `empty-label` | string | `No matches` | text when the filter matches nothing. |
 | `remove-label` | string | `Remove {label}` | chip remove button name; `{label}` is the option. |
 | `required-message` | string | `Select an option.` | validation message when required and empty. |
-| `aria-invalid` | string |  |  |
+| `aria-invalid` | "true" \| "false" |  | "true" draws the danger edge (server-side validation) |
 
 Properties:
 
@@ -956,22 +958,22 @@ Import: `@j_shelfwood/talos-ui/wc/talos-compass`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `heading` | number |  | current bearing in degrees, 0..360, wraps; missing reads "—" (no data), needle parked north, no band. |
-| `target` | number |  | optional target/desired bearing marker. |
-| `warn` | number |  | \|heading-target\| at/after which band=warning. |
-| `crit` | number |  | \|heading-target\| at/after which band=critical. |
+| `heading` | number (0..360, step 1) |  | current bearing in degrees, 0..360, wraps; missing reads "—" (no data), needle parked north, no band. |
+| `target` | number (0..360, step 1) |  | optional target/desired bearing marker. |
+| `warn` | number (0..180, step 1) |  | \|heading-target\| at/after which band=warning. |
+| `crit` | number (0..180, step 1) |  | \|heading-target\| at/after which band=critical. |
 | `invert` | boolean |  | low = bad: the band trips as the error FALLS. |
 | `label` | string |  | caption under the readout. |
-| `size` | number | `160` | px square. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `duration` | string |  |  |
+| `size` | number (48..320, step 8) | `160` | px square. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `duration` | number (0..2000, step 50) | `320` | tween time in ms; 0 snaps. |
 
 Events:
 
@@ -1014,8 +1016,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-copy`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `state` | string |  |  |
-| `busy-label` | string |  |  |
+| `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
+| `busy-label` | string | `the idle label` | label while busy; `{progress}` becomes the percent. |
 | `done-label` | string | `Copied` | label after a copy. |
 | `failed-label` | string | `Copy failed` | label when the clipboard refuses. |
 | `value` | string |  | the text to copy. |
@@ -1042,8 +1044,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-corner`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `edge` | "top-left" \| "top-right" \| "bottom-right" \| "bottom-left" |  |  |
-| `radius` | number | `16` |  |
+| `edge` | "top-left" \| "top-right" \| "bottom-right" \| "bottom-left" |  | the corner cut; any other value draws no corner. |
+| `radius` | number (0..64, step 2) | `16` | chamfer size in px; 0 or less draws none. |
 
 Methods:
 
@@ -1061,10 +1063,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-count`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the count; missing or non-finite is no data (hidden) |
-| `max` | number | `99, clamped to MAX_CAP` | the highest figure shown before "max+". |
+| `max` | number (1..9999, step 1) | `99` | the highest figure shown before "max+", clamped to MAX_CAP. |
 | `label` | string |  | the noun read after the full count ("unread" → "128 unread") |
 | `show-zero` | boolean |  | show 0 instead of hiding. |
-| `tone` | string |  | the severity word (nominal \| warning \| critical, ok \| warn \| crit, 0-2); default and unknown: neutral. |
+| `tone` | "nominal" \| "warning" \| "critical" \| "idle" \| "ok" \| "warn" \| "crit" \| "0" \| "1" \| "2" |  | the severity word; absent: neutral, unknown: idle. |
 | `locale` | string |  | number locale. |
 | `corner` | string |  | anchor on the parent's top-right corner (the parent becomes the positioning box) Read on render, not observed: set it before the element connects. |
 
@@ -1084,7 +1086,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-cover`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `open` | boolean |  | uncovered (flag; reflected) |
-| `from` | string | `` | the edge the cover slides to: "right" , "left", "up", "down". |
+| `from` | "right" \| "left" \| "up" \| "down" | `right` | the edge the cover slides to. |
 | `label` | string |  | the cover's accessible name when the cover slot has no text. |
 
 Properties:
@@ -1113,12 +1115,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-crop`
 |---|---|---|---|
 | `value` | string |  | "x y width height" in source pixels (reflects); absent = the centred default box (80 % of the image, at `aspect`) |
 | `aspect` | string |  | lock the box's ratio ("1", "16/9", "4:3") |
-| `min-size` | number | `16` | smallest box side in source pixels. |
-| `width` | number |  |  |
-| `height` | number |  |  |
-| `label` | string |  |  |
-| `disabled` | string |  |  |
-| `required` | boolean |  |  |
+| `min-size` | number (4..256, step 4) | `16` | smallest box side in source pixels. |
+| `width` | number (16..4000, step 1) |  | source size; absent: the image's natural size. |
+| `height` | number (16..4000, step 1) |  | source size; absent: the image's natural size. |
+| `label` | string | `Crop` | accessible name. |
+| `disabled` | boolean |  | no interaction; out of the tab order. |
+| `required` | boolean |  | an absent box is invalid (valueMissing) |
+| `name` | string |  | form field name; submits the box. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1162,7 +1165,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-cursor-caption`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `caption` | string |  | the text for the whole region when no [data-caption] is nearer. |
-| `offset` | number | `14` | px between the pointer and the caption. |
+| `offset` | number (0..48, step 2) | `14` | px between the pointer and the caption. |
 
 Methods:
 
@@ -1180,21 +1183,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-date-picker`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d` (reflects); absent = none. |
-| `disabled` | string |  |  |
-| `required` | boolean |  |  |
-| `label` | string |  |  |
-| `button-label` | string |  |  |
-| `placeholder` | string |  |  |
-| `placement` | string |  |  |
-| `open` | boolean |  |  |
-| `min` | string |  |  |
-| `max` | string |  |  |
-| `weekdays-only` | boolean |  |  |
-| `locale` | string |  |  |
-| `prev-label` | string |  |  |
-| `next-label` | string |  |  |
+| `disabled` | boolean |  | input and button disabled. |
+| `required` | boolean |  | an empty value is invalid (valueMissing) |
+| `label` | string |  | accessible name of the input (when it has no label of its own) and of the calendar dialog. |
+| `button-label` | string | `Choose date", range "Choose dates` | name of the calendar button. |
+| `placeholder` | string | `YYYY-MM-DD", range "YYYY-MM-DD/YYYY-MM-DD` | input placeholder. |
+| `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the calendar opens. |
+| `open` | boolean |  | present while the calendar is shown; set or remove it (reflects) |
+| `min` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
+| `max` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
+| `weekdays-only` | boolean |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
+| `locale` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
+| `prev-label` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
+| `next-label` | string |  | passed to the calendar (see <talos-calendar>); also validate the typed value. |
 | `range` | boolean |  | pick a start and an end date. |
-| `span-unit` | string |  |  |
+| `span-unit` | "nights" \| "days" | `nights` | passed to the calendar (see <talos-calendar>); also validate the typed value. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -1240,7 +1243,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-delete`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `window` | number | `5000` | undo window in ms. |
+| `window` | number (1000..30000, step 500) | `5000` | undo window in ms. |
 | `undo-label` | string | `Undo {seconds}s` | the button label during the window; {seconds} is the time left. |
 | `done-label` | string | `Deleted` | label and announcement after the commit. |
 | `pending-label` | string | `Deleted. Press undo to restore.` | announced when the window opens. Read on render, not observed: set it before the element connects. |
@@ -1275,16 +1278,16 @@ Import: `@j_shelfwood/talos-ui/wc/talos-delta`
 |---|---|---|---|
 | `value` | number |  | current value; set it each tick and Δ is computed vs the last. |
 | `from` | number |  | previous value; when set, Δ = value − from (static use, SSR) |
-| `good` | string | `` | "up" \| "down" — which direction is the healthy one. |
+| `good` | "up" \| "down" | `up` | which direction is the healthy one. |
 | `eps` | number | `0` | dead-zone; \|Δ\| below this reads as flat. |
 | `label` | string |  | names the metric in the accessible label. |
-| `format` | string |  |  |
-| `precision` | string | `0` | decimal places for the magnitude. |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) | `0` | decimal places for the magnitude. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -1307,15 +1310,15 @@ Import: `@j_shelfwood/talos-ui/wc/talos-dots`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number | `0` | number of lit dots. |
-| `total` | number | `8, 0..MAX_DOTS` | number of dots. |
-| `warn` | number |  | band thresholds on `value`. |
-| `crit` | number |  | band thresholds on `value`. |
+| `value` | number (0..total, step 1) | `0` | number of lit dots. |
+| `total` | number (1..64, step 1) | `8` | number of dots, 0..MAX_DOTS. |
+| `warn` | number (0..total, step 1) |  | band thresholds on `value`. |
+| `crit` | number (0..total, step 1) |  | band thresholds on `value`. |
 | `invert` | boolean |  | low = bad. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `label` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `label` | string |  | accessible name, part="caption" (hidden) |
 
 Properties:
 
@@ -1338,7 +1341,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-download`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `state` | string |  |  |
+| `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
 | `busy-label` | string | `Downloading {progress}` | label while downloading; {progress} is the percent. |
 | `done-label` | string | `Downloaded` | label after the save. |
 | `failed-label` | string | `Download failed` | label on a network or HTTP error. |
@@ -1416,7 +1419,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-expanding-picker`
 | `value` | string |  | the chosen option's value (reflects); absent = none chosen. |
 | `label` | string |  | accessible name of the group. |
 | `choose-label` | string | `Choose` | the choose button text. |
-| `disabled` | string |  | headers still open (preview), nothing can be chosen. |
+| `disabled` | boolean |  | headers still open (preview), nothing can be chosen. |
 | `required` | boolean |  | no choice is invalid (valueMissing) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 | `static` | string |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
@@ -1465,7 +1468,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-file-upload`
 | `max-size` | number |  | largest file in bytes. |
 | `label` | string |  | accessible name of the zone and the button text's context. |
 | `button-label` | string | `Browse` | the button text. |
-| `disabled` | string |  | no drop, no browse, no remove. |
+| `disabled` | boolean |  | no drop, no browse, no remove. |
 | `required` | boolean |  | no file is invalid (valueMissing) |
 | `name` | string |  | form field name; one entry per file. Read on render, not observed: set it before the element connects. |
 
@@ -1554,28 +1557,28 @@ Import: `@j_shelfwood/talos-ui/wc/talos-flow`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `rate` | number | `0` | throughput; 0 = idle (no motion) |
-| `max` | number | `100` | rate at which speed saturates. |
-| `warn` | number |  | band thresholds on rate. |
-| `crit` | number |  | band thresholds on rate. |
+| `rate` | number (0..max, step 1) | `0` | throughput; 0 = idle (no motion) |
+| `max` | number (1..1000, step 1) | `100` | rate at which speed saturates. |
+| `warn` | number (0..max, step 1) |  | band thresholds on rate. |
+| `crit` | number (0..max, step 1) |  | band thresholds on rate. |
 | `invert` | boolean |  | low = bad (band trips as rate FALLS) |
-| `x1` | number | `4` | endpoints in viewBox units. |
-| `y1` | number |  | endpoints in viewBox units. |
-| `x2` | number |  | endpoints in viewBox units. |
-| `y2` | number |  | endpoints in viewBox units. |
-| `curve` | number | `0` | bow height for a curved path, px. |
+| `x1` | number | `4` | endpoints in viewBox units. Default: a horizontal line. |
+| `y1` | number |  | endpoints in viewBox units. Default: a horizontal line. |
+| `x2` | number |  | endpoints in viewBox units. Default: a horizontal line. |
+| `y2` | number |  | endpoints in viewBox units. Default: a horizontal line. |
+| `curve` | number (-100..100, step 5) | `0` | bow height for a curved path, px. |
 | `reverse` | boolean |  | reverse travel direction. |
-| `width` | number | `200` | viewBox px. |
-| `height` | number | `40` | viewBox px. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `label` | string |  |  |
+| `width` | number (20..800, step 10) | `200` | viewBox px. |
+| `height` | number (20..800, step 10) | `40` | viewBox px. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `label` | string |  | accessible name. |
 
 Events:
 
@@ -1621,25 +1624,25 @@ Import: `@j_shelfwood/talos-ui/wc/talos-gauge`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | current value; missing or non-numeric reads "—" (no data), needle parked at min, no band. |
-| `min` | number | `0` | domain range. |
-| `max` | number | `100` | domain range. |
-| `warn` | number |  | value at/after which band = warning. |
-| `crit` | number |  | value at/after which band = critical. |
-| `invert` | boolean |  | low = bad (the band trips as the value falls) |
+| `value` | number (min..max, step 1) |  | current value; missing or non-numeric reads "—" (no data), needle parked at min, no band. |
+| `min` | number (-1000..1000, step 1) | `0` | domain range. |
+| `max` | number (-1000..1000, step 1) | `100` | domain range. |
+| `warn` | number (min..max, step 1) |  | value at/after which band = warning. |
+| `crit` | number (min..max, step 1) |  | value at/after which band = critical. |
+| `invert` | boolean |  | low = bad: the band trips as the value falls. |
 | `label` | string |  | caption under the readout. |
 | `unit` | string |  | appended to the readout (e.g. "%") |
-| `sweep` | number | `240` | arc sweep in degrees (180–300) |
-| `size` | number | `160` | px square. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `duration` | string |  |  |
+| `sweep` | number (180..300, step 10) | `240` | arc sweep in degrees. |
+| `size` | number (48..320, step 8) | `160` | px square. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `duration` | number (0..2000, step 50) | `320` | tween time in ms; 0 snaps. |
 
 Properties:
 
@@ -1662,12 +1665,12 @@ Import: `@j_shelfwood/talos-ui/wc/talos-groundtrack`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `inclination` | number | `53` | orbit inclination in degrees for the track lines. |
-| `tracks` | number | `6, 0..MAX_TRACKS` | number of reference track sinusoids. |
+| `inclination` | number (0..90, step 1) | `53` | orbit inclination in degrees for the track lines. |
+| `tracks` | number (0..24, step 1) | `6` | number of reference track sinusoids, 0..MAX_TRACKS. |
 | `label` | string |  | accessible label. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -1701,18 +1704,18 @@ Import: `@j_shelfwood/talos-ui/wc/talos-histogram`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `bins` | number | `24, 1..MAX_BINS` | number of buckets. |
-| `min` | number | `0` | value range to bucket across. |
-| `max` | number | `100` | value range to bucket across. |
-| `warn` | number |  | band thresholds for bar colour. |
-| `crit` | number |  | band thresholds for bar colour. |
+| `bins` | number (4..128, step 1) | `24` | number of buckets, 1..MAX_BINS. |
+| `min` | number (-1000..1000, step 1) | `0` | value range to bucket across. |
+| `max` | number (-1000..1000, step 1) | `100` | value range to bucket across. |
+| `warn` | number (min..max, step 1) |  | band thresholds for bar colour. |
+| `crit` | number (min..max, step 1) |  | band thresholds for bar colour. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | accessible label. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | bars jump to new heights, no tween. |
-| `duration` | number | `--talos-dur-mid` | bar tween in ms. |
+| `duration` | number (0..2000, step 50) |  | bar tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -1731,10 +1734,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-hold`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `duration` | number | `1500` | ms to hold. |
+| `duration` | number (200..5000, step 100) | `1500` | ms to hold. |
 | `hint` | string | `Press and hold to confirm` | announced on a click without a hold, and the description. |
 | `done-label` | string | `Confirmed` | label and announcement after the hold. |
-| `reset` | number | `2000` | ms before done returns to idle. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) | `2000` | ms before done returns to idle; 0 keeps it. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1756,20 +1759,20 @@ Import: `@j_shelfwood/talos-ui/wc/talos-horizon`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `bands` | number | `3` | folds per sign. |
-| `max` | number | `auto` | the value one full stack of folds reaches. |
-| `row-height` | number | `24` | px per row. |
-| `x-type` | string | `number` | number \| time. |
-| `width` | number | `480` | viewBox width in px. |
+| `bands` | number (1..6, step 1) | `3` | folds per sign. |
+| `max` | number (1..1000, step 1) |  | the value one full stack of folds reaches. Default: auto. |
+| `row-height` | number (12..96, step 2) | `24` | px per row. |
+| `x-type` | "number" \| "time" | `number` | x as numbers, or as epoch ms or dates. |
+| `width` | number (120..1200, step 20) | `480` | viewBox width in px. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to values. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -1793,7 +1796,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-icon`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `name` | string |  | an icon of the set (ICON_NAMES); an unknown name renders nothing. |
+| `name` | "close" \| "check" \| "plus" \| "minus" \| "chevron-up" \| "chevron-down" \| "chevron-left" \| "chevron-right" \| "arrow-up" \| "arrow-down" \| "arrow-left" \| "arrow-right" \| "menu" \| "more" \| "search" \| "filter" \| "copy" \| "download" \| "upload" \| "external" \| "link" \| "info" \| "warning" \| "alert" \| "trash" \| "edit" \| "refresh" \| "settings" \| "eye" \| "eye-off" \| "lock" \| "user" \| "home" \| "bell" \| "calendar" \| "clock" \| "play" \| "pause" \| "sun" \| "moon" |  | an icon of the set (ICON_NAMES); an unknown name renders nothing. |
 | `label` | string |  | accessible name; without one the icon is decorative (aria-hidden) |
 | `size` | string | `1em` | edge as a CSS length or px number. |
 
@@ -1810,16 +1813,16 @@ Import: `@j_shelfwood/talos-ui/wc/talos-journey`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `current` | number | `the last stage with a past `at`, else 0` | index of the stage reached, 0-based. |
-| `progress` | number | `0` | 0..1 along the current leg. |
-| `orientation` | string | `horizontal` | horizontal \| vertical. |
+| `current` | number | `0` | index of the stage reached, 0-based. Default: the last stage with a past `at`, else 0. |
+| `progress` | number (0..1, step 0.05) | `0` | 0..1 along the current leg. |
+| `orientation` | "horizontal" \| "vertical" | `horizontal` | stage direction. |
 | `label` | string |  | caption and accessible name. |
 | `locale` | string |  | date and time formatting. |
 | `time-zone` | string | `the viewer's` | IANA zone the times are shown in. |
-| `static` | string |  | no pulse on the current stage (also under reduced motion) |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `static` | boolean |  | no pulse on the current stage (also under reduced motion) |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -1843,17 +1846,17 @@ Import: `@j_shelfwood/talos-ui/wc/talos-led`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | numeric reading; banded by warn/crit. |
-| `warn` | number |  | band thresholds on `value`. |
-| `crit` | number |  | band thresholds on `value`. |
+| `value` | number (0..100, step 1) |  | numeric reading; banded by warn/crit. |
+| `warn` | number (0..100, step 1) |  | band thresholds on `value`. |
+| `crit` | number (0..100, step 1) |  | band thresholds on `value`. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |
 | `live` | boolean |  | pulse to signal an actively-reporting channel. |
 | `label` | string |  | accessible label / state caption. |
-| `size` | number | `10` | px diameter. |
-| `state` | string |  | ok \| warn \| crit \| idle, or nominal \| warning \| critical; with no `state` and no `value` the light reads idle, data-state unknown. |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
+| `size` | number (4..48, step 1) | `10` | px diameter. |
+| `state` | "ok" \| "warn" \| "crit" \| "idle" \| "nominal" \| "warning" \| "critical" \| "0" \| "1" \| "2" \| "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | the severity word, or a data state (state.ts); with no `state` and no `value` the light reads idle, data-state unknown. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
 
 Properties:
 
@@ -1876,15 +1879,17 @@ Import: `@j_shelfwood/talos-ui/wc/talos-load-more`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `state` | string |  |  |
-| `busy-label` | string |  |  |
-| `done-label` | string |  |  |
-| `failed-label` | string |  |  |
+| `state` | "idle" \| "busy" \| "done" \| "failed" | `idle` | the phase shown; reflects, set it to drive the element. |
+| `busy-label` | string | `Loading` | label while loading. |
+| `done-label` | string | `the idle label` | label after the last page loads. |
+| `failed-label` | string | `Failed` | label after a failed load. |
 | `auto` | boolean |  | load on scroll into view. |
 | `complete` | boolean |  | nothing more to load. |
 | `margin` | string |  | auto mode: how far before the viewport edge it loads (rootMargin, default "200px") |
 | `for` | string | `the previous sibling` | id of the list the items are appended to. Read on render, not observed: set it before the element connects. |
 | `added-label` | string | `{count} more loaded` | announced after a load, `{count}` filled. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) |  | as <talos-action>. Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no spin or fill transition. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1911,22 +1916,22 @@ Import: `@j_shelfwood/talos-ui/wc/talos-matrix`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `cols` | number | `72` | grid dimensions. |
-| `rows` | number | `22` | grid dimensions. |
-| `warn` | number | `70` | band thresholds on each cell value. |
-| `crit` | number | `90` | band thresholds on each cell value. |
+| `cols` | number (1..128, step 1) | `72` | grid dimensions, 1..MAX_COLS / MAX_ROWS. |
+| `rows` | number (1..128, step 1) | `22` | grid dimensions, 1..MAX_COLS / MAX_ROWS. |
+| `warn` | number (0..100, step 1) | `70` | band thresholds on each cell value. |
+| `crit` | number (0..100, step 1) | `90` | band thresholds on each cell value. |
 | `invert` | boolean |  | low = bad. |
-| `terminator` | number | `0` | shadow-band centre, 0..1. |
-| `terminator-width` | number | `0.35` | shadow-band width fraction. |
-| `gap` | number | `1` | px gap between cells. |
+| `terminator` | number (0..1, step 0.01) | `0` | shadow-band centre, 0..1. |
+| `terminator-width` | number (0.05..1, step 0.05) | `0.35` | shadow-band width fraction. |
+| `gap` | number (0..8, step 1) | `1` | px gap between cells. |
 | `label` | string |  | accessible label. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
 
 Properties:
 
@@ -1951,7 +1956,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-menu-button`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
-| `placement` | string | `bottom-start` | bottom-start \| bottom-end \| top-start \| top-end \| start \| end. |
+| `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the menu opens. |
 | `static` | string |  | no open/close transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -1977,26 +1982,26 @@ Import: `@j_shelfwood/talos-ui/wc/talos-meter`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | current value; missing or non-numeric reads "—" (no data), bar empty at min, no band. |
-| `min` | number | `0` | domain. |
-| `max` | number | `100` | domain. |
-| `warn` | number |  | band thresholds; also drawn as ticks. |
-| `crit` | number |  | band thresholds; also drawn as ticks. |
-| `invert` | boolean |  | low = bad (the band trips as the value falls) |
+| `value` | number (min..max, step 1) |  | current value; missing or non-numeric reads "—" (no data), bar empty at min, no band. |
+| `min` | number (-1000..1000, step 1) | `0` | domain. |
+| `max` | number (-1000..1000, step 1) | `100` | domain. |
+| `warn` | number (min..max, step 1) |  | band thresholds; also drawn as ticks. |
+| `crit` | number (min..max, step 1) |  | band thresholds; also drawn as ticks. |
+| `invert` | boolean |  | low = bad: the band trips as the value falls. |
 | `label` | string |  | caption above the bar. |
 | `unit` | string |  | appended to the readout. |
-| `width` | number | `200` | px; height tracks via --_h. |
-| `ticks` | boolean | `on when warn/crit set` | if present, draw warn/crit tick marks. |
+| `width` | number (60..600, step 10) | `200` | px; height tracks via --_h; ignored with `compact`, which fills its container or --talos-meter-w. |
+| `ticks` | boolean \| "off" |  | warn/crit tick marks: on when warn/crit are set; ticks="off" suppresses them. |
 | `compact` | boolean |  | bare micro-bar, no caption/readout chrome. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `duration` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `duration` | number (0..2000, step 50) | `320` | tween time in ms; 0 snaps. |
 
 Properties:
 
@@ -2019,11 +2024,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-money-input`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
+| `value` | number (min..max, step 1) |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
 | `min` | string |  | bounds; absent is unbounded. |
 | `max` | string |  | bounds; absent is unbounded. |
 | `step` | string | `1` | nudge size, > 0; set, it shows the stepper buttons. |
-| `precision` | number | `the currency's minor unit` | fraction digits. |
+| `precision` | number (0..6, step 1) |  | fraction digits. Default: the currency's minor unit. |
 | `locale` | string | `nearest lang` | BCP 47 tag for display, symbol side and typed text. |
 | `currency` | string | `EUR` | ISO 4217 code. |
 | `label` | string |  | accessible name of the input. |
@@ -2086,25 +2091,25 @@ Import: `@j_shelfwood/talos-ui/wc/talos-multiples`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `columns` | number | `auto-fill` | cells per row. |
-| `scale` | string | `shared` | shared \| independent. |
-| `min` | number |  | the shared y domain. |
-| `max` | number |  | the shared y domain. |
-| `kind` | string | `line` | line \| area. |
-| `warn` | number |  | band thresholds on each cell's current reading. |
-| `crit` | number |  | band thresholds on each cell's current reading. |
+| `columns` | number (1..8, step 1) |  | cells per row. Default: auto-fill. |
+| `scale` | "shared" \| "independent" | `shared` | one y domain for every cell, or one per cell. |
+| `min` | number (-1000..1000, step 1) |  | the shared y domain. Default: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | the shared y domain. Default: auto, nice. |
+| `kind` | "line" \| "area" | `line` | chart kind of each cell. |
+| `warn` | number (min..max, step 1) |  | band thresholds on each cell's current reading. |
+| `crit` | number (min..max, step 1) |  | band thresholds on each cell's current reading. |
 | `invert` | boolean |  | low = bad. |
-| `x-type` | string |  | number \| time. |
-| `height` | number | `48` | cell chart height in px. |
+| `x-type` | "number" \| "time" | `number` | x as numbers, or as epoch ms or dates. |
+| `height` | number (24..200, step 4) | `48` | cell chart height in px. |
 | `label` | string |  | caption of the whole grid. |
 | `unit` | string |  | appended to each reading. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -2128,9 +2133,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-notch`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `edge` | "top" \| "right" \| "bottom" \| "left" |  |  |
-| `width` | number | `60` |  |
-| `depth` | number | `20` |  |
+| `edge` | "top" \| "right" \| "bottom" \| "left" |  | the edge cut; any other value draws no notch. |
+| `width` | number (8..200, step 4) | `60` | notch length along the edge in px; 0 or less draws none. |
+| `depth` | number (2..64, step 2) | `20` | notch depth into the panel in px; 0 or less draws none. |
 
 Methods:
 
@@ -2147,11 +2152,11 @@ Import: `@j_shelfwood/talos-ui/wc/talos-number-field`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
-| `min` | number |  | bounds; absent is unbounded. |
-| `max` | number |  | bounds; absent is unbounded. |
-| `step` | number | `1` | nudge size, > 0. |
-| `precision` | number | `the step's digits` | fraction digits shown and kept. |
+| `value` | number (min..max, step 1) |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
+| `min` | number (-1000..1000, step 1) |  | bounds; absent is unbounded. |
+| `max` | number (-1000..1000, step 1) |  | bounds; absent is unbounded. |
+| `step` | number (0.01..100, step 0.01) | `1` | nudge size, > 0. |
+| `precision` | number (0..6, step 1) |  | fraction digits shown and kept. Default: the step's digits. |
 | `locale` | string | `nearest lang` | BCP 47 tag for display and typed text. |
 | `label` | string |  | accessible name of the input. |
 | `placeholder` | string |  | text shown while empty. |
@@ -2161,7 +2166,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-number-field`
 | `decrement-label` | string | `Decrease` | decrement button name. |
 | `increment-label` | string | `Increase` | increment button name. |
 | `required-message` | string | `Enter a number.` | validation message when required and empty. |
-| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `aria-invalid` | "true" \| "false" |  | "true" draws the danger edge (server-side validation) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -2205,8 +2210,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-number-pad`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the number entered, a whole number ≥ 0 (reflects) |
-| `max` | number |  | largest number accepted. |
-| `max-length` | number | `6` | most digits, 1-15. |
+| `max` | number (1..999999, step 1) |  | largest number accepted. |
+| `max-length` | number (1..15, step 1) | `6` | most digits, 1-15. |
 | `label` | string | `Number pad` | accessible name of the pad. |
 | `placeholder` | string | `0` | readout text while empty. |
 | `locale` | string | `nearest lang` | BCP 47 tag for the readout's grouping. |
@@ -2256,19 +2261,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-odometer`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | number |  | current total; missing or non-numeric reads "—" (no data) |
-| `digits` | number | `0` | minimum digit count, zero-padded; else natural. |
+| `digits` | number (0..12, step 1) | `0` | minimum digit count, zero-padded; else natural. |
 | `group` | boolean |  | if present, insert thousands separators. |
 | `label` | string |  | caption above the counter. |
 | `unit` | string |  | suffix after the number. |
-| `duration` | number | `400` | roll duration in ms. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
+| `duration` | number (0..2000, step 50) | `400` | roll duration in ms. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
 
 Properties:
 
@@ -2292,14 +2297,14 @@ Import: `@j_shelfwood/talos-ui/wc/talos-one-time-code`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the code typed so far (reflects) |
-| `length` | number | `6` | number of cells, 1-12. |
-| `mode` | string | `numeric` | numeric \| alphanumeric (upper-cased) |
+| `length` | number (1..12, step 1) | `6` | number of cells, 1-12. |
+| `mode` | "numeric" \| "alphanumeric" | `numeric` | accepted characters; alphanumeric is upper-cased. |
 | `label` | string | `One-time code` | accessible name of the group. |
 | `cell-label` | string | `Character {n} of {total}` | each cell's name; {n} and {total}. |
 | `disabled` | boolean |  | no input; not submitted. |
 | `required` | boolean |  | an incomplete code is invalid. |
 | `required-message` | string | `Enter the full code.` | validation message when required and incomplete. |
-| `aria-invalid` | string |  | "true" marks every cell invalid (a wrong code from the server) |
+| `aria-invalid` | "true" \| "false" |  | "true" marks every cell invalid (a wrong code from the server) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -2342,23 +2347,23 @@ Import: `@j_shelfwood/talos-ui/wc/talos-orbital`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `rings` | number | `3, 1..MAX_RINGS` | number of concentric rings. |
-| `warn` | number | `70` | band thresholds on node.value. |
-| `crit` | number | `90` | band thresholds on node.value. |
-| `size` | number | `520` | intrinsic size in px; host width is min(100%, size), square; CSS width overrides. |
+| `rings` | number (1..8, step 1) | `3` | number of concentric rings, 1..MAX_RINGS. |
+| `warn` | number (0..100, step 1) | `70` | band thresholds on node.value. |
+| `crit` | number (0..100, step 1) | `90` | band thresholds on node.value. |
+| `size` | number (200..960, step 20) | `520` | intrinsic size in px; host width is min(100%, size), square; CSS width overrides. |
 | ~~`core-label`~~ | string |  | deprecated alias of `label` (warns once) |
 | `core-sub` | string | `counts` | sub-line in the core. |
 | `selected` | string |  | id of the selected node. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
 | `label` | string | `CORE` | text in the core, part="caption". |
 | `invert` | boolean |  | low = bad: bands trip as value FALLS to warn/crit. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
 
 Properties:
 
@@ -2391,9 +2396,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-palette`
 |---|---|---|---|
 | `src` | string |  | image URL. |
 | `for` | string |  | id of an <img> to read. |
-| `count` | number | `5` | colours to find, 1..MAX_COLORS. |
+| `count` | number (1..12, step 1) | `5` | colours to find, 1..MAX_COLORS. |
 | `label` | string | `Palette` | accessible name of the list. |
-| `format` | string | `hex` | swatch text: hex \| rgb. |
+| `format` | "hex" \| "rgb" | `hex` | swatch text. |
 | `locale` | string |  | share percentages (format.ts) |
 
 Properties:
@@ -2423,14 +2428,14 @@ Import: `@j_shelfwood/talos-ui/wc/talos-panel`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `panel-width` | number | `400` | viewBox dimensions. |
-| `panel-height` | number | `200` | viewBox dimensions. |
+| `panel-width` | number (40..1200, step 10) | `400` | viewBox dimensions. |
+| `panel-height` | number (40..1200, step 10) | `200` | viewBox dimensions. |
 | `fill` | string | `var(--talos-hud-fill)` | panel fill color. |
 | `edge` | string | `var(--talos-hud-edge)` | border color. |
-| `stroke-width` | number | `1` | border width px. |
+| `stroke-width` | number (0..6, step 0.5) | `1` | border width px. |
 | `animate` | boolean |  | if present, stroke-draws the outline once: on first render, or when the attribute is added later. |
-| `static` | string |  | no stroke-draw (the outline is drawn at once) |
-| `duration` | string | `800` | stroke-draw ms ; `animation-duration` is the deprecated alias (warns once) |
+| `static` | boolean |  | no stroke-draw (the outline is drawn at once) |
+| `duration` | number (0..2000, step 50) | `800` | stroke-draw ms; `animation-duration` is the deprecated alias (warns once) |
 | ~~`animation-duration`~~ | string |  | Deprecated alias of `duration`. |
 
 Parts: `outline`, `svg`
@@ -2479,29 +2484,29 @@ Import: `@j_shelfwood/talos-ui/wc/talos-percentile`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `p05` | number |  | low whisker end. |
-| `p25` | number |  | interquartile box bounds. |
-| `p50` | number |  | the canonical percentiles (median, tail, far tail) |
-| `p75` | number |  | interquartile box bounds. |
-| `p90` | number |  | the canonical percentiles (median, tail, far tail) |
-| `p99` | number |  | the canonical percentiles (median, tail, far tail) |
-| `min` | number |  | scale domain; auto-fit to percentiles when absent. |
-| `max` | number |  | scale domain; auto-fit to percentiles when absent. |
-| `warn` | number |  | band thresholds, applied to p99 by default. |
-| `crit` | number |  | band thresholds, applied to p99 by default. |
-| `invert` | boolean |  | low = bad (the band trips as the value falls) |
+| `p05` | number (min..max, step 1) |  | low whisker end. |
+| `p25` | number (min..max, step 1) |  | interquartile box bounds. |
+| `p50` | number (min..max, step 1) |  | the canonical percentiles (median, tail, far tail) |
+| `p75` | number (min..max, step 1) |  | interquartile box bounds. |
+| `p90` | number (min..max, step 1) |  | the canonical percentiles (median, tail, far tail) |
+| `p99` | number (min..max, step 1) |  | the canonical percentiles (median, tail, far tail) |
+| `min` | number (-1000..1000, step 1) |  | scale domain; auto-fit to percentiles when absent. |
+| `max` | number (-1000..1000, step 1) |  | scale domain; auto-fit to percentiles when absent. |
+| `warn` | number (min..max, step 1) |  | band thresholds, applied to p99 by default. |
+| `crit` | number (min..max, step 1) |  | band thresholds, applied to p99 by default. |
+| `invert` | boolean |  | low = bad: the band trips as the value falls. |
 | `label` | string |  | caption above the rail. |
 | `unit` | string |  | appended to the percentile labels. |
-| `width` | number | `240` | px. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `duration` | number |  |  |
+| `width` | number (120..800, step 10) | `240` | px. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `duration` | number (0..2000, step 50) |  | marker tween in ms; absent: the shared ease. |
 
 Properties:
 
@@ -2535,7 +2540,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-phone-number`
 | `required` | boolean |  | an empty number is invalid (valueMissing) |
 | `required-message` | string | `Enter a phone number.` | validation message when required and empty. |
 | `invalid-message` | string | `Enter a valid phone number.` | validation message for a number too short or too long, or from a country not in `countries`. |
-| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `aria-invalid` | "true" \| "false" |  | "true" draws the danger edge (server-side validation) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -2578,7 +2583,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `ratio` | string |  | aspect ratio of the frame. |
-| `fit` | string | `cover` | cover \| contain. |
+| `fit` | "cover" \| "contain" | `cover` | how the image fills the frame. |
 | `static` | string |  | no fade: the image appears at once (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -2609,12 +2614,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture-viewer`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `src` | string |  |  |
-| `alt` | string |  |  |
-| `caption` | string |  |  |
-| `index` | number | `0` |  |
-| `max-zoom` | number | `4` |  |
-| `label` | string |  |  |
+| `src` | string |  | a single picture (when `.items` is not set) |
+| `alt` | string |  | a single picture (when `.items` is not set) |
+| `caption` | string |  | a single picture (when `.items` is not set) |
+| `index` | number | `0` | the picture shown, 0-based (reflects) |
+| `max-zoom` | number (1..10, step 0.5) | `4` | the zoom ceiling. |
+| `label` | string | `the picture's alt` | the dialog's accessible name. |
+| `static` | string |  | zoom and pan jump instead of easing (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2654,7 +2660,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-pin`
 | `pinned` | boolean |  | the item is pinned (flag, reflects) |
 | `label` | string |  | accessible name of the button; without it the slot text names it, and with neither the name is "Pin". |
 | `disabled` | boolean |  | no toggling. |
-| `value` | string | `on` | submitted while pinned , as a checkbox does. |
+| `value` | string | `on` | submitted while pinned, as a checkbox does. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 | `static` | string |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
@@ -2699,13 +2705,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-plane`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `slots` | number | `22, 3..MAX_SLOTS` | satellites in the plane. |
-| `eclipse-from` | number |  | shadow span start, 0..1. |
-| `eclipse-to` | number |  | shadow span end, 0..1. |
+| `slots` | number (3..64, step 1) | `22` | satellites in the plane, 3..MAX_SLOTS. |
+| `eclipse-from` | number (0..1, step 0.01) |  | shadow span start, 0..1. |
+| `eclipse-to` | number (0..1, step 0.01) |  | shadow span end, 0..1. |
 | ~~`plane-label`~~ | string |  | deprecated alias of `label` (warns once) |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `label` | string |  | short text label, part="caption". |
 
 Properties:
@@ -2731,10 +2737,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-popover`
 |---|---|---|---|
 | `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
 | `anchor` | string | `previous element sibling` | id of the trigger element. |
-| `placement` | string | `bottom-start` | bottom-start \| bottom-end \| top-start \| top-end \| start \| end. |
-| `trigger` | string | `click` | click \| hover. |
+| `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the popover opens. |
+| `trigger` | "click" \| "hover" | `click` | what opens it. |
 | `label` | string |  | accessible name when the content has no heading. |
-| `delay` | number | `300` | hover open/close delay in ms; read at each hover. |
+| `delay` | number (0..2000, step 50) | `300` | hover open/close delay in ms; read at each hover. |
 | `popover` | string |  | Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -2796,7 +2802,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-private`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `revealed` | boolean |  | present while the figures show (reflects; set it to reveal from code) |
-| `mode` | string | `hold` | hold \| toggle. |
+| `mode` | "hold" \| "toggle" | `hold` | reveal while held, or toggle on press. |
 
 Properties:
 
@@ -2817,26 +2823,26 @@ Import: `@j_shelfwood/talos-ui/wc/talos-range`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | current value; missing or non-numeric reads "—" (no data), marker parked at min, no band. |
-| `min` | number | `0` | domain. |
-| `max` | number | `100` | domain. |
-| `low` | number |  | tolerance-band bounds; no band if absent. |
-| `high` | number |  | tolerance-band bounds; no band if absent. |
-| `setpoint` | number |  | target marker tick. |
-| `warn` | number |  | outer escalation thresholds. |
-| `crit` | number |  | outer escalation thresholds. |
+| `value` | number (min..max, step 1) |  | current value; missing or non-numeric reads "—" (no data), marker parked at min, no band. |
+| `min` | number (-1000..1000, step 1) | `0` | domain. |
+| `max` | number (-1000..1000, step 1) | `100` | domain. |
+| `low` | number (min..max, step 1) |  | tolerance-band bounds; no band if absent. |
+| `high` | number (min..max, step 1) |  | tolerance-band bounds; no band if absent. |
+| `setpoint` | number (min..max, step 1) |  | target marker tick. |
+| `warn` | number (min..max, step 1) |  | outer escalation thresholds. |
+| `crit` | number (min..max, step 1) |  | outer escalation thresholds. |
 | `label` | string |  | caption above the rail. |
 | `unit` | string |  | appended to the readout. |
-| `width` | number | `200` | px. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `duration` | string |  |  |
+| `width` | number (60..600, step 10) | `200` | px. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `duration` | number (0..2000, step 50) | `320` | tween time in ms; 0 snaps. |
 | `invert` | boolean |  | the window is a keep-out zone: inside reads warning, outside nominal (off the rail stays critical) |
 
 Properties:
@@ -2859,18 +2865,19 @@ Import: `@j_shelfwood/talos-ui/wc/talos-range-slider`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | `low,high` (reflects); absent = `min,max`. |
-| `min` | number | `0` |  |
-| `max` | number | `100` |  |
-| `step` | number | `1` |  |
-| `label` | string |  |  |
-| `low-label` | string |  |  |
-| `high-label` | string |  |  |
-| `unit` | string |  |  |
-| `disabled` | string |  |  |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
+| `min` | number (-1000..1000, step 1) | `0` | domain. |
+| `max` | number (-1000..1000, step 1) | `100` | domain. |
+| `step` | number (0.1..50, step 0.1) | `1` | snap interval. |
+| `label` | string |  | accessible name of the group. |
+| `low-label` | string | `Minimum` | thumb names. |
+| `high-label` | string | `Maximum` | thumb names. |
+| `unit` | string |  | unit text after the number, e.g. "%" or "ms". |
+| `disabled` | boolean |  | no interaction; thumbs out of the tab order. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2911,12 +2918,12 @@ Import: `@j_shelfwood/talos-ui/wc/talos-rating`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | number |  | the score, 0..max, snapped to `step`; absent = not rated (reflects) |
-| `max` | number | `5, at most 10` | number of marks. |
-| `step` | number | `1` | 1 or 0.5. |
+| `value` | number (0..max, step 0.5) |  | the score, 0..max, snapped to `step`; absent = not rated (reflects) |
+| `max` | number (1..10, step 1) | `5` | number of marks, at most 10. |
+| `step` | number (0.5..1, step 0.5) | `1` | 1 or 0.5. |
 | `label` | string |  | accessible name. |
 | `locale` | string |  | number formatting of the readout and announced value. |
-| `disabled` | string |  | no interaction; out of the tab order. |
+| `disabled` | boolean |  | no interaction; out of the tab order. |
 | `readonly` | boolean |  | shows the score, focusable, not changeable. |
 | `required` | boolean |  | not rated, or zero, is invalid (valueMissing) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
@@ -2958,20 +2965,20 @@ Import: `@j_shelfwood/talos-ui/wc/talos-readout`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | the value to display (string or number); missing reads "—". |
-| `warn` | number |  | numeric value at/after which band = warning. |
-| `crit` | number |  | numeric value at/after which band = critical. |
+| `warn` | number (0..100, step 1) |  | numeric value at/after which band = warning. |
+| `crit` | number (0..100, step 1) |  | numeric value at/after which band = critical. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |
 | `unit` | string |  | appended after the resolved value (e.g. "%") |
 | `label` | string |  | uppercase caption above the readout. |
-| `duration` | number | `420` | scramble length in ms. |
-| `format` | boolean |  |  |
-| `precision` | boolean |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
+| `duration` | number (0..2000, step 50) | `420` | scramble length in ms. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
 
 Properties:
 
@@ -2998,7 +3005,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-reorder-list`
 | `label` | string | `Reorder list` | accessible name of the group. |
 | `instructions` | string | `Press Space to pick up. Arrow keys move, Space drops, Escape cancels.` | the key help. |
 | `disabled` | boolean |  | no moving. |
-| `orientation` | string | `vertical` | vertical \| horizontal. |
+| `orientation` | "vertical" \| "horizontal" | `vertical` | list direction and arrow keys. |
 | `name` | string |  | form field name: one `name=value` entry per item, in order. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -3039,13 +3046,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-ribbon`
 |---|---|---|---|
 | `label` | string |  | caption above the chart. |
 | `unit` | string |  | appended to each value. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | segments jump, no tween. |
 | `duration` | string | `--talos-dur-mid` | tween in ms. |
 
@@ -3067,20 +3074,20 @@ Import: `@j_shelfwood/talos-ui/wc/talos-ridge`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `min` | number |  | value axis domain. |
-| `max` | number |  | value axis domain. |
-| `overlap` | number | `1.6` | ridge height in rows. |
-| `row-height` | number | `26` | px per group. |
-| `width` | number | `480` | viewBox width in px. |
+| `min` | number (-1000..1000, step 1) |  | value axis domain. Default: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | value axis domain. Default: auto, nice. |
+| `overlap` | number (0.5..4, step 0.1) | `1.6` | ridge height in rows. |
+| `row-height` | number (12..96, step 2) | `26` | px per group. |
+| `width` | number (120..1200, step 20) | `480` | viewBox width in px. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to values. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -3103,21 +3110,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-rings`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `max` | number | `100` | full turn for items without a goal. |
-| `warn` | number |  | band thresholds on each ring's value. |
-| `crit` | number |  | band thresholds on each ring's value. |
+| `max` | number (1..1000, step 1) | `100` | full turn for items without a goal. |
+| `warn` | number (0..max, step 1) |  | band thresholds on each ring's value. |
+| `crit` | number (0..max, step 1) |  | band thresholds on each ring's value. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | caption above the rings. |
 | `unit` | string |  | appended to each value. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | arcs jump to new lengths, no tween. |
-| `duration` | string | `--talos-dur-mid` | tween in ms. |
+| `duration` | number (0..2000, step 50) |  | tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -3138,25 +3145,25 @@ Import: `@j_shelfwood/talos-ui/wc/talos-scatter`
 |---|---|---|---|
 | `x-label` | string |  | axis titles (also name the values in the reading) |
 | `y-label` | string |  | axis titles (also name the values in the reading) |
-| `x-type` | string | `number` | number \| time. |
-| `min` | number |  | y domain. |
-| `max` | number |  | y domain. |
-| `x-min` | number |  | x domain. |
-| `x-max` | number |  | x domain. |
-| `size-max` | number | `9` | radius in px of the largest size. |
+| `x-type` | "number" \| "time" | `number` | x as numbers, or as epoch ms or dates. |
+| `min` | number (-1000..1000, step 1) |  | y domain. Default: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | y domain. Default: auto, nice. |
+| `x-min` | number |  | x domain. Default: auto, nice. |
+| `x-max` | number |  | x domain. Default: auto, nice. |
+| `size-max` | number (2..30, step 1) | `9` | radius in px of the largest size. |
 | `fit` | boolean |  | draw the least-squares line. |
-| `legend` | string |  | auto \| on \| off (auto: on with two or more series) |
-| `width` | number | `480` | viewBox size in px. |
-| `height` | number | `260` | viewBox size in px. |
+| `legend` | "auto" \| "on" \| "off" | `auto` | series legend; auto: on with two or more series. |
+| `width` | number (120..1200, step 20) | `480` | viewBox size in px. |
+| `height` | number (120..1200, step 20) | `260` | viewBox size in px. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to y values. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -3180,20 +3187,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-seat-map`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `rows` | string |  |  |
-| `cols` | string |  |  |
-| `aisles` | string |  |  |
-| `taken` | string |  |  |
-| `value` | string |  |  |
-| `max` | number |  |  |
-| `pairs` | boolean |  |  |
-| `label` | string |  |  |
-| `front` | string |  |  |
-| `disabled` | string |  |  |
-| `required` | boolean |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `rows` | number (1..26, step 1) | `6` | grid size, 1..MAX_ROWS by 1..MAX_COLS. |
+| `cols` | number (1..26, step 1) | `8` | grid size, 1..MAX_ROWS by 1..MAX_COLS. |
+| `aisles` | string |  | column numbers an aisle follows ("3 7") |
+| `taken` | string |  | seats that cannot be chosen, space separated. |
+| `value` | string |  | the selected seats, space separated (reflects) |
+| `max` | number (1..20, step 1) |  | most seats selectable at once. |
+| `pairs` | boolean |  | select seats two at a time. |
+| `label` | string |  | caption and accessible name. |
+| `front` | string |  | the caption at the front of the room ("Screen", "Stage") |
+| `disabled` | boolean |  | no selection; out of the tab order. |
+| `required` | boolean |  | no seat selected is invalid (valueMissing) |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `name` | string |  | form field name; submits the selected seats. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -3232,23 +3240,23 @@ Import: `@j_shelfwood/talos-ui/wc/talos-share`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `shape` | string | `donut` | donut \| pie \| bar \| waffle. |
-| `value` | number |  | the one share, when there are no items. |
-| `max` | number | `100` | the whole the value is a share of. |
-| `warn` | number |  | band thresholds for the one share. |
-| `crit` | number |  | band thresholds for the one share. |
+| `shape` | "donut" \| "pie" \| "bar" \| "waffle" | `donut` | chart form. |
+| `value` | number (0..max, step 1) |  | the one share, when there are no items. |
+| `max` | number (1..1000, step 1) | `100` | the whole the value is a share of. |
+| `warn` | number (0..max, step 1) |  | band thresholds for the one share. |
+| `crit` | number (0..max, step 1) |  | band thresholds for the one share. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | caption above the chart. |
 | `unit` | string |  | appended to the readout. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | parts jump to new sizes, no tween. |
-| `duration` | string | `--talos-dur-mid` | tween in ms. |
+| `duration` | number (0..2000, step 50) |  | tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -3286,9 +3294,9 @@ Import: `@j_shelfwood/talos-ui/wc/talos-signature-pad`
 |---|---|---|---|
 | `label` | string | `Signature` | accessible name. |
 | `ink` | string | `the text colour` | CSS colour of the strokes. |
-| `stroke-width` | number | `2, 0.5–12` | line width in CSS px. |
+| `stroke-width` | number (0.5..12, step 0.5) | `2` | line width in CSS px, 0.5–12. |
 | `clear-label` | string | `Clear` | the clear button text. |
-| `disabled` | string |  | no drawing, no clearing. |
+| `disabled` | boolean |  | no drawing, no clearing. |
 | `required` | boolean |  | an empty pad is invalid (valueMissing) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
@@ -3331,21 +3339,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-slope`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `rank` | string |  | plot places, not values: desc \| asc (flag = desc) |
-| `x-type` | string | `number` | number \| time. |
-| `min` | number |  | value domain (value mode) |
-| `max` | number |  | value domain (value mode) |
-| `width` | number | `480` | viewBox size in px. |
-| `height` | number | `260` | viewBox size in px. |
+| `rank` | boolean \| "desc" \| "asc" |  | plot places, not values; the bare attribute or any other value ranks desc. |
+| `x-type` | "number" \| "time" | `number` | x as numbers, or as epoch ms or dates. |
+| `min` | number (-1000..1000, step 1) |  | value domain in value mode. Default: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | value domain in value mode. Default: auto, nice. |
+| `width` | number (120..1200, step 20) | `480` | viewBox size in px. |
+| `height` | number (120..1200, step 20) | `260` | viewBox size in px. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to values. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -3393,16 +3401,16 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spacecraft`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `selected` | string |  | the highlighted part id. |
+| `selected` | "bus" \| "gpu" \| "solarL" \| "solarR" \| "radL" \| "radR" \| "antenna" |  | the highlighted part id. |
 | `eclipse` | boolean |  | solar wings dark (no sun) |
 | `label` | string |  | accessible label. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
 
 Properties:
 
@@ -3427,20 +3435,20 @@ Import: `@j_shelfwood/talos-ui/wc/talos-spark`
 |---|---|---|---|
 | `data` | string |  | initial series, comma/space separated (`points` is a deprecated alias; warns once) |
 | ~~`points`~~ | string |  | Deprecated alias of `data`. |
-| `cap` | number | `32, 1..MAX_CAP` | max samples retained. |
-| `min` | number | `0` | domain for the y-scale. |
-| `max` | number | `100` | domain for the y-scale. |
-| `warn` | number |  | band thresholds on the current value. |
-| `crit` | number |  | band thresholds on the current value. |
+| `cap` | number (2..256, step 1) | `32` | max samples retained, 1..MAX_CAP. |
+| `min` | number (-1000..1000, step 1) | `0` | domain for the y-scale. |
+| `max` | number (-1000..1000, step 1) | `100` | domain for the y-scale. |
+| `warn` | number (min..max, step 1) |  | band thresholds on the current value. |
+| `crit` | number (min..max, step 1) |  | band thresholds on the current value. |
 | `invert` | boolean |  | low = bad (flips band direction) |
 | `fill` | boolean |  | if present, fill under the line. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `label` | string |  | accessible name, part="caption" (hidden) |
 
 Methods:
@@ -3467,18 +3475,18 @@ Import: `@j_shelfwood/talos-ui/wc/talos-stat`
 | `value` | number |  | the figure; missing or non-numeric reads "—" (no data) |
 | `label` | string |  | eyebrow caption. |
 | `unit` | string |  | appended after the number. |
-| `warn` | number |  | band thresholds. |
-| `crit` | number |  | band thresholds. |
+| `warn` | number (0..1000, step 1) |  | band thresholds. |
+| `crit` | number (0..1000, step 1) |  | band thresholds. |
 | `invert` | boolean |  | low = bad. |
-| `duration` | number | `500` | count animation ms, at least 1. |
-| `format` | string |  |  |
-| `precision` | string | `0` | decimals for the displayed value. |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
+| `duration` | number (1..2000, step 50) | `500` | count animation ms, at least 1. |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) | `0` | decimals for the displayed value. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
 
 Properties:
 
@@ -3511,21 +3519,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-stat-chart`
 | `data` | string |  | one series, comma/space separated (when `.series` is unset) |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to the number. |
-| `warn` | number |  | band thresholds on the current reading. |
-| `crit` | number |  | band thresholds on the current reading. |
+| `warn` | number (min..max, step 1) |  | band thresholds on the current reading. |
+| `crit` | number (min..max, step 1) |  | band thresholds on the current reading. |
 | `invert` | boolean |  | low = bad. |
 | `min` | string |  | the chart's y domain. |
 | `max` | string |  | the chart's y domain. |
-| `x-type` | string |  | number \| time, passed to the chart. |
+| `x-type` | "number" \| "time" | `number` | number \| time, passed to the chart. |
 | `duration` | string |  | replay length in ms, passed to the chart. |
 | `static` | boolean |  | no fold or replay animation. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -3555,10 +3563,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-status`
 | `channels` | string |  | comma-separated channel states (required for a rollup) |
 | `label` | string | `SYSTEM` | system name shown before the posture. |
 | `scan` | boolean |  | sweep while monitoring; speed scales w/ severity. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
 
 Parts: `bar`, `caption`, `counts`, `label`, `word`
 
@@ -3575,13 +3583,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-sunburst`
 |---|---|---|---|
 | `label` | string | `All` | name of the top level, centre and caption. |
 | `unit` | string |  | appended to each value. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | no ring transition on drill. |
 | `duration` | string | `--talos-dur-mid` | transition in ms. |
 
@@ -3612,21 +3620,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-swarm`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `data` | string |  | values, comma/space separated (when `.items` is unset) |
-| `min` | number |  | axis domain. |
-| `max` | number |  | axis domain. |
-| `radius` | number | `3.5` | dot radius in px. |
-| `legend` | string |  | auto \| on \| off (auto: on with two or more groups) |
-| `width` | number | `480` | viewBox size in px; height grows to fit. |
-| `height` | number | `120` | viewBox size in px; height grows to fit. |
+| `min` | number (-1000..1000, step 1) |  | axis domain. Default: auto, nice. |
+| `max` | number (-1000..1000, step 1) |  | axis domain. Default: auto, nice. |
+| `radius` | number (1..10, step 0.5) | `3.5` | dot radius in px. |
+| `legend` | "auto" \| "on" \| "off" | `auto` | group legend; auto: on with two or more groups. |
+| `width` | number (80..1200, step 20) | `480` | viewBox size in px; height grows to fit. |
+| `height` | number (80..1200, step 20) | `120` | viewBox size in px; height grows to fit. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to values. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -3654,13 +3662,14 @@ Import: `@j_shelfwood/talos-ui/wc/talos-tag-input`
 | `value` | string |  | the tags, a comma-separated list (reflects) |
 | `label` | string |  | accessible name of the field. |
 | `placeholder` | string |  | text shown while the field is empty. |
-| `max` | number | `100` | most tags allowed, 1-100. |
+| `max` | number (1..100, step 1) | `100` | most tags allowed, 1-100. |
 | `disabled` | boolean |  | no editing; not submitted. |
 | `required` | boolean |  | no tags is invalid (valueMissing) |
 | `remove-label` | string | `Remove {tag}` | chip remove button name; {tag} is the tag. |
-| `required-message` | string |  |  |
-| `aria-invalid` | string |  |  |
+| `required-message` | string | `Add at least one tag.` | validation message when required and empty. |
+| `aria-invalid` | "true" \| "false" |  | "true" draws the danger edge (server-side validation) |
 | `added-label` | string | `{tag} added` | announcement after an add; {tag}. Read on render, not observed: set it before the element connects. |
+| `removed-label` | string | `{tag} removed` | announcement after a removal; {tag}. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -3702,10 +3711,10 @@ Import: `@j_shelfwood/talos-ui/wc/talos-text-reveal`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `by` | string | `` | "word" or "line". |
-| `step` | number | `40` | ms between units. |
-| `duration` | string | `--talos-dur-slow` | ms each unit takes. |
-| `trigger` | string | `on entering the viewport` | "view" or "load". |
+| `by` | "word" \| "line" | `word` | the unit revealed in turn. |
+| `step` | number (0..500, step 10) |  | ms between units; absent: 40 by word, 120 by line. |
+| `duration` | number (0..2000, step 50) | `600` | ms each unit takes. Default: --talos-dur-slow. |
+| `trigger` | "view" \| "load" | `view` | start on entering the viewport, or at once. |
 
 Methods:
 
@@ -3745,13 +3754,13 @@ Import: `@j_shelfwood/talos-ui/wc/talos-ticker`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `cap` | number | `8, 1..MAX_CAP` | max rows retained/shown. |
+| `cap` | number (1..32, step 1) | `8` | max rows retained/shown, 1..MAX_CAP. |
 | `label` | string |  | caption. |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
-| `static` | string |  |  |
-| `duration` | number |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
+| `static` | boolean |  | holds this element still: no tween, scramble, roll or orbit. |
+| `duration` | number (0..2000, step 50) |  | row slide-in ms; absent: the shared ease. |
 
 Properties:
 
@@ -3775,14 +3784,15 @@ Import: `@j_shelfwood/talos-ui/wc/talos-time-picker`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `value` | string |  | `HH:MM`, 24-hour (reflects); absent = no time. |
-| `step` | number | `1` | minutes per minute step. |
-| `min` | string |  |  |
-| `max` | string |  |  |
-| `hour-cycle` | string |  |  |
-| `locale` | string |  |  |
-| `label` | string |  |  |
-| `disabled` | string |  |  |
-| `required` | boolean |  |  |
+| `step` | number (1..60, step 1) | `1` | minutes per minute step, 1–60. |
+| `min` | string |  | `HH:MM` bounds; outside is invalid (rangeUnderflow / rangeOverflow) |
+| `max` | string |  | `HH:MM` bounds; outside is invalid (rangeUnderflow / rangeOverflow) |
+| `hour-cycle` | "h12" \| "h23" \| "h11" \| "h24" |  | 12- or 24-hour display; absent: the locale's. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang`, else the browser's. |
+| `label` | string |  | accessible name of the group. |
+| `disabled` | boolean |  | no input; segments out of the tab order. |
+| `required` | boolean |  | no time is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -3823,7 +3833,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `options` | string |  | comma-separated list; each "value" or "value:Label". |
-| `value` | string | `first option` | the selected option value ; with `multiple`, a comma-separated list (default: none) |
+| `value` | string | `first option` | the selected option value; with `multiple`, a comma-separated list (default: none) |
 | `label` | string |  | accessible group label. |
 | `disabled` | boolean |  | no selection by click or keyboard; segments dimmed. |
 | `multiple` | boolean |  | toggle group: any number of options on. |
@@ -3868,21 +3878,21 @@ Import: `@j_shelfwood/talos-ui/wc/talos-treemap`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `ratio` | number | `1.6` | width / height of the map. |
-| `warn` | number |  | per-tile band thresholds. |
-| `crit` | number |  | per-tile band thresholds. |
+| `ratio` | number (0.5..3, step 0.1) | `1.6` | width / height of the map. |
+| `warn` | number (0..1000, step 1) |  | per-tile band thresholds. |
+| `crit` | number (0..1000, step 1) |  | per-tile band thresholds. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | caption above the map. |
 | `unit` | string |  | appended to each value. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | tiles jump to new places, no tween. |
-| `duration` | string | `--talos-dur-mid` | tween in ms. |
+| `duration` | number (0..2000, step 50) |  | tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -3903,25 +3913,25 @@ Import: `@j_shelfwood/talos-ui/wc/talos-trend`
 |---|---|---|---|
 | `data` | string |  | initial series, comma/space separated. |
 | `value` | string | `0` | push this as the newest sample when it changes. |
-| `cap` | string | `48, 2..MAX_CAP` | max samples kept in the window. |
+| `cap` | number (2..256, step 1) | `48` | max samples kept in the window, 2..MAX_CAP. |
 | ~~`points`~~ | string |  | deprecated alias of `cap` (warns once); in <talos-spark> `points` is the data series, so `cap` is the shared name. |
-| `min` | number |  | vertical domain; "auto" tracks the buffer. |
-| `max` | number |  | vertical domain; "auto" tracks the buffer. |
-| `warn` | number |  | band thresholds on the CURRENT value. |
-| `crit` | number |  | band thresholds on the CURRENT value. |
+| `min` | number \| "auto" (-1000..1000, step 1) | `auto` | vertical domain; auto tracks the buffer. |
+| `max` | number \| "auto" (-1000..1000, step 1) | `auto` | vertical domain; auto tracks the buffer. |
+| `warn` | number (min..max, step 1) |  | band thresholds on the CURRENT value. |
+| `crit` | number (min..max, step 1) |  | band thresholds on the CURRENT value. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |
-| `width` | number | `220` | px. |
-| `height` | number | `60` | px. |
+| `width` | number (40..800, step 10) | `220` | px. |
+| `height` | number (40..800, step 10) | `60` | px. |
 | `fill` | boolean |  | if present, fills under the curve. |
 | `label` | string |  | caption. |
 | `unit` | string |  | appended to the inline readout. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 
 Properties:
 
@@ -3949,22 +3959,22 @@ Import: `@j_shelfwood/talos-ui/wc/talos-waterfall`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `total-label` | string | `Total` | label of the closing column. |
-| `min` | number |  | scale ends. |
-| `max` | number |  | scale ends. |
-| `warn` | number |  | band thresholds for the total. |
-| `crit` | number |  | band thresholds for the total. |
+| `min` | number (-1000..1000, step 1) |  | scale ends. Default: levels with 0. |
+| `max` | number (-1000..1000, step 1) |  | scale ends. Default: levels with 0. |
+| `warn` | number (min..max, step 1) |  | band thresholds for the total. |
+| `crit` | number (min..max, step 1) |  | band thresholds for the total. |
 | `invert` | boolean |  | low = bad. |
 | `label` | string |  | caption above the chart. |
 | `unit` | string |  | appended to each value. |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | data state of the reading. |
+| `updated-at` | string |  | when the reading was taken: ISO 8601 or epoch ms. |
+| `stale-after` | number (0..3600, step 5) |  | seconds after `updated-at` at which the reading turns stale. |
 | `static` | boolean |  | columns jump, no tween. |
-| `duration` | string | `--talos-dur-mid` | tween in ms. |
+| `duration` | number (0..2000, step 50) |  | tween in ms. Default: --talos-dur-mid. |
 
 Properties:
 
@@ -3988,19 +3998,20 @@ Import: `@j_shelfwood/talos-ui/wc/talos-wheel-picker`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `options` | string |  | comma-separated "value" or "value:Label" tokens; when absent the rows are the numbers min..max by step. |
-| `min` | number | `0` |  |
-| `max` | number | `10` |  |
-| `step` | number | `1` |  |
-| `value` | string |  |  |
-| `rows` | number | `5` |  |
-| `label` | string |  |  |
-| `unit` | string |  |  |
-| `disabled` | string |  |  |
-| `static` | string |  |  |
-| `format` | string |  |  |
-| `precision` | string |  |  |
-| `currency` | string |  |  |
-| `locale` | string |  |  |
+| `min` | number (-1000..1000, step 1) | `0` | numeric rows, at most 1000. |
+| `max` | number (-1000..1000, step 1) | `10` | numeric rows, at most 1000. |
+| `step` | number (0.1..100, step 0.1) | `1` | numeric row interval. |
+| `value` | string |  | the selected row's value (reflects); default the first row. |
+| `rows` | number (3..9, step 2) | `5` | visible rows, odd, 3–9. |
+| `label` | string |  | accessible name. |
+| `unit` | string |  | unit text after the number, e.g. "%" or "ms". |
+| `disabled` | boolean |  | no interaction; out of the tab order. |
+| `static` | boolean |  | roll without smooth scrolling (as under reduced motion) |
+| `format` | "number" \| "compact" \| "percent" \| "bytes" \| "duration" \| "currency" | `number` | number style of the readout. `percent` takes a ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration` takes seconds and prints the two largest units ("1h 4m", "12s"); an unknown value reads number. |
+| `precision` | number (0..6, step 1) |  | fraction digits; the component passes its own default. |
+| `currency` | string | `EUR` | ISO 4217 code when format=currency. |
+| `locale` | string |  | BCP 47 tag; else the nearest `lang` up the tree (crossing shadow roots), else navigator.language. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -4042,12 +4053,12 @@ Import: `@j_shelfwood/talos-ui/wc/talos-world-clock`
 |---|---|---|---|
 | `zones` | string |  | IANA zones, space or comma separated; label = the city part. |
 | `value` | string |  | the instant: epoch ms or ISO 8601 (reflects on a user move; absent = now) |
-| `span` | number | `24` | hours shown across the scale, 6..48. |
+| `span` | number (6..48, step 1) | `24` | hours shown across the scale, 6..48. |
 | `label` | string |  | caption and accessible name. |
 | `locale` | string |  | time formatting (12/24 hour follows it) |
-| `state` | string |  |  |
-| `updated-at` | string |  |  |
-| `stale-after` | string |  |  |
+| `state` | "live" \| "loading" \| "stale" \| "offline" \| "unknown" | `live` | the data state (state.ts) |
+| `updated-at` | string |  | the data state (state.ts) |
+| `stale-after` | number (0..3600, step 5) |  | the data state (state.ts) |
 
 Properties:
 

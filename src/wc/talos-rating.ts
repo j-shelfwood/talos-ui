@@ -17,15 +17,15 @@
  * PageUp/PageDown one whole mark.
  *
  * Attributes:
- *   value      the score, 0..max, snapped to `step`; absent = not rated (reflects)
- *   max        number of marks                 (default 5, at most 10)
- *   step       1 or 0.5                        (default 1)
+ *   value      the score, 0..max, snapped to `step`; absent = not rated (reflects) (range 0..max step 0.5)
+ *   max        number of marks, at most 10     (default 5) (range 1..10 step 1)
+ *   step       1 or 0.5                        (default 1) (range 0.5..1 step 0.5)
  *   name       form field name
  *   label      accessible name
  *   locale     number formatting of the readout and announced value
- *   disabled   no interaction; out of the tab order
- *   readonly   shows the score, focusable, not changeable
- *   required   not rated, or zero, is invalid (valueMissing)
+ *   disabled   no interaction; out of the tab order (flag)
+ *   readonly   shows the score, focusable, not changeable (flag)
+ *   required   not rated, or zero, is invalid (valueMissing) (flag)
  *
  * Property: el.value (number | null) — get/set; setting reflects to the attribute.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }

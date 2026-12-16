@@ -18,13 +18,16 @@
  *
  * Attributes:
  *   x-label / y-label  axis titles (also name the values in the reading)
- *   x-type             number | time                       (default number)
- *   min / max          y domain                            (default auto, nice)
+ *   x-type             {"number" | "time"} x as numbers, or as epoch ms or dates
+ *                      (default number)
+ *   min / max          y domain    (default auto, nice) (range -1000..1000 step 1)
  *   x-min / x-max      x domain                            (default auto, nice)
- *   size-max           radius in px of the largest size     (default 9)
+ *   size-max           radius in px of the largest size     (default 9) (range 2..30 step 1)
  *   fit                draw the least-squares line          (flag)
- *   legend             auto | on | off (auto: on with two or more series)
- *   width / height     viewBox size in px                   (default 480 / 260)
+ *   legend             {"auto" | "on" | "off"} series legend; auto: on with two or
+ *                      more series                         (default auto)
+ *   width / height     viewBox size in px
+ *                      (default 480 / 260) (range 120..1200 step 20)
  *   label              caption
  *   unit               appended to y values
  *

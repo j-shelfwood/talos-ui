@@ -20,13 +20,15 @@
  * Attributes:
  *   data           initial series, comma/space separated    (declarative seed)
  *   value          push this as the newest sample when it changes (reactive)
- *   cap            max samples kept in the window  (default 48, 2..MAX_CAP)
+ *   cap            max samples kept in the window, 2..MAX_CAP
+ *                  (default 48) (range 2..256 step 1)
  *   points         deprecated alias of `cap` (warns once); in <talos-spark>
  *                  `points` is the data series, so `cap` is the shared name
- *   min / max      vertical domain; "auto" tracks the buffer (default auto)
+ *   min / max      {number | "auto"} vertical domain; auto tracks the buffer
+ *                  (default auto) (range -1000..1000 step 1)
  *   warn / crit    band thresholds on the CURRENT value     (optional)
  *   invert         low = bad (band trips as value FALLS)    (flag)
- *   width / height px                                        (default 220 / 60)
+ *   width / height px              (default 220 / 60) (range 40..800 step 10)
  *   fill           if present, fills under the curve
  *   label          caption (optional)
  *   unit           appended to the inline readout (optional)

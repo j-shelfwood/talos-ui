@@ -47,14 +47,15 @@ export function ledState(raw: string | null): LedState {
  *              decoration wearing a function's coat.
  *
  * Attributes (all reactive):
- *   state        ok | warn | crit | idle, or nominal | warning | critical; with no
- *                `state` and no `value` the light reads idle, data-state unknown
- *   value        numeric reading; banded by warn/crit      (optional)
- *   warn / crit  band thresholds on `value`                (optional)
+ *   state        {"ok" | "warn" | "crit" | "idle" | "nominal" | "warning" | "critical" | "0" | "1" | "2" | "live" | "loading" | "stale" | "offline" | "unknown"}
+ *                the severity word, or a data state (state.ts); with no `state`
+ *                and no `value` the light reads idle, data-state unknown
+ *   value        numeric reading; banded by warn/crit      (optional) (range 0..100 step 1)
+ *   warn / crit  band thresholds on `value`   (range 0..100 step 1)
  *   invert       low = bad (band trips as value FALLS)     (flag)
  *   live         pulse to signal an actively-reporting channel (flag)
  *   label        accessible label / state caption          (optional)
- *   size         px diameter                               (default 10)
+ *   size         px diameter              (default 10) (range 4..48 step 1)
  */
 export class TalosLed extends elementBase() {
   static get observedAttributes() {

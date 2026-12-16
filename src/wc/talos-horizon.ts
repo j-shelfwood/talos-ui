@@ -16,11 +16,13 @@
  *              each row's value, announced through the listbox option.
  *
  * Attributes:
- *   bands          folds per sign                               (default 3)
- *   max            the value one full stack of folds reaches    (default auto)
- *   row-height     px per row                                   (default 24)
- *   x-type         number | time                                (default number)
- *   width          viewBox width in px                          (default 480)
+ *   bands          folds per sign                               (default 3) (range 1..6 step 1)
+ *   max            the value one full stack of folds reaches
+ *                  (default auto) (range 1..1000 step 1)
+ *   row-height     px per row                (default 24) (range 12..96 step 2)
+ *   x-type         {"number" | "time"} x as numbers, or as epoch ms or dates
+ *                  (default number)
+ *   width          viewBox width in px     (default 480) (range 120..1200 step 20)
  *   label          caption
  *   unit           appended to values
  *

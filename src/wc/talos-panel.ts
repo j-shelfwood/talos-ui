@@ -14,10 +14,10 @@ const DECORATOR_TAGS = ["talos-corner", "talos-notch"] as const;
  * <talos-notch> decorators.
  *
  * Attributes:
- *   panel-width / panel-height : viewBox dimensions (default 400 / 200)
+ *   panel-width / panel-height : viewBox dimensions (default 400 / 200) (range 40..1200 step 10)
  *   fill        : panel fill color   (default var(--talos-hud-fill))
  *   edge        : border color       (default var(--talos-hud-edge))
- *   stroke-width: border width px     (default 1)
+ *   stroke-width: border width px     (default 1) (range 0..6 step 0.5)
  *   animate     : if present, stroke-draws the outline once: on first render,
  *                 or when the attribute is added later
  *   duration    : stroke-draw ms (default 800); `animation-duration` is the

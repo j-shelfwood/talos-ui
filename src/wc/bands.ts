@@ -16,6 +16,14 @@
  *
  *   <talos-gauge value="20" warn="40" crit="20" invert>  → 20 ≤ crit → critical
  *
+ * Attributes (read by bandOf and motionOff):
+ *   warn    value at/after which the band is warning; absent: never warning
+ *           (range min..max step 1)
+ *   crit    value at/after which the band is critical; absent: never critical
+ *           (range min..max step 1)
+ *   invert  low = bad: the band trips as the value falls (flag)
+ *   static  holds this element still: no tween, scramble, roll or orbit (flag)
+ *
  * NOTE: <talos-orbital> deliberately uses *defaulted* thresholds (warn=70 /
  * crit=90) and no `invert`, so it does NOT use this helper; it still maps to the
  * same `Band` names and `--_nominal/--_warning/--_critical` tokens.

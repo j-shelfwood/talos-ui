@@ -14,8 +14,9 @@
  * Attributes:
  *   name          form field name                                 (optional)
  *   value         the code typed so far                           (reflects)
- *   length        number of cells, 1-12                           (default 6)
- *   mode          numeric | alphanumeric (upper-cased)       (default numeric)
+ *   length        number of cells, 1-12                           (default 6) (range 1..12 step 1)
+ *   mode          {"numeric" | "alphanumeric"} accepted characters; alphanumeric
+ *                 is upper-cased                             (default numeric)
  *   label         accessible name of the group      (default "One-time code")
  *   cell-label    each cell's name; {n} and {total}
  *                 (default "Character {n} of {total}")
@@ -23,7 +24,8 @@
  *   required      an incomplete code is invalid (flag)
  *   required-message validation message when required and incomplete
  *                 (default "Enter the full code.")
- *   aria-invalid  "true" marks every cell invalid (a wrong code from the server)
+ *   aria-invalid  {"true" | "false"} "true" marks every cell invalid (a wrong code
+ *                 from the server)
  *
  * Property: el.value: string; el.focus() focuses the first empty cell.
  * Events:   input, change (native, bubbling) then talos:change — detail =

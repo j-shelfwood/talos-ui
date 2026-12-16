@@ -16,15 +16,15 @@
  *   value         the tags, a comma-separated list                (reflects)
  *   label         accessible name of the field                    (optional)
  *   placeholder   text shown while the field is empty             (optional)
- *   max           most tags allowed, 1-100                        (default 100)
+ *   max           most tags allowed, 1-100   (default 100) (range 1..100 step 1)
  *   disabled      no editing; not submitted (flag)
  *   required      no tags is invalid (valueMissing) (flag)
  *   remove-label  chip remove button name; {tag} is the tag (default "Remove {tag}")
  *   added-label   announcement after an add; {tag}          (default "{tag} added")
- *   removed-label announcement after a removal; {tag}     (default "{tag} removed")
- *   required-message validation message when required and empty
+ *   removed-label  announcement after a removal; {tag}    (default "{tag} removed")
+ *   required-message  validation message when required and empty
  *                 (default "Add at least one tag.")
- *   aria-invalid  "true" draws the danger edge (server-side validation)
+ *   aria-invalid  {"true" | "false"} "true" draws the danger edge (server-side validation)
  *
  * Property: el.value: string[] (set a list or a comma string); el.addTag(tag),
  *           el.removeTag(tag) change it without events.

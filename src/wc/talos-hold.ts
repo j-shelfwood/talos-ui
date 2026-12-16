@@ -17,10 +17,11 @@
  * is also the button's accessible description.
  *
  * Attributes:
- *   duration     ms to hold (default 1500)
+ *   duration     ms to hold (default 1500) (range 200..5000 step 100)
  *   hint         announced on a click without a hold, and the description (default "Press and hold to confirm")
  *   done-label   label and announcement after the hold (default "Confirmed")
- *   reset        ms before done returns to idle (default 2000; 0 keeps it)
+ *   reset        ms before done returns to idle; 0 keeps it
+ *                (default 2000) (range 0..10000 step 250)
  *
  * Property: el.state ("idle" | "holding" | "done", read-only).
  * Events:   talos:confirm {duration}, talos:cancel {progress} (released early). Composed, bubbling.

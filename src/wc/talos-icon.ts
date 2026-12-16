@@ -7,7 +7,7 @@
  *   <talos-icon name="warning" label="Warning"></talos-icon>
  *
  * Attributes (all reactive):
- *   name    an icon of the set (ICON_NAMES); an unknown name renders nothing
+ *   name    {ICONS} an icon of the set (ICON_NAMES); an unknown name renders nothing
  *   label   accessible name; without one the icon is decorative (aria-hidden)
  *   size    edge as a CSS length or px number (default 1em)
  */

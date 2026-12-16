@@ -33,9 +33,10 @@ export const MAX_SLOTS = 512;
  *                  move aria-activedescendant, so the focused sat is announced.
  *
  * Attributes (reactive):
- *   slots         satellites in the plane            (default 22, 3..MAX_SLOTS)
- *   eclipse-from  shadow span start, 0..1                 (optional)
- *   eclipse-to    shadow span end, 0..1                   (optional)
+ *   slots         satellites in the plane, 3..MAX_SLOTS
+ *                 (default 22) (range 3..64 step 1)
+ *   eclipse-from  shadow span start, 0..1                 (optional) (range 0..1 step 0.01)
+ *   eclipse-to    shadow span end, 0..1                   (optional) (range 0..1 step 0.01)
  *   label         short text label, part="caption"        (optional)
  *   plane-label   deprecated alias of `label` (warns once)
  */

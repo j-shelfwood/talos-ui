@@ -41,14 +41,14 @@
  *   min, max, weekdays-only, locale, prev-label, next-label, range, span-unit
  *                  passed to the calendar
  *                  (see <talos-calendar>); also validate the typed value
- *   disabled       input and button disabled
- *   required       an empty value is invalid (valueMissing)
+ *   disabled       input and button disabled (flag)
+ *   required       an empty value is invalid (valueMissing) (flag)
  *   label          accessible name of the input (when it has no label of its
  *                  own) and of the calendar dialog
  *   button-label   name of the calendar button (default "Choose date", range "Choose dates")
  *   placeholder    input placeholder (default "YYYY-MM-DD", range "YYYY-MM-DD/YYYY-MM-DD")
- *   placement      bottom-start | bottom-end | top-start | top-end | start | end
- *                  (default bottom-start)
+ *   placement      {"bottom-start" | "bottom-end" | "top-start" | "top-end" | "start" | "end"}
+ *                  where the calendar opens                    (default bottom-start)
  *   open           present while the calendar is shown; set or remove it (reflects)
  *
  * Property: el.value (string), el.open (boolean); both reflect.

@@ -4,16 +4,20 @@
  * library agree on decimals, grouping, locale and unit style.
  *
  * Attributes read from the element (each optional):
- *   format     number | compact | percent | bytes | duration | currency
- *              (default number). `percent` takes a ratio (0.42 → 42%), as Intl
- *              does; `bytes` steps by 1024 (B, KiB, MiB, GiB, TiB); `duration`
- *              takes seconds and prints the two largest units ("1h 4m", "12s").
+ *   format     {"number" | "compact" | "percent" | "bytes" | "duration" | "currency"}
+ *              number style of the readout (default "number"). `percent` takes a
+ *              ratio (0.42 → 42%), as Intl does; `bytes` steps by 1024 (B, KiB,
+ *              MiB, GiB, TiB); `duration` takes seconds and prints the two
+ *              largest units ("1h 4m", "12s"); an unknown value reads number.
  *   precision  fraction digits; the component passes its own default
+ *              (range 0..6 step 1)
  *   currency   ISO 4217 code when format=currency                (default EUR)
  *   locale     BCP 47 tag; else the nearest `lang` up the tree (crossing shadow
  *              roots), else navigator.language
- *   unit       appended by {@link formatValue} only; components that render the
- *              unit in their own `part="unit"` call {@link formatNumber}
+ *   unit       unit text after the number, e.g. "%" or "ms"
+ *
+ * `unit` is appended by {@link formatValue} only; components that render the
+ * unit in their own `part="unit"` call {@link formatNumber}.
  *
  * `coord()` is the one fixed-decimal call for geometry (SVG coordinates, CSS
  * percentages): those strings are machine input, never locale text.

@@ -23,13 +23,14 @@ export const MAX_RINGS = 12;
  *             MAX_RINGS. A missing value draws an empty track and reads `—`.
  *
  * Attributes:
- *   max          full turn for items without a goal   (default 100)
- *   warn / crit  band thresholds on each ring's value  (optional)
+ *   max          full turn for items without a goal
+ *                (default 100) (range 1..1000 step 1)
+ *   warn / crit  band thresholds on each ring's value  (range 0..max step 1)
  *   invert       low = bad                            (flag)
  *   label        caption above the rings              (optional)
  *   unit         appended to each value               (optional)
  *   static       arcs jump to new lengths, no tween   (flag)
- *   duration     tween in ms                          (default --talos-dur-mid)
+ *   duration     tween in ms   (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosRings extends elementBase() {
   static get observedAttributes(): string[] {

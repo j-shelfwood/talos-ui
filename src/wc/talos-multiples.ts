@@ -14,14 +14,15 @@
  *              every cell marks the same x and the option names each value.
  *
  * Attributes:
- *   columns        cells per row                            (default auto-fill)
- *   scale          shared | independent                     (default shared)
- *   min / max      the shared y domain                      (default auto, nice)
- *   kind           line | area                              (default line)
+ *   columns        cells per row        (default auto-fill) (range 1..8 step 1)
+ *   scale          {"shared" | "independent"} one y domain for every cell, or one
+ *                  per cell                                 (default shared)
+ *   min / max      the shared y domain  (default auto, nice) (range -1000..1000 step 1)
+ *   kind           {"line" | "area"} chart kind of each cell (default line)
  *   warn / crit    band thresholds on each cell's current reading
  *   invert         low = bad                                (flag)
- *   x-type         number | time
- *   height         cell chart height in px                  (default 48)
+ *   x-type         {"number" | "time"} x as numbers, or as epoch ms or dates (default number)
+ *   height         cell chart height in px  (default 48) (range 24..200 step 4)
  *   label          caption of the whole grid
  *   unit           appended to each reading
  *

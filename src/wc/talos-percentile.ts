@@ -37,14 +37,17 @@
  *                  updates and re-renders for the streaming case.
  *
  * Attributes (reactive):
- *   p50 / p90 / p99   the canonical percentiles (median, tail, far tail)
- *   p25 / p75         interquartile box bounds                   (optional)
- *   p05               low whisker end                            (optional)
+ *   p50 / p90 / p99   the canonical percentiles (median, tail, far tail) (range min..max step 1)
+ *   p25 / p75         interquartile box bounds                   (optional) (range min..max step 1)
+ *   p05               low whisker end                            (optional) (range min..max step 1)
  *   min / max         scale domain; auto-fit to percentiles when absent
+ *                     (range -1000..1000 step 1)
  *   warn / crit       band thresholds, applied to p99 by default (optional)
  *   label             caption above the rail                     (optional)
  *   unit              appended to the percentile labels          (optional)
- *   width             px (default 240)
+ *   width             px (default 240) (range 120..800 step 10)
+ *   duration          marker tween in ms; absent: the shared ease
+ *                     (range 0..2000 step 50)
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS } from "./format";

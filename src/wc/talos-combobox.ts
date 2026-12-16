@@ -34,6 +34,7 @@
  *   empty-label  text when the filter matches nothing           (default "No matches")
  *   remove-label chip remove button name; `{label}` is the option (default "Remove {label}")
  *   required-message validation message when required and empty (default "Select an option.")
+ *   aria-invalid {"true" | "false"} "true" draws the danger edge (server-side validation)
  *
  * Property: el.value: string, or string[] in multiple mode. Setting it (a
  *           string, a comma list or an array) reflects to the attribute.

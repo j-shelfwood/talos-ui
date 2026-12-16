@@ -3,9 +3,11 @@
  * the glass is live, still loading, stale, offline or absent.
  *
  * Attributes (on every instrument):
- *   state        live | loading | stale | offline | unknown      (default live)
+ *   state        {"live" | "loading" | "stale" | "offline" | "unknown"}
+ *                data state of the reading                       (default live)
  *   updated-at   when the reading was taken: ISO 8601 or epoch ms
  *   stale-after  seconds after `updated-at` at which the reading turns stale
+ *                (range 0..3600 step 5)
  *
  * Effective state, first match wins: an explicit loading/stale/offline/unknown
  * `state`; `unknown` when the component reports no data (a missing or

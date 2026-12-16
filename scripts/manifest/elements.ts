@@ -15,10 +15,17 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 export interface CemType { text: string }
+/**
+ * The control range of a numeric attribute (custom field `x-talos-range`): a
+ * bound is a number or the name of another attribute of the same element
+ * (`warn` runs from the element's `min` to its `max`).
+ */
+export interface TalosRange { min: number | string; max: number | string; step: number }
 export interface CemAttribute {
   name: string;
   type?: CemType;
   default?: string;
+  "x-talos-range"?: TalosRange;
   description?: string;
   fieldName?: string;
   deprecated?: boolean | string;
@@ -239,13 +246,15 @@ function splitEntry(s: string, known: Set<string>): DocAttr | null {
   const names: string[] = [];
   let i = 0;
   for (; i < tokens.length; i += 2) {
-    const tok = tokens[i];
+    // "warn, crit, invert": a comma continues the list, for known attributes only.
+    const comma = tokens[i].endsWith(",");
+    const tok = comma ? tokens[i].slice(0, -1) : tokens[i];
     const parts = tok.split("/").filter(Boolean);
     const isList = tok === "/" || (parts.length > 0 && parts.every((p) => /^[a-z][a-z0-9-]*$/.test(p)));
-    if (!isList) break;
+    if (!isList || (comma && !parts.every((p) => known.has(p)))) break;
     if (tok !== "/") {
       const fresh = parts.filter((p) => !names.includes(p));
-      const followsSlash = i >= 2 && tokens[i - 2] === "/";
+      const followsSlash = i >= 2 && (tokens[i - 2] === "/" || tokens[i - 2].endsWith(","));
       const wide = (tokens[i + 1] ?? "").length >= 2;
       // A name is accepted when it is a known attribute, follows a slash, or is
       // the first token and is followed by the two-space column gap.
@@ -284,14 +293,36 @@ function docDefaults(e: DocAttr): Map<string, string> {
   const raw = g.inner.replace(/;.*$/, "").trim();
   const pieces = raw.split(/\s+\/\s+/);
   if (pieces.length === e.names.length && e.names.length > 1) e.names.forEach((n, i) => map.set(n, unquote(pieces[i])));
-  else if (e.names.length === 1) map.set(e.names[0], unquote(raw));
+  else if (e.names.length === 1 || !/[/×,]/.test(raw)) e.names.forEach((n) => map.set(n, unquote(raw)));
   return map;
+}
+
+/**
+ * `{"a" | "b"}` or `{number | "auto"}`: the declared type of an entry.
+ * `{ICON_NAMES}` names a const string array the element file declares or imports.
+ */
+const UNION = /\{\s*((?:"[^"]*"|number|string|boolean)(?:\s*\|\s*(?:"[^"]*"|number|string|boolean))*|[A-Z][A-Z0-9_]*)\s*\}/;
+/** `(range 48..320 step 8)`; a bound may name another attribute: `(range min..max step 1)`. */
+const RANGE = /\(range\s+(-?[\d.]+|[a-z][a-z0-9-]*)\s*\.\.\s*(-?[\d.]+|[a-z][a-z0-9-]*)\s+step\s+([\d.]+)\)/;
+
+function docUnion(e: DocAttr): string | undefined {
+  const m = e.text.match(UNION);
+  return m ? m[1].split("|").map((t) => t.trim()).join(" | ") : undefined;
+}
+
+function docRange(e: DocAttr): TalosRange | undefined {
+  const m = e.text.match(RANGE);
+  if (!m) return undefined;
+  const bound = (b: string) => (/^-?[\d.]+$/.test(b) ? Number(b) : b);
+  return { min: bound(m[1]), max: bound(m[2]), step: Number(m[3]) };
 }
 
 function cleanAttrText(text: string): string {
   const g = defaultGroup(text);
-  const t = g ? text.slice(0, g.start) + text.slice(g.end) : text;
-  return oneLine(t.replace(/\((optional|flag|required|reactive|declarative seed)\)/g, "")).replace(/[\s,;]+$/, "");
+  const t = (g ? text.slice(0, g.start) + text.slice(g.end) : text).replace(UNION, "").replace(RANGE, "");
+  return oneLine(t.replace(/\((optional|flag|required|reactive|declarative seed)\)/g, ""))
+    .replace(/\s+([.,;])/g, "$1")
+    .replace(/^[\s,;:]+|[\s,;]+$/g, "");
 }
 
 interface CodeRead { kind: "num" | "has" | "get"; fallback?: string }
@@ -463,6 +494,12 @@ function literalStrings(arr: ts.ArrayLiteralExpression, cls: ts.ClassDeclaration
 
 /** The array literal a `const id` holds in `sf`, following one relative import. */
 function constArray(sf: ts.SourceFile, id: string): ts.ArrayLiteralExpression | undefined {
+  const init = constInit(sf, id);
+  return init && ts.isArrayLiteralExpression(init) ? init : undefined;
+}
+
+/** The initializer of a `const id` in `sf`, following one relative import. */
+function constInit(sf: ts.SourceFile, id: string): ts.Expression | undefined {
   let init: ts.Expression | undefined;
   let from: string | undefined;
   visit(sf, (n) => {
@@ -475,9 +512,9 @@ function constArray(sf: ts.SourceFile, id: string): ts.ArrayLiteralExpression | 
     ) from = n.moduleSpecifier.text;
   });
   while (init && (ts.isAsExpression(init) || ts.isSatisfiesExpression(init))) init = init.expression;
-  if (init) return ts.isArrayLiteralExpression(init) ? init : undefined;
+  if (init) return init;
   if (!from) return undefined;
-  return constArray(parse(join(dirname(sf.fileName), `${from}.ts`)), id);
+  return constInit(parse(join(dirname(sf.fileName), `${from}.ts`)), id);
 }
 
 /** `part="a b"` in string/template literals, and `x.setAttribute("part", "a")`. */
@@ -693,12 +730,42 @@ function enumTypes(cls: ts.ClassDeclaration): Map<string, string> {
   return out;
 }
 
-/** Shared band attributes read through bandOf(), for components whose docblock omits them. */
-const BAND_DOCS: Record<string, string> = {
-  warn: "value at/after which band = warning",
-  crit: "value at/after which band = critical",
-  invert: "low = bad (the band trips as the value falls)",
-};
+/**
+ * The "Attributes" entries of the shared modules the element file imports
+ * (format.ts, state.ts, bands.ts, loop.ts, form.ts, talos-action.ts for
+ * ACTION_ATTRS, …), by name. An element
+ * inherits an entry for each attribute its own block does not document, so a
+ * shared contract attribute declares its union, default and range once.
+ */
+const sharedCache = new Map<string, DocAttr[]>();
+
+/** The union each shared module declares per attribute: file → name → type text. */
+export function sharedUnions(file: string): Map<string, string> {
+  const first = readFileSync(file, "utf8").match(/^\s*\/\*\*[\s\S]*?\*\//);
+  const out = new Map<string, string>();
+  for (const e of first ? parseAttrBlock(cleanDoc(first[0]), new Set()) : []) {
+    const u = docUnion(e);
+    if (u) for (const n of e.names) out.set(n, u);
+  }
+  return out;
+}
+function sharedDocs(sf: ts.SourceFile, known: Set<string>): Map<string, DocAttr> {
+  const out = new Map<string, DocAttr>();
+  visit(sf, (n) => {
+    if (!ts.isImportDeclaration(n) || !ts.isStringLiteral(n.moduleSpecifier) || !n.moduleSpecifier.text.startsWith("./")) return;
+    const spec = n.moduleSpecifier.text;
+    const file = join(dirname(sf.fileName), `${spec}.ts`);
+    let entries = sharedCache.get(file);
+    if (!entries) {
+      const text = readFileSync(file, "utf8");
+      const first = text.match(/^\s*\/\*\*[\s\S]*?\*\//);
+      entries = first ? parseAttrBlock(cleanDoc(first[0]), new Set()) : [];
+      sharedCache.set(file, entries);
+    }
+    for (const e of entries) for (const name of e.names) if (!out.has(name) && (known.size === 0 || known.has(name))) out.set(name, e);
+  });
+  return out;
+}
 
 /**
  * The talos base classes `cls` extends (`class X extends FormControl`), nearest
@@ -754,6 +821,8 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
   const docAttrs = parseAttrBlock(doc, known);
   const docByName = new Map<string, DocAttr>();
   for (const e of docAttrs) for (const n of e.names) if (!docByName.has(n)) docByName.set(n, e);
+  const shared = sharedDocs(sf, known);
+  for (const [n, e] of shared) if (!docByName.has(n)) docByName.set(n, e);
 
   const ignoredReads = new Set(["role", "aria-label", "tabindex", "data-band", "part", "class", "id", "style"]);
   const names: string[] = [...observed];
@@ -761,29 +830,49 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
   for (const n of reads.keys()) if (!names.includes(n) && !ignoredReads.has(n) && !n.startsWith("aria-") && !n.startsWith("data-")) names.push(n);
 
   const attributes: CemAttribute[] = names.map((name) => {
+    // An own entry keeps its text and inherits what it leaves out from the shared module's.
+    const s = shared.get(name);
     const d = docByName.get(name);
     const r = reads.get(name) ?? [];
-    const text = d ? cleanAttrText(d.text) : BAND_DOCS[name] && reads.has(name) ? BAND_DOCS[name] : "";
-    const isFlag = !!d && /\(flag\)|^if present\b/i.test(d.text);
+    const text = d ? cleanAttrText(d.text) : "";
+    const isFlag = [d, s].some((e) => !!e && /\(flag\)|^if present\b/i.test(e.text));
     let type = "string";
-    const enumType = enums.get(name);
+    const range = (d && docRange(d)) ?? (s && docRange(s));
+    let enumType = (d && docUnion(d)) ?? (s && docUnion(s)) ?? enums.get(name);
+    if (enumType && /^[A-Z][A-Z0-9_]*$/.test(enumType)) {
+      // A const string array, or the keys of a const object (ICONS).
+      const init = constInit(sf, enumType);
+      const values = init && ts.isArrayLiteralExpression(init)
+        ? literalStrings(init, c)
+        : init && ts.isObjectLiteralExpression(init)
+          ? init.properties.map((p) => (p.name && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) ? p.name.text : "")).filter(Boolean)
+          : [];
+      if (!values.length) throw new Error(`${tag} ${name}: {${enumType}} is not a const array or object in reach`);
+      enumType = values.map((v) => JSON.stringify(v)).join(" | ");
+    }
     if (enumType) type = enumType;
-    else if (r.some((x) => x.kind === "num") && !r.some((x) => x.kind === "get")) type = "number";
+    else if (range || (r.some((x) => x.kind === "num") && !r.some((x) => x.kind === "get"))) type = "number";
     // warn / crit are numeric thresholds by the shared band contract (bands.ts), also
     // where a component parses them in a local helper.
     else if (name === "warn" || name === "crit") type = "number";
     else if (isFlag || (r.length > 0 && r.every((x) => x.kind === "has"))) type = "boolean";
     const def = d ? docDefaults(d).get(name) : undefined;
+    const sharedDef = s && s !== d ? docDefaults(s).get(name) : undefined;
     const numFallback = r.find((x) => x.kind === "num")?.fallback;
     const reactive = observed.includes(name);
-    const notes = [text];
+    // A numeric attribute keeps a non-numeric default ("auto", a CSS token) as prose.
+    const numericDef = type === "number" && def !== undefined ? def.match(/^-?[\d.]+(?=[\s,;]|$)/)?.[0] : def;
+    // A default group the entry could not split per name ("auto, nice") stays as prose too.
+    const rawDef = d && def === undefined ? defaultGroup(d.text)?.inner.replace(/;.*$/, "").trim() : undefined;
+    const prose = def !== undefined && numericDef === undefined ? def : rawDef;
+    const notes = [text, prose ? `Default: ${prose}` : ""];
     if (!reactive) notes.push("Read on render, not observed: set it before the element connects.");
     const description = notes.filter(Boolean).map((t) => (/[.!?)]$/.test(t) ? t : `${t}.`)).join(" ");
     const attr: CemAttribute = { name, type: { text: type } };
     // A numeric default keeps its number only: "0 = straight" → "0".
-    const numericDef = type === "number" && def !== undefined ? def.match(/^-?[\d.]+(?=\s|$)/)?.[0] ?? def : def;
-    const defaultValue = numericDef ?? (numFallback && /^-?[\d.]+$/.test(numFallback) ? numFallback : undefined);
+    const defaultValue = numericDef ?? (numFallback && /^-?[\d.]+$/.test(numFallback) ? numFallback : undefined) ?? sharedDef;
     if (defaultValue !== undefined) attr.default = defaultValue;
+    if (range) attr["x-talos-range"] = range;
     if (description) attr.description = description;
     if (d && /^deprecated\b/i.test(text)) attr.deprecated = text;
     if (!d) {

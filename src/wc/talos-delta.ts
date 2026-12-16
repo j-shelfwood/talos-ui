@@ -12,7 +12,7 @@
  * Attributes:
  *   value        current value; set it each tick and Δ is computed vs the last  (required)
  *   from         previous value; when set, Δ = value − from (static use, SSR)   (optional)
- *   good         "up" (default) | "down" — which direction is the healthy one
+ *   good         {"up" | "down"} which direction is the healthy one (default up)
  *   precision    decimal places for the magnitude                              (default 0)
  *   eps          dead-zone; |Δ| below this reads as flat                       (default 0)
  *   label        names the metric in the accessible label                      (optional)

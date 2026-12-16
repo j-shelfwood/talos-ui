@@ -17,14 +17,16 @@
  * Attributes:
  *   options      comma-separated "value" or "value:Label" tokens; when absent
  *                the rows are the numbers min..max by step
- *   min, max, step   numeric rows                     (default 0 / 10 / 1; at most 1000 rows)
+ *   min, max     numeric rows, at most 1000   (default 0 / 10) (range -1000..1000 step 1)
+ *   step         numeric row interval         (default 1) (range 0.1..100 step 0.1)
  *   value        the selected row's value (reflects); default the first row
- *   rows         visible rows, odd, 3–9               (default 5)
+ *   rows         visible rows, odd, 3–9       (default 5) (range 3..9 step 2)
  *   name         form field name
  *   label        accessible name
- *   unit, format, precision, currency, locale   numeric row text
- *   disabled     no interaction; out of the tab order
- *   static       roll without smooth scrolling (as under reduced motion)
+ *   disabled     no interaction; out of the tab order (flag)
+ *   static       roll without smooth scrolling (as under reduced motion) (flag)
+ *
+ * unit, format, precision, currency and locale shape the numeric row text.
  *
  * Property: el.value (string) — get/set; setting reflects and rolls the wheel.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }

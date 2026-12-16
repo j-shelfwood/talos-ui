@@ -12,6 +12,10 @@
  * first, reports its submitted value through `setFormValue()` on each render,
  * gates interaction on `isDisabled()`, and announces a user change with
  * `fireValueChange()`.
+ *
+ * Attributes (read by FormControl):
+ *   name      the form field name the value submits under
+ *   disabled  disables the control; a disabled <fieldset> or form does too (flag)
  */
 import { elementBase } from "./base";
 

@@ -15,10 +15,10 @@
  *              PageUp/PageDown (ten), Home/End; the option names the group.
  *
  * Attributes:
- *   min / max      value axis domain                        (default auto, nice)
- *   overlap        ridge height in rows                     (default 1.6)
- *   row-height     px per group                             (default 26)
- *   width          viewBox width in px                      (default 480)
+ *   min / max      value axis domain  (default auto, nice) (range -1000..1000 step 1)
+ *   overlap        ridge height in rows   (default 1.6) (range 0.5..4 step 0.1)
+ *   row-height     px per group            (default 26) (range 12..96 step 2)
+ *   width          viewBox width in px    (default 480) (range 120..1200 step 20)
  *   label          caption
  *   unit           appended to values
  *

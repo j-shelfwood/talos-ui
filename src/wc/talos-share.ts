@@ -30,15 +30,16 @@ export const WAFFLE_TILES = 100;
  *             ▲ / ■ on a warning or critical band.
  *
  * Attributes:
- *   shape        donut | pie | bar | waffle          (default donut)
- *   value        the one share, when there are no items
- *   max          the whole the value is a share of   (default 100)
- *   warn / crit  band thresholds for the one share   (optional)
+ *   shape        {"donut" | "pie" | "bar" | "waffle"} chart form (default donut)
+ *   value        the one share, when there are no items (range 0..max step 1)
+ *   max          the whole the value is a share of
+ *                (default 100) (range 1..1000 step 1)
+ *   warn / crit  band thresholds for the one share   (range 0..max step 1)
  *   invert       low = bad                           (flag)
  *   label        caption above the chart             (optional)
  *   unit         appended to the readout             (optional)
  *   static       parts jump to new sizes, no tween   (flag)
- *   duration     tween in ms                         (default --talos-dur-mid)
+ *   duration     tween in ms  (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosShare extends elementBase() {
   static get observedAttributes(): string[] {

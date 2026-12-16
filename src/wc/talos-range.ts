@@ -31,17 +31,17 @@
  *   and the marker reads nominal — the absence is the contract (see bands.ts).
  *
  * Attributes:
- *   value          current value; missing or non-numeric reads "—" (no data),
+ *   value          current value; missing or non-numeric reads "—" (no data), (range min..max step 1)
  *                  marker parked at min, no band
- *   min / max      domain                               (default 0 / 100)
- *   low / high     tolerance-band bounds; no band if absent (optional)
- *   setpoint       target marker tick                   (optional)
+ *   min / max      domain          (default 0 / 100) (range -1000..1000 step 1)
+ *   low / high     tolerance-band bounds; no band if absent (optional) (range min..max step 1)
+ *   setpoint       target marker tick                   (optional) (range min..max step 1)
  *   warn / crit    outer escalation thresholds          (optional)
  *   invert         the window is a keep-out zone: inside reads warning,
  *                  outside nominal (off the rail stays critical)
  *   label          caption above the rail               (optional)
  *   unit           appended to the readout              (optional)
- *   width          px                                   (default 200)
+ *   width          px              (default 200) (range 60..600 step 10)
  */
 import { STATE_ATTRS, syncState, releaseState } from "./state";
 import { coord, formatNumber, FORMAT_ATTRS, NO_DATA } from "./format";

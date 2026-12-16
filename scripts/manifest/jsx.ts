@@ -23,9 +23,8 @@ function elements(cem: Cem): CemElement[] {
 
 /** An attribute value as markup writes it: numbers also arrive as strings. */
 function attrType(a: CemAttribute): string {
-  const t = a.type?.text ?? "string";
-  if (t === "number") return "number | string";
-  return t;
+  const parts = (a.type?.text ?? "string").split("|").map((p) => p.trim());
+  return parts.includes("number") && !parts.includes("string") ? [...parts, "string"].join(" | ") : parts.join(" | ");
 }
 
 function propsName(el: CemElement): string {

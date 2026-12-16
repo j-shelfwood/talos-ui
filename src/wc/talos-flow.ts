@@ -17,14 +17,16 @@
  * whether anything is flowing would be decoration; this isn't.
  *
  * Attributes:
- *   rate           throughput; 0 = idle (no motion)        (default 0)
- *   max            rate at which speed saturates           (default 100)
- *   warn / crit    band thresholds on rate                 (optional)
+ *   rate           throughput; 0 = idle (no motion)        (default 0) (range 0..max step 1)
+ *   max            rate at which speed saturates
+ *                  (default 100) (range 1..1000 step 1)
+ *   warn / crit    band thresholds on rate     (range 0..max step 1)
  *   invert         low = bad (band trips as rate FALLS)    (flag)
  *   x1 y1 x2 y2    endpoints in viewBox units              (default a horizontal line)
- *   curve          bow height for a curved path, px        (default 0 = straight)
+ *   curve          bow height for a curved path, px        (default 0 = straight) (range -100..100 step 5)
  *   reverse        reverse travel direction                (flag)
- *   width height   viewBox px                              (default 200 / 40)
+ *   width height   viewBox px            (default 200 / 40) (range 20..800 step 10)
+ *   label          accessible name
  *
  * Banding uses the shared bandOf() helper (bands.ts) — identical threshold +
  * invert semantics to gauge/meter/trend; a starved link (low throughput as a

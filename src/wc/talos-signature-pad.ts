@@ -16,10 +16,11 @@
  *   name          form field name
  *   label         accessible name (default "Signature")
  *   ink           CSS colour of the strokes        (default the text colour)
- *   stroke-width  line width in CSS px              (default 2, 0.5–12)
+ *   stroke-width  line width in CSS px, 0.5–12
+ *                 (default 2) (range 0.5..12 step 0.5)
  *   clear-label   the clear button text             (default "Clear")
- *   disabled      no drawing, no clearing
- *   required      an empty pad is invalid (valueMissing)
+ *   disabled      no drawing, no clearing (flag)
+ *   required      an empty pad is invalid (valueMissing) (flag)
  *
  * Properties: el.value (string) — the PNG data URL, "" when empty; setting
  *             "" clears. el.empty (boolean). el.clear().

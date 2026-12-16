@@ -28,14 +28,16 @@
  * stay upright and legible at every heading rather than tumbling with the card.
  *
  * Attributes (all reactive):
- *   heading          current bearing in degrees, 0..360, wraps; missing reads
+ *   heading          current bearing in degrees, 0..360, wraps; missing reads (range 0..360 step 1)
  *                    "—" (no data), needle parked north, no band
- *   target           optional target/desired bearing marker      (optional)
- *   warn             |heading-target| at/after which band=warning (optional)
- *   crit             |heading-target| at/after which band=critical(optional)
+ *   target           optional target/desired bearing marker      (optional) (range 0..360 step 1)
+ *   warn             |heading-target| at/after which band=warning
+ *                    (range 0..180 step 1)
+ *   crit             |heading-target| at/after which band=critical
+ *                    (range 0..180 step 1)
  *   invert           low = bad: the band trips as the error FALLS  (flag)
  *   label            caption under the readout                    (optional)
- *   size             px square                                    (default 160)
+ *   size             px square        (default 160) (range 48..320 step 8)
  *
  * When `target` is set, `warn`/`crit` are read as off-target TOLERANCES (in
  * degrees of shortest-angle error): the needle colours warning/critical as the

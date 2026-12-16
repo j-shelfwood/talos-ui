@@ -33,13 +33,13 @@ interface Column {
  *
  * Attributes:
  *   total-label  label of the closing column          (default "Total")
- *   min / max    scale ends                           (default levels with 0)
+ *   min / max    scale ends   (default levels with 0) (range -1000..1000 step 1)
  *   warn / crit  band thresholds for the total        (optional)
  *   invert       low = bad                            (flag)
  *   label        caption above the chart              (optional)
  *   unit         appended to each value               (optional)
  *   static       columns jump, no tween               (flag)
- *   duration     tween in ms                          (default --talos-dur-mid)
+ *   duration     tween in ms  (default --talos-dur-mid) (range 0..2000 step 50)
  */
 export class TalosWaterfall extends elementBase() {
   static get observedAttributes(): string[] {

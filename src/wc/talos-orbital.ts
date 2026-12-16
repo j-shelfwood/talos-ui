@@ -45,10 +45,12 @@
  *     Events fire for user interaction only, not for a programmatic `selected`.
  *
  * Attributes:
- *   rings       number of concentric rings         (default 3, 1..MAX_RINGS)
- *   warn/crit   band thresholds on node.value                  (default 70 / 90)
- *   size        intrinsic size in px; host width is            (default 520)
- *               min(100%, size), square; CSS width overrides
+ *   rings       number of concentric rings, 1..MAX_RINGS
+ *               (default 3) (range 1..8 step 1)
+ *   warn/crit   band thresholds on node.value
+ *               (default 70 / 90) (range 0..100 step 1)
+ *   size        intrinsic size in px; host width is min(100%, size), square;
+ *               CSS width overrides     (default 520) (range 200..960 step 20)
  *   label       text in the core, part="caption"               (default CORE)
  *   core-label  deprecated alias of `label` (warns once)
  *   invert      low = bad: bands trip as value FALLS to warn/crit

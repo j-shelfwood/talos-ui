@@ -6,6 +6,14 @@ import { elementBase } from "./base";
  * <talos-notch edge="top" width="60" depth="20">
  * Declarative edge cut-out. Pure data carrier — its parent <talos-panel>
  * reads toSegment() to build the outline.
+ *
+ * Attributes:
+ *   edge   {"top" | "right" | "bottom" | "left"} the edge cut; any other value
+ *          draws no notch
+ *   width  notch length along the edge in px; 0 or less draws none
+ *          (default 60) (range 8..200 step 4)
+ *   depth  notch depth into the panel in px; 0 or less draws none
+ *          (default 20) (range 2..64 step 2)
  */
 export class TalosNotch extends elementBase() {
   static get observedAttributes() {

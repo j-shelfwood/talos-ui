@@ -24,8 +24,13 @@
  *   margin        auto mode: how far before the viewport edge it loads (rootMargin, default "200px")
  *   complete      nothing more to load (flag)
  *   added-label   announced after a load, `{count}` filled (default "{count} more loaded")
- *   busy-label, done-label, failed-label, reset, state, static   as <talos-action>
- *                 (busy-label defaults to "Loading", done-label to the idle label)
+ *   busy-label    label while loading                (default "Loading")
+ *   done-label    label after the last page loads    (default: the idle label)
+ *   failed-label  label after a failed load          (default "Failed")
+ *   reset         as <talos-action>                  (range 0..10000 step 250)
+ *   state         {"idle" | "busy" | "done" | "failed"} the phase shown; reflects,
+ *                 set it to drive the element        (default idle)
+ *   static        no spin or fill transition (flag)
  *
  * Events: talos:action {waitUntil, progress} (cancelable), talos:done, talos:failed,
  *         as <talos-action>; talos:load — detail = { count, first } — after

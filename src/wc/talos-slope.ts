@@ -21,10 +21,14 @@
  *              place and move.
  *
  * Attributes:
- *   rank           plot places, not values: desc | asc     (flag = desc)
- *   x-type         number | time                          (default number)
- *   min / max      value domain (value mode)              (default auto, nice)
- *   width / height viewBox size in px                     (default 480 / 260)
+ *   rank           {boolean | "desc" | "asc"} plot places, not values; the bare
+ *                  attribute or any other value ranks desc
+ *   x-type         {"number" | "time"} x as numbers, or as epoch ms or dates
+ *                  (default number)
+ *   min / max      value domain in value mode
+ *                  (default auto, nice) (range -1000..1000 step 1)
+ *   width / height viewBox size in px
+ *                  (default 480 / 260) (range 120..1200 step 20)
  *   label          caption
  *   unit           appended to values
  *

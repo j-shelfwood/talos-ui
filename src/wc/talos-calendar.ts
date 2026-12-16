@@ -27,17 +27,17 @@
  *   value          the selected date, `Y-m-d`, or with `range` the interval
  *                  `Y-m-d/Y-m-d` (reflects); absent = none
  *   range          pick a start and an end date (flag)
- *   span-unit      range caption unit: `nights` (end − start) or `days`
- *                  (inclusive)                                 (default nights)
+ *   span-unit      {"nights" | "days"} range caption unit: nights counts end − start,
+ *                  days counts inclusive                       (default nights)
  *   name           form field name
  *   min, max       `Y-m-d` bounds; days outside are disabled and unreachable
- *   weekdays-only  Saturday and Sunday are disabled (focusable, not selectable)
+ *   weekdays-only  Saturday and Sunday are disabled, focusable but not selectable (flag)
  *   locale         BCP 47 tag for month and weekday names and the first day of
  *                  the week; else the nearest `lang`, else the browser's
- *   disabled       no selection; nothing in the tab order
- *   required       an empty value is invalid (valueMissing)
+ *   disabled       no selection; nothing in the tab order (flag)
+ *   required       an empty value is invalid (valueMissing) (flag)
  *   label          accessible name of the calendar
- *   prev-label, next-label   month button names (default "Previous month", "Next month")
+ *   prev-label, next-label   month button names (default "Previous month" / "Next month")
  *   static         no colour transitions (as under reduced motion)
  *
  * Property: el.value (string) — get/set; setting reflects to the attribute.

@@ -12,10 +12,11 @@
  * text is shown at once. A change to the light-DOM text re-renders it.
  *
  * Attributes (all reactive):
- *   by        "word" (default) or "line"
- *   step      ms between units (default 40 by word, 120 by line)
- *   duration  ms each unit takes (default --talos-dur-slow)
- *   trigger   "view" (default: on entering the viewport) or "load"
+ *   by        {"word" | "line"} the unit revealed in turn (default word)
+ *   step      ms between units; absent: 40 by word, 120 by line
+ *             (range 0..500 step 10)
+ *   duration  ms each unit takes (default --talos-dur-slow) (range 0..2000 step 50)
+ *   trigger   {"view" | "load"} start on entering the viewport, or at once (default view)
  *
  * Reflects [data-revealed] once shown. Events: talos:done when the last unit
  * has been scheduled to land (composed, bubbling).
