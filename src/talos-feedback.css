@@ -778,6 +778,31 @@
   --_ink: var(--talos-danger);
   color: var(--talos-danger);
 }
+/* Delete: the undo window drains the fill (left to right = time left) on a
+   warning edge; committed reads muted. Hold: the fill is the danger channel,
+   because what it confirms cannot be undone. */
+talos-delete > button[data-state="pending"] {
+  --_edge: hsl(var(--talos-warning-hsl) / 0.7);
+  --_ink: var(--talos-warning);
+  color: var(--talos-warning);
+}
+talos-delete > button[data-state="done"] { opacity: 0.6; cursor: default; }
+talos-delete[style*="--talos-progress"] > button::before {
+  background: hsl(var(--talos-warning-hsl) / 0.16);
+  transition-duration: var(--talos-dur-mid);
+}
+talos-hold > button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+talos-hold > button[data-state="holding"] { --_edge: hsl(var(--talos-danger-hsl) / 0.8); }
+talos-hold[style*="--talos-progress"] > button::before {
+  background: hsl(var(--talos-danger-hsl) / 0.3);
+  transition: none;
+}
+talos-hold > button[data-state="done"] {
+  --_edge: hsl(var(--talos-danger-hsl) / 0.8);
+  --_ink: var(--talos-danger);
+  color: var(--talos-danger);
+}
+
 /* Refresh: an icon in the button turns while the run is busy. */
 .talos-action__icon {
   display: inline-block;

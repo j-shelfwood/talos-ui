@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 60 | 21 | 42 |
+| Core UI | 123 | 62 | 21 | 40 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **76** | **27** | **86** |
+| **all** | **189** | **78** | **27** | **84** |
 
 ## Core UI
 
@@ -59,7 +59,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
 | [x] | copy-button | Copy text with one press | `<talos-copy>` (wires `.talos-code__copy`: clipboard write, "Copied" + `[data-copied]`, announced) |
 | [~] | count-badge | Show an unread count | `.talos-tab__count`, `.talos-badge`; no count anchored on an icon |
-| [ ] | delete-button | Delete with a way to undo | |
+| [x] | delete-button | Delete with a way to undo | `<talos-delete>` (undo window counting down, pauses on hover/focus, `talos:commit`) |
 | [x] | dialog | Decide in a pop-up | `.talos-dialog` (native dialog) |
 | [x] | divider | Split sections with a line | `.talos-rule` |
 | [x] | download-button | Download and see progress | `<talos-download>` (fetch with byte progress fill + percent label, then save) |
@@ -73,7 +73,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | filter-toolbar | Narrow a list with filters | `.talos-toolbar`, `.talos-chip`; no filter pattern |
 | [ ] | following-highlight | Slide a highlight between items | |
 | [x] | form-field | Field with its error | `.talos-field` |
-| [ ] | hold-to-burn | Confirm by holding | |
+| [x] | hold-to-burn | Confirm by holding | `<talos-hold>` (pointer or Space/Enter hold, danger fill, `talos:confirm`; click alone only announces the hint) |
 | [x] | input-group | Input paired with an action | `.talos-input-group`, `.talos-input-addon` |
 | [x] | key-cap | Show a key to press | `.talos-kbd` |
 | [x] | line-chart | Value over time | `<talos-chart>` (multi-series, axes, ticks); `<talos-trend>` the sparkline |

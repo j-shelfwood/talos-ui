@@ -715,6 +715,39 @@ Slots: `(default)`
 </details>
 
 <details>
+<summary><code>&lt;talos-delete&gt;</code> Delete with a way back.</summary>
+
+Delete with a way back. A press does not delete: it opens an undo window, the button turns into "Undo 5s" counting down, and only when the window runs out does the element fire talos:commit, the moment to delete for real. A second press inside the window undoes. The countdown holds while the pointer or focus is on the button (WCAG 2.2.1).
+
+Import: `@j_shelfwood/talos-ui/wc/talos-delete`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `window` | number | `5000` | undo window in ms. |
+| `undo-label` | string | `Undo {seconds}s` | the button label during the window; {seconds} is the time left. |
+| `done-label` | string | `Deleted` | label and announcement after the commit. |
+| `pending-label` | string | `Deleted. Press undo to restore.` | announced when the window opens. Read on render, not observed: set it before the element connects. |
+| `restored-label` | string | `Restored` | announced on undo. Read on render, not observed: set it before the element connects. |
+| `locale` | string |  | number locale for {seconds}. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.state: DeleteState` (read-only)
+
+Methods:
+
+- `undo(): void`: Close the window without deleting. No-op unless pending.
+- `commit(): void`: End the window now and fire talos:commit. No-op unless pending.
+
+Events:
+
+- `talos:commit`: `CustomEvent<{  }>`
+- `talos:delete`: `CustomEvent<{  }>`
+- `talos:undo`: `CustomEvent<{  }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-delta&gt;</code> The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step.</summary>
 
 The CHANGE in a value: direction (▲ up / ▼ down / ▬ flat) plus the magnitude of the step. Encodes a dimension no single gauge/bar/number can: "which way, and by how much." Pair it with a number to turn a static reading into a monitorable one.
@@ -936,6 +969,31 @@ Properties:
 - `.values: ArrayLike<number>`
 
 Parts: `bars`, `svg`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-hold&gt;</code> Confirm a serious action by holding the button down.</summary>
+
+Confirm a serious action by holding the button down. Pressing starts a fill across the button; holding for `duration` fires talos:confirm, letting go earlier cancels and the fill drops back. Space or Enter held down does the same from the keyboard. A plain click or tap does nothing but announce the hint, and the button's native activation (a form submit) is suppressed, so the action can only happen through the hold.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-hold`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `duration` | number | `1500` | ms to hold. |
+| `hint` | string | `Press and hold to confirm` | announced on a click without a hold, and the description. |
+| `done-label` | string | `Confirmed` | label and announcement after the hold. |
+| `reset` | number | `2000` | ms before done returns to idle. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.state: HoldState` (read-only)
+
+Events:
+
+- `talos:cancel`: `CustomEvent<{ progress }>`
+- `talos:confirm`: `CustomEvent<{ duration }>`
 
 </details>
 

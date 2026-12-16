@@ -41,10 +41,13 @@ import { TalosChart } from "./talos-chart";
 import { TalosStatChart } from "./talos-stat-chart";
 import { TalosMultiples } from "./talos-multiples";
 import { TalosAction } from "./talos-action";
+import { TalosHold } from "./talos-hold";
+import { TalosDelete } from "./talos-delete";
 import { TalosDownload } from "./talos-download";
 import { TalosCopy } from "./talos-copy";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload };
+
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload, TalosDelete, TalosHold };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -63,6 +66,8 @@ export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
 export type { Placement } from "./place";
+export type { HoldState } from "./talos-hold";
+export type { DeleteState } from "./talos-delete";
 export type { ActionDetail, ActionState } from "./talos-action";
 export { PanelShapeBuilder } from "./PanelShapeBuilder";
 export type { Segment, Edge, CornerEdge, PanelShapeOptions } from "./PanelShapeBuilder";
@@ -106,6 +111,8 @@ if (typeof customElements !== "undefined") {
   define("talos-chart", TalosChart);
   define("talos-stat-chart", TalosStatChart);
   define("talos-multiples", TalosMultiples);
+  define("talos-hold", TalosHold);
+  define("talos-delete", TalosDelete);
   define("talos-download", TalosDownload);
   define("talos-copy", TalosCopy);
   define("talos-action", TalosAction);

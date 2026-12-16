@@ -11,9 +11,36 @@ export function controlOf(host: HTMLElement): HTMLButtonElement | null {
   return host.querySelector("button");
 }
 
+/**
+ * Call `onChange` whenever the host's children change: parsed children can land
+ * after connect (a streaming parse, a server morph), so a host renders again
+ * once its button arrives. Returns the disconnect.
+ */
+export function watchChildren(host: HTMLElement, onChange: () => void): () => void {
+  const mo = new MutationObserver(onChange);
+  mo.observe(host, { childList: true });
+  return () => mo.disconnect();
+}
+
 /** The element whose text is the button's label: `.talos-button__label` or [data-label] inside it, else the button. */
 export function labelOf(button: HTMLElement): HTMLElement {
   return button.querySelector<HTMLElement>(".talos-button__label, [data-label]") ?? button;
+}
+
+/** Write `text` into the label element, keeping any element children (icons) of a bare button. */
+export function setLabel(el: HTMLElement, text: string): void {
+  if (el.children.length === 0) {
+    el.textContent = text;
+    return;
+  }
+  const nodes = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== "");
+  if (nodes.length === 0) el.append(text);
+  else nodes.forEach((n, i) => (n.textContent = i === 0 ? text : ""));
+}
+
+/** The label text, whitespace collapsed. */
+export function labelText(el: HTMLElement): string {
+  return (el.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 
 const LIVE = "data-talos-live";

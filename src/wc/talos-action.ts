@@ -42,7 +42,7 @@
  *           talos:failed {error}. All composed, bubbling.
  */
 import { num, upgradeProps } from "./bands";
-import { controlOf, labelOf, announce, liveRegion } from "./control";
+import { controlOf, labelOf, setLabel, announce, liveRegion, watchChildren } from "./control";
 import { formatPercent } from "./format";
 import { elementBase } from "./base";
 import { clamp } from "../util";
@@ -63,17 +63,6 @@ const STATES: ReadonlySet<string> = new Set(["idle", "busy", "done", "failed"]);
 const DEFAULT_RESET_MS = 2000;
 const DEFAULT_LABEL: Record<ActionState, string> = { idle: "", busy: "", done: "Done", failed: "Failed" };
 
-/** Write `text` into the label element, keeping any element children (icons) of a bare button. */
-function setLabel(el: HTMLElement, text: string): void {
-  if (el.children.length === 0) {
-    el.textContent = text;
-    return;
-  }
-  const nodes = [...el.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== "");
-  if (nodes.length === 0) el.append(text);
-  else nodes.forEach((n, i) => (n.textContent = i === 0 ? text : ""));
-}
-
 export class TalosAction extends elementBase() {
   static get observedAttributes() {
     return [...ACTION_ATTRS];
@@ -86,16 +75,20 @@ export class TalosAction extends elementBase() {
   private resetTimer: ReturnType<typeof setTimeout> | null = null;
   private runId = 0;
   private fraction: number | null = null;
+  private unwatch: (() => void) | null = null;
 
   connectedCallback(): void {
     upgradeProps(this, ["state"]);
     liveRegion(this);
     this.addEventListener("click", this.onClick);
+    this.unwatch = watchChildren(this, () => this.render(false));
     this.render(false);
   }
 
   disconnectedCallback(): void {
     this.removeEventListener("click", this.onClick);
+    this.unwatch?.();
+    this.unwatch = null;
     this.clearReset();
   }
 
