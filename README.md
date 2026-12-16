@@ -1109,6 +1109,57 @@ Parts: `affix`, `decrement`, `field`, `increment`, `input`
 </details>
 
 <details>
+<summary><code>&lt;talos-number-pad&gt;</code> A keypad for entering a quantity by touch: digits 0-9, clear and enter, under a readout of the number so far.</summary>
+
+A keypad for entering a quantity by touch: digits 0-9, clear and enter, under a readout of the number so far. Each key press changes the value; Enter announces it as done with `talos:submit`.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-number-pad`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the number entered, a whole number ≥ 0 (reflects) |
+| `max` | number |  | largest number accepted. |
+| `max-length` | number | `6` | most digits, 1-15. |
+| `label` | string | `Number pad` | accessible name of the pad. |
+| `placeholder` | string | `0` | readout text while empty. |
+| `locale` | string | `nearest lang` | BCP 47 tag for the readout's grouping. |
+| `clear-label` | string | `Clear` | clear key name. |
+| `enter-label` | string | `Enter` | enter key name. |
+| `disabled` | boolean |  | no input; not submitted. |
+| `required` | boolean |  | empty is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.valueAsNumber: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+- `talos:submit`: `CustomEvent<{ value }>`
+
+Parts: `key`, `keys`, `readout`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-odometer&gt;</code> A rolling big-number total where the DIGIT MOTION is the throughput.</summary>
 
 A rolling big-number total where the DIGIT MOTION is the throughput. A large running counter that ticks up: requests served, bytes transferred, uptime seconds, events processed.

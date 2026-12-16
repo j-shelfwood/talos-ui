@@ -44,6 +44,7 @@
     "./dist/wc/talos-money-input.js",
     "./dist/wc/talos-notch.js",
     "./dist/wc/talos-number-field.js",
+    "./dist/wc/talos-number-pad.js",
     "./dist/wc/talos-odometer.js",
     "./dist/wc/talos-one-time-code.js",
     "./dist/wc/talos-orbital.js",

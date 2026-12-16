@@ -20,6 +20,7 @@ const FORM = /* html */ `
     <talos-one-time-code id="otp" name="code" length="4"></talos-one-time-code>
     <talos-tag-input id="tags" name="tags" label="Tags" value="ops"></talos-tag-input>
     <talos-edit-in-place id="eip" name="title" label="Run name" value="Nightly"></talos-edit-in-place>
+    <talos-number-pad id="pad" name="pad" max="500"></talos-number-pad>
   </form>`;
 
 /** The active element through shadow roots. */
@@ -154,6 +155,25 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   await page.keyboard.type("Blurred");
   await page.mouse.click(700, 850);
   assertEq(check, "edit in place: a click elsewhere commits", (await formData(page)).find((e) => e.startsWith("title=")), "title=Blurred");
+
+  // Number pad: clicks and typed digits, arrows rove, Enter on the enter key submits.
+  await page.locator("#pad").locator("[data-key='4']").click();
+  await page.keyboard.type("29");
+  await page.keyboard.press("Backspace");
+  await page.keyboard.press("End");
+  await page.evaluate(() => {
+    const w = window as unknown as { padSubmit: unknown[] };
+    w.padSubmit = [];
+    document.getElementById("pad")!.addEventListener("talos:submit", (e) => w.padSubmit.push((e as CustomEvent).detail));
+  });
+  await page.keyboard.press("Enter");
+  const pad = await page.evaluate(() => ({
+    submit: (window as unknown as { padSubmit: unknown[] }).padSubmit,
+    form: new FormData(document.getElementById("fi") as HTMLFormElement).get("pad"),
+  }));
+  assertEq(check, "number pad: click, typed digits, Backspace; End then Enter submits", pad, { submit: [{ value: 42 }], form: "42" });
+  await page.keyboard.type("99");
+  assertEq(check, "number pad: a digit past max (500) is refused", await page.$eval("#pad", (e) => (e as HTMLElement & { value: string }).value), "429");
 
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
   assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw=", "tags=ops", "title=Nightly"]);
