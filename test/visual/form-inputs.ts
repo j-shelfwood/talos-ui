@@ -16,6 +16,7 @@ const FORM = /* html */ `
   <form id="fi" style="display:grid;gap:16px;width:360px;margin:32px">
     <talos-number-field id="nf" name="qty" label="Quantity" min="0" max="50" value="5"></talos-number-field>
     <talos-money-input id="mi" name="price" label="Price" currency="EUR" locale="nl" min="0"></talos-money-input>
+    <talos-password-field id="pw" strength><input class="talos-input" type="password" name="pw" autocomplete="new-password"></talos-password-field>
   </form>`;
 
 /** The active element through shadow roots. */
@@ -33,6 +34,7 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   const page = await browser.newPage({ viewport: { width: 800, height: 900 } });
   const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/index.ts")], target: "browser" });
   await page.setContent(`<!doctype html><html lang="en"><body style="background:#111;color:#eee">${FORM}</body></html>`);
+  await page.addStyleTag({ path: join(dirname(fileURLToPath(import.meta.url)), "../../src/talos-forms.css") });
   await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
   await page.waitForFunction(() => customElements.get("talos-number-field") !== undefined);
   await page.evaluate(() => {
@@ -53,7 +55,7 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   await page.keyboard.type("120");
   assertEq(check, "number field: each key step fires input, change, talos:change; typing fires none", await seen(), ["input:nf", "change:nf", "talos:change:nf", "input:nf", "change:nf", "talos:change:nf"]);
   await page.keyboard.press("Enter");
-  assertEq(check, "number field: Enter commits the typed text clamped to max", await formData(page), ["qty=50"]);
+  assertEq(check, "number field: Enter commits the typed text clamped to max", (await formData(page)).filter((e) => e.startsWith("qty=")), ["qty=50"]);
   const box = (await page.locator("#nf").locator("[part=decrement]").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
@@ -76,8 +78,30 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   assertEq(check, "money: blur commits and shows the grouped amount with the symbol", money, { text: "1.234,50", symbol: "€" });
   assertEq(check, "money: the form submits the raw amount", (await formData(page)).find((e) => e.startsWith("price=")), "price=1234.5");
 
+  // Password: the reveal button keeps focus and caret in the native input.
+  await page.focus("#pw input");
+  await page.keyboard.type("kitchen-Sink");
+  await page.locator("#pw").locator("[part=reveal]").click();
+  await page.waitForTimeout(50);
+  const pw = await page.evaluate(() => {
+    const host = document.getElementById("pw")!;
+    const input = host.querySelector("input")!;
+    return {
+      type: input.type,
+      focused: document.activeElement === input,
+      caret: input.selectionStart,
+      word: host.shadowRoot!.querySelector("[part=word]")!.textContent,
+      padded: parseFloat(getComputedStyle(input).paddingRight) >= 40,
+    };
+  });
+  assertEq(check, "password: reveal shows the text and keeps focus and caret in the input", pw, { type: "text", focused: true, caret: 12, word: "Good", padded: true });
+  await page.evaluate(() => document.getElementById("fi")!.addEventListener("submit", (e) => e.preventDefault()));
+  await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).requestSubmit());
+  assertEq(check, "password: a submit hides it again", await page.$eval("#pw input", (e) => (e as HTMLInputElement).type), "password");
+  assertEq(check, "password: the native input submits itself", (await formData(page)).find((e) => e.startsWith("pw=")), "pw=kitchen-Sink");
+
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
-  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5"]);
+  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw="]);
   await page.close();
 }
 

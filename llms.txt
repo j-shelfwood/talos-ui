@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-35 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+36 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -113,6 +113,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-odometer>` | A rolling big-number total where the DIGIT MOTION is the throughput. | value, digits, group, label, unit, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value) |
 | `<talos-orbital>` | A radial system instrument. | rings, warn, crit, size, core-sub, selected, state, updated-at, stale-after, static, label, invert, format, precision, currency, locale | .nodes, .selected, update(), .running (read-only), talos:band, talos:hover, talos:select |
 | `<talos-panel>` | Chamfered/notched panel rendered as an SVG outline, with slotted content on top. | panel-width, panel-height, fill, edge, stroke-width, animate, static, duration |  |
+| `<talos-password-field>` | A password input with a reveal toggle, a Caps Lock hint and an optional strength meter. | strength, show-label, hide-label, caps-label, strength-labels | .input (read-only), .revealed, .score (read-only), talos:change |
 | `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .stats, talos:band |
 | `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, state, updated-at, stale-after, label | .sats, talos:sat |
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, label, delay, popover | .open, .trigger (read-only), talos:close, talos:open |

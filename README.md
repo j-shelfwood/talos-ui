@@ -1168,6 +1168,37 @@ Slots: `(default)`
 </details>
 
 <details>
+<summary><code>&lt;talos-password-field&gt;</code> A password input with a reveal toggle, a Caps Lock hint and an optional strength meter.</summary>
+
+A password input with a reveal toggle, a Caps Lock hint and an optional strength meter. The input stays a light-DOM native `<input type="password">` (styled by `.talos-input`), so password managers, autofill and the form see a plain field: the element adds controls around it and holds no value of its own. Without a child input it creates one, copying `name`, `autocomplete`, `required`, `minlength` and `placeholder`.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-password-field`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `strength` | boolean |  | show the strength meter under the input. |
+| `show-label` | string | `Show password` | reveal button name while hidden. |
+| `hide-label` | string | `Hide password` | reveal button name while shown. |
+| `caps-label` | string | `Caps Lock is on` | Caps Lock hint text. |
+| `strength-labels` | string | `Very weak,Weak,Fair,Good,Strong` | comma list of five words for scores 0-4. |
+
+Properties:
+
+- `.input: HTMLInputElement | null` (read-only)
+- `.revealed: boolean`
+- `.score: number` (read-only)
+
+Events:
+
+- `talos:change`: `CustomEvent<{ revealed }>`
+
+Parts: `bar`, `caps`, `reveal`, `strength`, `word`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-percentile&gt;</code> The canonical ops summary of a value's SPREAD across a population or time-window.</summary>
 
 The canonical ops summary of a value's SPREAD across a population or time-window. Where <talos-histogram> draws the distribution's full SHAPE, this draws what latency dashboards actually live on: the five- number summary as markers on a horizontal scale. p50/p90/p99 (and optionally p25/p75/p05) of a live metric, read at a glance. It is a box-plot in HUD clothing — the box is the body of the distribution (p25→p75), the whiskers reach toward the percentile tail, and the labelled percentile lines are the ones an SRE quotes in an incident.
