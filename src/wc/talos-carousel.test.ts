@@ -89,7 +89,7 @@ describe("<talos-carousel>", () => {
     const { el, $, slides, changes } = mount();
     const track = $("track");
     let scrollLeft = 0;
-    Object.defineProperty(track, "scrollLeft", { get: () => scrollLeft, configurable: true });
+    Object.defineProperty(track, "scrollLeft", { get: () => scrollLeft, set: (v: number) => (scrollLeft = v), configurable: true });
     track.getBoundingClientRect = () => ({ left: 0, top: 0, width: 300, height: 100, right: 300, bottom: 100, x: 0, y: 0, toJSON() {} });
     slides.forEach((s, i) => (s.getBoundingClientRect = () => {
       const left = i * 300 - scrollLeft;
