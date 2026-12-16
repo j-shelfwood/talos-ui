@@ -164,7 +164,7 @@ export class TalosOneTimeCode extends FormControl {
   }
 
   /** Remove the character in cell `i`; later ones move up a cell. */
-  private remove(i: number, focusAt: number): void {
+  private deleteChar(i: number, focusAt: number): void {
     const v = this.value;
     this.commit(v.slice(0, i) + v.slice(i + 1), focusAt);
   }
@@ -223,11 +223,11 @@ export class TalosOneTimeCode extends FormControl {
     const len = this.value.length;
     switch (e.key) {
       case "Backspace":
-        if (i < len) this.remove(i, i);
-        else if (i > 0) this.remove(i - 1, i - 1);
+        if (i < len) this.deleteChar(i, i);
+        else if (i > 0) this.deleteChar(i - 1, i - 1);
         break;
       case "Delete":
-        if (i < len) this.remove(i, i);
+        if (i < len) this.deleteChar(i, i);
         break;
       case "ArrowLeft": this.cells[Math.max(0, i - 1)].focus(); break;
       case "ArrowRight": this.cells[Math.min(len, i + 1, this.length - 1)].focus(); break;

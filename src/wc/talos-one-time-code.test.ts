@@ -140,4 +140,11 @@ describe("<talos-one-time-code>", () => {
     expect(el.value).toBe("12");
     expect(active()).toBe(0);
   });
+
+  test("el.remove() detaches the element (no method shadows Element.remove)", () => {
+    const { el } = mount(`value="12"`);
+    el.remove();
+    expect(el.isConnected).toBe(false);
+    expect(document.querySelector("talos-one-time-code")).toBeNull();
+  });
 });
