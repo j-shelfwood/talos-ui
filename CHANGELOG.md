@@ -28,6 +28,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-toggle multiple>`: a toggle group. Each segment is a toggle button (`aria-pressed`) in a `role="group"`; any number may be on, none included. `value` is the comma-separated list of pressed options in option order, `.values` the same as an array; the form submits one `name=option` entry per pressed option. Arrow keys, Home and End move focus only, Enter, Space and a click flip the focused segment. Forced-colors rules for the toggle in both modes.
 - `<talos-rating>`: a score out of N chamfered marks (`max` up to 10, `step` 1 or 0.5), the APG slider pattern with the score as `aria-valuetext` ("3.5 of 5") and a visible readout, pointer preview, the left half of a mark for a half step, `readonly`, `required`. Form-associated (`name=value`).
 - `slider.ts`: the shared slider model (`snap`, the APG `sliderKey` table, `setSliderA11y`) behind the new numeric controls.
+- `<talos-range-slider>`: a low and a high value on one track. Two `role="slider"` thumbs, each bounded by the other (they meet, never cross), APG keys per thumb, a track press takes the nearer thumb and drags it. `value` is `low,high` (`.low`, `.high`); the form submits two `name` entries, low then high. Readout and announced text follow `format`/`unit`/`locale`.
 
 ### Changed
 - `FormControl.value` may be a number or null, for numeric controls.

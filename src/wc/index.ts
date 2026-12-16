@@ -52,8 +52,10 @@ import { TalosDownload } from "./talos-download";
 import { TalosCopy } from "./talos-copy";
 
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider };
 import { TalosRating } from "./talos-rating";
+
+import { TalosRangeSlider } from "./talos-range-slider";
 
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
@@ -72,6 +74,7 @@ export type { ListboxItem } from "./listbox";
 export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
+export type { RangeSliderChangeDetail } from "./talos-range-slider";
 export type { RatingChangeDetail } from "./talos-rating";
 export type { Placement } from "./place";
 export type { HoldState } from "./talos-hold";
@@ -129,5 +132,6 @@ if (typeof customElements !== "undefined") {
   define("talos-download", TalosDownload);
   define("talos-copy", TalosCopy);
   define("talos-action", TalosAction);
+  define("talos-range-slider", TalosRangeSlider);
   define("talos-rating", TalosRating);
 }

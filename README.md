@@ -1560,6 +1560,57 @@ Parts: `band`, `caption`, `marker`, `rail`, `readout`, `setpoint`
 </details>
 
 <details>
+<summary><code>&lt;talos-range-slider&gt;</code> Pick a low and a high value on one track: two thumbs, the APG multi-thumb slider pattern, form-associated.</summary>
+
+Import: `@j_shelfwood/talos-ui/wc/talos-range-slider`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | `low,high` (reflects); absent = `min,max`. |
+| `min` | number | `0` |  |
+| `max` | number | `100` |  |
+| `step` | number | `1` |  |
+| `label` | string |  |  |
+| `low-label` | string |  |  |
+| `high-label` | string |  |  |
+| `unit` | string |  |  |
+| `disabled` | string |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.low: number`
+- `.high: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ low, high, value }>`
+
+Parts: `fill`, `group`, `high`, `low`, `readout`, `thumb`, `track`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-rating&gt;</code> Give a score out of N marks.</summary>
 
 Give a score out of N marks: a row of chamfered marks that fill to the value, the APG slider pattern, form-associated.

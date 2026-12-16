@@ -98,7 +98,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-47 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+48 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -138,6 +138,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, label, delay, popover | .open, .trigger (read-only), talos:close, talos:open |
 | `<talos-private>` | Figures masked until the user asks: balances, keys, salaries on a screen others can see. | revealed, mode | .revealed, talos:change |
 | `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration, invert | .value, talos:band |
+| `<talos-range-slider>` | Pick a low and a high value on one track: two thumbs, the APG multi-thumb slider pattern, form-associated. | value, min, max, step, label, low-label, high-label, unit, disabled, format, precision, currency, locale | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .low, .high, change, input, talos:change |
 | `<talos-rating>` | Give a score out of N marks. | value, max, step, label, locale, disabled, readonly, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
