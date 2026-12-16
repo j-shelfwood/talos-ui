@@ -4,6 +4,7 @@ import { fakeLivewire } from "../test/livewire/fake-livewire";
 import { define } from "./wc/register";
 import { TalosMenuButton } from "./wc/talos-menu-button";
 import { TalosPopover } from "./wc/talos-popover";
+import { TalosContextMenu } from "./wc/talos-context-menu";
 
 /**
  * Live/incoming pairs per overlay through a fake Livewire hook registry, then a
@@ -28,6 +29,7 @@ beforeAll(() => {
   };
   define("talos-menu-button", TalosMenuButton);
   define("talos-popover", TalosPopover);
+  define("talos-context-menu", TalosContextMenu);
 });
 afterAll(() => {
   proto.showPopover = saved.show;
@@ -215,6 +217,36 @@ describe("live/incoming pairs", () => {
     const toPop = to.querySelector("talos-popover")!;
     carryOverlayState(pop, toPop);
     expect(toPop.querySelector("h3")!.id).toBe(`${pop.id}-title`);
+  });
+
+  test("a closed context menu keeps its ids, its target's wiring, the menu's popover and the item roles", async () => {
+    const CTX = `
+  <talos-context-menu>
+    <article tabindex="0">Run 42</article>
+    <div class="talos-menu">
+      <button class="talos-menu__item" data-value="rerun">Rerun</button>
+    </div>
+  </talos-context-menu>`;
+    document.body.innerHTML = `<section>${CTX}</section>`;
+    await settle();
+    const cm = document.querySelector("talos-context-menu") as TalosContextMenu;
+    const toSection = incoming(`<section>${CTX}</section>`);
+    carryOverlayState(cm.parentElement!, toSection);
+    const toHost = toSection.querySelector("talos-context-menu")!;
+    expect(toHost.id).toBe(cm.id);
+    carryOverlayState(cm, toHost);
+
+    const toTarget = toHost.querySelector("article")!;
+    carryOverlayState(cm.trigger!, toTarget);
+    expect(attrs(toTarget)).toMatchObject({ id: cm.trigger!.id, "aria-haspopup": "menu" });
+
+    const toMenu = toHost.querySelector(".talos-menu") as HTMLElement;
+    carryOverlayState(cm.menu!, toMenu);
+    expect(attrs(toMenu)).toMatchObject({ id: cm.menu!.id, role: "menu", popover: cm.menu!.getAttribute("popover")!, "aria-labelledby": cm.trigger!.id });
+
+    const toItem = toMenu.querySelector(".talos-menu__item")!;
+    carryOverlayState(cm.menu!.querySelector(".talos-menu__item")!, toItem);
+    expect(attrs(toItem)).toMatchObject({ role: "menuitem", tabindex: "-1" });
   });
 
   test("an element that is no talos overlay part is untouched", () => {

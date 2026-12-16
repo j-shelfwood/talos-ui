@@ -6,6 +6,9 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- Livewire adapter: `<talos-context-menu>` keeps its ids, its target wiring, the menu's `popover` and item roles across a morph, like `<talos-menu-button>`.
+
 ### Added
 - Time-series chart frame, `src/wc/chart-frame.ts`: the shared pieces of every x/y chart as pure functions over generic series (`normalizeSeries`: `{ values }` per index or shared `.x`, or `{ points: [{x, y}] }`, x as number, Date or ISO string; a null or non-finite y is a gap). Scales and ticks (`linearScale`, `niceDomain`, `niceTicks`, `timeTicks`, `formatX`, `extentX`, `extentY`, `stackSeries`), paths (`linePath`, `areaPath`, `markPath`), the no-colour vocabulary (`MARK_SHAPES`, `CHART_PATTERNS` from the timeline's solid/hatched/dotted/outline plus crosshatch, `DASHES`), the reading line (`xValues`, `nearestIndex`, `readingAt`, `stepIndex`), `brushDomain`, `forecastCrossing`, `periodDelta`, and `renderTicks`/`renderLegend`/`patternDefs`/`CHART_CSS`. Series and points are clamped to `MAX_SERIES` (24) and `MAX_POINTS` (10 000).
 - `<talos-chart>`: multi-series line, area (`stacked`) and bar chart with x/y axes and a second y axis (`axis: "right"`), point marks per series, a legend that toggles series (`talos:select`), a reading line on hover or from the keyboard (arrows, PageUp/PageDown, Home/End; `talos:hover`) naming every series' value at x, a range selector (`brush`: drag, or Shift+arrows and Enter; `zoomTo()`, `resetZoom()`, `talos:zoom`), a ghost series for the previous period with the like-for-like delta, a forecast to `limit` naming the crossing x, and `replay` (draws in x order over `duration`; `static` and reduced motion show it whole). `x-type="time"` takes epoch ms, Dates or ISO strings. `<talos-trend>` stays the single-series sparkline.
