@@ -59,6 +59,13 @@ const CUES: Record<string, { html: string; cue: Cue; setup?: (el: HTMLElement) =
   "talos-spark": { html: `data="10 95" crit="90"`, cue: "gutter" },
   "talos-led": { html: `value="95" warn="70" crit="90"`, cue: "shape" },
   "talos-share": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
+  "talos-waterfall": {
+    html: `warn="70" crit="90"`,
+    cue: "readout",
+    setup: (el) => {
+      (el as unknown as { items: unknown[] }).items = [{ label: "a", value: 60 }, { label: "b", value: 35 }];
+    },
+  },
 };
 
 /** The instruments whose source calls emitBand, read from src/wc. */

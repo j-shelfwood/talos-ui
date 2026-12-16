@@ -1802,6 +1802,45 @@ Parts: `area`, `baseline`, `caption`, `dot`, `line`, `readout`, `svg`
 
 </details>
 
+<details>
+<summary><code>&lt;talos-waterfall&gt;</code> How steps add up to a total.</summary>
+
+How steps add up to a total. Each step floats from the running total before it to the one after; increases are solid, decreases hatched, totals outlined from zero, so direction reads without colour. A thin level line carries each running total across to the next column.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-waterfall`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `total-label` | string | `Total` | label of the closing column. |
+| `min` | number |  | scale ends. |
+| `max` | number |  | scale ends. |
+| `warn` | number |  | band thresholds for the total. |
+| `crit` | number |  | band thresholds for the total. |
+| `invert` | boolean |  | low = bad. |
+| `label` | string |  | caption above the chart. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | columns jump, no tween. |
+| `duration` | string | `--talos-dur-mid` | tween in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The steps: `[{ label, value }]`, `{ label, total: true }` for a subtotal.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+
+Parts: `bar`, `caption`, `column`, `name`, `plot`, `readout`, `value`
+
+</details>
+
 <!-- talos:reference:end -->
 
 ## Use — timeline

@@ -63,7 +63,8 @@
     "./dist/wc/talos-ticker.js",
     "./dist/wc/talos-toggle.js",
     "./dist/wc/talos-treemap.js",
-    "./dist/wc/talos-trend.js"
+    "./dist/wc/talos-trend.js",
+    "./dist/wc/talos-waterfall.js"
   ],
   "files": [
     "dist",
