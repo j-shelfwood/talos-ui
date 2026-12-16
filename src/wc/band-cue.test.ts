@@ -38,6 +38,7 @@ type Cue = "readout" | "part" | "text" | "gutter" | "shape";
  */
 const CUES: Record<string, { html: string; cue: Cue; setup?: (el: HTMLElement) => void }> = {
   "talos-gauge": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
+  "talos-arc-picker": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
   "talos-meter": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
   "talos-readout": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
   "talos-stat": { html: `value="95" warn="70" crit="90"`, cue: "readout" },

@@ -42,6 +42,7 @@ import { setMeterA11y } from "./a11y";
 import { approach, easeFactor, FrameLoop } from "./loop";
 import { replaceTextWithUnit } from "./render";
 import { elementBase } from "./base";
+import { arcPath, arcSpan, polar } from "./arc";
 
 
 
@@ -213,27 +214,12 @@ export class TalosGauge extends elementBase() {
     return bandOf(this, value);
   }
 
-  /** Polar→cartesian on the dial circle, angle in degrees (0 = right, CW). */
-  private point(cx: number, cy: number, r: number, deg: number): [number, number] {
-    const rad = (deg * Math.PI) / 180;
-    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-  }
-
-  private arcPath(cx: number, cy: number, r: number, a0: number, a1: number): string {
-    const [x0, y0] = this.point(cx, cy, r, a0);
-    const [x1, y1] = this.point(cx, cy, r, a1);
-    const large = Math.abs(a1 - a0) > 180 ? 1 : 0;
-    const sweep = a1 > a0 ? 1 : 0;
-    return `M ${coord(x0)} ${coord(y0)} A ${coord(r)} ${coord(r)} 0 ${large} ${sweep} ${coord(x1)} ${coord(y1)}`;
-  }
-
   /** Full render: geometry, band colour, readout, keep-out, aria. Runs on
    *  connect and on attribute change, never per animation frame. */
   private render(): void {
     const size = num(this, "size", 160);
     const min = num(this, "min", 0);
     const max = num(this, "max", 100);
-    const sweep = Math.max(180, Math.min(300, num(this, "sweep", 240)));
     const stroke = Math.max(4, size * 0.06);
 
     const cx = size / 2;
@@ -248,12 +234,8 @@ export class TalosGauge extends elementBase() {
     const textCx = cx;
     const textCy = cy + size * 0.08;
 
-    // Angles are screen coords (y-down, 0 = right, 90 = bottom). The gap of
-    // (360 - sweep) is centred on 90, so the arc starts lower-left, runs CW
-    // through 180 (left), 270 (top) and 360 (right), and ends lower-right: the
-    // opening faces down and the fill grows left→right across the top.
-    const start = 90 + (360 - sweep) / 2;
-    const end = start + sweep;
+    // The opening faces down and the fill grows left→right across the top (arc.ts).
+    const { start, end } = arcSpan(num(this, "sweep", 240));
 
     // COLOUR and the readout use the TRUE value so the band never lags the data:
     // the needle may still be sweeping toward 80 while the colour already says
@@ -279,7 +261,7 @@ export class TalosGauge extends elementBase() {
     svg.setAttribute("viewBox", `0 0 ${coord(size)} ${coord(size)}`);
 
     const track = this.root.querySelector(".track")!;
-    track.setAttribute("d", this.arcPath(cx, cy, r, start, end));
+    track.setAttribute("d", arcPath(cx, cy, r, start, end));
     track.setAttribute("stroke-width", coord(stroke));
     this.arc.setAttribute("stroke-width", coord(stroke));
 
@@ -328,13 +310,13 @@ export class TalosGauge extends elementBase() {
     const frac = max > min ? (clamped - min) / (max - min) : 0;
     const valAngle = start + (end - start) * frac;
 
-    this.arc.setAttribute("d", this.arcPath(cx, cy, r, start, valAngle));
+    this.arc.setAttribute("d", arcPath(cx, cy, r, start, valAngle));
 
     // Needle as a short hub-anchored marker pointing at the arc, NOT a full
     // clock hand. Its inner end sits on the keep-out radius (so it can never
     // enter the readout zone); its outer end stops short of the arc.
-    const [nx0, ny0] = this.point(cx, cy, innerR, valAngle);
-    const [nx1, ny1] = this.point(cx, cy, r - stroke, valAngle);
+    const [nx0, ny0] = polar(cx, cy, innerR, valAngle);
+    const [nx1, ny1] = polar(cx, cy, r - stroke, valAngle);
     this.needle.setAttribute("x1", coord(nx0));
     this.needle.setAttribute("y1", coord(ny0));
     this.needle.setAttribute("x2", coord(nx1));

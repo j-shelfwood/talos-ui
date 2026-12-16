@@ -372,6 +372,66 @@ Events:
 </details>
 
 <details>
+<summary><code>&lt;talos-arc-picker&gt;</code> Turn a dial to set a level.</summary>
+
+Turn a dial to set a level: the interactive sibling of <talos-gauge>, drawn on the same arc (arc.ts), with the same warn/crit bands, as an APG slider and a form control.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-arc-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number |  | the level, snapped to `step` (reflects); absent = not set: the readout shows —, the handle parks at min, no band. |
+| `min` | number | `0` | domain. |
+| `max` | number | `100` | domain. |
+| `step` | number | `1` | snap interval. |
+| `warn` | number |  | value at/after which band = warning. |
+| `crit` | number |  | value at/after which band = critical. |
+| `invert` | boolean |  | low = bad (the band trips as the value falls) |
+| `label` | string |  |  |
+| `unit` | string |  |  |
+| `sweep` | number | `240` |  |
+| `size` | number | `160` |  |
+| `disabled` | string |  |  |
+| `required` | boolean |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.value: number | null`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:band`: `CustomEvent<BandEventDetail>`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `caption`, `dial`, `handle`, `readout`, `svg`, `track`, `value-arc`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-calendar&gt;</code> An inline month grid that picks one calendar date.</summary>
 
 An inline month grid that picks one calendar date: the WAI-ARIA APG Date Picker grid, form-associated, valued as `Y-m-d`.

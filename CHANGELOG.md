@@ -29,6 +29,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-rating>`: a score out of N chamfered marks (`max` up to 10, `step` 1 or 0.5), the APG slider pattern with the score as `aria-valuetext` ("3.5 of 5") and a visible readout, pointer preview, the left half of a mark for a half step, `readonly`, `required`. Form-associated (`name=value`).
 - `slider.ts`: the shared slider model (`snap`, the APG `sliderKey` table, `setSliderA11y`) behind the new numeric controls.
 - `<talos-range-slider>`: a low and a high value on one track. Two `role="slider"` thumbs, each bounded by the other (they meet, never cross), APG keys per thumb, a track press takes the nearer thumb and drags it. `value` is `low,high` (`.low`, `.high`); the form submits two `name` entries, low then high. Readout and announced text follow `format`/`unit`/`locale`.
+- `<talos-arc-picker>`: turn a dial to set a level. The interactive sibling of `<talos-gauge>` on the same arc (`arc.ts`, now shared by both): press and drag round the arc, APG slider keys, warn/crit/invert bands with `talos:band` and the band cue on the readout, `format`/`unit`/`locale`, the state trio, `required`. Form-associated (`name=value`). Rows in `contract.test.ts` and `band-cue.test.ts`.
 
 ### Changed
 - `FormControl.value` may be a number or null, for numeric controls.
