@@ -326,6 +326,12 @@
   cursor: pointer;
   transition: color var(--talos-dur-fast) var(--talos-ease-out);
 }
+.talos-toast__actions {
+  grid-column: main;
+  display: flex;
+  gap: var(--talos-space-2);
+  margin-top: var(--talos-space-1);
+}
 .talos-toast__close:hover { color: var(--talos-text-primary); }
 .talos-toast__close:focus-visible {
   outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
@@ -739,6 +745,239 @@
 
 @media (prefers-reduced-motion: reduce) {
   .talos-status__item::before { animation: none; }
+}
+
+/* --- Action buttons --------------------------------------------------------- */
+/* <talos-action> and the elements built on it (<talos-copy>, <talos-download>)
+   plus <talos-delete> and <talos-hold> wrap a light-DOM button and write
+   data-state on it (idle | busy | done | failed | pending | holding). The
+   label text changes with the state, so the cues below are never colour-only.
+   --talos-progress (0..1) on the host fills the button from the start edge;
+   the clip-path of the chamfer engine cuts the fill to the button's shape. */
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) {
+  display: inline-flex;
+  position: relative;
+  vertical-align: middle;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) > button {
+  position: relative;
+  isolation: isolate;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold)[style*="--talos-progress"] > button::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: calc(var(--talos-progress, 0) * 100%);
+  background: hsl(var(--talos-foreground-hsl) / 0.16);
+  transition: width var(--talos-dur-fast) linear;
+  pointer-events: none;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) > button[data-state="busy"] { cursor: progress; }
+:is(talos-action, talos-copy, talos-download) > button[data-state="done"] {
+  --_edge: hsl(var(--talos-success-hsl) / 0.7);
+  --_ink: var(--talos-success);
+  color: var(--talos-success);
+}
+:is(talos-action, talos-copy, talos-download) > button[data-state="failed"] {
+  --_edge: hsl(var(--talos-danger-hsl) / 0.7);
+  --_ink: var(--talos-danger);
+  color: var(--talos-danger);
+}
+/* --- Count badge ------------------------------------------------------------ */
+/* <talos-count> renders the capped figure (aria-hidden) and the full spoken
+   count. [corner] hangs it over the parent's top-right corner; inside a
+   clipped engine element (a button, a panel) it sits just inside that corner
+   instead, where the clip-path cannot cut it (their top-right is square or
+   cut, never rounded, so the badge stays clear of the hairline). */
+talos-count {
+  --_status-hsl: var(--talos-foreground-hsl);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding-inline: 0.4em;
+  vertical-align: middle;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--talos-background);
+  background: hsl(var(--_status-hsl));
+  border: 1px solid hsl(var(--_status-hsl));
+  pointer-events: none;
+}
+talos-count[data-empty] { display: none; }
+talos-count[data-tone="nominal"] { --_status-hsl: var(--talos-success-hsl); }
+talos-count[data-tone="warning"] { --_status-hsl: var(--talos-warning-hsl); }
+talos-count[data-tone="critical"] { --_status-hsl: var(--talos-danger-hsl); }
+:has(> talos-count[corner]) { position: relative; }
+talos-count[corner] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  transform: translate(50%, -50%);
+}
+:is(.talos-button, .glass-panel, .talos-chamfer, .talos-chip) > talos-count[corner] {
+  top: 3px;
+  right: calc(3px + var(--_tr, 0px));
+  transform: none;
+}
+
+/* --- Private figures ------------------------------------------------------- */
+/* <talos-private> masks each .talos-private__value until [revealed]. The value
+   keeps its box (visibility, so no layout shift) and leaves the accessibility
+   tree; the mask is generated content that reads "hidden". Not colour, so it
+   holds in forced colours. The first `content` is the fallback for engines
+   without alt text on generated content. */
+talos-private {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--talos-space-2);
+}
+talos-private:not([revealed]) .talos-private__value {
+  position: relative;
+  visibility: hidden;
+  user-select: none;
+}
+talos-private:not([revealed]) .talos-private__value::after {
+  content: "••••••";
+  content: "••••••" / "hidden";
+  visibility: visible;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  letter-spacing: 0.12em;
+  color: var(--talos-text-tertiary);
+}
+talos-private button[data-reveal] { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* --- Following highlight --------------------------------------------------- */
+/* <talos-highlight> moves one .talos-highlight__box over the hovered, focused
+   or selected item. The box is a faint overlay above the row (so a row with its
+   own background still shows it), never hit-testable, with a hairline at the
+   foot; it eases by transform and size, and [data-snap] jumps. */
+talos-highlight {
+  display: block;
+  position: relative;
+}
+.talos-highlight__box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: hsl(var(--talos-foreground-hsl) / 0.06);
+  border-bottom: 1px solid var(--talos-hud-edge-hot);
+  transition:
+    transform var(--talos-dur-mid) var(--talos-ease-out),
+    width var(--talos-dur-mid) var(--talos-ease-out),
+    height var(--talos-dur-mid) var(--talos-ease-out),
+    opacity var(--talos-dur-fast) linear;
+}
+talos-highlight[data-target="selected"] .talos-highlight__box { border-bottom-color: var(--talos-accent); }
+.talos-highlight__box[data-hidden] { opacity: 0; }
+.talos-highlight__box[data-snap],
+talos-highlight[static] .talos-highlight__box { transition: opacity var(--talos-dur-fast) linear; }
+@media (prefers-reduced-motion: reduce) {
+  .talos-highlight__box { transition: opacity var(--talos-dur-fast) linear; }
+}
+@media (forced-colors: active) {
+  .talos-highlight__box { border: 2px solid Highlight; background: none; }
+}
+
+/* --- Cursor caption ---------------------------------------------------------- */
+/* <talos-cursor-caption> shows one fixed .talos-cursor-caption__box beside the
+   pointer while the host has [data-showing]; never hit-testable, so it cannot
+   steal the hover it follows. */
+talos-cursor-caption { display: contents; }
+.talos-cursor-caption__box {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: var(--talos-z-overlay);
+  padding: var(--talos-space-1) var(--talos-space-2);
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  font-weight: 300;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  white-space: nowrap;
+  color: var(--talos-text-primary);
+  background: var(--talos-surface-4);
+  border: 1px solid var(--talos-edge-strong);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--talos-dur-fast) linear, visibility 0s linear var(--talos-dur-fast);
+}
+talos-cursor-caption[data-showing] > .talos-cursor-caption__box {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--talos-dur-fast) linear;
+}
+@media (forced-colors: active) {
+  .talos-cursor-caption__box { border-color: CanvasText; }
+}
+
+/* Delete: the undo window drains the fill (left to right = time left) on a
+   warning edge; committed reads muted. Hold: the fill is the danger channel,
+   because what it confirms cannot be undone. */
+talos-delete > button[data-state="pending"] {
+  --_edge: hsl(var(--talos-warning-hsl) / 0.7);
+  --_ink: var(--talos-warning);
+  color: var(--talos-warning);
+}
+talos-delete > button[data-state="done"] { opacity: 0.6; cursor: default; }
+talos-delete[style*="--talos-progress"] > button::before {
+  background: hsl(var(--talos-warning-hsl) / 0.16);
+  transition-duration: var(--talos-dur-mid);
+}
+talos-hold > button { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+talos-hold > button[data-state="holding"] { --_edge: hsl(var(--talos-danger-hsl) / 0.8); }
+talos-hold[style*="--talos-progress"] > button::before {
+  background: hsl(var(--talos-danger-hsl) / 0.3);
+  transition: none;
+}
+talos-hold > button[data-state="done"] {
+  --_edge: hsl(var(--talos-danger-hsl) / 0.8);
+  --_ink: var(--talos-danger);
+  color: var(--talos-danger);
+}
+
+/* Refresh: an icon in the button turns while the run is busy. */
+.talos-action__icon {
+  display: inline-block;
+  flex: none;
+  line-height: 1;
+}
+button[data-state="busy"] .talos-action__icon {
+  animation: talos-button-spin calc(var(--talos-dur-slow) * 2) linear infinite;
+}
+:is(talos-action, talos-copy, talos-download, talos-delete, talos-hold)[static] > button::before { transition: none; }
+:is(talos-action, talos-copy, talos-download)[static] .talos-action__icon { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(talos-action, talos-copy, talos-download, talos-delete, talos-hold) > button::before { transition: none; }
+  /* Busy is state, so the icon keeps turning, slowly. */
+  button[data-state="busy"] .talos-action__icon { animation-duration: calc(var(--talos-dur-slow) * 8); }
+}
+@media (forced-colors: active) {
+  :is(talos-action, talos-copy, talos-download, talos-delete, talos-hold)[style*="--talos-progress"] > button::before {
+    forced-color-adjust: none;
+    background: Highlight;
+    opacity: 0.4;
+  }
 }
 
 } /* @layer components.talos */
