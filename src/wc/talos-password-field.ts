@@ -32,6 +32,7 @@
  *           { revealed } — when the reveal button is pressed.
  */
 import { bandColorVar, BAND_TOKENS_CSS, upgradeProps, type Band } from "./bands";
+import { elementBase } from "./base";
 
 /** Passwords shorter than this score 0 whatever they contain. */
 const MIN_LENGTH = 8;
@@ -133,7 +134,7 @@ function hasSequence(s: string): boolean {
 
 const bandOfScore = (score: number): Band => (score <= 1 ? "critical" : score === 2 ? "warning" : "nominal");
 
-export class TalosPasswordField extends HTMLElement {
+export class TalosPasswordField extends elementBase() {
   static get observedAttributes() {
     return ["strength", "show-label", "hide-label", "caps-label", "strength-labels"];
   }

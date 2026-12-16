@@ -140,4 +140,12 @@ describe("<talos-one-time-code>", () => {
     expect(el.value).toBe("12");
     expect(active()).toBe(0);
   });
+
+  test("remove() detaches the element (the inherited Element.remove, not a cell deletion)", () => {
+    const { el } = mount(`value="123"`);
+    el.remove();
+    expect(el.isConnected).toBe(false);
+    expect(document.querySelector("talos-one-time-code")).toBeNull();
+    expect(el.value).toBe("123");
+  });
 });
