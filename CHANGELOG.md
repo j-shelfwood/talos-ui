@@ -20,6 +20,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `.talos-button-group`: related buttons joined into one control: inner buttons square, the last keeps the bottom-right cut, neighbours share one hairline, the hovered, focused or pressed button rises. Works one level down (`<talos-action>`, `<talos-menu-button>`). Covers xprmts button-group.
 - `.talos-split-button`: a main action joined to a `<talos-menu-button>` whose trigger is the narrow `.talos-split-button__toggle`. Covers xprmts split-button.
 - `<talos-count>`: a count badge capped at `max` ("99+") with the full count and its `label` noun in the accessible text; zero and no data hide it (`show-zero` keeps 0); `tone` takes the severity vocabulary; `corner` hangs it on the parent's top-right corner, inside the corner on a clipped button or panel. Covers xprmts count-badge.
+- `<talos-private>`: masks every `.talos-private__value` inside with dots until the reveal button is held (`mode="hold"`, pointer or Space/Enter) or toggled (`mode="toggle"`, `aria-pressed`). The mask is CSS: no layout shift, the value leaves the accessibility tree and reads "hidden", and it holds in forced colours. Covers xprmts private-balance.
 
 ## [0.17.3] — 2026-12-14
 

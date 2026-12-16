@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 65 | 19 | 39 |
+| Core UI | 123 | 66 | 19 | 38 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **81** | **25** | **83** |
+| **all** | **189** | **82** | **25** | **82** |
 
 ## Core UI
 
@@ -98,7 +98,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | popover | Detail next to a control | `<talos-popover>` |
 | [~] | preview-card | Peek at a person or link | `<talos-popover>` + `.talos-chip`; no card content pattern |
 | [ ] | pricing-card | Compare plans and prices | |
-| [ ] | private-balance | Hide figures until held | |
+| [x] | private-balance | Hide figures until held | `<talos-private>` + `.talos-private__value` (CSS mask, hold or toggle reveal) |
 | [x] | progress | How far a task has got | `.talos-progress`, `<talos-meter>` |
 | [x] | questions-and-answers | Common questions | `.talos-accordion` |
 | [x] | radio-group | Pick exactly one | `.talos-radio` |

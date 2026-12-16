@@ -1439,6 +1439,28 @@ Slots: `(default)`
 </details>
 
 <details>
+<summary><code>&lt;talos-private&gt;</code> Figures masked until the user asks: balances, keys, salaries on a screen others can see.</summary>
+
+Figures masked until the user asks: balances, keys, salaries on a screen others can see. Every `.talos-private__value` inside shows a mask of dots until revealed; the reveal button shows them while held (`mode="hold"`, default) or toggles them (`mode="toggle"`). The mask is CSS: the value keeps its box (no layout shift), is hidden from assistive tech, and reads "hidden". It is a guard against looking, not a secret: the value is in the DOM.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-private`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `revealed` | boolean |  | present while the figures show (reflects; set it to reveal from code) |
+| `mode` | string | `hold` | hold \| toggle. |
+
+Properties:
+
+- `.revealed: boolean`
+
+Events:
+
+- `talos:change`: `CustomEvent<{ revealed }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-range&gt;</code> A min–max-current tolerance-band meter.</summary>
 
 A min–max-current tolerance-band meter. Where <talos-meter> fills FROM min TO value (a level), this answers a different question: *where does the current value sit inside a live operating band?* A reading between a safe LOW and HIGH, a sample inside p5–p95, a pressure within tolerance. The band is the contract and the marker is the present — both are domain state, so both are drawn (form encodes function — the safe window is part of the instrument, not buried in config).

@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-42 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+43 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -122,6 +122,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-percentile>` | The canonical ops summary of a value's SPREAD across a population or time-window. | p05, p25, p50, p75, p90, p99, min, max, warn, crit, invert, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .stats, talos:band |
 | `<talos-plane>` | One orbital PLANE as the train it actually is. | slots, eclipse-from, eclipse-to, state, updated-at, stale-after, label | .sats, talos:sat |
 | `<talos-popover>` | An anchored detail panel: the inspector for whatever its trigger names (a chip, a row, a node). | open, anchor, placement, trigger, label, delay, popover | .open, .trigger (read-only), talos:close, talos:open |
+| `<talos-private>` | Figures masked until the user asks: balances, keys, salaries on a screen others can see. | revealed, mode | .revealed, talos:change |
 | `<talos-range>` | A min–max-current tolerance-band meter. | value, min, max, low, high, setpoint, warn, crit, label, unit, width, format, precision, currency, locale, state, updated-at, stale-after, static, duration, invert | .value, talos:band |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
@@ -206,6 +207,7 @@ HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skelet
 - `.talos-badge`: modifiers `--critical` `--danger` `--dot` `--info` `--neutral` `--nominal` `--sm` `--solid` `--success` `--warning`
 - `.talos-empty`: elements `__actions` `__body` `__icon` `__title`; modifiers `--compact`
 - `.talos-has-tooltip`: modifiers `--bottom` `--end` `--start`
+- `.talos-private`: elements `__value`
 - `.talos-progress`: elements `__bar`; modifiers `--crit` `--critical` `--indeterminate` `--lg` `--nominal` `--ok` `--sm` `--warn` `--warning`
 - `.talos-skeleton`: modifiers `--circle` `--text`
 - `.talos-spinner`: modifiers `--lg` `--md` `--sm`

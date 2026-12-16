@@ -825,6 +825,36 @@ talos-count[corner] {
   transform: none;
 }
 
+/* --- Private figures ------------------------------------------------------- */
+/* <talos-private> masks each .talos-private__value until [revealed]. The value
+   keeps its box (visibility, so no layout shift) and leaves the accessibility
+   tree; the mask is generated content that reads "hidden". Not colour, so it
+   holds in forced colours. The first `content` is the fallback for engines
+   without alt text on generated content. */
+talos-private {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--talos-space-2);
+}
+talos-private:not([revealed]) .talos-private__value {
+  position: relative;
+  visibility: hidden;
+  user-select: none;
+}
+talos-private:not([revealed]) .talos-private__value::after {
+  content: "••••••";
+  content: "••••••" / "hidden";
+  visibility: visible;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  letter-spacing: 0.12em;
+  color: var(--talos-text-tertiary);
+}
+talos-private button[data-reveal] { touch-action: none; user-select: none; -webkit-user-select: none; }
+
 /* Delete: the undo window drains the fill (left to right = time left) on a
    warning edge; committed reads muted. Hold: the fill is the danger channel,
    because what it confirms cannot be undone. */
