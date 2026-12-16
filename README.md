@@ -1515,6 +1515,41 @@ Parts: `dot`
 </details>
 
 <details>
+<summary><code>&lt;talos-load-more&gt;</code> A button that loads the next page of a list.</summary>
+
+A button that loads the next page of a list. A press dispatches `talos:action`; the listener appends the items and hands the promise to `detail.waitUntil`. While it runs the button reads busy-label ("Loading"); when it settles focus moves to the first new item and the number of new items is announced. Built on <talos-action>.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-load-more`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `state` | string |  |  |
+| `busy-label` | string |  |  |
+| `done-label` | string |  |  |
+| `failed-label` | string |  |  |
+| `auto` | boolean |  | load on scroll into view. |
+| `complete` | boolean |  | nothing more to load. |
+| `margin` | string |  | auto mode: how far before the viewport edge it loads (rootMargin, default "200px") |
+| `for` | string | `the previous sibling` | id of the list the items are appended to. Read on render, not observed: set it before the element connects. |
+| `added-label` | string | `{count} more loaded` | announced after a load, `{count}` filled. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.state: ActionState`
+- `.list: Element | null` (read-only): The list new items are appended to.
+- `.complete: boolean`
+
+Methods:
+
+- `run(): void`
+
+Events:
+
+- `talos:load`: `CustomEvent<{ count, first }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-matrix&gt;</code> A dense N×M cell grid where each cell's COLOUR is a banded value.</summary>
 
 A dense N×M cell grid where each cell's COLOUR is a banded value. The honest form for "the health of many homogeneous units at a glance": a satellite shell (planes × slots), a disk array, a rack of nodes, a sensor wall. Each cell is one unit; its colour is that unit's band (nominal / warning / critical), so the whole field reads as one picture — where the trouble is, and how much of it (PHILOSOPHY.md, principle 4: density is a feature, the colour does semantic work).

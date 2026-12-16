@@ -100,7 +100,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-78 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+79 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -136,6 +136,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-hold>` | Confirm a serious action by holding the button down. | duration, hint, done-label, reset | .state (read-only), talos:cancel, talos:confirm |
 | `<talos-horizon>` | Many trends in little space (a horizon chart). | bands, max, row-height, x-type, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
 | `<talos-led>` | A single status light. | value, warn, crit, invert, live, label, size, state, updated-at, stale-after, static | .value, talos:band |
+| `<talos-load-more>` | A button that loads the next page of a list. | state, busy-label, done-label, failed-label, auto, complete, margin, for, added-label | .state, run(), .list (read-only), .complete, talos:load |
 | `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label, state, updated-at, stale-after, format, precision, currency, locale | .cells, .highlight, talos:cell |
 | `<talos-menu-button>` | A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items. | open, placement, static | .open, .trigger (read-only), .menu (read-only), talos:close, talos:open, talos:select |
 | `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
