@@ -32,7 +32,7 @@
 import { BAND_TOKENS_CSS, bandColorVar, bandCue, bandOf, num, upgradeProps, type Band } from "./bands";
 import {
   areaPath, CHART_CSS, extentX, extentY, formatX, lastReading, linearScale, linePath, markPath, niceDomain,
-  normalizeSeries, onBaseline, pointAt, readingAt, stepIndex, xValues, type ChartSeries, type ChartSeriesInput,
+  normalizeSeries, onBaseline, pointAt, readingAt, setActiveOption, stepIndex, xValues, type ChartSeries, type ChartSeriesInput,
   type XType,
 } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, NO_DATA } from "./format";
@@ -240,16 +240,8 @@ export class TalosMultiples extends elementBase() {
         ? `${prefix}${series.length} charts, ${shared ? "shared scale" : "independent scales"}${stateNote(this)}`
         : `${prefix}no data${stateNote(this)}`,
     );
-    if (at === null) {
-      this.option.removeAttribute("id");
-      this.option.removeAttribute("aria-label");
-      this.grid.removeAttribute("aria-activedescendant");
-    } else {
-      const id = `reading-${this.readIdx}`;
-      this.option.id = id;
-      this.option.setAttribute("aria-label", `${formatX(this, at, type, span)}: ${words.join(", ")}`);
-      this.grid.setAttribute("aria-activedescendant", id);
-    }
+    if (at === null) setActiveOption(this.grid, this.option, null);
+    else setActiveOption(this.grid, this.option, `reading-${this.readIdx}`, `${formatX(this, at, type, span)}: ${words.join(", ")}`);
   }
 }
 

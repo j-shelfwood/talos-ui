@@ -91,6 +91,35 @@ describe("<talos-chart> area and bars", () => {
     expect($$(st, ".grid .tick").at(-1)!.textContent).toBe("3");
   });
 
+  test("stacked=expand: shares of the whole on a 0-100 % axis, each share in the reading", () => {
+    const el = mount(`kind="area" stacked="expand"`, [{ label: "A", values: [1, 3, null] }, { label: "B", values: [3, 1, 2] }]);
+    expect($$(el, ".grid .tick").map((t) => t.textContent)).toEqual(["0%", "20%", "40%", "60%", "80%", "100%"]);
+    key(el, "Home");
+    expect($(el, "[part~='values']").textContent).toBe("0: A 1 (25%), B 3 (75%)");
+    key(el, "End");
+    expect($(el, "[part~='values']").textContent).toBe("2: A —, B 2 (100%)");
+    expect(plot(el).getAttribute("aria-label")).toContain("shares of the total");
+  });
+
+  test("stacked=expand: a line next to the stack reads on the right axis, inside the plot", () => {
+    const el = mount(`kind="area" stacked="expand"`, [{ values: [1, 3] }, { values: [3, 1] }, { kind: "line", values: [50, 70] }]);
+    expect($$(el, ".axis-y2 .tick").length).toBeGreaterThan(0);
+    const ys = [...$(el, ".kind-line .line").getAttribute("d")!.matchAll(/[ML][\d.]+ (-?[\d.]+)/g)].map((m) => +m[1]);
+    for (const y of ys) expect(y >= 10 && y <= 198).toBe(true);
+  });
+
+  test("stacked=stream: layers centred on 0 with no y scale; the pile is symmetric", () => {
+    const el = mount(`kind="area" stacked="stream" height="220"`, [{ values: [2, 4] }, { values: [2, 4] }]);
+    expect($$(el, ".grid .tick").length).toBe(0);
+    const ys = (d: string) => [...d.matchAll(/[ML][\d.]+ ([\d.]+)/g)].map((m) => +m[1]);
+    const [a, b] = $$(el, ".area").map((p) => ys(p.getAttribute("d")!));
+    const mid = (10 + 198) / 2;
+    expect(a.slice(0, 2)).toEqual([mid, mid]);
+    expect(b.slice(2)).toEqual([mid, mid]);
+    expect(mid - Math.min(...b)).toBe(Math.max(...a) - mid);
+    expect(plot(el).getAttribute("aria-label")).toContain("stream");
+  });
+
   test("areas use distinct patterns so they read without colour", () => {
     const el = mount(`kind="area"`, [{ values: [1, 2] }, { values: [2, 3] }, { values: [3, 1] }]);
     expect($$(el, ".area").map((a) => a.getAttribute("fill"))).toEqual(["currentColor", "url(#c-hatched)", "url(#c-dotted)"]);

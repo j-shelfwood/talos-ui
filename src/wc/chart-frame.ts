@@ -11,7 +11,9 @@
  *               never a fabricated 0; capped at {@link MAX_SERIES} series and
  *               {@link MAX_POINTS} points each.
  *   - SCALES    {@link linearScale}, {@link niceDomain}, {@link niceTicks},
- *               {@link timeTicks}, {@link extentX}, {@link extentY}, {@link stackSeries}.
+ *               {@link timeTicks}, {@link extentX}, {@link extentY}, {@link stackSeries}
+ *               (zero, expand = shares, center = stream).
+ *   - SPREAD    {@link density} (kernel estimate), {@link quantile}, {@link rankSeries}.
  *   - PATHS     {@link linePath} (breaks at gaps), {@link areaPath}, {@link markPath}.
  *   - NO COLOUR series differ by dash ({@link DASHES}), point mark
  *               ({@link MARK_SHAPES}) and fill pattern ({@link CHART_PATTERNS},
@@ -23,7 +25,7 @@
  *   - FORECAST  {@link linearFit}, {@link forecastCrossing}.
  *   - COMPARE   {@link periodDelta}.
  *   - DOM       {@link renderTicks}, {@link renderLegend}, {@link patternDefs},
- *               {@link CHART_CSS}.
+ *               {@link setActiveOption}, {@link svgPoint}, {@link CHART_CSS}.
  */
 import { coord, formatPlain, localeOf } from "./format";
 import { dateFormat } from "./date";
@@ -299,19 +301,33 @@ export interface StackedPoint {
 }
 
 /**
- * Stack series in order: each point sits on the running total at its x. A gap
- * contributes nothing to the series above it and draws as a gap itself.
+ * How a stack sits on the y axis: `zero` stacks up from 0; `expand` divides
+ * each x by its total so the stack fills 0..1 (shares of a whole); `center`
+ * shifts each x down by half its total so the layers flow around 0 (a stream).
  */
-export function stackSeries(series: readonly ChartSeries[]): Map<string, StackedPoint[]> {
+export type StackOffset = "zero" | "expand" | "center";
+
+/**
+ * Stack series in order: each point sits on the running total at its x. A gap
+ * contributes nothing to the series above it and draws as a gap itself. With
+ * `expand`, an x whose readings total 0 has no share and every layer is a gap there.
+ */
+export function stackSeries(series: readonly ChartSeries[], offset: StackOffset = "zero"): Map<string, StackedPoint[]> {
+  const total = new Map<number, number>();
+  if (offset !== "zero") {
+    for (const s of series) for (const p of s.points) if (p.y !== null) total.set(p.x, (total.get(p.x) ?? 0) + p.y);
+  }
+  const base = (x: number) => (offset === "center" ? -(total.get(x) ?? 0) / 2 : 0);
+  const scale = (x: number, v: number) => (offset === "expand" ? v / total.get(x)! : v);
   const acc = new Map<number, number>();
   const out = new Map<string, StackedPoint[]>();
   for (const s of series) {
     out.set(
       s.id,
       s.points.map((p) => {
-        const y0 = acc.get(p.x) ?? 0;
-        if (p.y === null) return { x: p.x, y0, y1: null };
-        const y1 = y0 + p.y;
+        const y0 = acc.get(p.x) ?? base(p.x);
+        if (p.y === null || (offset === "expand" && !total.get(p.x))) return { x: p.x, y0, y1: null };
+        const y1 = y0 + scale(p.x, p.y);
         acc.set(p.x, y1);
         return { x: p.x, y0, y1 };
       }),
@@ -323,7 +339,7 @@ export function stackSeries(series: readonly ChartSeries[]): Map<string, Stacked
 /**
  * `[min, max]` of the readings on one axis, or null when there are none.
  * Areas and bars measure from zero, so their axis includes 0; `stacked` reads
- * the stack tops of the area series.
+ * the stack extent (bottoms and tops) of the area series.
  */
 export function extentY(
   series: readonly ChartSeries[],
@@ -337,7 +353,9 @@ export function extentY(
     if (opts.axis && s.axis !== opts.axis) continue;
     if (s.kind !== "line") zero = true;
     const stack = opts.stacked?.get(s.id);
-    const ys = stack ? stack.filter((p) => p.x >= x0 && p.x <= x1).map((p) => p.y1) : s.points.filter((p) => p.x >= x0 && p.x <= x1).map((p) => p.y);
+    const ys = stack
+      ? stack.filter((p) => p.x >= x0 && p.x <= x1 && p.y1 !== null).flatMap((p) => [p.y0, p.y1])
+      : s.points.filter((p) => p.x >= x0 && p.x <= x1).map((p) => p.y);
     for (const y of ys) {
       if (y === null) continue;
       if (y < lo) lo = y;
@@ -420,6 +438,65 @@ export function minGap(xs: readonly number[], sx: Scale, fallback: number): numb
   let gap = Infinity;
   for (let i = 1; i < xs.length; i++) gap = Math.min(gap, Math.abs(sx(xs[i]) - sx(xs[i - 1])));
   return Number.isFinite(gap) && gap > 0 ? gap : fallback;
+}
+
+// ── distributions and ranks ───────────────────────────────────────────────
+
+/**
+ * Silverman's rule-of-thumb bandwidth for a Gaussian kernel density estimate:
+ * 0.9 · min(sd, IQR / 1.34) · n^(-1/5); falls back to the sd, then to 1, when
+ * the spread is zero.
+ */
+export function bandwidth(values: readonly number[]): number {
+  const v = values.filter(Number.isFinite).sort((a, b) => a - b);
+  const n = v.length;
+  if (n < 2) return 1;
+  const mean = v.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1));
+  const iqr = quantile(v, 0.75) - quantile(v, 0.25);
+  const spread = iqr > 0 ? Math.min(sd, iqr / 1.34) : sd;
+  return spread > 0 ? 0.9 * spread * n ** -0.2 : 1;
+}
+
+/** The q-quantile (0..1) of sorted values by linear interpolation; NaN when empty. */
+export function quantile(sorted: readonly number[], q: number): number {
+  if (!sorted.length) return NaN;
+  const i = clamp(q, 0, 1) * (sorted.length - 1);
+  const lo = Math.floor(i);
+  const hi = Math.ceil(i);
+  return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo);
+}
+
+/**
+ * A Gaussian kernel density estimate of `values`, evaluated at each of `at`:
+ * the estimated share of the readings per unit of x (it integrates to 1).
+ * Non-finite values are skipped; no readings is a density of 0 everywhere.
+ */
+export function density(values: readonly number[], at: readonly number[], bw = bandwidth(values)): number[] {
+  const v = values.filter(Number.isFinite);
+  if (!v.length || !(bw > 0)) return at.map(() => 0);
+  const k = 1 / (v.length * bw * Math.sqrt(2 * Math.PI));
+  return at.map((x) => {
+    let sum = 0;
+    for (const xi of v) sum += Math.exp(-0.5 * ((x - xi) / bw) ** 2);
+    return sum * k;
+  });
+}
+
+/**
+ * Each series' rank at every x, 1 = the highest reading (`order: "asc"`: the
+ * lowest). Ties share the better rank. A gap has no rank (null) and takes no
+ * place from the others.
+ */
+export function rankSeries(series: readonly ChartSeries[], order: "desc" | "asc" = "desc"): Map<string, ChartPoint[]> {
+  const byX = new Map<number, number[]>();
+  for (const s of series) for (const p of s.points) if (p.y !== null) (byX.get(p.x) ?? byX.set(p.x, []).get(p.x)!).push(p.y);
+  for (const ys of byX.values()) ys.sort((a, b) => (order === "asc" ? a - b : b - a));
+  const out = new Map<string, ChartPoint[]>();
+  for (const s of series) {
+    out.set(s.id, s.points.map((p) => ({ x: p.x, y: p.y === null ? null : byX.get(p.x)!.indexOf(p.y) + 1 })));
+  }
+  return out;
 }
 
 // ── patterns ──────────────────────────────────────────────────────────────
@@ -704,6 +781,31 @@ export function renderLegend(container: HTMLElement, series: readonly ChartSerie
   );
 }
 
+/**
+ * Point a listbox at its one visually hidden option: `id` and `label` name the
+ * focused item, null clears it. The option is the announced reading of every
+ * chart's keyboard model.
+ */
+export function setActiveOption(listbox: Element, option: Element, id: string | null, label = ""): void {
+  if (id === null) {
+    option.removeAttribute("id");
+    option.removeAttribute("aria-label");
+    listbox.removeAttribute("aria-activedescendant");
+    return;
+  }
+  option.id = id;
+  option.setAttribute("aria-label", label);
+  listbox.setAttribute("aria-activedescendant", id);
+}
+
+/** A pointer position in the SVG's viewBox units, or null when the SVG has no layout box. */
+export function svgPoint(svg: SVGSVGElement, e: { clientX: number; clientY: number }): { x: number; y: number } | null {
+  const box = svg.getBoundingClientRect();
+  const vb = (svg.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+  if (!box.width || !box.height || vb.length !== 4 || !vb.every(Number.isFinite)) return null;
+  return { x: vb[0] + ((e.clientX - box.left) / box.width) * vb[2], y: vb[1] + ((e.clientY - box.top) / box.height) * vb[3] };
+}
+
 /** Styles for the frame's shared parts: axes, grid, marks, patterns, reading line, brush, legend. */
 export const CHART_CSS = /* css */ `
   :host {
@@ -739,5 +841,17 @@ export const CHART_CSS = /* css */ `
   [part~="legend-item"][aria-pressed="false"] { color: var(--_muted); text-decoration: line-through; }
   [part~="legend-item"][aria-pressed="false"] .swatch { opacity: 0.35; }
   [part~="legend-item"]:focus-visible { outline: 1px solid var(--talos-focus-ring, currentColor); outline-offset: 2px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  [part~="caption"] {
+    font-size: calc(0.62rem * var(--talos-type-scale, 1)); text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud, 0.18em); color: var(--_muted);
+  }
+  [part~="caption"]:empty, [part~="values"]:empty { display: none; }
+  [part~="values"] {
+    font-size: calc(0.68rem * var(--talos-type-scale, 1)); color: var(--_muted); font-variant-numeric: tabular-nums;
+  }
+  .plot { position: relative; outline-offset: 2px; }
+  .plot:focus-visible { outline: 1px solid var(--talos-focus-ring, currentColor); }
+  .row-label { fill: var(--_muted); font-size: 9px; letter-spacing: 0.04em; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
         clip-path: inset(50%); white-space: nowrap; }`;

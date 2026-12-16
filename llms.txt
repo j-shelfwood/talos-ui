@@ -98,7 +98,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-70 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+75 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -130,6 +130,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-highlight>` | One highlight box that slides between the items of a list or tab row. | items, static |  |
 | `<talos-histogram>` | The DISTRIBUTION of one value across many units. | bins, min, max, warn, crit, invert, label, state, updated-at, stale-after, static, duration | .values |
 | `<talos-hold>` | Confirm a serious action by holding the button down. | duration, hint, done-label, reset | .state (read-only), talos:cancel, talos:confirm |
+| `<talos-horizon>` | Many trends in little space (a horizon chart). | bands, max, row-height, x-type, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
 | `<talos-led>` | A single status light. | value, warn, crit, invert, live, label, size, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label, state, updated-at, stale-after, format, precision, currency, locale | .cells, .highlight, talos:cell |
 | `<talos-menu-button>` | A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items. | open, placement, static | .open, .trigger (read-only), .menu (read-only), talos:close, talos:open, talos:select |
@@ -154,16 +155,20 @@ Consumers rebuilt these although the package ships them:
 | `<talos-rating>` | Give a score out of N marks. | value, max, step, label, locale, disabled, readonly, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
 | `<talos-ribbon>` | Ranking and total together. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .categories, .series |
+| `<talos-ridge>` | The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis. | min, max, overlap, row-height, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .groups, talos:hover |
 | `<talos-rings>` | Values as concentric rings, outermost first. | max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |
+| `<talos-scatter>` | Two measures against each other, one mark per item, on the shared chart frame. | x-label, y-label, x-type, min, max, x-min, x-max, size-max, fit, legend, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, talos:hover, talos:select |
 | `<talos-share>` | Parts of one whole. | shape, value, max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items, .value, talos:band |
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
 | `<talos-signature-pad>` | Sign by hand. | label, ink, stroke-width, clear-label, disabled, required, name | .value, formResetCallback(), formStateRestoreCallback(), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .empty (read-only), clear(), change, input, talos:change |
+| `<talos-slope>` | Named items across a few ordered columns. | rank, x-type, min, max, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
 | `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label, state, updated-at, stale-after, format, precision, currency, locale | .parts, talos:part |
 | `<talos-spark>` | A compact inline sparkline. | data, cap, min, max, warn, crit, invert, fill, format, precision, currency, locale, state, updated-at, stale-after, label | push(value), talos:band |
 | `<talos-stat>` | A labelled statistic cell. | value, label, unit, warn, crit, invert, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value), talos:band |
 | `<talos-stat-chart>` | A number that opens into its chart. | open, data, label, unit, warn, crit, invert, min, max, x-type, duration, static, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, .open, talos:band, talos:close, talos:open |
 | `<talos-status>` | The system-mood rollup. | channels, label, scan, state, updated-at, stale-after, static |  |
 | `<talos-sunburst>` | A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items, .path (read-only), up(), talos:select |
+| `<talos-swarm>` | Every item as one dot along a value axis (a beeswarm). | data, min, max, radius, legend, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .items, talos:hover, talos:select |
 | `<talos-tag-input>` | Free-entry tags. | name, value, label, placeholder, max, disabled, required, remove-label, required-message, aria-invalid, added-label | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .max (read-only), addTag(tag), removeTag(tag), change, input, talos:change |
 | `<talos-ticker>` | A live event stream. | cap, label, state, updated-at, stale-after, static, duration | push(event), .events |
 | `<talos-time-picker>` | A time of day typed or stepped in segments. | value, step, min, max, hour-cycle, locale, label, disabled, required | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
