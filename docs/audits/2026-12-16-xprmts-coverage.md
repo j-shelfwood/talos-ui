@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 70 | 17 | 36 |
-| Sounds | 19 | 0 | 0 | 19 |
-| Media and lists | 5 | 0 | 0 | 5 |
-| Charts | 36 | 16 | 3 | 17 |
-| Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **86** | **23** | **80** |
+| Core UI | 123 | 70 | 17 | 36 | 0 |
+| Sounds | 19 | 0 | 0 | 19 | 0 |
+| Media and lists | 5 | 0 | 0 | 5 | 0 |
+| Charts | 36 | 16 | 3 | 17 | 0 |
+| Studies | 12 | 0 | 3 | 3 | 6 |
+| **all** | **195** | **86** | **23** | **80** | **6** |
 
 ## Core UI
 

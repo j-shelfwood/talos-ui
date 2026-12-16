@@ -43,7 +43,7 @@
  */
 import { num, upgradeProps } from "./bands";
 import { controlOf, labelOf, setLabel, announce, liveRegion, watchChildren } from "./control";
-import { formatPercent } from "./format";
+import { formatPlain } from "./format";
 import { elementBase } from "./base";
 import { clamp } from "../util";
 
@@ -179,7 +179,7 @@ export class TalosAction extends elementBase() {
   private labelFor(state: ActionState): string {
     const attr = state === "idle" ? null : this.getAttribute(`${state}-label`);
     const text = attr ?? (this.defaultLabel(state) || this.idleLabel);
-    const pct = this.fraction === null ? "" : formatPercent(this, this.fraction);
+    const pct = this.fraction === null ? "" : formatPlain(this, this.fraction, { style: "percent", maximumFractionDigits: 0 });
     return text.replace("{progress}", pct).replace(/\s+/g, " ").trim();
   }
 
