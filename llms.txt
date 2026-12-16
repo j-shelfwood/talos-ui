@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-39 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+40 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -130,6 +130,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-ticker>` | A live event stream. | cap, label, state, updated-at, stale-after, static, duration | push(event), .events |
 | `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, multiple, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .values, change, input, talos:change |
 | `<talos-trend>` | A live trend line / sparkline. | data, value, cap, min, max, warn, crit, invert, width, height, fill, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .value, push(value), talos:band |
+| `<talos-wheel-picker>` | Roll through values on a scroll-snap wheel: the centred row is the value. | options, min, max, step, value, rows, label, unit, disabled, static, format, precision, currency, locale | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 
 ## CSS classes by need
 
