@@ -11,6 +11,10 @@ const STAGES: JourneyStage[] = [
   { label: "Delivered", at: "2026-12-16T15:00:00Z" },
 ];
 
+/** The stage time as this engine's ICU writes it (the joiner between date and time differs by ICU build). */
+const when = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(Date.parse(iso));
+
 describe("<talos-journey>", () => {
   afterEach(() => {
     document.body.innerHTML = "";
@@ -31,10 +35,10 @@ describe("<talos-journey>", () => {
       [true, null, false], [true, null, false], [false, "step", false], [false, null, true],
     ]);
     const li = items()[0];
-    expect(li.querySelector('[part="time"]')!.textContent).toBe("14 Dec at 9:12");
+    expect(li.querySelector('[part="time"]')!.textContent).toBe(when("2026-12-14T09:12:00Z"));
     expect(li.querySelector("time")!.dateTime).toBe("2026-12-14T09:12:00.000Z");
-    expect(li.getAttribute("aria-label")).toBe("Picked up, done, 14 Dec at 9:12, Rotterdam");
-    expect(items()[3].getAttribute("aria-label")).toBe("Delivered, planned, 16 Dec at 15:00");
+    expect(li.getAttribute("aria-label")).toBe(`Picked up, done, ${when("2026-12-14T09:12:00Z")}, Rotterdam`);
+    expect(items()[3].getAttribute("aria-label")).toBe(`Delivered, planned, ${when("2026-12-16T15:00:00Z")}`);
   });
 
   test("the marker sits `progress` along the current leg; done legs are full", () => {
@@ -50,7 +54,7 @@ describe("<talos-journey>", () => {
     expect(el.getAttribute("data-band")).toBe("warning");
     expect(items()[2].querySelector('[part="label"]')!.textContent).toBe("▲ Out for delivery");
     expect(el.getAttribute("aria-label")).toBe(
-      "Parcel 7731: stage 3 of 4, Out for delivery, warning, 60% of the way to Delivered, Delivered 16 Dec at 15:00",
+      `Parcel 7731: stage 3 of 4, Out for delivery, warning, 60% of the way to Delivered, Delivered ${when("2026-12-16T15:00:00Z")}`,
     );
     const bands: string[] = [];
     el.addEventListener("talos:band", (e) => bands.push((e as CustomEvent).detail.to));
