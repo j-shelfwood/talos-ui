@@ -102,7 +102,7 @@ describe("<talos-picture-viewer>", () => {
   });
 
   test("close (Escape's native close event) resets the zoom, returns focus and fires talos:close", () => {
-    const { el, $, key, events } = mount();
+    const { el, key, events } = mount();
     const trigger = document.getElementById("trigger")!;
     trigger.focus();
     el.show(0);
