@@ -30,9 +30,13 @@ export abstract class FormControl extends elementBase() {
     this.internals = typeof this.attachInternals === "function" ? this.attachInternals() : null;
   }
 
-  /** A string, or a list for an element that holds several values. */
-  abstract get value(): string | string[];
-  abstract set value(v: string | string[]);
+  /**
+   * A string, a list for an element that holds several values, or a number
+   * (null when unset) for a numeric control. A restored form state arrives as
+   * the string the element saved, so a setter accepts that too.
+   */
+  abstract get value(): string | string[] | number | null;
+  abstract set value(v: string | string[] | number | null);
 
   /** Re-render after a form-driven state change (disabled ancestor). */
   protected abstract render(): void;

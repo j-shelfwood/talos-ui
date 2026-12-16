@@ -52,7 +52,9 @@ import { TalosDownload } from "./talos-download";
 import { TalosCopy } from "./talos-copy";
 
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating };
+import { TalosRating } from "./talos-rating";
+
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -70,6 +72,7 @@ export type { ListboxItem } from "./listbox";
 export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
+export type { RatingChangeDetail } from "./talos-rating";
 export type { Placement } from "./place";
 export type { HoldState } from "./talos-hold";
 export type { DeleteState } from "./talos-delete";
@@ -126,4 +129,5 @@ if (typeof customElements !== "undefined") {
   define("talos-download", TalosDownload);
   define("talos-copy", TalosCopy);
   define("talos-action", TalosAction);
+  define("talos-rating", TalosRating);
 }

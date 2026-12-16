@@ -26,6 +26,11 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-cursor-caption>`: a caption that follows the pointer and says what a press will do, from the nearest `[data-caption]` or the host `caption`; placed beside the point by `anchor.ts` `placeAtPoint`, aria-hidden (the target keeps its own label), hidden for touch, and shown at an element that takes visible keyboard focus. Covers xprmts cursor-caption.
 - `@j_shelfwood/talos-ui/toast`: `toast(opts | title)` queues a `.talos-toast` in the page's `.talos-toast-region` (created when absent): tone glyph (✓ ▲ ■ i) beside the colour, optional action button (`.talos-toast__actions`), close button and Esc, auto-dismiss after `duration` held while hovered or focused, at most `max` on screen with the rest waiting. The region is a polite live region; a critical toast is `role="alert"`. Returns `{ element, dismiss(), closed }`; `dismissAllToasts()`. In the CDN bundle. Covers xprmts toast.
 - `<talos-toggle multiple>`: a toggle group. Each segment is a toggle button (`aria-pressed`) in a `role="group"`; any number may be on, none included. `value` is the comma-separated list of pressed options in option order, `.values` the same as an array; the form submits one `name=option` entry per pressed option. Arrow keys, Home and End move focus only, Enter, Space and a click flip the focused segment. Forced-colors rules for the toggle in both modes.
+- `<talos-rating>`: a score out of N chamfered marks (`max` up to 10, `step` 1 or 0.5), the APG slider pattern with the score as `aria-valuetext` ("3.5 of 5") and a visible readout, pointer preview, the left half of a mark for a half step, `readonly`, `required`. Form-associated (`name=value`).
+- `slider.ts`: the shared slider model (`snap`, the APG `sliderKey` table, `setSliderA11y`) behind the new numeric controls.
+
+### Changed
+- `FormControl.value` may be a number or null, for numeric controls.
 
 ## [0.17.3] — 2026-12-14
 

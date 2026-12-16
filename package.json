@@ -60,6 +60,7 @@
     "./dist/wc/talos-popover.js",
     "./dist/wc/talos-private.js",
     "./dist/wc/talos-range.js",
+    "./dist/wc/talos-rating.js",
     "./dist/wc/talos-readout.js",
     "./dist/wc/talos-sheen.js",
     "./dist/wc/talos-spacecraft.js",
