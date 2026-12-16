@@ -31,6 +31,7 @@
     "./dist/wc/talos-before-after.js",
     "./dist/wc/talos-bulk-actions.js",
     "./dist/wc/talos-calendar.js",
+    "./dist/wc/talos-carousel.js",
     "./dist/wc/talos-chart.js",
     "./dist/wc/talos-color-picker.js",
     "./dist/wc/talos-combobox.js",
