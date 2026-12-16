@@ -15,6 +15,7 @@ const entries = [
   join(dist, "theme.js"),
   join(dist, "dialog.js"),
   join(dist, "toast.js"),
+  join(dist, "sound.js"),
   join(dist, "livewire.js"),
   join(dist, "canvas/index.js"),
 ];

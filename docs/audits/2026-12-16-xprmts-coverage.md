@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 92 | 14 | 17 | 0 |
-| Sounds | 19 | 0 | 0 | 19 | 0 |
+| Core UI | 123 | 93 | 14 | 16 | 0 |
+| Sounds | 19 | 19 | 0 | 0 | 0 |
 | Media and lists | 5 | 2 | 0 | 3 | 0 |
 | Charts | 36 | 36 | 0 | 0 | 0 |
 | Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **132** | **16** | **41** | **6** |
+| **all** | **195** | **152** | **16** | **21** | **6** |
 
 ## Core UI
 
@@ -124,7 +124,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | header-and-phone-menu | Site nav on a phone | `.talos-navbar-menu` |
 | [x] | slider | Pick a value by dragging | `.talos-range` |
 | [ ] | sliding-cover | Uncover content behind a cover | |
-| [ ] | sound-kit | Turn all interface sounds on/off | see Sounds |
+| [x] | sound-kit | Turn all interface sounds on/off | `<talos-sound-toggle>`, `sound.enabled` / `sound.volume` from `@j_shelfwood/talos-ui/sound` (off by default, persisted) |
 | [ ] | speed-guard | Scale back effects on slow devices | |
 | [x] | split-button | Main action or alternatives | `.talos-split-button` + `<talos-menu-button>` (`.talos-split-button__toggle` trigger) |
 | [x] | stat-card | Number and how it changed | `<talos-stat>`, `<talos-delta>`, `.talos-stat` |
@@ -154,29 +154,29 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | waiting-indicator | Work is running | `.talos-spinner`, `--indeterminate` progress |
 | [ ] | daylight-demo | Light a page by hour of day | |
 
-## Sounds (19, all missing; talos ships no audio)
+## Sounds (19, all covered by `@j_shelfwood/talos-ui/sound`)
 
-| | xprmts | purpose |
-|---|---|---|
-| [ ] | click-sound | Click on press |
-| [ ] | notification-sound | Bell for something new |
-| [ ] | success-sound | A task worked |
-| [ ] | reward-sound | Small reward |
-| [ ] | drag-and-drop-sound | Lift and set down |
-| [ ] | error-sound | Something failed |
-| [ ] | toggle-sound | Switch flip |
-| [ ] | page-change-sound | Page change |
-| [ ] | send-sound | Message leaves |
-| [ ] | select-sound | Each option as I move |
-| [ ] | typing-sound | Keys as I type |
-| [ ] | warning-sound | A caution |
-| [ ] | delete-sound | Something removed |
-| [ ] | camera-sound | Photo taken |
-| [ ] | paper-sounds | Paper slide and settle |
-| [ ] | hold-sound | A hold builds and finishes |
-| [ ] | open-sound | Something opens |
-| [ ] | close-sound | Something closes |
-| [ ] | tick-and-loading-sound | Each step of a wait |
+| | xprmts | purpose | talos |
+|---|---|---|---|
+| [x] | click-sound | Click on press | `@j_shelfwood/talos-ui/sound` `sound.play("click")` |
+| [x] | notification-sound | Bell for something new | `@j_shelfwood/talos-ui/sound` `sound.play("notification")` |
+| [x] | success-sound | A task worked | `@j_shelfwood/talos-ui/sound` `sound.play("success")` |
+| [x] | reward-sound | Small reward | `@j_shelfwood/talos-ui/sound` `sound.play("reward")` |
+| [x] | drag-and-drop-sound | Lift and set down | `@j_shelfwood/talos-ui/sound` `sound.play("lift")` / `"drop"`, `data-talos-sound="drag"` |
+| [x] | error-sound | Something failed | `@j_shelfwood/talos-ui/sound` `sound.play("error")` |
+| [x] | toggle-sound | Switch flip | `@j_shelfwood/talos-ui/sound` `sound.play("toggle-on")` / `"toggle-off"`, `data-talos-sound="toggle"` |
+| [x] | page-change-sound | Page change | `@j_shelfwood/talos-ui/sound` `sound.play("page")` |
+| [x] | send-sound | Message leaves | `@j_shelfwood/talos-ui/sound` `sound.play("send")` |
+| [x] | select-sound | Each option as I move | `@j_shelfwood/talos-ui/sound` `sound.play("select", { index })`, pitch climbs per option |
+| [x] | typing-sound | Keys as I type | `@j_shelfwood/talos-ui/sound` `sound.play("type")`, varied per key; `data-talos-sound="type"` |
+| [x] | warning-sound | A caution | `@j_shelfwood/talos-ui/sound` `sound.play("warning")` |
+| [x] | delete-sound | Something removed | `@j_shelfwood/talos-ui/sound` `sound.play("delete")` |
+| [x] | camera-sound | Photo taken | `@j_shelfwood/talos-ui/sound` `sound.play("camera")` |
+| [x] | paper-sounds | Paper slide and settle | `@j_shelfwood/talos-ui/sound` `sound.play("paper-slide")` / `"paper-settle"` |
+| [x] | hold-sound | A hold builds and finishes | `@j_shelfwood/talos-ui/sound` `sound.hold()` → `progress(p)`, `finish()`, `cancel()` |
+| [x] | open-sound | Something opens | `@j_shelfwood/talos-ui/sound` `sound.play("open")` |
+| [x] | close-sound | Something closes | `@j_shelfwood/talos-ui/sound` `sound.play("close")` |
+| [x] | tick-and-loading-sound | Each step of a wait | `@j_shelfwood/talos-ui/sound` `sound.play("tick", { index })`, `sound.loading()` → stop |
 
 ## Media and lists
 

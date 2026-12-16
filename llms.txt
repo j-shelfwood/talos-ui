@@ -44,6 +44,7 @@ Before writing CSS or a component for a project that uses talos-ui, check this l
 - `@j_shelfwood/talos-ui/theme`: `brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)
 - `@j_shelfwood/talos-ui/dialog`: `installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)
 - `@j_shelfwood/talos-ui/toast`: `toast(opts)`: the `.talos-toast` queue in `.talos-toast-region` (auto-dismiss held on hover and focus, close button and Esc, `max` on screen, polite live region, critical as alert), `dismissAllToasts()` (in the CDN bundle)
+- `@j_shelfwood/talos-ui/sound`: `sound`: opt-in Web Audio interface cues (no audio files), off by default with a persisted on/off and volume; `sound.play(cue)`, `sound.hold()`, `sound.loading()`, `bindSounds(root, { events })` for `data-talos-sound` and talos:* events (in the CDN bundle)
 - `@j_shelfwood/talos-ui/livewire`: `installLivewireAdapter(Livewire)`: keeps open dialogs, accordion sections, menu buttons and popovers open (state, aria wiring, placement, generated ids) across a Livewire morph (not in the CDN bundle)
 - `@j_shelfwood/talos-ui/canvas`: `createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`
 - `@j_shelfwood/talos-ui/jsx/*`: template typings per framework: `/jsx/react`, `/jsx/preact`, `/jsx/vue`, `/jsx/svelte`, `/jsx/astro` (`import type {}` once)
@@ -100,7 +101,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-80 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+81 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -169,6 +170,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-sheen>` | Activates the dormant pointer sheen on .glass-panel chrome. | selector, radius |  |
 | `<talos-signature-pad>` | Sign by hand. | label, ink, stroke-width, clear-label, disabled, required, name | .value, formResetCallback(), formStateRestoreCallback(), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .empty (read-only), clear(), change, input, talos:change |
 | `<talos-slope>` | Named items across a few ordered columns. | rank, x-type, min, max, width, height, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, talos:hover |
+| `<talos-sound-toggle>` | The one on/off switch for talos interface sounds (`@j_shelfwood/talos-ui/sound`). | label, disabled | .enabled, talos:change |
 | `<talos-spacecraft>` | A single satellite drawn as its physical anatomy, where each part IS an instrument. | selected, eclipse, label, state, updated-at, stale-after, format, precision, currency, locale | .parts, talos:part |
 | `<talos-spark>` | A compact inline sparkline. | data, cap, min, max, warn, crit, invert, fill, format, precision, currency, locale, state, updated-at, stale-after, label | push(value), talos:band |
 | `<talos-stat>` | A labelled statistic cell. | value, label, unit, warn, crit, invert, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value), talos:band |
