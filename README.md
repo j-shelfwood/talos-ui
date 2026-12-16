@@ -546,6 +546,7 @@ Methods:
 - `checkValidity(): boolean`
 - `reportValidity(): boolean`
 - `focus(options?: FocusOptions): void`: Focus the active day (the one in the tab order).
+- `dropPendingStart(): boolean`: Range mode: forget a start picked without its end. Returns whether there was one.
 
 Events:
 

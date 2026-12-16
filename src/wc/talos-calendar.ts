@@ -45,6 +45,7 @@
  *           show another month without selecting.
  * Method:   el.focus() — focuses the active day.
  *           el.start, el.end (string) — range mode: the committed ends, "" when none.
+ *           el.dropPendingStart() — range mode: forget a start picked without its end.
  * Events:   input, change (native, bubbling) then talos:change — detail = { value }
  *           (range: { value, start, end }) — fired on a user selection that
  *           changes the value. talos:select — detail = { value } — on every
@@ -434,10 +435,8 @@ export class TalosCalendar extends FormControl {
         this.select(a);
         return;
       case "Escape":
-        if (!this.anchor) return;
+        if (!this.dropPendingStart()) return;
         e.preventDefault();
-        this.anchor = null;
-        this.render();
         return;
       default:
         return;
@@ -460,6 +459,15 @@ export class TalosCalendar extends FormControl {
       fireValueChange<CalendarChangeDetail>(this, { value: iso });
     }
     this.dispatchEvent(new CustomEvent<CalendarChangeDetail>("talos:select", { detail: { value: iso }, bubbles: true, composed: true }));
+  }
+
+  /** Range mode: forget a start picked without its end. Returns whether there was one. */
+  dropPendingStart(): boolean {
+    if (!this.anchor) return false;
+    this.anchor = null;
+    this.hover = null;
+    this.render();
+    return true;
   }
 
   /** Range mode: the first pick anchors the start, the second commits the range. */

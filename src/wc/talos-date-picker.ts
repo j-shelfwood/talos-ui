@@ -412,6 +412,8 @@ export class TalosDatePicker extends FormControl {
   private hide(refocus: boolean): void {
     if (!this.shown) return;
     this.shown = false;
+    // A start picked without its end does not survive the close.
+    this.calendar.dropPendingStart();
     if (this.open) this.removeAttribute("open");
     this.pop.setAttribute("data-open", "false");
     if (this.pop.hasAttribute("popover") && this.pop.matches(":popover-open")) {

@@ -51,8 +51,10 @@ export class TalosLoadMore extends TalosAction {
 
   /** Item count when the running load started. */
   private countBefore = 0;
-  /** The load was started by auto mode: focus stays put. */
+  /** Auto mode is starting a load (set around its run()). */
   private fromAuto = false;
+  /** The running load was started by auto mode: focus stays put. */
+  private autoRun = false;
   private io: IntersectionObserver | null = null;
 
   connectedCallback(): void {
@@ -89,6 +91,8 @@ export class TalosLoadMore extends TalosAction {
   run(): void {
     if (this.state === "busy" || this.complete) return;
     this.countBefore = this.list?.children.length ?? 0;
+    this.autoRun = this.fromAuto;
+    this.fromAuto = false;
     super.run();
   }
 
@@ -100,9 +104,7 @@ export class TalosLoadMore extends TalosAction {
     const items = [...(this.list?.children ?? [])];
     const added = items.slice(this.countBefore);
     const first = added[0] ?? null;
-    const auto = this.fromAuto;
-    this.fromAuto = false;
-    if (first && !auto) focusItem(first);
+    if (first && !this.autoRun) focusItem(first);
     if (added.length) announce(this, (this.getAttribute("added-label") ?? "{count} more loaded").replace("{count}", formatPlain(this, added.length)));
     this.dispatchEvent(new CustomEvent<LoadMoreDetail>("talos:load", { detail: { count: added.length, first }, bubbles: true, composed: true }));
     // Auto mode: the button may still be in view after a short page; observing again re-checks it.
@@ -120,8 +122,6 @@ export class TalosLoadMore extends TalosAction {
         if (!entries.some((e) => e.isIntersecting) || this.state === "busy" || this.complete) return;
         this.fromAuto = true;
         this.run();
-        // No listener took the load (no waitUntil): the next one may be a press.
-        if ((this.state as ActionState) !== "busy") this.fromAuto = false;
       },
       { rootMargin: this.getAttribute("margin") || "200px" },
     );

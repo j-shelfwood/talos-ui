@@ -174,4 +174,16 @@ describe("<talos-reorder-list>", async () => {
     bare.item("b").querySelector(".talos-list-row__title")!.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 4, button: 0, bubbles: true }));
     expect(bare.item("b").hasAttribute("data-grabbed")).toBe(true);
   });
+
+  test("a form reset also resets the value attribute, so the moved order can be set again", async () => {
+    const { el, item, key, order } = await mount();
+    item("a").focus();
+    key("ArrowDown", { altKey: true });
+    expect(el.getAttribute("value")).toBe("b,a,c,d");
+    el.formResetCallback();
+    expect(order()).toBe("abcd");
+    expect(el.getAttribute("value")).toBe("a,b,c,d");
+    el.value = "b,a,c,d";
+    expect(order()).toBe("bacd");
+  });
 });

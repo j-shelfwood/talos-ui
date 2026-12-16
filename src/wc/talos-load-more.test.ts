@@ -135,4 +135,22 @@ describe("<talos-load-more>", async () => {
     expect(loads()).toBe(1);
     expect(el.state).not.toBe("busy");
   });
+
+  test("after a failed auto load, a press still moves focus to the first new item", async () => {
+    document.body.innerHTML = `<ul id="runs">${item(1)}</ul><talos-load-more for="runs" auto><button>More</button></talos-load-more>`;
+    await tick();
+    const el = document.querySelector("talos-load-more") as L;
+    const list = document.getElementById("runs")!;
+    let fail = true;
+    el.addEventListener("talos:action", (e) =>
+      (e as CustomEvent).detail.waitUntil(fail ? Promise.reject(new Error("offline")) : Promise.resolve().then(() => list.insertAdjacentHTML("beforeend", item(2)))),
+    );
+    fire(true);
+    await tick();
+    expect(el.state).toBe("failed");
+    fail = false;
+    el.querySelector("button")!.click();
+    await tick();
+    expect(document.activeElement).toBe(list.children[1].querySelector("a"));
+  });
 });

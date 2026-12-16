@@ -378,6 +378,21 @@ describe("<talos-date-picker>", async () => {
       expect(input.getAttribute("aria-invalid")).toBe("true");
     });
 
+    test("a start picked before the picker closed is gone when it reopens", async () => {
+      const { el, button, dayKey } = rangeMount();
+      button.click();
+      dayKey("ArrowRight");
+      dayKey("Enter");
+      el.open = false;
+      button.click();
+      dayKey("ArrowRight");
+      dayKey("ArrowRight");
+      dayKey("Enter");
+      await Promise.resolve();
+      expect(el.open).toBe(true);
+      expect(el.value).toBe("2026-12-14/2026-12-18");
+    });
+
     test("ends outside min/max are a range error; required and empty is valueMissing", () => {
       const { el, fake } = mount(`range required min="2026-12-10" value="2026-12-01/2026-12-18"`);
       expect(fake().flags).toEqual({ rangeUnderflow: true });

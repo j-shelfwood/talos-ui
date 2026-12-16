@@ -109,7 +109,10 @@ export class TalosReorderList extends FormControl {
   }
 
   formResetCallback(): void {
-    if (this.initial) this.applyOrder(this.initial);
+    if (this.initial) {
+      this.applyOrder(this.initial);
+      this.setAttribute("value", this.initial.join(","));
+    }
     this.render();
   }
 
