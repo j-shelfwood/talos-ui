@@ -104,10 +104,10 @@ export class TalosMenuButton extends elementBase() {
     return ["open", "placement"];
   }
 
-  private triggerEl: HTMLElement | null = null;
-  private menuEl: HTMLElement | null = null;
+  protected triggerEl: HTMLElement | null = null;
+  protected menuEl: HTMLElement | null = null;
   private children$: MutationObserver | null = null;
-  private shown = false;
+  protected shown = false;
   /** The open state when the pointer pressed the trigger, so the click after a light dismiss does not reopen. */
   private openAtPress: boolean | null = null;
   /** Set between a trigger Enter/Space keydown and its keyup, so the native click it causes is ignored. */
@@ -163,7 +163,7 @@ export class TalosMenuButton extends elementBase() {
 
   // --- binding ---------------------------------------------------------------
 
-  private resolveTrigger(): HTMLElement | null {
+  protected resolveTrigger(): HTMLElement | null {
     const kids = [...this.children] as HTMLElement[];
     return kids.find((k) => k.getAttribute("slot") === "trigger") ?? kids.find((k) => k.localName === "button") ?? null;
   }
@@ -180,20 +180,12 @@ export class TalosMenuButton extends elementBase() {
     if (!t || !m) return;
     this.triggerEl = t;
     this.menuEl = m;
-    if (!t.id) t.id = `${this.id}-trigger`;
     if (!m.id) m.id = `${this.id}-menu`;
-    t.setAttribute("aria-haspopup", "menu");
-    t.setAttribute("aria-controls", m.id);
-    t.setAttribute("aria-expanded", "false");
     m.setAttribute("role", "menu");
-    m.setAttribute("aria-labelledby", t.id);
     m.setAttribute("data-open", "false");
     if (supportsPopover() && !m.hasAttribute("popover")) m.setAttribute("popover", "auto");
+    this.bindTrigger(t, m);
     this.decorate();
-    t.addEventListener("pointerdown", this.onTriggerPress);
-    t.addEventListener("click", this.onTriggerClick);
-    t.addEventListener("keydown", this.onTriggerKeydown);
-    t.addEventListener("keyup", this.onTriggerKeyup);
     m.addEventListener("keydown", this.onMenuKeydown);
     m.addEventListener("click", this.onMenuClick);
     m.addEventListener("pointermove", this.onMenuPointer);
@@ -204,13 +196,7 @@ export class TalosMenuButton extends elementBase() {
   private unbind(): void {
     const t = this.triggerEl;
     const m = this.menuEl;
-    if (t) {
-      t.removeEventListener("pointerdown", this.onTriggerPress);
-      t.removeEventListener("click", this.onTriggerClick);
-      t.removeEventListener("keydown", this.onTriggerKeydown);
-      t.removeEventListener("keyup", this.onTriggerKeyup);
-      releaseAnchor(t, this.anchorName);
-    }
+    if (t) this.unbindTrigger(t);
     if (m) {
       m.removeEventListener("keydown", this.onMenuKeydown);
       m.removeEventListener("click", this.onMenuClick);
@@ -219,6 +205,42 @@ export class TalosMenuButton extends elementBase() {
     }
     this.triggerEl = null;
     this.menuEl = null;
+  }
+
+  /** Wire the trigger: menu-button ARIA (the menu is labelled by the trigger) and its press and key listeners. */
+  protected bindTrigger(t: HTMLElement, m: HTMLElement): void {
+    if (!t.id) t.id = `${this.id}-trigger`;
+    t.setAttribute("aria-haspopup", "menu");
+    t.setAttribute("aria-controls", m.id);
+    t.setAttribute("aria-expanded", "false");
+    m.setAttribute("aria-labelledby", t.id);
+    t.addEventListener("pointerdown", this.onTriggerPress);
+    t.addEventListener("click", this.onTriggerClick);
+    t.addEventListener("keydown", this.onTriggerKeydown);
+    t.addEventListener("keyup", this.onTriggerKeyup);
+  }
+
+  protected unbindTrigger(t: HTMLElement): void {
+    t.removeEventListener("pointerdown", this.onTriggerPress);
+    t.removeEventListener("click", this.onTriggerClick);
+    t.removeEventListener("keydown", this.onTriggerKeydown);
+    t.removeEventListener("keyup", this.onTriggerKeyup);
+    releaseAnchor(t, this.anchorName);
+  }
+
+  /** Reflect the open state on the trigger. */
+  protected markExpanded(open: boolean): void {
+    this.triggerEl?.setAttribute("aria-expanded", String(open));
+  }
+
+  /** Where focus goes when the menu closes by a key or an activation. */
+  protected restoreFocus(): void {
+    if (this.triggerEl?.isConnected) this.triggerEl.focus();
+  }
+
+  /** Whether a press with this composed path belongs to the element (and so does not light-dismiss). */
+  protected ownsPress(path: EventTarget[]): boolean {
+    return Boolean((this.menuEl && path.includes(this.menuEl)) || (this.triggerEl && path.includes(this.triggerEl)));
   }
 
   /** Apply the menu roles to the current items, separators and labels. */
@@ -279,7 +301,7 @@ export class TalosMenuButton extends elementBase() {
     if (this.keyClick) setTimeout(() => (this.keyClick = false), 0);
   };
 
-  private openAndFocus(which: "first" | "last"): void {
+  protected openAndFocus(which: "first" | "last"): void {
     this.open = true;
     const items = this.items();
     (which === "first" ? items[0] : items[items.length - 1])?.focus({ preventScroll: true });
@@ -400,7 +422,7 @@ export class TalosMenuButton extends elementBase() {
         /* not in a document that can show it: data-open still shows it */
       }
     }
-    this.triggerEl?.setAttribute("aria-expanded", "true");
+    this.markExpanded(true);
     this.position();
     document.addEventListener("pointerdown", this.onOutside, true);
     document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
@@ -408,7 +430,7 @@ export class TalosMenuButton extends elementBase() {
     this.emit("talos:open");
   }
 
-  private hide(refocus: boolean): void {
+  protected hide(refocus: boolean): void {
     if (!this.shown) return;
     const m = this.menuEl;
     this.shown = false;
@@ -421,13 +443,13 @@ export class TalosMenuButton extends elementBase() {
         /* already hiding */
       }
     }
-    this.triggerEl?.setAttribute("aria-expanded", "false");
+    this.markExpanded(false);
     document.removeEventListener("pointerdown", this.onOutside, true);
     document.removeEventListener("scroll", this.onViewport, { capture: true });
     window.removeEventListener("resize", this.onViewport);
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
-    if (refocus && this.triggerEl?.isConnected) this.triggerEl.focus();
+    if (refocus) this.restoreFocus();
     this.emit("talos:close");
   }
 
@@ -441,8 +463,7 @@ export class TalosMenuButton extends elementBase() {
   };
 
   private onOutside = (e: Event): void => {
-    const path = e.composedPath();
-    if ((this.menuEl && path.includes(this.menuEl)) || (this.triggerEl && path.includes(this.triggerEl))) return;
+    if (this.ownsPress(e.composedPath())) return;
     this.hide(false);
   };
 
@@ -454,7 +475,7 @@ export class TalosMenuButton extends elementBase() {
     });
   };
 
-  private position(): void {
+  protected position(): void {
     const t = this.triggerEl;
     const m = this.menuEl;
     if (!t || !m) return;

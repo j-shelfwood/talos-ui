@@ -610,6 +610,30 @@ Parts: `caption`, `cardinals`, `dial`, `hub`, `needle`, `readout`, `ring`, `svg`
 </details>
 
 <details>
+<summary><code>&lt;talos-context-menu&gt;</code> Actions for what was pressed.</summary>
+
+Actions for what was pressed: a right-click (or long press, where the platform maps it to contextmenu) on the target opens a `.talos-menu` at the pointer; Shift+F10 or the ContextMenu key on the focused target opens it at the target's corner. The menu is <talos-menu-button>'s: the same items, roles, keys, type-ahead, checkbox and radio items, events and light dismiss.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-context-menu`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `open` | string |  | present while shown (reflects); setting it opens at the target's corner. |
+| `static` | string |  | no open/close transition. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.open: boolean`
+- `.trigger: HTMLElement | null` (read-only): The trigger button, or null before the markup has one.
+- `.menu: HTMLElement | null` (read-only): The menu element, or null before the markup has one.
+
+Methods:
+
+- `openAt(x?: number, y?: number): void`: Open at a viewport point, or at the target's start corner without one.
+
+</details>
+
+<details>
 <summary><code>&lt;talos-copy&gt;</code> A copy button.</summary>
 
 A copy button: a press writes text to the clipboard, the label turns to "Copied" (announced) and the button carries [data-copied] until the label resets. Wires the `.talos-code__copy` button of a `.talos-code` block.

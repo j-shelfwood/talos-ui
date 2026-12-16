@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 67 | 19 | 37 |
+| Core UI | 123 | 68 | 18 | 37 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **83** | **25** | **81** |
+| **all** | **189** | **84** | **24** | **81** |
 
 ## Core UI
 
@@ -107,7 +107,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | refresh-button | Reload and see what changed | `<talos-action>` + `.talos-action__icon` (spins while busy, `done-label="Updated"`) |
 | [ ] | release-notes | What changed per release | |
 | [ ] | reorderable-list | Change the order of items | |
-| [~] | right-click-menu | Actions for what I pressed | `.talos-menu`; no contextmenu trigger |
+| [x] | right-click-menu | Actions for what I pressed | `<talos-context-menu>` (contextmenu at the pointer, Shift+F10 / ContextMenu key; `.talos-menu` keys from `<talos-menu-button>`) |
 | [x] | rolling-number | Watch a number change | `<talos-odometer>` |
 | [x] | scroll-area | Scroll a box | `.talos-scroll` |
 | [~] | scroll-reveal | Content appears as it scrolls | `.cascade-in` runs on load, not on scroll |

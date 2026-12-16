@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-44 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+45 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -97,6 +97,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label, remove-label, required-message, aria-invalid | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-command>` | A command palette (WAI-ARIA APG Combobox in a modal Dialog). | placeholder, label, empty-label, server, hotkey | .query, .value, .itemList (read-only), open(), close(), input, talos:select |
 | `<talos-compass>` | A 360°-wrapping bearing indicator that renders a DIRECTION, not a number that happens to be an angle. | heading, target, warn, crit, invert, label, size, format, precision, currency, locale, state, updated-at, stale-after, static, duration | talos:band |
+| `<talos-context-menu>` | Actions for what was pressed. | open, static | .open, .trigger (read-only), .menu (read-only), openAt(x, y) |
 | `<talos-copy>` | A copy button. | state, busy-label, done-label, failed-label, value, for, reset | .state, run(), .text (read-only) |
 | `<talos-corner>` | Declarative chamfer decorator. | edge, radius | toSegment() |
 | `<talos-count>` | A count badge. | value, max, label, show-zero, tone, locale, corner | .value |
