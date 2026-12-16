@@ -25,13 +25,19 @@
  *   - FORECAST with `limit` and `forecast`, a dashed projection runs from the
  *              last reading at the fitted slope to the limit, and the head names
  *              the x where it gets there.
+ *   - STACKS   `stacked` piles the area series from 0; `stacked="expand"`
+ *              shows each layer as its share of the x's total (an x with no
+ *              total is a gap, never 0 %); `stacked="stream"` centres the pile
+ *              on 0 so layers drift as a streamgraph, read by thickness. The
+ *              reading line names each value and, for expand, its share.
  *   - REPLAY   with `replay` (or `replay()`), the series draw in x order over
  *              `duration`; `static` or reduced motion shows the whole chart at once.
  *
  * Attributes:
  *   data           one series, comma/space separated (when `.series` is unset)
  *   kind           default series kind: line | area | bar       (default line)
- *   stacked        stack the area series                        (flag)
+ *   stacked        stack the area series: on (from 0) | expand (shares of the
+ *                  whole, 0-100 %) | stream (centred layers, no y scale)
  *   x-type         number | time (x as epoch ms or dates)       (default number)
  *   min / max      left y domain                                (default auto, nice)
  *   warn / crit    band thresholds on the primary series' current reading; drawn as rules
@@ -61,7 +67,7 @@ import {
   markFilled, markPath, minGap, nearestIndex, niceDomain, niceTicks, normalizeSeries, onBaseline, patternDefs,
   patternFill, periodDelta, primarySeries, readingAt, renderLegend, renderTicks, stackSeries, stepIndex, timeTicks,
   visible, xValues, type ChartSeries, type ChartSeriesInput, type LinearScale, type ReadingValue, type SeriesKind, type StackedPoint,
-  type XType,
+  type StackOffset, type XType,
 } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, formatPlain, NO_DATA } from "./format";
 import { parseNumberList } from "./parse";
@@ -429,6 +435,13 @@ export class TalosChart extends elementBase() {
     return series;
   }
 
+  /** The `stacked` attribute as a stack offset; undefined when not stacked. */
+  private stackOffset(): StackOffset | undefined {
+    const v = this.getAttribute("stacked");
+    if (v === null) return undefined;
+    return v === "expand" ? "expand" : v === "stream" ? "center" : "zero";
+  }
+
   private render(): void {
     const W = Math.max(80, num(this, "width", 480));
     const H = Math.max(60, num(this, "height", 220));
@@ -462,7 +475,8 @@ export class TalosChart extends elementBase() {
 
     // y domains.
     const areas = vis.filter((s) => s.kind === "area" && s.axis === "left");
-    const stacked = this.hasAttribute("stacked") ? stackSeries(areas) : undefined;
+    const offset = this.stackOffset();
+    const stacked = offset ? stackSeries(areas, offset) : undefined;
     const extra = [num(this, "warn", NaN), num(this, "crit", NaN), limit].filter(Number.isFinite);
     const ext = extentY(vis, { axis: "left", stacked, xDomain });
     const fcEndY = fc ? fc.from.y + fc.fit.slope * ((fc.x ?? xDomain[1]) - fc.from.x) : NaN;
@@ -473,8 +487,9 @@ export class TalosChart extends elementBase() {
     const sy2 = right ? linearScale(ext2 ? niceDomain(ext2[0], ext2[1]) : [0, 1], [H - B, T]) : sy;
 
     // Axes.
-    const yt = niceTicks(sy.domain[0], sy.domain[1], 5);
-    renderTicks(this.g.grid, yt.map((v) => ({ value: v, pos: sy(v), text: formatNumber(this, v) })), "left", L, [L, W - R]);
+    const yt = offset === "center" ? [] : niceTicks(sy.domain[0], sy.domain[1], 5);
+    const yText = (v: number) => (offset === "expand" ? formatPlain(this, v, { style: "percent", maximumFractionDigits: 0 }) : formatNumber(this, v));
+    renderTicks(this.g.grid, yt.map((v) => ({ value: v, pos: sy(v), text: yText(v) })), "left", L, [L, W - R]);
     const y2t = right ? niceTicks(sy2.domain[0], sy2.domain[1], 5) : [];
     renderTicks(this.g.y2, y2t.map((v) => ({ value: v, pos: sy2(v), text: formatNumber(this, v) })), "right", W - R);
     const xCount = Math.max(2, Math.floor(plotW / 80));
@@ -525,7 +540,7 @@ export class TalosChart extends elementBase() {
     const xs = xValues(vis, xDomain);
     this.view = { sx, xs, vis, type, span };
     if (this.readIdx >= xs.length) this.readIdx = -1;
-    this.drawReading(vis, sx, sy, sy2, H - B, T);
+    this.drawReading(vis, sx, sy, sy2, H - B, T, stacked);
 
     // Brush selection from the keyboard.
     if (this.anchor >= 0 && this.readIdx >= 0 && this.dragFrom === null) this.drawBrush(sx(xs[this.anchor]), sx(xs[this.readIdx]));
@@ -629,7 +644,10 @@ export class TalosChart extends elementBase() {
     this.els.delta.textContent = `${arrow} ${pd.delta > 0 ? "+" : ""}${formatNumber(this, pd.delta)}${pct} vs ${ghost!.label}`;
   }
 
-  private drawReading(vis: ChartSeries[], sx: LinearScale, sy: LinearScale, sy2: LinearScale, bottom: number, top: number): void {
+  private drawReading(
+    vis: ChartSeries[], sx: LinearScale, sy: LinearScale, sy2: LinearScale, bottom: number, top: number,
+    stacked: Map<string, StackedPoint[]> | undefined,
+  ): void {
     const g = this.g.reading;
     g.replaceChildren();
     const v = this.view!;
@@ -649,12 +667,11 @@ export class TalosChart extends elementBase() {
       const r = values.find((r) => r.id === s.id)!;
       if (r.y === null) continue;
       const y = s.axis === "right" ? sy2 : sy;
-      const stack = this.hasAttribute("stacked") && s.kind === "area" && s.axis === "left";
-      const yv = stack ? stackSeries(vis.filter((a) => a.kind === "area" && a.axis === "left")).get(s.id)?.find((p) => p.x === x)?.y1 ?? r.y : r.y;
+      const yv = stacked?.get(s.id)?.find((p) => p.x === x)?.y1 ?? r.y;
       const shape = s.mark === "none" ? "circle" : s.mark;
       g.appendChild(svgEl("path", { class: `reading-dot series${s.ghost ? " ghost" : ""}`, d: markPath(shape, sx(x), y(yv), 3.4) }));
     }
-    const text = this.readingText(x, values);
+    const text = this.readingText(x, values, stacked);
     this.els.values.textContent = text;
     const id = `reading-${i}`;
     this.option.id = id;
@@ -662,10 +679,15 @@ export class TalosChart extends elementBase() {
     this.plot.setAttribute("aria-activedescendant", id);
   }
 
-  /** "x: A 12, B —, Δ +3 vs previous": the reading as one line of text. */
-  private readingText(x: number, values: ReadingValue[]): string {
+  /** "x: A 12, B —, Δ +3 vs previous" (with `stacked="expand"`, "A 12 (25 %)"): the reading as one line of text. */
+  private readingText(x: number, values: ReadingValue[], stacked: Map<string, StackedPoint[]> | undefined): string {
     const v = this.view!;
-    const parts = values.map((r) => `${r.label} ${r.y === null ? NO_DATA : formatNumber(this, r.y)}`);
+    const expand = this.stackOffset() === "expand";
+    const share = (id: string) => {
+      const p = stacked?.get(id)?.find((q) => q.x === x);
+      return expand && p && p.y1 !== null ? ` (${formatPlain(this, p.y1 - p.y0, { style: "percent", maximumFractionDigits: 1 })})` : "";
+    };
+    const parts = values.map((r) => `${r.label} ${r.y === null ? NO_DATA : `${formatNumber(this, r.y)}${share(r.id)}`}`);
     const cur = values.find((r) => !r.ghost);
     const prev = values.find((r) => r.ghost);
     if (cur && prev && cur.y !== null && prev.y !== null) {
@@ -691,7 +713,9 @@ export class TalosChart extends elementBase() {
       })
       .join(", ");
     const band = Number.isFinite(current) ? bandOf(this, current) : null;
+    const offset = this.stackOffset();
     const extra = [
+      offset === "expand" ? "shares of the total" : offset === "center" ? "stream, layers centred" : "",
       band && band !== "nominal" ? band : "",
       this.els.delta.textContent ?? "",
       this.els.forecast.textContent ?? "",
