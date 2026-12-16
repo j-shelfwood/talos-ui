@@ -37,8 +37,9 @@ import { TalosMenuButton } from "./talos-menu-button";
 import { TalosCalendar } from "./talos-calendar";
 import { TalosDatePicker } from "./talos-date-picker";
 import { TalosCommand } from "./talos-command";
+import { TalosChart } from "./talos-chart";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -54,6 +55,8 @@ export type { MenuSelectDetail } from "./talos-menu-button";
 export type { CommandItem, CommandSelectDetail } from "./talos-command";
 export type { ListboxItem } from "./listbox";
 export type { CalendarChangeDetail } from "./talos-calendar";
+export type { ChartHoverDetail } from "./talos-chart";
+export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
 export type { Placement } from "./place";
 export { PanelShapeBuilder } from "./PanelShapeBuilder";
 export type { Segment, Edge, CornerEdge, PanelShapeOptions } from "./PanelShapeBuilder";
@@ -94,4 +97,5 @@ if (typeof customElements !== "undefined") {
   define("talos-command", TalosCommand);
   define("talos-calendar", TalosCalendar);
   define("talos-date-picker", TalosDatePicker);
+  define("talos-chart", TalosChart);
 }

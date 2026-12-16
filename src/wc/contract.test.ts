@@ -55,6 +55,10 @@ const setValue = (attr: string, v: string, frames = 2) => (el: El) => {
   pendingFrames = frames;
 };
 let pendingFrames = 1;
+const replay = (el: El) => {
+  (el.replay as () => void)();
+  pendingFrames = 2;
+};
 
 /** The state trio, shared by every instrument. */
 const STATE: Partial<Record<Shared, Probe | true>> = {
@@ -163,6 +167,14 @@ const INSTRUMENTS: Instrument[] = [
       value: true, min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true,
       unit: true, precision: true, format: true, currency: { base: `format="currency"` },
       locale: { base: `data="1 12345"` }, data: true, cap: true, ...STATE,
+    },
+  },
+  {
+    tag: "talos-chart", base: `data="10 40 60"`,
+    probes: {
+      min: true, max: true, warn: true, crit: true, invert: { base: `warn="30"` }, label: true, unit: true,
+      precision: true, format: true, currency: { base: `format="currency"` }, locale: { base: `data="1 12345"` },
+      data: true, duration: { drive: replay }, static: { drive: replay }, ...STATE,
     },
   },
   {

@@ -394,6 +394,67 @@ Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`
 </details>
 
 <details>
+<summary><code>&lt;talos-chart&gt;</code> A multi-series time-series chart on the shared chart frame.</summary>
+
+A multi-series time-series chart on the shared chart frame (chart-frame.ts): lines, filled or stacked areas and bars on one x axis, with a second y axis for a series of another unit. Where <talos-trend> is one live sparkline, this is the reading instrument: axes, a reading line that names every series' exact value at one x, a legend that switches series off, a brush that zooms to a range, a ghost series for the previous period, and a forecast to a limit.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-chart`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `data` | string |  | one series, comma/space separated (when `.series` is unset) |
+| `kind` | string | `line` | default series kind: line \| area \| bar. |
+| `stacked` | boolean |  | stack the area series. |
+| `x-type` | string | `number` | number \| time (x as epoch ms or dates) |
+| `min` | number |  | left y domain. |
+| `max` | number |  | left y domain. |
+| `warn` | number |  | band thresholds on the primary series' current reading; drawn as rules. |
+| `crit` | number |  | band thresholds on the primary series' current reading; drawn as rules. |
+| `invert` | boolean |  | low = bad. |
+| `limit` | number |  | a ceiling (or floor) drawn as a rule. |
+| `forecast` | number |  | project the primary series to `limit`; a number fits only the last N readings. |
+| `marks` | string |  | auto \| on \| off: point marks (auto: on up to 60 points per series) |
+| `legend` | string |  | auto \| on \| off (auto: on with two or more series) |
+| `brush` | boolean |  | drag to zoom. |
+| `replay` | boolean |  | draw the series in time order on connect. |
+| `duration` | number | `2400` | replay length in ms. |
+| `static` | boolean |  | no replay animation. |
+| `width` | number | `480` | viewBox size in px; the chart scales to its box. |
+| `height` | number | `220` | viewBox size in px; the chart scales to its box. |
+| `label` | string |  | caption. |
+| `unit` | string |  | appended to the readout. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.series: ChartSeriesInput[] | null`: The series; each `{ id, label, values | points, kind, axis, mark, pattern, ghost, hidden }`.
+- `.x: ArrayLike<unknown> | undefined`: Shared x for `values` series: numbers, Dates or ISO strings.
+- `.zoom: [number, number] | null` (read-only): The zoomed x range, or null when showing everything.
+
+Methods:
+
+- `zoomTo(from: number, to: number): void`: Zoom to the x range [from, to] and fire `talos:zoom`.
+- `resetZoom(): void`: Show the whole x range again.
+- `replay(): void`: Draw the series again in x order over `duration`; immediate when motion is off.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+- `talos:hover`: `CustomEvent`
+- `talos:select`: `CustomEvent`
+- `talos:zoom`: `CustomEvent`
+
+Parts: `axis`, `brush`, `caption`, `delta`, `forecast`, `grid`, `legend`, `plot`, `reading-line`, `readout`, `reset`, `svg`, `values`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-combobox&gt;</code> A form-associated select with a listbox popup (WAI-ARIA APG Combobox).</summary>
 
 A form-associated select with a listbox popup (WAI-ARIA APG Combobox). Options are light-DOM `<option value>` children, optionally grouped in `<optgroup label>`, so a server-rendered list (and a Livewire morph of it) is the source of truth; the shadow listbox is rebuilt whenever they change.
