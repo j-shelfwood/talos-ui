@@ -17,6 +17,8 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-download>`: a press fetches `href`, fills the button and shows "Downloading 42%" as the bytes arrive (when the server sends Content-Length), then saves the Blob as `filename`; an HTTP or network error reads "Download failed". Cancel `talos:action` to handle the download yourself. Built on `<talos-action>`. Covers xprmts download-button.
 - `<talos-delete>`: a press opens an undo window instead of deleting; the button reads "Undo 5s" counting down over a draining fill, holds while hovered or focused, and fires `talos:commit` when the window runs out (a second press fires `talos:undo`). Each step is announced; removal while pending never commits. Covers xprmts delete-button.
 - `<talos-hold>`: confirm by holding the button (pointer, or Space/Enter held) for `duration`; a danger fill tracks the hold, early release fires `talos:cancel`, completion fires `talos:confirm` and is announced. A plain click only announces the hint (also the accessible description) and never submits a form. Covers xprmts hold-to-burn.
+- `.talos-button-group`: related buttons joined into one control: inner buttons square, the last keeps the bottom-right cut, neighbours share one hairline, the hovered, focused or pressed button rises. Works one level down (`<talos-action>`, `<talos-menu-button>`). Covers xprmts button-group.
+- `.talos-split-button`: a main action joined to a `<talos-menu-button>` whose trigger is the narrow `.talos-split-button__toggle`. Covers xprmts split-button.
 
 ## [0.17.3] — 2026-12-14
 

@@ -147,11 +147,13 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 - `.glass-panel-content`
 - `.interactive-panel`
 - `.talos-button`: elements `__label`; modifiers `--ghost` `--lg` `--loading` `--secondary` `--sm` `--solid` `--xs`
+- `.talos-button-group`
 - `.talos-chamfer`: modifiers `--btn` `--flag` `--md` `--sm`
 - `.talos-flag`: modifiers `--active` `--danger` `--muted` `--sm` `--warning`
 - `.talos-rule`
 - `.talos-scroll`: modifiers `--fade` `--hidden`
 - `.talos-slug`
+- `.talos-split-button`: elements `__toggle`
 - `.talos-toc-content`
 - `.talos-focus-ring`
 - Knobs: `--talos-angle` `--talos-cursor-x` `--talos-cursor-y` `--talos-edge-w` `--talos-lift` `--talos-mx` `--talos-my` `--talos-rate` `--talos-rate-period` `--talos-sheen`

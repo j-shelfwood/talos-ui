@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 62 | 21 | 40 |
+| Core UI | 123 | 64 | 20 | 39 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **78** | **27** | **84** |
+| **all** | **189** | **80** | **26** | **83** |
 
 ## Core UI
 
@@ -48,7 +48,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | before-and-after | Compare two pictures with a slider | |
 | [x] | breadcrumb | See where I am | `.talos-breadcrumbs` |
 | [x] | button | Press to do something | `.talos-button`, `Button.astro` |
-| [~] | button-group | Related buttons together | `.talos-toolbar`; no joined group |
+| [x] | button-group | Related buttons together | `.talos-button-group` (joined, shared hairline, last keeps the cut) |
 | [x] | card | Group content in a box | `.glass-panel`, `<talos-panel>` |
 | [ ] | carousel | Browse items sideways | |
 | [x] | changing-label | Button's changing state | `<talos-action>` (idle/busy/done/failed label, live region) |
@@ -126,7 +126,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | sliding-cover | Uncover content behind a cover | |
 | [ ] | sound-kit | Turn all interface sounds on/off | see Sounds |
 | [ ] | speed-guard | Scale back effects on slow devices | |
-| [ ] | split-button | Main action or alternatives | |
+| [x] | split-button | Main action or alternatives | `.talos-split-button` + `<talos-menu-button>` (`.talos-split-button__toggle` trigger) |
 | [x] | stat-card | Number and how it changed | `<talos-stat>`, `<talos-delta>`, `.talos-stat` |
 | [x] | status-light | Is something working | `<talos-led>` |
 | [x] | steady-phone-height | Stop a page jumping on phones | `dvh` in console, dialog, marketing |
