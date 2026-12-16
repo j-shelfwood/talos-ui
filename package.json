@@ -27,6 +27,7 @@
     "./dist/wc/talos-arc-picker.js",
     "./dist/wc/talos-calendar.js",
     "./dist/wc/talos-chart.js",
+    "./dist/wc/talos-color-picker.js",
     "./dist/wc/talos-combobox.js",
     "./dist/wc/talos-command.js",
     "./dist/wc/talos-compass.js",
