@@ -298,3 +298,27 @@ describe("<talos-chart> replay", () => {
     expect(frames.pending).toBe(0);
   });
 });
+
+describe("<talos-chart> review regressions", () => {
+  test("a replay of unchanged data fires no talos:band", () => {
+    const el = mount(`warn="50" duration="160"`, [{ values: [10, 20, 60, 70] }]);
+    const seen: string[] = [];
+    el.addEventListener("talos:band", (e) => seen.push(`${(e as CustomEvent).detail.from}->${(e as CustomEvent).detail.to}`));
+    el.replay();
+    expect(el.hasAttribute("data-band")).toBe(false);
+    frames.flush(20);
+    expect(el.getAttribute("data-band")).toBe("warning");
+    expect(seen).toEqual([]);
+  });
+
+  test("the ghost aligns onto the first shown series, not a hidden one", () => {
+    const el = mount("", [
+      { id: "a", hidden: true, points: [[0, 1], [1, 2], [2, 3]] },
+      { id: "b", points: [[10, 5], [11, 6], [12, 7]] },
+      { id: "prev", ghost: true, values: [4, 4, 4] },
+    ]);
+    expect($(el, "[part~='delta']").textContent).toContain("+6");
+    key(el, "Home");
+    expect($(el, "[part~='values']").textContent).toContain("Δ +1");
+  });
+});

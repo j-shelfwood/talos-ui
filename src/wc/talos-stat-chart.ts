@@ -177,6 +177,8 @@ export class TalosStatChart extends elementBase() {
     chart.setAttribute("part", "chart");
     for (const a of FORWARDED) if (this.hasAttribute(a)) chart.setAttribute(a, this.getAttribute(a)!);
     this.panel.firstElementChild!.appendChild(chart);
+    // The stat reports the band itself; the inner chart's talos:band would repeat it.
+    chart.addEventListener("talos:band", (e) => e.stopPropagation());
     this.chart = chart;
     if (this._x) chart.x = this._x;
     if (this._series) chart.series = this._series;
@@ -196,6 +198,7 @@ export class TalosStatChart extends elementBase() {
     const label = this.getAttribute("label") ?? "";
     this.caption.textContent = label;
     this.panel.classList.toggle("animate", !motionOff(this));
+    this.panel.inert = !this.open;
     this.toggle.setAttribute("aria-expanded", String(this.open));
     const reading = hasData ? `${formatValue(this, current)}${band && band !== "nominal" ? `, ${band}` : ""}` : "no data";
     this.toggle.setAttribute("aria-label", `${label ? `${label}: ` : ""}${reading}${stateNote(this)}; ${this.open ? "hide" : "show"} chart`);

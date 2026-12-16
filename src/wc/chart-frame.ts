@@ -135,13 +135,14 @@ function pointsOf(input: ChartSeriesInput, xs: ArrayLike<unknown> | undefined): 
 
 /**
  * Normalize consumer series. `opts.x` is the shared x for `values` series
- * (timestamps, Dates or ISO strings); without it x is the index. A ghost series
- * is re-indexed onto the x of the first non-ghost series, so last week's
- * Monday sits under this week's Monday.
+ * (timestamps, Dates or ISO strings); without it x is the index. `opts.hidden`
+ * (ids) overrides each series' `hidden`. A ghost series is re-indexed onto the
+ * x of the first shown non-ghost series, so last week's Monday sits under this
+ * week's Monday.
  */
 export function normalizeSeries(
   input: ArrayLike<ChartSeriesInput> | null | undefined,
-  opts: { x?: ArrayLike<unknown>; kind?: SeriesKind } = {},
+  opts: { x?: ArrayLike<unknown>; kind?: SeriesKind; hidden?: ReadonlySet<string> } = {},
 ): ChartSeries[] {
   if (!input) return [];
   const n = Math.min(MAX_SERIES, input.length);
@@ -159,11 +160,11 @@ export function normalizeSeries(
       pattern: s.pattern && CHART_PATTERNS.includes(s.pattern) ? s.pattern : CHART_PATTERNS[i % CHART_PATTERNS.length],
       dash: typeof s.dash === "string" ? s.dash : s.ghost ? "3 3" : DASHES[i % DASHES.length],
       ghost: !!s.ghost,
-      hidden: !!s.hidden,
+      hidden: opts.hidden ? opts.hidden.has(s.id ? String(s.id) : `s${i}`) : !!s.hidden,
       index: i,
     });
   }
-  const base = out.find((s) => !s.ghost);
+  const base = out.find((s) => !s.ghost && !s.hidden) ?? out.find((s) => !s.ghost);
   if (base) {
     for (const s of out) {
       if (!s.ghost) continue;

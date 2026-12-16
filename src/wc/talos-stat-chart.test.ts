@@ -79,3 +79,21 @@ describe("<talos-stat-chart> number that opens into a chart", () => {
     expect(chartOf(el)!.getAttribute("unit")).toBe("ms");
   });
 });
+
+describe("<talos-stat-chart> review regressions", () => {
+  test("one band change fires one talos:band from the stat, none from the inner chart", () => {
+    const el = mount(`data="42" warn="50" open static`);
+    const seen: string[] = [];
+    el.addEventListener("talos:band", (e) => seen.push((e.target as Element).tagName));
+    el.setAttribute("data", "42 60");
+    expect(seen).toEqual(["TALOS-STAT-CHART"]);
+  });
+
+  test("the folded chart is inert, so it leaves the tab order", () => {
+    const el = mount(`data="1 2" static`);
+    $(el, "[part~='toggle']").click();
+    expect(($(el, "[part~='panel']") as HTMLElement & { inert: boolean }).inert).toBe(false);
+    $(el, "[part~='toggle']").click();
+    expect(($(el, "[part~='panel']") as HTMLElement & { inert: boolean }).inert).toBe(true);
+  });
+});

@@ -55,7 +55,7 @@
  * `talos:select` {id, visible} on a legend toggle, `talos:zoom` {from, to}
  * (null, null on reset), `talos:band`.
  */
-import { BAND_CUE_CSS, BAND_TOKENS_CSS, bandColorVar, bandOf, emitBand, motionOff, num, type Band, upgradeProps } from "./bands";
+import { BAND_CUE_CSS, BAND_TOKENS_CSS, bandColorVar, bandOf, emitBand, markBand, motionOff, num, type Band, upgradeProps } from "./bands";
 import {
   areaPath, brushDomain, CHART_CSS, extentX, extentY, forecastCrossing, formatX, lastReading, linearScale, linePath,
   markFilled, markPath, minGap, nearestIndex, niceDomain, niceTicks, normalizeSeries, onBaseline, patternDefs,
@@ -425,8 +425,7 @@ export class TalosChart extends elementBase() {
     const kind = (kindAttr === "area" || kindAttr === "bar" ? kindAttr : "line") as SeriesKind;
     const raw: ChartSeriesInput[] =
       this._series ?? (this.hasAttribute("data") ? [{ id: "data", label: this.getAttribute("label") ?? "Series 1", values: parseNumberList(this.getAttribute("data")) }] : []);
-    const series = normalizeSeries(raw, { x: this._x, kind });
-    for (const s of series) s.hidden = this.hiddenIds.has(s.id);
+    const series = normalizeSeries(raw, { x: this._x, kind, hidden: this.hiddenIds });
     return series;
   }
 
@@ -501,7 +500,10 @@ export class TalosChart extends elementBase() {
     const shownPrimary = primary ? lastReading(primary.points.filter((p) => p.x <= cutoff)) : undefined;
     const current = shownPrimary?.y ?? NaN;
     const band: Band | null = Number.isFinite(current) ? bandOf(this, current) : null;
-    emitBand(this, band, current);
+    // A replay walks old readings: it shows their band but fires no talos:band,
+    // so the event history only ever sees the data's current reading.
+    if (this.progress >= 1) emitBand(this, band, current);
+    else markBand(this, band);
     this.style.setProperty("--_c", band && band !== "nominal" ? `var(${bandColorVar(band)})` : "var(--_fg)");
     const unit = this.getAttribute("unit") ?? "";
     replaceTextWithUnit(this.els.readout, Number.isFinite(current) ? formatNumber(this, current) : NO_DATA, Number.isFinite(current) ? unit : "");
