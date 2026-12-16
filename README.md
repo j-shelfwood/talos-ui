@@ -2799,6 +2799,30 @@ Parts: `axis`, `caption`, `labels`, `lines`, `plot`, `svg`, `values`
 </details>
 
 <details>
+<summary><code>&lt;talos-sound-toggle&gt;</code> The one on/off switch for talos interface sounds (`@j_shelfwood/talos-ui/sound`).</summary>
+
+The one on/off switch for talos interface sounds (`@j_shelfwood/talos-ui/sound`). A toggle button (`aria-pressed`) bound to the page's sound kit: pressing it turns every cue on or off, the choice persists, and every toggle on the page follows a change made anywhere. Turning sound on plays toggle-on, so the press itself confirms that audio works; the press is also the user gesture that unlocks audio.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-sound-toggle`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `Sound` | visible label and accessible name. |
+| `disabled` | boolean |  | no toggling; dimmed. |
+
+Properties:
+
+- `.enabled: boolean`: The kit's global on/off.
+
+Events:
+
+- `talos:change`: `CustomEvent<{ enabled }>`
+
+Parts: `button`, `glyph`, `label`, `state`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-spacecraft&gt;</code> A single satellite drawn as its physical anatomy, where each part IS an instrument.</summary>
 
 A single satellite drawn as its physical anatomy, where each part IS an instrument. The deepest magnification of the drill-down: after the fleet, a plane, and one satellite's neighbourhood, this is the spacecraft itself — central bus, GPU/compute payload, two solar wings, two radiator panels, a downlink antenna — each a selectable hotspot whose COLOUR is that subsystem's health band and whose selection surfaces its live stats. This is the thesis at its purest (PHILOSOPHY.md): the form of the object is the readout, every part bound to a real signal, nothing decorative.
@@ -3542,6 +3566,29 @@ installDialogOpener(); // idempotent, a no-op during SSR; returns dispose()
 - Livewire: the module keeps the opener in memory, not in attributes, so a morph
   cannot strip its state. A morph still closes an open dialog; the Livewire adapter
   below keeps it open.
+
+## Use — sound
+
+Interface sounds are opt-in and **off by default**. They are synthesised with
+the Web Audio API (the package ships no audio files). A user turns them on with
+`<talos-sound-toggle>` (or your own control setting `sound.enabled`); the choice
+and the master volume persist in localStorage.
+
+```js
+import { sound, bindSounds } from "@j_shelfwood/talos-ui/sound";
+
+sound.play("success");                 // click, type, select, toggle-on/off, open, close, page, send,
+                                       // notification, success, reward, warning, error, delete, camera,
+                                       // paper-slide, paper-settle, lift, drop, tick, hold-finish, hold-cancel
+const hold = sound.hold();             // hold.progress(0..1), then hold.finish() or hold.cancel()
+const stop = sound.loading();          // a tick every 0.5 s until stop()
+bindSounds(document, { events: true }); // data-talos-sound="send|toggle|type|drag|…" plus talos:* events
+```
+
+A cue does nothing while sound is off, before a user gesture has unlocked
+audio, or while the page is hidden. Reduced motion does not mute;
+`sound.reducedMotion` exposes the preference. The CDN bundle exports `sound`
+and `bindSounds` too.
 
 ## Use — Livewire
 

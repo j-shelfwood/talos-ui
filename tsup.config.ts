@@ -21,6 +21,7 @@ export default defineConfig({
     theme: "src/theme.ts",
     dialog: "src/dialog.ts",
     toast: "src/toast.ts",
+    sound: "src/sound/index.ts",
     livewire: "src/livewire.ts",
     "canvas/index": "src/canvas/index.ts",
     ...perComponent,

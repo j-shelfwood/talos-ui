@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 /**
  * The no-bundler distribution: one self-registering ESM file with every web
- * component, the dialog opener installed and the toast queue exported (no shared chunk imports) and one
+ * component, the dialog opener installed, the toast queue and the sound kit exported (no shared chunk imports) and one
  * stylesheet with all.css's
  * @imports inlined, its font url()s rewritten to a sibling fonts/ directory.
  * Laravel/Blade and plain-HTML consumers load these two files from a CDN or a
@@ -14,7 +14,7 @@ export async function buildBundle(outDir: string): Promise<void> {
   await Promise.all([
     build({
       stdin: {
-        contents: 'export * from "./src/wc/index.ts";\nexport { toast, dismissAllToasts, toastRegion } from "./src/toast.ts";\nexport { installDialogOpener } from "./src/dialog.ts";\nimport { installDialogOpener } from "./src/dialog.ts";\ninstallDialogOpener();\n',
+        contents: 'export * from "./src/wc/index.ts";\nexport { toast, dismissAllToasts, toastRegion } from "./src/toast.ts";\nexport { sound, bindSounds } from "./src/sound/index.ts";\nexport { installDialogOpener } from "./src/dialog.ts";\nimport { installDialogOpener } from "./src/dialog.ts";\ninstallDialogOpener();\n',
         resolveDir: root,
         sourcefile: "talos-ui.ts",
         loader: "ts",
