@@ -48,6 +48,7 @@ describe("prebuilt bundle", () => {
     expect(run.stderr.toString()).toBe("");
     const defined = [...readFileSync(join(ROOT, "src/wc/index.ts"), "utf8").matchAll(/^\s*define\("(talos-[\w-]+)"/gm)].map((m) => m[1]);
     expect(tags.sort()).toEqual(defined.sort());
+    expect(tags.length).toBeGreaterThanOrEqual(33);
     expect(JSON.parse(run.stdout.toString())).toEqual([]);
   });
 
