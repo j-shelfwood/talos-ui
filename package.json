@@ -52,6 +52,7 @@
     "./dist/wc/talos-file-upload.js",
     "./dist/wc/talos-filter-toolbar.js",
     "./dist/wc/talos-flow.js",
+    "./dist/wc/talos-gallery.js",
     "./dist/wc/talos-gauge.js",
     "./dist/wc/talos-groundtrack.js",
     "./dist/wc/talos-highlight.js",

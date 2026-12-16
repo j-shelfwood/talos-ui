@@ -89,11 +89,12 @@ import { TalosSunburst } from "./talos-sunburst";
 import { TalosRibbon } from "./talos-ribbon";
 
 // Media and studies.
+import { TalosGallery } from "./talos-gallery";
 import { TalosPictureViewer } from "./talos-picture-viewer";
 import { TalosBeforeAfter } from "./talos-before-after";
 import { TalosPicture } from "./talos-picture";
 
-export { TalosPicture, TalosBeforeAfter, TalosPictureViewer };
+export { TalosPicture, TalosBeforeAfter, TalosPictureViewer, TalosGallery };
 export type { ViewerItem } from "./talos-picture-viewer";
 export type { BeforeAfterChangeDetail } from "./talos-before-after";
 
@@ -241,4 +242,5 @@ if (typeof customElements !== "undefined") {
   define("talos-picture", TalosPicture);
   define("talos-before-after", TalosBeforeAfter);
   define("talos-picture-viewer", TalosPictureViewer);
+  define("talos-gallery", TalosGallery);
 }
