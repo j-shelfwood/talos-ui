@@ -45,8 +45,9 @@ import { TalosShare } from "./talos-share";
 import { TalosTreemap } from "./talos-treemap";
 import { TalosRings } from "./talos-rings";
 import { TalosWaterfall } from "./talos-waterfall";
+import { TalosSunburst } from "./talos-sunburst";
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -61,6 +62,8 @@ export type { ComboboxOption } from "./talos-combobox";
 export type { MenuSelectDetail } from "./talos-menu-button";
 export type { CommandItem, CommandSelectDetail } from "./talos-command";
 export type { ListboxItem } from "./listbox";
+export type { SunburstSelectDetail } from "./talos-sunburst";
+export type { ShareShape } from "./talos-share";
 export type { CalendarChangeDetail } from "./talos-calendar";
 export type { ChartHoverDetail } from "./talos-chart";
 export type { ChartSeriesInput, ChartPoint, ChartSeries, MarkShape, ChartPattern, SeriesKind, ReadingValue } from "./chart-frame";
@@ -112,4 +115,5 @@ if (typeof customElements !== "undefined") {
   define("talos-treemap", TalosTreemap);
   define("talos-rings", TalosRings);
   define("talos-waterfall", TalosWaterfall);
+  define("talos-sunburst", TalosSunburst);
 }

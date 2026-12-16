@@ -1651,6 +1651,44 @@ Parts: `bar`, `caption`, `counts`, `label`, `word`
 </details>
 
 <details>
+<summary><code>&lt;talos-sunburst&gt;</code> A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent.</summary>
+
+A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent. Focus a node to make it the centre and see its descendants; the centre names the focus and its total. The focused node's children are a keyboard listbox: arrows move between them, Enter or Space drills into one (or selects a leaf), Escape or Backspace goes up a level. Each top child carries a series fill that its descendants inherit, so a branch reads as one pattern without hue, and the key lists the children with value and share.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-sunburst`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `All` | name of the top level, centre and caption. |
+| `unit` | string |  | appended to each value. |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+| `static` | boolean |  | no ring transition on drill. |
+| `duration` | string | `--talos-dur-mid` | transition in ms. |
+
+Properties:
+
+- `.items: ArrayLike<unknown>`: The top-level nodes: `[{ label, value?, children? }]`.
+- `.path: string[]` (read-only): Labels from the top level down to the focused node.
+
+Methods:
+
+- `up(): void`: Go up one level; the node we came from becomes the active option.
+
+Events:
+
+- `talos:select`: `CustomEvent<{ path, value, leaf }>`
+
+Parts: `centre`, `key`, `readout`, `svg`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-ticker&gt;</code> A live event stream.</summary>
 
 A live event stream. Where <talos-trend> is a moving window over a CONTINUOUS value, this is the discrete sibling: a scrolling log of timestamped events where SEVERITY is the colour and ARRIVAL is the motion (PHILOSOPHY.md, principle 3 — "motion is telemetry, not transition"). A new row sliding in IS an event happening; the scroll is the data advancing, not a decorative reveal. The CSS `.talos-log` is the static markup for this signal; <talos-ticker> is its live instrument — you push() events and the newest arrives at the top while the oldest falls off a fixed window.

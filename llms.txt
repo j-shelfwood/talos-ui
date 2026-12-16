@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-41 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+42 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -127,6 +127,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-stat>` | A labelled statistic cell. | value, label, unit, warn, crit, invert, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value), talos:band |
 | `<talos-stat-chart>` | A number that opens into its chart. | open, data, label, unit, warn, crit, invert, min, max, x-type, duration, static, format, precision, currency, locale, state, updated-at, stale-after | .series, .x, .open, talos:band, talos:close, talos:open |
 | `<talos-status>` | The system-mood rollup. | channels, label, scan, state, updated-at, stale-after, static |  |
+| `<talos-sunburst>` | A hierarchy as rings: each level is a ring, each node a sector whose angle is its share of its parent. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items, .path (read-only), up(), talos:select |
 | `<talos-ticker>` | A live event stream. | cap, label, state, updated-at, stale-after, static, duration | push(event), .events |
 | `<talos-toggle>` | A segmented control where the SELECTION is state. | options, value, label, disabled, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), change, input, talos:change |
 | `<talos-treemap>` | Parts by area. | ratio, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |

@@ -60,6 +60,7 @@
     "./dist/wc/talos-stat-chart.js",
     "./dist/wc/talos-stat.js",
     "./dist/wc/talos-status.js",
+    "./dist/wc/talos-sunburst.js",
     "./dist/wc/talos-ticker.js",
     "./dist/wc/talos-toggle.js",
     "./dist/wc/talos-treemap.js",
