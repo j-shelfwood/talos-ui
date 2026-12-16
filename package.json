@@ -57,6 +57,7 @@
     "./dist/wc/talos-rating.js",
     "./dist/wc/talos-readout.js",
     "./dist/wc/talos-sheen.js",
+    "./dist/wc/talos-signature-pad.js",
     "./dist/wc/talos-spacecraft.js",
     "./dist/wc/talos-spark.js",
     "./dist/wc/talos-stat.js",
