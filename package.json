@@ -26,6 +26,7 @@
     "./dist/wc/index.js",
     "./dist/wc/talos-action.js",
     "./dist/wc/talos-arc-picker.js",
+    "./dist/wc/talos-audio.js",
     "./dist/wc/talos-back-to-top.js",
     "./dist/wc/talos-bars.js",
     "./dist/wc/talos-before-after.js",
