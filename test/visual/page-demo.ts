@@ -8,6 +8,7 @@ import { ICON_NAMES } from "../../src/icons";
 import { setMotion } from "../../src/motion";
 import { setScheme } from "../../src/scheme";
 import { glowFromImage } from "../../src/ambient";
+import { gestures } from "../../src/gestures";
 
 const tags: Array<[string, CustomElementConstructor]> = [
   ["talos-icon", TalosIcon],
@@ -21,4 +22,9 @@ const tags: Array<[string, CustomElementConstructor]> = [
 const grid = document.getElementById("icons")!;
 grid.innerHTML = ICON_NAMES.map((n) => `<figure><talos-icon name="${n}"></talos-icon><figcaption>${n}</figcaption></figure>`).join("");
 for (const [tag, ctor] of tags) define(tag, ctor);
-Object.assign(window, { talos: { setMotion, setScheme, glowFromImage } });
+const swiper = document.getElementById("swiper")!;
+gestures(swiper);
+const log: string[] = [];
+document.getElementById("inner")!.addEventListener("click", () => log.push("inner-click"));
+swiper.addEventListener("talos:swipe", (e) => log.push(`swipe ${(e as CustomEvent).detail.direction}`));
+Object.assign(window, { talos: { setMotion, setScheme, glowFromImage }, gestureLog: log });

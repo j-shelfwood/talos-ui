@@ -9,6 +9,7 @@
  *   - the scroll reveal and the section title run on scroll (CSS scroll-driven)
  *   - the external text link carries its glyph
  *   - the cover slides away on Enter; the line reveal indexes units by rendered line
+ *   - a button inside a gestures() element keeps its click; a mouse drag is a swipe
  *   - glowFromImage writes the dominant hue of a real decoded image
  * and writes screenshots to $TMPDIR/talos-page-{icons,chrome,cover}-{dark,light}.png.
  */
@@ -205,6 +206,17 @@ try {
     assert.equal(lines.revealed, true);
     assert.ok(lines.tops > 2, `lines ${lines.tops}`);
     assert.ok(lines.perLine.every((n) => n === 1), JSON.stringify(lines.perLine));
+  });
+
+  await check("a button inside a gesture element still gets its click; a real drag is a swipe", async () => {
+    await page.locator("#inner").click();
+    const box = (await page.locator("#swiper").boundingBox())!;
+    await page.mouse.move(box.x + 300, box.y + 60);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 200, box.y + 62, { steps: 3 });
+    await page.mouse.move(box.x + 120, box.y + 64, { steps: 3 });
+    await page.mouse.up();
+    assert.deepEqual(await page.evaluate(() => (window as unknown as { gestureLog: string[] }).gestureLog), ["inner-click", "swipe left"]);
   });
 
   await check("glowFromImage writes the dominant hue of a decoded image", async () => {

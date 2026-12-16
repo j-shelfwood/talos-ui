@@ -70,7 +70,7 @@ export function syncMotion(el: HTMLElement, node: Element): void {
 /** The transition list for `.animate` descendants: `props` tween over `--_dur`. */
 export function motionCss(selector: string, props: readonly string[]): string {
   const t = props.map((p) => `${p} var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease)`).join(", ");
-  return `.animate ${selector} { transition: ${t}; }
+  return `.animate ${selector} { transition: var(--talos-still, ${t}); }
   @media (prefers-reduced-motion: reduce) { ${selector} { transition: none !important; } }`;
 }
 

@@ -66,6 +66,18 @@ export function gestures(el: HTMLElement, opts: GestureOptions = {}): () => void
     mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
     return { d: Math.hypot(b.x - a.x, b.y - a.y), ...mid };
   };
+  /**
+   * Capture a pointer only once it is a gesture (a drag past the slop, or a
+   * pinch): capturing on pointerdown would retarget the click, so a button
+   * inside the element would never receive it.
+   */
+  const capture = (id: number) => {
+    try {
+      if (!el.hasPointerCapture?.(id)) el.setPointerCapture?.(id);
+    } catch {
+      /* synthetic or already released pointer */
+    }
+  };
   const cancelPress = () => {
     clearTimeout(pressTimer);
     pressTimer = undefined;
@@ -78,11 +90,6 @@ export function gestures(el: HTMLElement, opts: GestureOptions = {}): () => void
 
   const down = (e: PointerEvent) => {
     pointers.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: e.timeStamp });
-    try {
-      el.setPointerCapture?.(e.pointerId);
-    } catch {
-      /* synthetic or already released pointer */
-    }
     if (pointers.size === 1) {
       pressed = false;
       pressTimer = setTimeout(() => {
@@ -94,6 +101,7 @@ export function gestures(el: HTMLElement, opts: GestureOptions = {}): () => void
       cancelPress();
       multi = true;
       if (pointers.size === 2) {
+        for (const id of pointers.keys()) capture(id);
         const s = spread();
         pinchStart = s.d || 1;
         pinching = true;
@@ -108,7 +116,10 @@ export function gestures(el: HTMLElement, opts: GestureOptions = {}): () => void
     if (!p) return;
     p.x = e.clientX;
     p.y = e.clientY;
-    if (pressTimer && Math.hypot(p.x - p.x0, p.y - p.y0) > slop) cancelPress();
+    if (Math.hypot(p.x - p.x0, p.y - p.y0) > slop) {
+      cancelPress();
+      capture(e.pointerId);
+    }
     if (pinching && pointers.size === 2) {
       const s = spread();
       scale = s.d / pinchStart;

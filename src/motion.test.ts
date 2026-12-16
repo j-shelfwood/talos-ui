@@ -87,7 +87,7 @@ describe("the CSS honours the root switch", () => {
     const offenders: string[] = [];
     for (const f of readdirSync(join(SRC, "wc")).filter((f) => f.endsWith(".ts") && !f.endsWith(".test.ts"))) {
       const src = readFileSync(join(SRC, "wc", f), "utf8");
-      for (const m of src.matchAll(/(?<![-\w.])(animation|transition):\s*([^;{}`]+);/g)) {
+      for (const m of src.matchAll(/(?<![-\w.])(animation|transition):\s*((?:\$\{[^}]*\}|[^;{}`])+);/g)) {
         if (!/^(none\b|var\(--talos-still,)/.test(m[2].trim())) offenders.push(`${f}: ${m[0].slice(0, 60)}`);
       }
     }
