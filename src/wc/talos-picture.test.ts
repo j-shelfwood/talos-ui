@@ -57,6 +57,19 @@ describe("<talos-picture>", () => {
     expect(errors).toBe(1);
   });
 
+  test("an image that failed before the element listened still shows the fallback", () => {
+    document.body.innerHTML = `<talos-picture></talos-picture>`;
+    const el = document.querySelector("talos-picture")!;
+    const img = document.createElement("img");
+    img.setAttribute("src", "/missing.png");
+    img.alt = "Antenna";
+    Object.defineProperties(img, { complete: { value: true }, naturalWidth: { value: 0 } });
+    el.append(img);
+    el.shadowRoot!.querySelector("slot")!.dispatchEvent(new Event("slotchange"));
+    expect(el.hasAttribute("data-failed")).toBe(true);
+    expect(el.shadowRoot!.querySelector('[part="fallback"]')!.textContent).toBe("Antenna");
+  });
+
   test("the fade has a static and a reduced-motion off switch; fit=contain reaches the image", () => {
     const { el, frame } = mount(`fit="contain"`);
     const css = el.shadowRoot!.querySelector("style")!.textContent!;
