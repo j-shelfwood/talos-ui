@@ -19,19 +19,19 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 105 | 7 | 11 | 0 |
+| Core UI | 123 | 118 | 1 | 4 | 0 |
 | Sounds | 19 | 19 | 0 | 0 | 0 |
 | Media and lists | 5 | 2 | 0 | 3 | 0 |
 | Charts | 36 | 36 | 0 | 0 | 0 |
 | Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **164** | **9** | **16** | **6** |
+| **all** | **195** | **177** | **3** | **9** | **6** |
 
 ## Core UI
 
 | | xprmts | purpose | talos today / gap |
 |---|---|---|---|
 | [~] | picture-frame | Keep a picture's shape before it loads | `.talos-skeleton`; no aspect-ratio image frame |
-| [ ] | icon-set | One consistent set of icons | no icon set ships |
+| [x] | icon-set | One consistent set of icons | `@j_shelfwood/talos-ui/icons` (`iconSvg`, `iconSprite`, 40 glyphs) + `<talos-icon>` |
 | [x] | film-grain | Film grain texture | `.noise-overlay-subtle` |
 | [x] | call-to-action | Prompt one clear next step | `.talos-cta` (talos-marketing.css), `CallToAction.astro` |
 | [x] | avatar | Show who someone is | `.talos-avatar`, `.talos-avatar-group` |
@@ -40,10 +40,10 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | cursor-caption | Label what a press will do | `<talos-cursor-caption>` (`[data-caption]` or `caption` beside the pointer, also at :focus-visible) |
 | [x] | accordion | Open one section at a time | `.talos-accordion` (native details, `name` group) |
 | [x] | alert | Show an important notice | `.talos-alert` |
-| [ ] | ambient-light | Light a page from its picture | `.ambient-overlay` is the grid, not image-derived |
+| [x] | ambient-light | Light a page from its picture | `glowFromImage(img)` (`/ambient`) + `.ambient-glow` |
 | [x] | article-grid | Browse the latest articles | `.talos-articles`, `.talos-article-card` (talos-marketing.css), `ArticleGrid.astro` |
 | [ ] | audio-player | Play a sound or song | |
-| [ ] | back-to-top | Jump back to the page top | |
+| [x] | back-to-top | Jump back to the page top | `<talos-back-to-top>` |
 | [x] | badge | Label something with a tag | `.talos-badge`, `Tag.astro` |
 | [ ] | before-and-after | Compare two pictures with a slider | |
 | [x] | breadcrumb | See where I am | `.talos-breadcrumbs` |
@@ -84,7 +84,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | logo-row | Companies that trust a product | `.talos-logos` (`--marquee`, reduced motion wraps; talos-marketing.css), `LogoRow.astro` |
 | [x] | menu | Choose an action | `<talos-menu-button>`, `.talos-menu` |
 | [x] | money-input | Enter an amount of money | `<talos-money-input>` |
-| [~] | motion-switch | Stop all movement on the page | per-element `static`, reduced motion; no page-wide switch |
+| [x] | motion-switch | Stop all movement on the page | `data-talos-motion="off"`: `setMotion` (`/motion`), `<talos-motion-switch>`, `--talos-still` |
 | [x] | navigation-menu | Go to a section of the site | `Navbar.astro`, `.talos-navbar` |
 | [x] | number-field | Enter or nudge a number | `<talos-number-field>` |
 | [x] | number-pad | Quantity keypad | `<talos-number-pad>` |
@@ -110,10 +110,10 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | right-click-menu | Actions for what I pressed | `<talos-context-menu>` (contextmenu at the pointer, Shift+F10 / ContextMenu key; `.talos-menu` keys from `<talos-menu-button>`) |
 | [x] | rolling-number | Watch a number change | `<talos-odometer>` |
 | [x] | scroll-area | Scroll a box | `.talos-scroll` |
-| [~] | scroll-reveal | Content appears as it scrolls | `.cascade-in` runs on load, not on scroll |
+| [x] | scroll-reveal | Content appears as it scrolls | `.talos-reveal` (talos-motion.css, scroll-driven) |
 | [x] | search-field | Search by typing | `.talos-search` |
 | [x] | searchable-select | Find and pick from a long list | `<talos-combobox searchable>` |
-| [~] | section-title | Introduce a section as it scrolls in | `.talos-eyebrow`; no scroll-in |
+| [x] | section-title | Introduce a section as it scrolls in | `.talos-section-title` (talos-layout.css; scroll-in in talos-motion.css) |
 | [x] | segmented-switch | Two or three views | `<talos-toggle>`, `.talos-tabs--segmented` |
 | [x] | select | Choose one from a list | `.talos-select`, `<talos-combobox>` |
 | [x] | show-and-hide | Show or hide extra content | native details + `.talos-accordion` |
@@ -123,9 +123,9 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | footer | Links at the page end | `Footer.astro`, `.talos-footer` |
 | [x] | header-and-phone-menu | Site nav on a phone | `.talos-navbar-menu` |
 | [x] | slider | Pick a value by dragging | `.talos-range` |
-| [ ] | sliding-cover | Uncover content behind a cover | |
+| [x] | sliding-cover | Uncover content behind a cover | `<talos-cover>` |
 | [x] | sound-kit | Turn all interface sounds on/off | `<talos-sound-toggle>`, `sound.enabled` / `sound.volume` from `@j_shelfwood/talos-ui/sound` (off by default, persisted) |
-| [ ] | speed-guard | Scale back effects on slow devices | |
+| [x] | speed-guard | Scale back effects on slow devices | `initSpeedGuard()` (`/speed`) → `data-talos-speed="low"` |
 | [x] | split-button | Main action or alternatives | `.talos-split-button` + `<talos-menu-button>` (`.talos-split-button__toggle` trigger) |
 | [x] | stat-card | Number and how it changed | `<talos-stat>`, `<talos-delta>`, `.talos-stat` |
 | [x] | status-light | Is something working | `<talos-led>` |
@@ -140,19 +140,19 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | testimonials | What customers say | `.talos-testimonials`, `.talos-testimonial` (`--single`; talos-marketing.css), `Testimonials.astro` |
 | [x] | text-area | Several lines | `.talos-textarea` |
 | [x] | text-input | A short line | `.talos-input` |
-| [~] | text-link | Link in text | `.prose a`; no standalone link class |
-| [~] | text-reveal | Text as it appears | `<talos-readout>` decode on change; no reveal of prose |
-| [~] | theme-toggle | Light and dark | light token set exists; no toggle |
+| [x] | text-link | Link in text | `.talos-link` (talos-nav.css) |
+| [x] | text-reveal | Text as it appears | `<talos-text-reveal>` |
+| [x] | theme-toggle | Light and dark | `setScheme` / `SCHEME_BOOT` (`/scheme`) + `<talos-theme-toggle>` |
 | [x] | time-picker | Pick a time of day | `<talos-time-picker>` |
 | [x] | toast | Something just happened | `toast()` from `@j_shelfwood/talos-ui/toast` (queue, `max` on screen, auto-dismiss held on hover/focus, close + Esc, polite region, critical as alert) |
 | [x] | toggle-button | Setting on or off | `aria-pressed` on `.talos-button` |
 | [x] | toggle-group | Toggle several options | `<talos-toggle multiple>` |
 | [x] | tooltip | Hint on hover | `.talos-tooltip`, `.talos-has-tooltip` |
-| [ ] | touch-gestures | Control the page by touch | |
+| [x] | touch-gestures | Control the page by touch | `gestures(el)` (`/gestures`): `talos:swipe`, `talos:pinch`, `talos:longpress` |
 | [x] | type-styles | Text styles for the site | type-scale tokens, `.prose` |
 | [x] | viewfinder-frame | Frame what has attention | `.hud-bracket` |
 | [x] | waiting-indicator | Work is running | `.talos-spinner`, `--indeterminate` progress |
-| [ ] | daylight-demo | Light a page by hour of day | |
+| [x] | daylight-demo | Light a page by hour of day | `initDaylight()` (`/ambient`) |
 
 ## Sounds (19, all covered by `@j_shelfwood/talos-ui/sound`)
 
