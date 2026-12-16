@@ -107,4 +107,12 @@ describe("<talos-seat-map>", async () => {
     seat("C1").click();
     expect(el.value).toEqual(["A4"]);
   });
+
+  test("a re-render (taken update) keeps keyboard focus on the focused seat", () => {
+    const { el, root, seat, key } = mount();
+    seat("A1").focus();
+    key("ArrowRight");
+    el.setAttribute("taken", "A3 B5 C1");
+    expect((root.activeElement as HTMLElement | null)?.dataset.seat).toBe("A2");
+  });
 });

@@ -33,7 +33,7 @@ import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { coord } from "./format";
 import { CUT_CSS, HATCH_CSS, parseRatio } from "./media";
-import { isRtl, setSliderA11y, sliderKey, snap, type SliderDomain } from "./slider";
+import { setSliderA11y, sliderKey, snap, type SliderDomain } from "./slider";
 
 export interface BeforeAfterChangeDetail {
   value: number;
@@ -183,7 +183,8 @@ export class TalosBeforeAfter extends FormControl {
 
   private onKeydown = (e: KeyboardEvent): void => {
     if (this.isDisabled() || e.altKey || e.ctrlKey || e.metaKey) return;
-    const next = sliderKey(e.key, this.value, this.domain(), isRtl(this));
+    // The position is physical (percent from the left edge), so the arrows are too, in any direction.
+    const next = sliderKey(e.key, this.value, this.domain());
     if (next === null) return;
     e.preventDefault();
     this.commit(next);

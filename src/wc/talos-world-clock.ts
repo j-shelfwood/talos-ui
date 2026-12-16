@@ -29,7 +29,7 @@
  */
 import { num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
-import { NO_DATA, coord, localeOf } from "./format";
+import { NO_DATA, coord, formatPlain, localeOf } from "./format";
 import { MEDIA_BUTTON_CSS } from "./media";
 import { STATE_ATTRS, parseTime, releaseState, stateNote, syncState } from "./state";
 import { clamp } from "../util";
@@ -77,13 +77,13 @@ export function cityOf(zone: string): string {
   return (zone.split("/").pop() ?? zone).replace(/_/g, " ");
 }
 
-/** "UTC+5:30" style offset label. */
-export function offsetLabel(minutes: number): string {
+/** "UTC+5:30" style offset label; `digits` writes the numbers (the element's locale). */
+export function offsetLabel(minutes: number, digits: (n: number, pad?: number) => string = (n, pad = 1) => String(n).padStart(pad, "0")): string {
   const sign = minutes < 0 ? "−" : "+";
   const a = Math.abs(minutes);
   const h = Math.floor(a / 60);
   const m = a % 60;
-  return `UTC${sign}${h}${m ? `:${String(m).padStart(2, "0")}` : ""}`;
+  return `UTC${sign}${digits(h)}${m ? `:${digits(m, 2)}` : ""}`;
 }
 
 export class TalosWorldClock extends elementBase() {
@@ -295,6 +295,11 @@ export class TalosWorldClock extends elementBase() {
     this.wake = setTimeout(() => this.render(), MIN - (Date.now() % MIN) + 50);
   }
 
+  /** An integer in the element's locale digits, zero-padded to `pad`. */
+  private digits(n: number, pad = 1): string {
+    return formatPlain(this, n, { minimumIntegerDigits: pad, maximumFractionDigits: 0, useGrouping: false });
+  }
+
   private timeText(t: number, zone: string, withDay = false): string {
     return new Intl.DateTimeFormat(localeOf(this), { timeZone: zone, hour: "numeric", minute: "2-digit", ...(withDay ? { weekday: "short" } : {}) }).format(t);
   }
@@ -365,7 +370,7 @@ export class TalosWorldClock extends elementBase() {
                   lbl.setAttribute("data-major", "");
                   lbl.textContent = new Intl.DateTimeFormat(localeOf(this), { timeZone: zone, weekday: "short", day: "numeric" }).format(at);
                 } else {
-                  lbl.textContent = String(local);
+                  lbl.textContent = this.digits(local);
                 }
                 parts.push(lbl);
               }
@@ -375,7 +380,7 @@ export class TalosWorldClock extends elementBase() {
             const text = this.timeText(t, zone);
             readEl.innerHTML = `<span class="time" part="time"></span><span class="offset" part="offset"></span>`;
             readEl.querySelector(".time")!.textContent = text;
-            readEl.querySelector(".offset")!.textContent = `${offsetLabel(off)}${dayShift ? ` · ${dayShift > 0 ? "+" : "−"}${Math.abs(dayShift)}d` : ""}`;
+            readEl.querySelector(".offset")!.textContent = `${offsetLabel(off, (n, pad) => this.digits(n, pad))}${dayShift ? ` · ${dayShift > 0 ? "+" : "−"}${Math.abs(dayShift)}d` : ""}`;
             read.push(`${name} ${this.timeText(t, zone, dayShift !== 0)}`);
           }
           row.append(city, strip, readEl);

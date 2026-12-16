@@ -230,7 +230,12 @@ export class TalosPalette extends elementBase() {
     }
     this.live.textContent = ok ? `Copied ${text}` : `Copy failed`;
     if (this.copiedTimer) clearTimeout(this.copiedTimer);
-    this.copiedTimer = setTimeout(() => this.render(), 1500);
+    // Reset the copied mark in place: re-rendering would replace the focused swatch.
+    this.copiedTimer = setTimeout(() => {
+      btn.removeAttribute("data-copied");
+      const c = this._colors[Number(btn.dataset.index)];
+      if (share && c) share.textContent = formatPlain(this, c.share, { style: "percent", maximumFractionDigits: 0 });
+    }, 1500);
   }
 
   private render(): void {

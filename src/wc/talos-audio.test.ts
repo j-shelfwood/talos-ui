@@ -117,4 +117,18 @@ describe("<talos-audio>", () => {
     expect(el.audio.preload).toBe("metadata");
     expect(el.audio.parentNode).toBeNull();
   });
+
+  test("a volume dragged to 0 reads muted; the mute button brings back the last audible level", () => {
+    const { state, $ } = mount();
+    const vol = $<HTMLInputElement>("volume");
+    vol.value = "0.4";
+    vol.dispatchEvent(new Event("input"));
+    vol.value = "0";
+    vol.dispatchEvent(new Event("input"));
+    expect($("mute").getAttribute("aria-pressed")).toBe("true");
+    $<HTMLButtonElement>("mute").click();
+    expect(state.volume).toBe(0.4);
+    expect(state.muted).toBe(false);
+    expect($("mute").getAttribute("aria-pressed")).toBe("false");
+  });
 });

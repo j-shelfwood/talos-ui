@@ -370,8 +370,10 @@ export class TalosSeatMap extends FormControl {
       }
       frag.append(row);
     }
+    const hadFocus = this.grid.contains(this.root.activeElement);
     this.grid.replaceChildren(frag);
     this.syncTabStop();
+    if (hadFocus) this.cellAt(this.focusRow, this.focusCol)?.focus({ preventScroll: true });
 
     const disabled = this.isDisabled();
     this.toggleAttribute("data-form-disabled", this.formDisabled);

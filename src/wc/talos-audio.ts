@@ -55,6 +55,7 @@ export class TalosAudio extends elementBase() {
   private volume: HTMLInputElement;
   private own: HTMLAudioElement;
   private media: HTMLAudioElement | null = null;
+  private lastVolume = 1;
 
   constructor() {
     super();
@@ -152,6 +153,7 @@ export class TalosAudio extends elementBase() {
       const m = this.media;
       if (!m) return;
       m.volume = clamp(Number(this.volume.value), 0, 1);
+      if (m.volume > 0) this.lastVolume = m.volume;
       if (m.volume > 0) m.muted = false;
       this.changed();
     });
@@ -251,9 +253,15 @@ export class TalosAudio extends elementBase() {
     this.changed();
   }
 
+  /** Mute, or unmute to an audible level: a volume dragged to 0 counts as muted and comes back at the last level. */
   private userMute(): void {
     const m = this.audio;
-    m.muted = !m.muted;
+    if (m.muted || m.volume === 0) {
+      m.muted = false;
+      if (m.volume === 0) m.volume = this.lastVolume;
+    } else {
+      m.muted = true;
+    }
     this.changed();
   }
 

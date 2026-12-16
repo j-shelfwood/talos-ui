@@ -109,4 +109,12 @@ describe("<talos-world-clock>", () => {
       globalThis.setTimeout = saved;
     }
   });
+
+  test("hour labels and offsets use the locale's digits", () => {
+    const { el, root } = mount();
+    el.setAttribute("locale", "ar-EG");
+    const offsets = [...root.querySelectorAll('[part="offset"]')].map((n) => n.textContent);
+    expect(offsets[2]).toBe("UTC+٥:٣٠");
+    expect(root.querySelector(".hour:not([data-major])")!.textContent).toMatch(/^[٠-٩]+$/);
+  });
 });

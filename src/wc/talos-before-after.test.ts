@@ -80,4 +80,16 @@ describe("<talos-before-after>", async () => {
     expect(el.value).toBe(30);
     expect(handle.tabIndex).toBe(-1);
   });
+
+  test("in a right-to-left page ArrowRight still moves the divider right", () => {
+    document.documentElement.dir = "rtl";
+    try {
+      const { el, key, frame } = mount();
+      key("ArrowRight");
+      expect(el.value).toBe(51);
+      expect(frame.style.getPropertyValue("--_at")).toBe("51.00%");
+    } finally {
+      document.documentElement.dir = "";
+    }
+  });
 });

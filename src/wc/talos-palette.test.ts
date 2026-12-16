@@ -112,4 +112,29 @@ describe("<talos-palette>", () => {
     expect(el.colors).toEqual([]);
     expect(el.shadowRoot!.querySelectorAll('[part="swatch"]').length).toBe(0);
   });
+
+  test("the copied mark resets in place: the focused swatch keeps focus", async () => {
+    const saved = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => {} }, configurable: true });
+    const realTimeout = globalThis.setTimeout;
+    const timers: (() => void)[] = [];
+    document.body.innerHTML = `<talos-palette></talos-palette>`;
+    const el = document.querySelector("talos-palette") as TalosPalette;
+    el.colors = [{ hex: "#1f6feb", rgb: [31, 111, 235], share: 0.5 }, { hex: "#000000", rgb: [0, 0, 0], share: 0.5 }];
+    const swatch = el.shadowRoot!.querySelector<HTMLButtonElement>('[part="swatch"]')!;
+    swatch.focus();
+    globalThis.setTimeout = ((fn: () => void, ms?: number) => (ms === 1500 ? (timers.push(fn), 0) : realTimeout(fn, ms))) as typeof setTimeout;
+    try {
+      swatch.click();
+      await new Promise((r) => realTimeout(r, 0));
+      expect(timers.length).toBe(1);
+      timers[0]();
+    } finally {
+      globalThis.setTimeout = realTimeout;
+    }
+    expect(el.shadowRoot!.activeElement).toBe(swatch);
+    expect(swatch.hasAttribute("data-copied")).toBe(false);
+    expect(swatch.querySelector('[part="share"]')!.textContent).toBe("50%");
+    if (saved) Object.defineProperty(navigator, "clipboard", saved);
+  });
 });
