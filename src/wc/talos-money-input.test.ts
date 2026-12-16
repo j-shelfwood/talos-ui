@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { fakeInternals } from "../../test/dom/internals";
+import { stubInternals } from "../../test/dom/internals";
 import { define } from "./register";
 import { TalosMoneyInput } from "./talos-money-input";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-money-input", TalosMoneyInput);
 
 function mount(attrs: string) {

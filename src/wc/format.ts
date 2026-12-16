@@ -136,6 +136,14 @@ export function formatValue(el: Element, n: number, defaults: FormatDefaults = {
   return unit && text !== NO_DATA ? `${text} ${unit}` : text;
 }
 
+/**
+ * A byte count in the element's locale (KiB, MiB, …), whatever its `format`
+ * attribute says: for sizes shown beside another value (a file in a list).
+ */
+export function formatByteSize(el: Element, n: number): string {
+  return Number.isFinite(n) ? formatBytes(localeOf(el), n, undefined, { useGrouping: "min2" as unknown as boolean }) : NO_DATA;
+}
+
 function formatBytes(
   locale: string | undefined,
   n: number,

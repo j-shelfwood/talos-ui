@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { fakeInternals } from "../../test/dom/internals";
+import { stubInternals } from "../../test/dom/internals";
 import { define } from "./register";
 import { TalosOneTimeCode } from "./talos-one-time-code";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-one-time-code", TalosOneTimeCode);
 
 function mount(attrs = ``) {
@@ -113,14 +113,14 @@ describe("<talos-one-time-code>", () => {
 
   test("required: valueMissing while empty, tooShort while incomplete; the edge waits for a failed submit", () => {
     const { el, type, fake } = mount(`required`);
-    expect(fake().validity!.flags).toEqual({ valueMissing: true });
+    expect(fake().flags).toEqual({ valueMissing: true });
     type(0, "1");
-    expect(fake().validity!.flags).toEqual({ tooShort: true });
+    expect(fake().flags).toEqual({ tooShort: true });
     expect(el.hasAttribute("data-user-invalid")).toBe(false);
     el.dispatchEvent(new Event("invalid"));
     expect(el.hasAttribute("data-user-invalid")).toBe(true);
     type(1, "23456");
-    expect(fake().validity!.flags).toEqual({});
+    expect(fake().flags).toEqual({});
   });
 
   test("length is clamped; disabled blocks input; reset restores", () => {

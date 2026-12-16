@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { fakeInternals } from "../../test/dom/internals";
+import { stubInternals } from "../../test/dom/internals";
 import { COUNTRIES, flagOf, fromE164, toE164 } from "./phone";
 import { define } from "./register";
 import { TalosPhoneNumber } from "./talos-phone-number";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-phone-number", TalosPhoneNumber);
 
 describe("phone.ts", () => {
@@ -108,17 +108,17 @@ describe("<talos-phone-number>", () => {
 
   test("validity: valueMissing when required and empty, typeMismatch for too few or too many digits", () => {
     const { el, type, commit, fake } = mount(`country="NL" required`);
-    expect(fake().validity!.flags).toEqual({ valueMissing: true });
+    expect(fake().flags).toEqual({ valueMissing: true });
     type("12");
     commit();
-    expect(fake().validity!.flags).toEqual({ typeMismatch: true });
+    expect(fake().flags).toEqual({ typeMismatch: true });
     expect(el.hasAttribute("data-user-invalid")).toBe(true);
     type("1234567890123456");
     commit();
-    expect(fake().validity!.flags).toEqual({ typeMismatch: true });
+    expect(fake().flags).toEqual({ typeMismatch: true });
     type("612345678");
     commit();
-    expect(fake().validity!.flags).toEqual({});
+    expect(fake().flags).toEqual({});
   });
 
   test("disabled disables both parts and submits nothing; reset restores", () => {
@@ -140,12 +140,12 @@ describe("<talos-phone-number>", () => {
     expect(el.country).toBe("NL");
     expect(input.value).toBe("+44 20 7946 0000");
     expect(fake().formValue).toBe(null);
-    expect(fake().validity!.flags).toEqual({ typeMismatch: true });
+    expect(fake().flags).toEqual({ typeMismatch: true });
     expect(details.at(-1)).toEqual({ value: "", country: "NL" });
     type("0612345678");
     commit();
     expect(el.value).toBe("+31612345678");
-    expect(fake().validity!.flags).toEqual({});
+    expect(fake().flags).toEqual({});
   });
 
   test("a form reset restores the initial country as well as the number", () => {

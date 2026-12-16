@@ -372,6 +372,66 @@ Events:
 </details>
 
 <details>
+<summary><code>&lt;talos-arc-picker&gt;</code> Turn a dial to set a level.</summary>
+
+Turn a dial to set a level: the interactive sibling of <talos-gauge>, drawn on the same arc (arc.ts), with the same warn/crit bands, as an APG slider and a form control.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-arc-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number |  | the level, snapped to `step` (reflects); absent = not set: the readout shows —, the handle parks at min, no band. |
+| `min` | number | `0` | domain. |
+| `max` | number | `100` | domain. |
+| `step` | number | `1` | snap interval. |
+| `warn` | number |  | value at/after which band = warning. |
+| `crit` | number |  | value at/after which band = critical. |
+| `invert` | boolean |  | low = bad (the band trips as the value falls) |
+| `label` | string |  |  |
+| `unit` | string |  |  |
+| `sweep` | number | `240` |  |
+| `size` | number | `160` |  |
+| `disabled` | string |  |  |
+| `required` | boolean |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.value: number | null`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:band`: `CustomEvent<BandEventDetail>`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `caption`, `dial`, `handle`, `readout`, `svg`, `track`, `value-arc`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-calendar&gt;</code> An inline month grid that picks one calendar date.</summary>
 
 An inline month grid that picks one calendar date: the WAI-ARIA APG Date Picker grid, form-associated, valued as `Y-m-d`.
@@ -380,7 +440,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `value` | string |  | the selected date, `Y-m-d` (reflects); absent = none. |
+| `value` | string |  | the selected date, `Y-m-d`, or with `range` the interval `Y-m-d/Y-m-d` (reflects); absent = none. |
 | `min` | string |  |  |
 | `max` | string |  |  |
 | `locale` | string |  |  |
@@ -390,6 +450,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 | `label` | string |  |  |
 | `prev-label` | string |  |  |
 | `next-label` | string |  |  |
+| `range` | boolean |  | pick a start and an end date. |
+| `span-unit` | string | `nights` | range caption unit: `nights` (end − start) or `days` (inclusive) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -401,6 +463,8 @@ Properties:
 - `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
 - `.validationMessage: string` (read-only)
 - `.willValidate: boolean` (read-only)
+- `.start: string` (read-only): Range mode: the committed start, "" when none.
+- `.end: string` (read-only): Range mode: the committed end, "" when none.
 - `.min: string`
 - `.max: string`
 - `.activeDate: string`: The day that holds the roving focus (`Y-m-d`); setting it shows its month (clamped to min/max).
@@ -421,7 +485,7 @@ Events:
 - `talos:change`: `CustomEvent<{ value }>`
 - `talos:select`: `CustomEvent<{ value }>`
 
-Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`
+Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`, `span`
 
 </details>
 
@@ -483,6 +547,49 @@ Events:
 - `talos:zoom`: `CustomEvent`
 
 Parts: `axis`, `brush`, `caption`, `delta`, `forecast`, `grid`, `legend`, `plot`, `reading-line`, `readout`, `reset`, `svg`, `values`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-color-picker&gt;</code> Choose an exact colour.</summary>
+
+Choose an exact colour: a saturation/brightness area, a hue strip and a hex field, all bound to one `#rrggbb` value; form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-color-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | `#rrggbb` (reflects, lowercase); absent = no colour (the controls show white, nothing is submitted) |
+| `label` | string |  | accessible name of the group. |
+| `disabled` | string |  | no input; out of the tab order. |
+| `required` | boolean |  | no colour is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `area`, `area-thumb`, `hex`, `hue`, `hue-thumb`, `panel`, `swatch`
 
 </details>
 
@@ -949,6 +1056,103 @@ Events:
 - `talos:change`: `CustomEvent<{ value, previous }>`
 
 Parts: `display`, `field`, `input`, `text`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-expanding-picker&gt;</code> Options that open to a preview, then one is chosen.</summary>
+
+Options that open to a preview, then one is chosen: an accordion of options where each panel holds the option's preview and a choose button; form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-expanding-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the chosen option's value (reflects); absent = none chosen. |
+| `label` | string |  | accessible name of the group. |
+| `choose-label` | string | `Choose` | the choose button text. |
+| `disabled` | string |  | headers still open (preview), nothing can be chosen. |
+| `required` | boolean |  | no choice is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `static` | string |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.open: string`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+- `talos:open`: `CustomEvent<{ value }>`
+
+Parts: `choose`, `group`, `header`, `mark`, `option`, `panel`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-file-upload&gt;</code> Upload files or pictures.</summary>
+
+Upload files or pictures: a drop zone with a browse button, and the chosen files listed with their size and a remove button; form-associated, so the files submit with the form.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-file-upload`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `accept` | string |  | as on <input type=file>: `.ext`, `type/*`, `type/subtype`, comma-separated. |
+| `multiple` | boolean |  | keep several files. |
+| `max-size` | number |  | largest file in bytes. |
+| `label` | string |  | accessible name of the zone and the button text's context. |
+| `button-label` | string | `Browse` | the button text. |
+| `disabled` | string |  | no drop, no browse, no remove. |
+| `required` | boolean |  | no file is invalid (valueMissing) |
+| `name` | string |  | form field name; one entry per file. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string[]`: Only clearing is possible: a script cannot choose files for the user.
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.files: File[]` (read-only): The chosen files, in the order they were added.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `clear(): void`: Remove every file (no change event: not a user action).
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ files, rejected }>`
+
+Parts: `button`, `file`, `file-name`, `file-size`, `list`, `prompt`, `remove`, `status`, `zone`
+
+Slots: `(default)`
 
 </details>
 
@@ -1902,6 +2106,105 @@ Parts: `band`, `caption`, `marker`, `rail`, `readout`, `setpoint`
 </details>
 
 <details>
+<summary><code>&lt;talos-range-slider&gt;</code> Pick a low and a high value on one track: two thumbs, the APG multi-thumb slider pattern, form-associated.</summary>
+
+Import: `@j_shelfwood/talos-ui/wc/talos-range-slider`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | `low,high` (reflects); absent = `min,max`. |
+| `min` | number | `0` |  |
+| `max` | number | `100` |  |
+| `step` | number | `1` |  |
+| `label` | string |  |  |
+| `low-label` | string |  |  |
+| `high-label` | string |  |  |
+| `unit` | string |  |  |
+| `disabled` | string |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.low: number`
+- `.high: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ low, high, value }>`
+
+Parts: `fill`, `group`, `high`, `low`, `readout`, `thumb`, `track`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-rating&gt;</code> Give a score out of N marks.</summary>
+
+Give a score out of N marks: a row of chamfered marks that fill to the value, the APG slider pattern, form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-rating`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number |  | the score, 0..max, snapped to `step`; absent = not rated (reflects) |
+| `max` | number | `5, at most 10` | number of marks. |
+| `step` | number | `1` | 1 or 0.5. |
+| `label` | string |  | accessible name. |
+| `locale` | string |  | number formatting of the readout and announced value. |
+| `disabled` | string |  | no interaction; out of the tab order. |
+| `readonly` | boolean |  | shows the score, focusable, not changeable. |
+| `required` | boolean |  | not rated, or zero, is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: number | null`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `mark`, `marks`, `readout`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-readout&gt;</code> A text value that DECODES when it changes.</summary>
 
 Import: `@j_shelfwood/talos-ui/wc/talos-readout`
@@ -1945,6 +2248,53 @@ Import: `@j_shelfwood/talos-ui/wc/talos-sheen`
 |---|---|---|---|
 | `selector` | string | `.glass-panel` | which descendants to track. |
 | `radius` | string |  | sheen ramp-down, px (informational; CSS owns the size) Read on render, not observed: set it before the element connects. |
+
+</details>
+
+<details>
+<summary><code>&lt;talos-signature-pad&gt;</code> Sign by hand.</summary>
+
+Sign by hand: draw with a pointer (mouse, pen, touch) on a chamfered pad; the drawing is the form value, a PNG data URL.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-signature-pad`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string | `Signature` | accessible name. |
+| `ink` | string | `the text colour` | CSS colour of the strokes. |
+| `stroke-width` | number | `2, 0.5–12` | line width in CSS px. |
+| `clear-label` | string | `Clear` | the clear button text. |
+| `disabled` | string |  | no drawing, no clearing. |
+| `required` | boolean |  | an empty pad is invalid (valueMissing) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`: Only clearing: a drawing comes from the user.
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.empty: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `clear(): void`: Wipe the pad (no change event: not a user action).
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `baseline`, `canvas`, `clear`, `pad`
 
 </details>
 
@@ -2210,19 +2560,23 @@ Parts: `caption`, `dot`, `list`, `msg`, `row`, `time`
 </details>
 
 <details>
-<summary><code>&lt;talos-toggle&gt;</code> A segmented control where the SELECTION is state.</summary>
+<summary><code>&lt;talos-time-picker&gt;</code> A time of day typed or stepped in segments.</summary>
 
-A segmented control where the SELECTION is state. A row of mutually-exclusive options; the active segment is the current value of a live setting (mode, range, channel), not a decorative tab. Changing it emits a `talos:change` event and reflects `value`, so it both shows and drives state.
+A time of day typed or stepped in segments (hour, minute, and AM/PM where the locale counts 12 hours), each an APG spinbutton. Valued as 24-hour `HH:MM` whatever it shows; form-associated.
 
-Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
+Import: `@j_shelfwood/talos-ui/wc/talos-time-picker`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `options` | string |  | comma-separated list; each "value" or "value:Label". |
-| `value` | string | `first option` | the selected option value. |
-| `label` | string |  | accessible group label. |
-| `disabled` | boolean |  | no selection by click or keyboard; segments dimmed. |
-| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+| `value` | string |  | `HH:MM`, 24-hour (reflects); absent = no time. |
+| `step` | number | `1` | minutes per minute step. |
+| `min` | string |  |  |
+| `max` | string |  |  |
+| `hour-cycle` | string |  |  |
+| `locale` | string |  |  |
+| `label` | string |  |  |
+| `disabled` | string |  |  |
+| `required` | boolean |  |  |
 
 Properties:
 
@@ -2241,12 +2595,59 @@ Methods:
 - `formDisabledCallback(disabled: boolean): void`
 - `checkValidity(): boolean`
 - `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
 
 Events:
 
 - `change`: `Event`
 - `input`: `Event`
 - `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `field`, `hour`, `minute`, `period`, `separator`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-toggle&gt;</code> A segmented control where the SELECTION is state.</summary>
+
+A segmented control where the SELECTION is state. A row of mutually-exclusive options; the active segment is the current value of a live setting (mode, range, channel), not a decorative tab. Changing it emits a `talos:change` event and reflects `value`, so it both shows and drives state.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-toggle`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `options` | string |  | comma-separated list; each "value" or "value:Label". |
+| `value` | string | `first option` | the selected option value ; with `multiple`, a comma-separated list (default: none) |
+| `label` | string |  | accessible group label. |
+| `disabled` | boolean |  | no selection by click or keyboard; segments dimmed. |
+| `multiple` | boolean |  | toggle group: any number of options on. |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.multiple: boolean`
+- `.values: string[]`: The pressed options in option order (multiple), or the one selected value.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, values }>`
 
 Parts: `group`, `segment`
 
@@ -2296,6 +2697,59 @@ Events:
 - `talos:band`: `CustomEvent<BandEventDetail>`
 
 Parts: `area`, `baseline`, `caption`, `dot`, `line`, `readout`, `svg`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-wheel-picker&gt;</code> Roll through values on a scroll-snap wheel: the centred row is the value.</summary>
+
+Roll through values on a scroll-snap wheel: the centred row is the value. A listbox with one selected option, form-associated.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-wheel-picker`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `options` | string |  | comma-separated "value" or "value:Label" tokens; when absent the rows are the numbers min..max by step. |
+| `min` | number | `0` |  |
+| `max` | number | `10` |  |
+| `step` | number | `1` |  |
+| `value` | string |  |  |
+| `rows` | number | `5` |  |
+| `label` | string |  |  |
+| `unit` | string |  |  |
+| `disabled` | string |  |  |
+| `static` | string |  |  |
+| `format` | string |  |  |
+| `precision` | string |  |  |
+| `currency` | string |  |  |
+| `locale` | string |  |  |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `band`, `frame`, `item`, `wheel`
 
 </details>
 

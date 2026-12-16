@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { fakeInternals } from "../../test/dom/internals";
+import { stubInternals } from "../../test/dom/internals";
 import { define } from "./register";
 import { TalosNumberPad } from "./talos-number-pad";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-number-pad", TalosNumberPad);
 
 function mount(attrs = ``) {
@@ -95,9 +95,9 @@ describe("<talos-number-pad>", () => {
 
   test("disabled blocks keys; required reports valueMissing", () => {
     const { el, press, key, keys } = mount(`required`);
-    expect(internals(el).validity!.flags).toEqual({ valueMissing: true });
+    expect(internals(el).flags).toEqual({ valueMissing: true });
     press("3");
-    expect(internals(el).validity!.flags).toEqual({});
+    expect(internals(el).flags).toEqual({});
     el.disabled = true;
     press("4");
     key("5", keys[0]);

@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { entries, fakeInternals } from "../../test/dom/internals";
+import { entries, stubInternals } from "../../test/dom/internals";
 import { define } from "./register";
 import { TalosTagInput } from "./talos-tag-input";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-tag-input", TalosTagInput);
 
 function mount(attrs = `value="ops,nightly"`) {
@@ -89,11 +89,11 @@ describe("<talos-tag-input>", () => {
 
   test("max caps the tags; required reports valueMissing; disabled blocks edits", () => {
     const { el, input, key, type, form } = mount(`value="" max="2" required`);
-    expect(internals(el).validity!.flags).toEqual({ valueMissing: true });
+    expect(internals(el).flags).toEqual({ valueMissing: true });
     type("a,b,c,");
     expect(el.value).toEqual(["a", "b"]);
     expect(input.readOnly).toBe(true);
-    expect(internals(el).validity!.flags).toEqual({});
+    expect(internals(el).flags).toEqual({});
     el.disabled = true;
     key("Backspace", input);
     expect(el.value).toEqual(["a", "b"]);

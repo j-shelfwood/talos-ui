@@ -46,7 +46,9 @@ describe("prebuilt bundle", () => {
     );
     const run = Bun.spawnSync(["bun", "--preload", "./test/dom/happydom.ts", probe], { cwd: ROOT });
     expect(run.stderr.toString()).toBe("");
-    expect(tags.length).toBe(54);
+    const defined = [...readFileSync(join(ROOT, "src/wc/index.ts"), "utf8").matchAll(/^\s*define\("(talos-[\w-]+)"/gm)].map((m) => m[1]);
+    expect(tags.sort()).toEqual(defined.sort());
+    expect(tags.length).toBeGreaterThanOrEqual(33);
     expect(JSON.parse(run.stdout.toString())).toEqual([]);
   });
 

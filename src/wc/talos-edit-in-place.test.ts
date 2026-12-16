@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { fakeInternals } from "../../test/dom/internals";
+import { stubInternals } from "../../test/dom/internals";
 import { define } from "./register";
 import { TalosEditInPlace } from "./talos-edit-in-place";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-edit-in-place", TalosEditInPlace);
 
 function mount(attrs = `value="Nightly backup"`) {

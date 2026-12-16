@@ -1,9 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { fakeInternals } from "../../test/dom/internals";
+import { stubInternals } from "../../test/dom/internals";
 import { define } from "./register";
 import { TalosNumberField } from "./talos-number-field";
 
-const internals = fakeInternals();
+const internals = stubInternals();
 define("talos-number-field", TalosNumberField);
 
 type Field = TalosNumberField & { formResetCallback(): void };
@@ -142,12 +142,12 @@ describe("<talos-number-field>", () => {
 
   test("required and empty reports valueMissing; the danger edge waits for a user change", () => {
     const { el, type, key } = mount(`required`);
-    expect(internals(el).validity!.flags).toEqual({ valueMissing: true });
-    expect(internals(el).validity!.message).toBe("Enter a number.");
+    expect(internals(el).flags).toEqual({ valueMissing: true });
+    expect(internals(el).message).toBe("Enter a number.");
     expect(el.hasAttribute("data-user-invalid")).toBe(false);
     type("3");
     key("Enter");
-    expect(internals(el).validity!.flags).toEqual({});
+    expect(internals(el).flags).toEqual({});
     type("");
     key("Enter");
     expect(el.hasAttribute("data-user-invalid")).toBe(true);
