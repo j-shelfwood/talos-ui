@@ -331,6 +331,10 @@ const INSTRUMENTS: Instrument[] = [
       duration: true, static: true, ...STATE,
     },
   },
+  {
+    tag: "talos-world-clock", base: `zones="Europe/Amsterdam Asia/Tokyo" value="1797422400000"`,
+    probes: { value: true, label: true, locale: true, ...STATE },
+  },
 ];
 
 // ── harness ────────────────────────────────────────────────────────────────

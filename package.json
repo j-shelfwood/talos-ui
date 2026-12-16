@@ -118,7 +118,8 @@
     "./dist/wc/talos-treemap.js",
     "./dist/wc/talos-trend.js",
     "./dist/wc/talos-waterfall.js",
-    "./dist/wc/talos-wheel-picker.js"
+    "./dist/wc/talos-wheel-picker.js",
+    "./dist/wc/talos-world-clock.js"
   ],
   "files": [
     "dist",
