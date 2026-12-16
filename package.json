@@ -80,6 +80,7 @@
     "./dist/wc/talos-range-slider.js",
     "./dist/wc/talos-rating.js",
     "./dist/wc/talos-readout.js",
+    "./dist/wc/talos-reorder-list.js",
     "./dist/wc/talos-ribbon.js",
     "./dist/wc/talos-ridge.js",
     "./dist/wc/talos-rings.js",

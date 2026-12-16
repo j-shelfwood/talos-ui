@@ -711,6 +711,64 @@ async function listChecks(page: Page) {
   check("a ticked task's title is struck through", () => assert.equal(s.struck, "line-through"));
 }
 
+/** The collection elements in a real engine: a mouse drag and a keyboard move keep focus, and the bulk bar's empty state. */
+async function collectionChecks(page: Page) {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const bundle = await Bun.build({ entrypoints: ["talos-reorder-list", "talos-bulk-actions"].map((t) => join(here, `../../src/wc/register/${t}.ts`)), target: "browser" });
+  await page.goto(kit);
+  await page.evaluate(() => {
+    const row = (v: string) => `<li class="talos-list-row" data-value="${v}" style="height:40px"><span class="talos-reorder-list__handle" aria-hidden="true">::</span><span class="talos-list-row__title">${v}</span></li>`;
+    document.body.innerHTML = `
+      <talos-reorder-list id="rl" style="display:block;width:300px;margin:40px"><ul class="talos-list">${["a", "b", "c", "d"].map(row).join("")}</ul></talos-reorder-list>
+      <table id="bt" class="talos-table"><tbody><tr><td><input type="checkbox" id="bx" value="1"></td><td>one</td></tr></tbody></table>
+      <talos-bulk-actions for="bt" id="ba"><button>Archive</button><button data-clear id="bclear">Clear</button></talos-bulk-actions>`;
+  });
+  for (const out of bundle.outputs) await page.addScriptTag({ content: await out.text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-reorder-list") !== undefined && customElements.get("talos-bulk-actions") !== undefined);
+  const order = () => page.evaluate(() => (document.getElementById("rl") as unknown as { value: string }).value);
+
+  const h = await page.locator('[data-value="a"] .talos-reorder-list__handle').boundingBox();
+  await page.mouse.move(h!.x + h!.width / 2, h!.y + h!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h!.x + 4, h!.y + 50, { steps: 4 });
+  await page.mouse.move(h!.x + 4, h!.y + 95, { steps: 4 });
+  await page.mouse.up();
+  const dragged = await order();
+  check("reorder-list: a mouse drag on the handle moves the item two places", () => assert.equal(dragged, "b,c,a,d"));
+
+  await page.focus('[data-value="d"]');
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  const held = await page.evaluate(() => (document.activeElement as HTMLElement).dataset.value);
+  await page.keyboard.press("Space");
+  const keyed = await order();
+  check("reorder-list: Space, ArrowUp ×2, Space moves the item and focus stays on it through the moves", () => {
+    assert.equal(held, "d");
+    assert.equal(keyed, "b,d,c,a");
+  });
+
+  await page.click("#bx");
+  const shown = await page.evaluate(() => ({ display: getComputedStyle(document.getElementById("ba")!).display, clip: getComputedStyle(document.getElementById("ba")!).clipPath }));
+  await page.click("#bclear");
+  const cleared = await page.evaluate(() => {
+    const bar = document.getElementById("ba")!;
+    const live = bar.querySelector<HTMLElement>("[data-talos-live]")!;
+    return { display: getComputedStyle(bar).display, clear: getComputedStyle(document.getElementById("bclear")!).display, live: live.textContent, liveRendered: live.getClientRects().length > 0, focus: document.activeElement?.id };
+  });
+  check("bulk-actions: a selection shows the chamfered bar", () => {
+    assert.equal(shown.display, "flex");
+    assert.match(shown.clip, /^polygon/);
+  });
+  check("bulk-actions: clear hides the bar but keeps its live region rendered, and focus returns to the rows", () => {
+    assert.equal(cleared.display, "contents");
+    assert.equal(cleared.clear, "none");
+    assert.ok(cleared.liveRendered, "live region not rendered");
+    assert.equal(cleared.live, "Selection cleared");
+    assert.equal(cleared.focus, "bx");
+  });
+}
+
 async function focusChecks(page: Page) {
   const ids = ["focus-util", "focus-replay", "focus-toc-button", "focus-toc-link", "focus-footer-link", "focus-footer-contact", "focus-tl-event"];
   for (const id of ids) {
@@ -1581,6 +1639,8 @@ try {
   await menuButtonChecks(page);
   console.log("lists");
   await listChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
+  console.log("collections");
+  await collectionChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
   console.log("focus");
   await focusChecks(page);
   console.log("motion");

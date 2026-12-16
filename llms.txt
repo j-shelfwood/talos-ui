@@ -100,7 +100,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-79 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+80 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -160,6 +160,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-range-slider>` | Pick a low and a high value on one track: two thumbs, the APG multi-thumb slider pattern, form-associated. | value, min, max, step, label, low-label, high-label, unit, disabled, format, precision, currency, locale | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .low, .high, change, input, talos:change |
 | `<talos-rating>` | Give a score out of N marks. | value, max, step, label, locale, disabled, readonly, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), focus(options), change, input, talos:change |
 | `<talos-readout>` | A text value that DECODES when it changes. | value, warn, crit, invert, unit, label, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, talos:band |
+| `<talos-reorder-list>` | Change the order of items by dragging or from the keyboard. | value, label, instructions, disabled, orientation, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .values, change, input, talos:change |
 | `<talos-ribbon>` | Ranking and total together. | label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .categories, .series |
 | `<talos-ridge>` | The distribution of a measure in each of several groups, as stacked, overlapping density curves on one shared value axis. | min, max, overlap, row-height, width, label, unit, format, precision, currency, locale, state, updated-at, stale-after | .groups, talos:hover |
 | `<talos-rings>` | Values as concentric rings, outermost first. | max, warn, crit, invert, label, unit, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .items |

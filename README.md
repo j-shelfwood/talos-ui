@@ -2475,6 +2475,49 @@ Parts: `caption`, `readout`
 </details>
 
 <details>
+<summary><code>&lt;talos-reorder-list&gt;</code> Change the order of items by dragging or from the keyboard.</summary>
+
+Change the order of items by dragging or from the keyboard. It wires a server-rendered list; each item with a `data-value` is one entry, in DOM order, and the element moves the items themselves.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-reorder-list`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the order, comma-separated `data-value`s (reflects); setting it reorders the items (unknown values are ignored, unlisted items keep their relative order after the listed ones) |
+| `label` | string | `Reorder list` | accessible name of the group. |
+| `instructions` | string | `Press Space to pick up. Arrow keys move, Space drops, Escape cancels.` | the key help. |
+| `disabled` | boolean |  | no moving. |
+| `orientation` | string | `vertical` | vertical \| horizontal. |
+| `name` | string |  | form field name: one `name=value` entry per item, in order. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.values: string[]`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, values, item, from, to }>`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-ribbon&gt;</code> Ranking and total together.</summary>
 
 Ranking and total together. Each category is a column stacked from its parts, largest on top, so the column height is the total and the stacking order is the ranking. A ribbon joins each series from one column to the next: where ribbons cross, the ranking changed. Series carry a fill pattern as well as a tone, the key names them, and every column states its total, so nothing rides on hue.
