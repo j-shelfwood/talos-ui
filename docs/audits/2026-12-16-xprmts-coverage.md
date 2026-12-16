@@ -7,18 +7,24 @@ read from `llms.txt`, `src/wc/`, `src/*.css`, `src/astro/`.
 Covering a component means shipping its *function* in talos's own language (dark HUD, chamfer,
 bands, the 0.13 instrument contract), not copying xprmts markup or look.
 
-Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing.
+Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` out of scope.
+
+## Scope (Joris, 2026-12-16)
+
+- Sounds: one opt-in WebAudio synth kit (`@j_shelfwood/talos-ui/sound`), off by default, one global on/off; covers the 19 cues and sound-kit. No audio assets.
+- Marketing sections (CTA, pricing, testimonials, logo row, feature grid, article grid, contact, sign-in, 404, release notes, page heading): opt-in `talos-marketing.css` + Astro wrappers, outside `all.css`.
+- Studies: arc picker, world clock, seat map, wheel picker, delivery tracker, crop selector only. Card stack, film strip, color-wash editor, print dots, turning page and tear-off ticket are `[-]`: decoration with no ops use.
 
 ## Totals
 
-| group | rows | covered | partial | missing |
-|---|---|---|---|---|
-| Core UI | 123 | 55 | 24 | 44 |
-| Sounds | 19 | 0 | 0 | 19 |
-| Media and lists | 5 | 0 | 0 | 5 |
-| Charts | 36 | 4 | 8 | 24 |
-| Studies | 12 | 0 | 3 | 9 |
-| **all** | **195** | **59** | **35** | **101** |
+| group | rows | covered | partial | missing | out of scope |
+|---|---|---|---|---|---|
+| Core UI | 123 | 55 | 24 | 44 | 0 |
+| Sounds | 19 | 0 | 0 | 19 | 0 |
+| Media and lists | 5 | 0 | 0 | 5 | 0 |
+| Charts | 36 | 4 | 8 | 24 | 0 |
+| Studies | 12 | 0 | 3 | 3 | 6 |
+| **all** | **195** | **59** | **35** | **95** | **6** |
 
 ## Core UI
 
@@ -228,14 +234,14 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing.
 | | xprmts | purpose | talos today / gap |
 |---|---|---|---|
 | [ ] | crop-selector | Crop a picture | |
-| [ ] | card-stack | Flip through a pile of cards | |
+| [-] | card-stack | Flip through a pile of cards | |
 | [~] | arc-picker | Turn a dial to set a level | `<talos-gauge>` is read-only |
 | [ ] | world-clock | Local times across cities | |
-| [ ] | film-strip-with-color-barcode | Scrub a film strip | |
+| [-] | film-strip-with-color-barcode | Scrub a film strip | |
 | [~] | seat-map | Choose seats | `<talos-matrix>` emits `talos:cell`; no seat selection model |
 | [ ] | wheel-picker | Roll through values | |
 | [~] | delivery-tracker | A parcel's journey | `.talos-steps`, `.talos-timeline` |
-| [ ] | color-wash-editor | Blended color background | |
-| [ ] | print-dots | A shape in dots | |
-| [ ] | turning-page | Turn pages like a book | |
-| [ ] | tear-off-ticket | Tear a ticket to use it | |
+| [-] | color-wash-editor | Blended color background | |
+| [-] | print-dots | A shape in dots | |
+| [-] | turning-page | Turn pages like a book | |
+| [-] | tear-off-ticket | Tear a ticket to use it | |
