@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { chromium, type Browser, type Page } from "playwright-core";
 import { brandChannels, brandInk, hexToRgb } from "../../src/theme";
 import { color, fromOklch, type Rgba, scope } from "../../src/tokens-resolve";
+import { formInputChecks } from "./form-inputs";
 
 const DPR = 2;
 const BG: [number, number, number] = [24, 56, 96]; // kit.html page background
@@ -1565,6 +1566,8 @@ try {
   await datePickerChecks(await browser.newPage({ viewport: { width: 1300, height: 1200 }, deviceScaleFactor: DPR }));
   console.log("livewire morph");
   await livewireChecks(browser);
+  console.log("form inputs");
+  await formInputChecks(browser, check);
 } finally {
   await browser.close();
 }

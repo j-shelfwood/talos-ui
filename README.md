@@ -934,6 +934,56 @@ Parts: `caption`, `fill`, `rail`, `readout`, `ticks`
 </details>
 
 <details>
+<summary><code>&lt;talos-money-input&gt;</code> An amount of money.</summary>
+
+An amount of money. The field shows the amount grouped and to the currency's minor unit in the element's locale ("1,234.50"), with the currency symbol on the side the locale writes it; the form submits the raw number ("1234.5"). Typing, committing and the keyboard are those of <talos-number-field>: Up / Down nudge by `step` (default 1), Enter commits, Esc reverts; the stepper buttons show only when `step` is set.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-money-input`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
+| `min` | string |  | bounds; absent is unbounded. |
+| `max` | string |  | bounds; absent is unbounded. |
+| `step` | string | `1` | nudge size, > 0; set, it shows the stepper buttons. |
+| `precision` | number | `the currency's minor unit` | fraction digits. |
+| `locale` | string | `nearest lang` | BCP 47 tag for display, symbol side and typed text. |
+| `currency` | string | `EUR` | ISO 4217 code. |
+| `label` | string |  | accessible name of the input. |
+| `placeholder` | string |  | text shown while empty. |
+| `disabled` | boolean |  | no typing or stepping; not submitted. |
+| `readonly` | boolean |  | shown and submitted, not editable. |
+| `required` | boolean |  | an empty value is invalid (valueMissing) |
+| `decrement-label` | string | `Decrease` | decrement button name. |
+| `increment-label` | string | `Increase` | increment button name. |
+| `required-message` | string | `Enter a number.` | validation message when required and empty. |
+| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.valueAsNumber: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `stepUp(n?): void`
+- `stepDown(n?): void`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-notch&gt;</code> Declarative edge cut-out.</summary>
 
 Declarative edge cut-out. Pure data carrier — its parent <talos-panel> reads toSegment() to build the outline.
@@ -949,6 +999,63 @@ Import: `@j_shelfwood/talos-ui/wc/talos-notch`
 Methods:
 
 - `toSegment(): Segment | null`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-number-field&gt;</code> A number you type or nudge (WAI-ARIA APG Spinbutton).</summary>
+
+A number you type or nudge (WAI-ARIA APG Spinbutton). A text input with a decrement and an increment button on either side; the buttons step once on press and repeat while held. The typed text is read in the element's locale and committed on Enter or blur, clamped to [min, max]; a nudge also snaps to the step grid that starts at `min` (else 0).
+
+Import: `@j_shelfwood/talos-ui/wc/talos-number-field`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number |  | the number, a plain decimal ("12.5"); absent or blank is no value (reflects) |
+| `min` | number |  | bounds; absent is unbounded. |
+| `max` | number |  | bounds; absent is unbounded. |
+| `step` | number | `1` | nudge size, > 0. |
+| `precision` | number | `the step's digits` | fraction digits shown and kept. |
+| `locale` | string | `nearest lang` | BCP 47 tag for display and typed text. |
+| `label` | string |  | accessible name of the input. |
+| `placeholder` | string |  | text shown while empty. |
+| `disabled` | boolean |  | no typing or stepping; not submitted. |
+| `readonly` | boolean |  | shown and submitted, not editable. |
+| `required` | boolean |  | an empty value is invalid (valueMissing) |
+| `decrement-label` | string | `Decrease` | decrement button name. |
+| `increment-label` | string | `Increase` | increment button name. |
+| `required-message` | string | `Enter a number.` | validation message when required and empty. |
+| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.valueAsNumber: number`
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `stepUp(n?): void`
+- `stepDown(n?): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `affix`, `decrement`, `field`, `increment`, `input`
 
 </details>
 

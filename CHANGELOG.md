@@ -6,6 +6,11 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Added
+- `<talos-number-field>`: a number you type or nudge (APG Spinbutton). Decrement and increment buttons step once on press and repeat while held; Up/Down step, Page Up/Down step ten, Home/End go to `min`/`max`, Enter commits the typed text (read in the element's locale and clamped), Esc reverts it. A nudge snaps to the `step` grid from `min`. Form-associated: submits the raw number, `required` reports valueMissing. `.valueAsNumber`, `stepUp()`, `stepDown()`.
+- `<talos-money-input>`: an amount shown grouped to the currency's minor unit with the symbol on the locale's side (`currency`, `locale`); submits the raw number. The number field's keyboard; the stepper shows only with `step`.
+- `src/wc/field.ts` (`FIELD_CSS`, `FIELD_BUTTON_CSS`): the shadow-root text-field chrome (edge/fill ladder, cut corner, invalid and disabled states, forced colors) for form controls. `format.ts` gains `parseNumber(el, text)` (typed text in the element's locale), `currencyParts(el)` and `currencyOf(el)`.
+
 ## [0.17.3] — 2026-12-14
 
 ### Changed

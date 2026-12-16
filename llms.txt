@@ -87,7 +87,7 @@ Consumers rebuilt these although the package ships them:
 
 ## Web components
 
-33 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
+35 elements. Interactive ones emit bubbling, composed `talos:*` CustomEvents and are keyboard operable; read-only ones carry `role` and a live `aria-label`. Every instrument takes `warn` / `crit` thresholds the same way (`invert` flips the direction) and colours through `--talos-success` / `--talos-warning` / `--talos-danger`.
 
 | tag | what | attributes | JS API and events |
 |---|---|---|---|
@@ -107,7 +107,9 @@ Consumers rebuilt these although the package ships them:
 | `<talos-matrix>` | A dense N×M cell grid where each cell's COLOUR is a banded value. | cols, rows, warn, crit, invert, terminator, terminator-width, gap, label, state, updated-at, stale-after, format, precision, currency, locale | .cells, .highlight, talos:cell |
 | `<talos-menu-button>` | A WAI-ARIA APG Menu Button over server-rendered light DOM: a trigger button and a `.talos-menu` of items. | open, placement, static | .open, .trigger (read-only), .menu (read-only), talos:close, talos:open, talos:select |
 | `<talos-meter>` | A linear level/threshold meter. | value, min, max, warn, crit, invert, label, unit, width, ticks, compact, format, precision, currency, locale, state, updated-at, stale-after, static, duration | .value, talos:band |
+| `<talos-money-input>` | An amount of money. | value, min, max, step, precision, locale, currency, label, placeholder, disabled, readonly, required, decrement-label, increment-label, required-message, aria-invalid, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .valueAsNumber, stepUp(n), stepDown(n) |
 | `<talos-notch>` | Declarative edge cut-out. | edge, width, depth | toSegment() |
+| `<talos-number-field>` | A number you type or nudge (WAI-ARIA APG Spinbutton). | value, min, max, step, precision, locale, label, placeholder, disabled, readonly, required, decrement-label, increment-label, required-message, aria-invalid, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .valueAsNumber, stepUp(n), stepDown(n), change, input, talos:change |
 | `<talos-odometer>` | A rolling big-number total where the DIGIT MOTION is the throughput. | value, digits, group, label, unit, duration, format, precision, currency, locale, state, updated-at, stale-after, static | .value, set(value) |
 | `<talos-orbital>` | A radial system instrument. | rings, warn, crit, size, core-sub, selected, state, updated-at, stale-after, static, label, invert, format, precision, currency, locale | .nodes, .selected, update(), .running (read-only), talos:band, talos:hover, talos:select |
 | `<talos-panel>` | Chamfered/notched panel rendered as an SVG outline, with slotted content on top. | panel-width, panel-height, fill, edge, stroke-width, animate, static, duration |  |

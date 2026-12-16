@@ -1,0 +1,86 @@
+/**
+ * Real-browser checks for the text-like form inputs (number field, money,
+ * phone, password, one-time code, tags, edit in place, number pad): real
+ * keyboard and pointer input, and FormData read from a real <form>, which is
+ * what ElementInternals submits and happy-dom cannot show. Called from
+ * chamfer.ts with its `check` reporter.
+ */
+import assert from "node:assert/strict";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import type { Browser, Page } from "playwright-core";
+
+type Check = (name: string, fn: () => void) => void;
+
+const FORM = /* html */ `
+  <form id="fi" style="display:grid;gap:16px;width:360px;margin:32px">
+    <talos-number-field id="nf" name="qty" label="Quantity" min="0" max="50" value="5"></talos-number-field>
+    <talos-money-input id="mi" name="price" label="Price" currency="EUR" locale="nl" min="0"></talos-money-input>
+  </form>`;
+
+/** The active element through shadow roots. */
+const deepActive = (page: Page) =>
+  page.evaluate(() => {
+    let a: Element | null = document.activeElement;
+    while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+    return a ? `${(a.getRootNode() as ShadowRoot).host?.id ?? ""}:${a.getAttribute("part") ?? a.localName}` : null;
+  });
+
+const formData = (page: Page) =>
+  page.evaluate(() => [...new FormData(document.getElementById("fi") as HTMLFormElement).entries()].map(([k, v]) => `${k}=${v}`));
+
+export async function formInputChecks(browser: Browser, check: Check): Promise<void> {
+  const page = await browser.newPage({ viewport: { width: 800, height: 900 } });
+  const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/index.ts")], target: "browser" });
+  await page.setContent(`<!doctype html><html lang="en"><body style="background:#111;color:#eee">${FORM}</body></html>`);
+  await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
+  await page.waitForFunction(() => customElements.get("talos-number-field") !== undefined);
+  await page.evaluate(() => {
+    const w = window as unknown as { seen: string[] };
+    w.seen = [];
+    for (const t of ["input", "change", "talos:change"])
+      document.getElementById("fi")!.addEventListener(t, (e) => w.seen.push(`${t}:${(e.target as Element).id}`));
+  });
+  const seen = () => page.evaluate(() => (window as unknown as { seen: string[] }).seen.splice(0));
+
+  // Number field: Tab lands on the input, keys step, typed text commits on Enter.
+  await page.focus("#nf");
+  assertEq(check, "number field: focus is the input", await deepActive(page), "nf:input");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("PageUp");
+  assertEq(check, "number field: Up then Page Up steps 1 + 10", await page.$eval("#nf", (e) => (e as HTMLElement & { value: string }).value), "16");
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("120");
+  assertEq(check, "number field: each key step fires input, change, talos:change; typing fires none", await seen(), ["input:nf", "change:nf", "talos:change:nf", "input:nf", "change:nf", "talos:change:nf"]);
+  await page.keyboard.press("Enter");
+  assertEq(check, "number field: Enter commits the typed text clamped to max", await formData(page), ["qty=50"]);
+  const box = (await page.locator("#nf").locator("[part=decrement]").boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(400 + 60 * 5);
+  await page.mouse.up();
+  const held = Number(await page.$eval("#nf", (e) => (e as HTMLElement & { value: string }).value));
+  check("number field: holding decrement repeats", () => assert.ok(held <= 46 && held >= 30, String(held)));
+  await page.waitForTimeout(200);
+  assertEq(check, "number field: release stops the repeat", Number(await page.$eval("#nf", (e) => (e as HTMLElement & { value: string }).value)), held);
+  assertEq(check, "number field: the press kept focus in the input", await deepActive(page), "nf:input");
+
+  // Money: nl locale, symbol leading, grouped display, raw form value.
+  await page.focus("#mi");
+  await page.keyboard.type("1234,5");
+  await page.keyboard.press("Tab");
+  const money = await page.evaluate(() => {
+    const el = document.getElementById("mi")!;
+    return { text: el.shadowRoot!.querySelector("input")!.value, symbol: el.shadowRoot!.querySelector(".affix:not([hidden])")?.textContent };
+  });
+  assertEq(check, "money: blur commits and shows the grouped amount with the symbol", money, { text: "1.234,50", symbol: "€" });
+  assertEq(check, "money: the form submits the raw amount", (await formData(page)).find((e) => e.startsWith("price=")), "price=1234.5");
+
+  await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
+  assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5"]);
+  await page.close();
+}
+
+function assertEq(check: Check, name: string, actual: unknown, expected: unknown): void {
+  check(name, () => assert.deepEqual(actual, expected));
+}
