@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 68 | 18 | 37 |
+| Core UI | 123 | 69 | 18 | 36 |
 | Sounds | 19 | 0 | 0 | 19 |
 | Media and lists | 5 | 0 | 0 | 5 |
 | Charts | 36 | 16 | 3 | 17 |
 | Studies | 6 | 0 | 3 | 3 |
-| **all** | **189** | **84** | **24** | **81** |
+| **all** | **189** | **85** | **24** | **80** |
 
 ## Core UI
 
@@ -37,7 +37,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | avatar | Show who someone is | `.talos-avatar`, `.talos-avatar-group` |
 | [x] | date-picker | Pick a date | `<talos-date-picker>`, `<talos-calendar>` |
 | [ ] | date-range-picker | Pick a start and end date, drag either end | calendar picks one date only |
-| [ ] | cursor-caption | Label what a press will do | |
+| [x] | cursor-caption | Label what a press will do | `<talos-cursor-caption>` (`[data-caption]` or `caption` beside the pointer, also at :focus-visible) |
 | [x] | accordion | Open one section at a time | `.talos-accordion` (native details, `name` group) |
 | [x] | alert | Show an important notice | `.talos-alert` |
 | [ ] | ambient-light | Light a page from its picture | `.ambient-overlay` is the grid, not image-derived |

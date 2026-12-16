@@ -41,6 +41,7 @@ import { TalosChart } from "./talos-chart";
 import { TalosStatChart } from "./talos-stat-chart";
 import { TalosMultiples } from "./talos-multiples";
 import { TalosAction } from "./talos-action";
+import { TalosCursorCaption } from "./talos-cursor-caption";
 import { TalosContextMenu } from "./talos-context-menu";
 import { TalosHighlight } from "./talos-highlight";
 import { TalosPrivate } from "./talos-private";
@@ -51,7 +52,7 @@ import { TalosDownload } from "./talos-download";
 import { TalosCopy } from "./talos-copy";
 
 
-export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload, TalosDelete, TalosHold, TalosCount, TalosPrivate, TalosHighlight, TalosContextMenu };
+export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosMenuButton, TalosCombobox, TalosCommand, TalosCalendar, TalosDatePicker, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCopy, TalosDownload, TalosDelete, TalosHold, TalosCount, TalosPrivate, TalosHighlight, TalosContextMenu, TalosCursorCaption };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
 export type { NumberFormat } from "./format";
@@ -115,6 +116,7 @@ if (typeof customElements !== "undefined") {
   define("talos-chart", TalosChart);
   define("talos-stat-chart", TalosStatChart);
   define("talos-multiples", TalosMultiples);
+  define("talos-cursor-caption", TalosCursorCaption);
   define("talos-context-menu", TalosContextMenu);
   define("talos-highlight", TalosHighlight);
   define("talos-private", TalosPrivate);

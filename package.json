@@ -34,6 +34,7 @@
     "./dist/wc/talos-copy.js",
     "./dist/wc/talos-corner.js",
     "./dist/wc/talos-count.js",
+    "./dist/wc/talos-cursor-caption.js",
     "./dist/wc/talos-date-picker.js",
     "./dist/wc/talos-delete.js",
     "./dist/wc/talos-delta.js",

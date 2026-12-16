@@ -703,6 +703,24 @@ Properties:
 </details>
 
 <details>
+<summary><code>&lt;talos-cursor-caption&gt;</code> A caption that follows the pointer and says what a press will do here ("Open run", "Drag to pan").</summary>
+
+A caption that follows the pointer and says what a press will do here ("Open run", "Drag to pan"). The text comes from the nearest [data-caption] under the pointer, else the element's `caption`; with neither the caption hides. Keyboard focus that lands visibly (:focus-visible) on a [data-caption] element shows the same caption at that element.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-cursor-caption`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `caption` | string |  | the text for the whole region when no [data-caption] is nearer. |
+| `offset` | number | `14` | px between the pointer and the caption. |
+
+Methods:
+
+- `captionFor(node: EventTarget | null): string`: The caption for a node: its nearest [data-caption] inside this element, else `caption`.
+
+</details>
+
+<details>
 <summary><code>&lt;talos-date-picker&gt;</code> A date text field with a button that opens a &lt;talos-calendar&gt; in an anchored popover.</summary>
 
 A date text field with a button that opens a <talos-calendar> in an anchored popover: the WAI-ARIA APG Date Picker Dialog, form-associated, valued as `Y-m-d`.

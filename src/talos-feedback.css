@@ -890,6 +890,41 @@ talos-highlight[static] .talos-highlight__box { transition: opacity var(--talos-
   .talos-highlight__box { border: 2px solid Highlight; background: none; }
 }
 
+/* --- Cursor caption ---------------------------------------------------------- */
+/* <talos-cursor-caption> shows one fixed .talos-cursor-caption__box beside the
+   pointer while the host has [data-showing]; never hit-testable, so it cannot
+   steal the hover it follows. */
+talos-cursor-caption { display: contents; }
+.talos-cursor-caption__box {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: var(--talos-z-overlay);
+  padding: var(--talos-space-1) var(--talos-space-2);
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  font-weight: 300;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  white-space: nowrap;
+  color: var(--talos-text-primary);
+  background: var(--talos-surface-4);
+  border: 1px solid var(--talos-edge-strong);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--talos-dur-fast) linear, visibility 0s linear var(--talos-dur-fast);
+}
+talos-cursor-caption[data-showing] > .talos-cursor-caption__box {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--talos-dur-fast) linear;
+}
+@media (forced-colors: active) {
+  .talos-cursor-caption__box { border-color: CanvasText; }
+}
+
 /* Delete: the undo window drains the fill (left to right = time left) on a
    warning edge; committed reads muted. Hold: the fill is the danger channel,
    because what it confirms cannot be undone. */
