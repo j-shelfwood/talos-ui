@@ -203,6 +203,30 @@ const INSTRUMENTS: Instrument[] = [
     },
   },
   {
+    tag: "talos-scatter", base: ``,
+    setup: (el) => (el.series = [{ points: [{ x: 1, y: 10 }, { x: 3, y: 12345.5 }] }, { points: [{ x: 2, y: 40, size: 5 }] }]),
+    probes: { min: true, max: true, label: true, precision: true, format: true, locale: true, ...STATE },
+  },
+  {
+    tag: "talos-swarm", base: `data="5 95 5"`,
+    probes: {
+      min: true, max: true, label: true, unit: true, precision: true, format: true, locale: { base: `data="1 12345.5"` },
+      data: { set: "1 2 3" }, ...STATE,
+    },
+  },
+  {
+    tag: "talos-ridge", base: ``, setup: (el) => (el.groups = [{ label: "a", values: [10, 12, 14] }, { label: "b", values: [40, 45] }]),
+    probes: { min: true, max: true, label: true, unit: true, precision: true, format: true, ...STATE },
+  },
+  {
+    tag: "talos-horizon", base: ``, setup: (el) => (el.series = [{ values: [10, -40, 60] }, { values: [5, 95] }]),
+    probes: { max: true, label: true, unit: true, precision: true, format: true, ...STATE },
+  },
+  {
+    tag: "talos-slope", base: ``, setup: (el) => (el.series = [{ values: [10, 40] }, { values: [12345.5, 20] }]),
+    probes: { min: true, max: true, label: true, precision: true, format: true, locale: true, ...STATE },
+  },
+  {
     tag: "talos-percentile", base: `p50="10" p90="30" p99="45"`,
     probes: {
       min: true, max: true, warn: { set: "40" }, crit: { set: "40" }, invert: { base: `warn="40"` }, label: true,

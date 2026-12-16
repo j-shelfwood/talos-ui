@@ -3,7 +3,8 @@ import {
   areaPath, brushDomain, CHART_PATTERNS, DASHES, extentX, extentY, forecastCrossing, formatX, lastReading,
   linearFit, linearScale, linePath, MARK_SHAPES, markFilled, markPath, MAX_POINTS, MAX_SERIES, nearestIndex,
   niceDomain, niceTicks, normalizeSeries, onBaseline, patternDefs, patternFill, periodDelta, primarySeries,
-  readingAt, renderLegend, renderTicks, stackSeries, stepIndex, timeTicks, toX, xValues,
+  readingAt, renderLegend, renderTicks, stackSeries, stepIndex, timeTicks, toX, xValues, bandwidth, density,
+  quantile, rankSeries,
 } from "./chart-frame";
 
 const id = (v: number) => v;
@@ -91,7 +92,7 @@ describe("chart-frame scales and ticks", () => {
     expect(formatX(el, Date.UTC(2026, 2, 4), "time", 30 * 864e5)).toBe("4 Mar");
   });
 
-  test("extentX / extentY; areas and bars include zero; stacked reads stack tops", () => {
+  test("extentX / extentY; areas and bars include zero; stacked reads the stack extent", () => {
     const ss = normalizeSeries([{ values: [5, 7] }, { values: [2, null], kind: "area" }]);
     expect(extentX(ss)).toEqual([0, 1]);
     expect(extentY([ss[0]])).toEqual([5, 7]);
@@ -112,6 +113,58 @@ describe("chart-frame scales and ticks", () => {
     const st = stackSeries(ss);
     expect(st.get("a")).toEqual([{ x: 0, y0: 0, y1: 1 }, { x: 1, y0: 0, y1: null }]);
     expect(st.get("b")).toEqual([{ x: 0, y0: 1, y1: 3 }, { x: 1, y0: 0, y1: 3 }]);
+  });
+});
+
+describe("chart-frame stack offsets", () => {
+  const two = () => normalizeSeries([{ id: "a", values: [1, 3, null, 0], kind: "area" }, { id: "b", values: [3, 1, 2, 0], kind: "area" }]);
+
+  test("expand: each x fills 0..1, a share per layer; an x totalling 0 is a gap, not 0%", () => {
+    const st = stackSeries(two(), "expand");
+    expect(st.get("a")).toEqual([{ x: 0, y0: 0, y1: 0.25 }, { x: 1, y0: 0, y1: 0.75 }, { x: 2, y0: 0, y1: null }, { x: 3, y0: 0, y1: null }]);
+    expect(st.get("b")!.map((p) => p.y1)).toEqual([1, 1, 1, null]);
+    expect(extentY(two(), { stacked: st })).toEqual([0, 1]);
+  });
+
+  test("center: the stack flows around 0, half its total above and below", () => {
+    const st = stackSeries(two(), "center");
+    expect(st.get("a")![0]).toEqual({ x: 0, y0: -2, y1: -1 });
+    expect(st.get("b")![0]).toEqual({ x: 0, y0: -1, y1: 2 });
+    expect(st.get("b")![2]).toEqual({ x: 2, y0: -1, y1: 1 });
+    expect(extentY(two(), { stacked: st })).toEqual([-2, 2]);
+  });
+});
+
+describe("chart-frame distributions and ranks", () => {
+  test("quantile interpolates; bandwidth follows Silverman and never collapses to 0", () => {
+    expect(quantile([1, 2, 3, 4], 0.5)).toBe(2.5);
+    expect(quantile([], 0.5)).toBeNaN();
+    expect(bandwidth([5, 5, 5])).toBe(1);
+    const bw = bandwidth([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(bw).toBeGreaterThan(1);
+    expect(bw).toBeLessThan(3);
+  });
+
+  test("density integrates to about 1 and peaks at the cluster", () => {
+    const vals = [10, 11, 12, 11, 10, 30];
+    const at = Array.from({ length: 801 }, (_, i) => -20 + i * 0.1);
+    const d = density(vals, at);
+    const area = d.reduce((a, v) => a + v * 0.1, 0);
+    expect(area).toBeGreaterThan(0.99);
+    expect(area).toBeLessThan(1.01);
+    const peak = at[d.indexOf(Math.max(...d))];
+    expect(peak).toBeGreaterThan(9);
+    expect(peak).toBeLessThan(13);
+    expect(density([NaN], [0, 1])).toEqual([0, 0]);
+  });
+
+  test("rankSeries: 1 = highest, ties share the better rank, a gap has no rank", () => {
+    const ss = normalizeSeries([{ id: "a", values: [5, 1, null] }, { id: "b", values: [3, 9, 4] }, { id: "c", values: [5, 2, 1] }]);
+    const r = rankSeries(ss);
+    expect(r.get("a")!.map((p) => p.y)).toEqual([1, 3, null]);
+    expect(r.get("b")!.map((p) => p.y)).toEqual([3, 1, 1]);
+    expect(r.get("c")!.map((p) => p.y)).toEqual([1, 2, 2]);
+    expect(rankSeries(ss, "asc").get("b")!.map((p) => p.y)).toEqual([1, 3, 2]);
   });
 });
 
