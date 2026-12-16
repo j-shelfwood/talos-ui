@@ -99,7 +99,7 @@ export class TalosStatus extends elementBase() {
         }
         :host([scan]) .bar::after {
           opacity: 1;
-          animation: talos-status-scan var(--_scan-dur, 3s) linear infinite;
+          animation: var(--talos-still, talos-status-scan var(--_scan-dur, 3s) linear infinite);
         }
         @keyframes talos-status-scan {
           to { transform: translateX(100%); }

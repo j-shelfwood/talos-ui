@@ -105,7 +105,7 @@ export class TalosFileUpload extends FormControl {
           background-repeat: no-repeat;
           clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
           text-align: center;
-          transition: background-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease), border-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease);
+          transition: var(--talos-still, background-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease), border-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease));
         }
         .zone[data-over] { border-style: solid; border-color: var(--_fg); background-color: var(--_hover); }
         .prompt { color: var(--_muted); }

@@ -142,7 +142,7 @@ export class TalosTicker extends elementBase() {
           from { opacity: 0; transform: translateY(-0.4rem); }
           to   { opacity: 1; transform: none; }
         }
-        .row.arrive { animation: arrive var(--_dur, 220ms) ease-out; }
+        .row.arrive { animation: var(--talos-still, arrive var(--_dur, 220ms) ease-out); }
       </style>
       <span class="caption" part="caption"></span>
       <div class="list" part="list"></div>

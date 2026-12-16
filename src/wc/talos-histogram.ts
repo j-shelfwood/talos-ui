@@ -63,9 +63,9 @@ export class TalosHistogram extends elementBase() {
         /* Bars tween only when render() sets .animate (motionOff gate: the
            static attribute or reduced motion); the media rule covers a
            reduced-motion change between renders. */
-        .animate .bar { transition: height var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
+        .animate .bar { transition: var(--talos-still, height var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
                                     y var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
-                                    fill 180ms ease; }
+                                    fill 180ms ease); }
         @media (prefers-reduced-motion: reduce) { .bar { transition: none !important; } }
         .axis { stroke: var(--talos-edge-subtle, hsl(0 0% 100% / 0.1)); stroke-width: 1; }
       </style>

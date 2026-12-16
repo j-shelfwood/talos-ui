@@ -43,6 +43,7 @@ import { motionOff, num, upgradeProps } from "./bands";
 import { parsePlacement, type Side } from "./place";
 import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
 import { elementBase } from "./base";
+import { CHAMFER_DECLS } from "./render";
 
 const GAP = 8;
 const MARGIN = 8;
@@ -110,15 +111,7 @@ export class TalosPopover extends elementBase() {
           overflow: auto;
           padding: 12px 14px;
           border: 1px solid var(--_edge);
-          background-color: var(--_fill);
-          background-image:
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut);
-          background-position: 100% 0, 0 100%;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          background-color: var(--_fill);${CHAMFER_DECLS}
         }
         .arrow {
           position: absolute;

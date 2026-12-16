@@ -134,8 +134,8 @@ export class TalosPercentile extends elementBase() {
         .lbl.median { fill: var(--_nominal); }
         :host(:not([reduced])) .mark,
         :host(:not([reduced])) .lbl {
-          transition: transform var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
-                      stroke 180ms ease, fill 180ms ease;
+          transition: var(--talos-still, transform var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease),
+                      stroke 180ms ease, fill 180ms ease);
         }
       </style>
       <span class="caption" part="caption"></span>

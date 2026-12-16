@@ -59,8 +59,8 @@ export class TalosSoundToggle extends elementBase() {
           letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
           padding: 0.4rem 0.75rem;
           cursor: pointer;
-          transition: color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease),
-                      border-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease);
+          transition: var(--talos-still, color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease),
+                      border-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease));
         }
         button:hover { color: var(--_fg); }
         button[aria-pressed="true"] { color: var(--_fg); border-color: var(--_fg); }

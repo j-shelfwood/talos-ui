@@ -73,7 +73,7 @@ const STYLE = /* css */ `
     font-size: 1.4rem;
     text-align: center;
     outline: none;
-    transition: border-color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease);
+    transition: var(--talos-still, border-color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease));
   }
   .cell:hover { border-color: var(--_edge-hover); }
   .cell:focus { border-color: var(--_edge-focus); background: var(--_fill-focus); }

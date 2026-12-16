@@ -90,10 +90,10 @@ export class TalosLed extends elementBase() {
           /* glow encodes presence, not decoration: it's the state colour, sized
              to the dot, so a brighter halo never means anything the fill doesn't. */
           box-shadow: 0 0 calc(var(--_d) * 0.6) hsl(var(--_c-hsl, 0 0% 100%) / 0);
-          transition: background var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease);
+          transition: var(--talos-still, background var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease));
         }
         /* live = actively reporting: a slow steady pulse. */
-        :host([live]) .dot { animation: talos-led-pulse 2.4s ease-in-out infinite; }
+        :host([live]) .dot { animation: var(--talos-still, talos-led-pulse 2.4s ease-in-out infinite); }
         @keyframes talos-led-pulse {
           0%, 100% { opacity: 1; box-shadow: 0 0 0 0 transparent; }
           50%      { opacity: 0.55; box-shadow: 0 0 calc(var(--_d) * 0.8) var(--_c); }

@@ -105,6 +105,9 @@
   /* Status pulse cadence: live dots, live rows, the timeline now-mark, the
      reduced-motion spinner. A signal rate, so it does not follow --talos-dur-*. */
   --talos-pulse-period: 2.4s;
+  /* --talos-still is unset here, so every shadow-root `animation:` and
+     `transition:` falls back to its own value; the page switch below sets it to
+     `none` and the value inherits into every talos shadow root. */
 
   /* --- Ambient grid ------------------------------------------------------ */
   --talos-grid-cell: 32px;
@@ -365,6 +368,15 @@
   --talos-brand-ink-hsl: 0 0% 100%;
   --talos-accent: color-mix(in oklch, var(--talos-brand), var(--talos-foreground) var(--talos-accent-shift-light-ink));
   --talos-brand-hover: color-mix(in oklch, var(--talos-brand) 85%, black);
+}
+
+/* Page motion off: the motion switch (data-talos-motion="off") or the
+   slow-device guard (data-talos-speed="low") on <html>. Custom properties
+   inherit into shadow roots, so this one value stills every talos element;
+   talos.css stops the light-DOM motion. */
+[data-talos-motion="off"],
+[data-talos-speed="low"] {
+  --talos-still: none;
 }
 
 } /* @layer base.talos */

@@ -87,7 +87,7 @@ export class TalosSunburst extends elementBase() {
         .hole { fill: transparent; cursor: pointer; }
         .centre { font-size: 5px; letter-spacing: 0.08em; fill: var(--_muted); text-anchor: middle; text-transform: uppercase; }
         .centre-value { font-size: 7px; fill: var(--_ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
-        .animate .rings { animation: talos-sunburst-in var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease); }
+        .animate .rings { animation: var(--talos-still, talos-sunburst-in var(--_dur, var(--talos-dur-mid, 320ms)) var(--talos-ease-out, ease)); }
         @keyframes talos-sunburst-in { from { opacity: 0; transform: scale(0.92); } }
         .rings { transform-origin: 50px 50px; }
         @media (prefers-reduced-motion: reduce) { .rings { animation: none !important; } }

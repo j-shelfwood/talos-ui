@@ -100,6 +100,27 @@
   color: var(--talos-muted-foreground);
 }
 
+/* Section title — a heading that opens a section: an optional eyebrow above,
+   a hairline rule below that runs the width of the section. talos-motion.css
+   draws the rule and lifts the heading in as the section scrolls into view.
+     <h2 class="talos-section-title"><span class="talos-eyebrow">02 / Relays</span>Signal paths</h2> */
+.talos-section-title {
+  display: grid;
+  gap: var(--talos-space-1);
+  font-family: var(--talos-font-display);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--talos-text-primary);
+}
+.talos-section-title::after {
+  content: "";
+  display: block;
+  block-size: 1px;
+  margin-block-start: var(--talos-space-2);
+  background: linear-gradient(to right, var(--talos-edge-strong), transparent);
+  transform-origin: left center;
+}
+
 /* Status dot — the single accent. */
 .talos-dot {
   width: 7px;

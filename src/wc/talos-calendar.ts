@@ -63,6 +63,7 @@
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
+import { CHAMFER_DECLS } from "./render";
 import {
   addDays,
   addMonths,
@@ -160,15 +161,7 @@ export class TalosCalendar extends FormControl {
           box-sizing: border-box;
           padding: 10px 12px 12px;
           border: 1px solid var(--_edge);
-          background-color: var(--_fill);
-          background-image:
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut);
-          background-position: 100% 0, 0 100%;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          background-color: var(--_fill);${CHAMFER_DECLS}
         }
         :host([disabled]) .panel, .panel[data-disabled] { opacity: 0.5; }
         .header {
@@ -199,7 +192,7 @@ export class TalosCalendar extends FormControl {
           background: transparent;
           color: var(--_muted);
           cursor: pointer;
-          transition: color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease);
+          transition: var(--talos-still, color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
         }
         .nav:hover:not(:disabled) { color: var(--_fg); border-color: var(--_edge-strong); }
         .nav:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -225,8 +218,8 @@ export class TalosCalendar extends FormControl {
           border-radius: var(--talos-radius-sm, 2px);
           cursor: pointer;
           user-select: none;
-          transition: color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease),
-                      border-color var(--_dur) var(--talos-ease-out, ease);
+          transition: var(--talos-still, color var(--_dur) var(--talos-ease-out, ease), background-color var(--_dur) var(--talos-ease-out, ease),
+                      border-color var(--_dur) var(--talos-ease-out, ease));
         }
         td[data-date]:hover { background-color: var(--_hover); }
         td[aria-current="date"] { border-color: var(--_edge-strong); }

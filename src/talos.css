@@ -753,6 +753,21 @@ button.talos-flag { cursor: pointer; }
   }
 }
 
+/* AMBIENT GLOW — a soft wash from the top of the viewport in the colour
+   `glowFromImage()` (ambient runtime) writes as --talos-glow-hsl. Unset, the
+   gradient is invalid at computed time and the layer paints nothing. <div class="ambient-glow" aria-hidden="true"> */
+.ambient-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    120vmax 70vmax at 50% -10%,
+    hsl(var(--talos-glow-hsl) / var(--talos-glow-alpha, 0.22)),
+    transparent 70%
+  );
+}
+
 /* BENTO CASCADE is not in the core: a staggered blur/brightness ENTRANCE is
    "motion as transition," which PHILOSOPHY.md principle 3 rejects ("motion is
    telemetry, not transition"). Grid layout (.bento-grid / .talos-grid) stays in
@@ -862,5 +877,30 @@ a.glass-panel .glass-panel-content { text-decoration: none; color: inherit; }
   .interactive-panel:focus-visible,
   .glass-panel:focus-visible { animation: none; }
 }
+
+/* ----------------------------------------------------------------------------
+   PAGE MOTION OFF — data-talos-motion="off" (the motion switch) or
+   data-talos-speed="low" (the slow-device guard) on <html> stops every
+   light-DOM animation and transition; tokens.css sets --talos-still for the
+   shadow roots. Content keeps its final frame: no entrance hides anything.
+   -------------------------------------------------------------------------- */
+:root:is([data-talos-motion="off"], [data-talos-speed="low"]) {
+  scroll-behavior: auto !important;
+}
+:root:is([data-talos-motion="off"], [data-talos-speed="low"]) *,
+:root:is([data-talos-motion="off"], [data-talos-speed="low"]) *::before,
+:root:is([data-talos-motion="off"], [data-talos-speed="low"]) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+:root:is([data-talos-motion="off"], [data-talos-speed="low"]) .interactive-panel:hover { --talos-lift: 0px; }
+
+/* The slow-device guard also drops the costly paint: backdrop blur and the
+   crosshair that follows the pointer. */
+:root[data-talos-speed="low"] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+:root[data-talos-speed="low"] .ambient-overlay { --talos-crosshair: transparent; }
 
 } /* @layer components.talos */

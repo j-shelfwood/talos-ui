@@ -585,4 +585,48 @@ talos-context-menu { display: contents; }
   }
 }
 
+/* --- Text link -------------------------------------------------------------
+   A link in running text outside .prose: <a class="talos-link" href>. The
+   underline is the cue (never colour alone, WCAG 1.4.1); hover thickens it,
+   focus draws the shared ring, a visited link dims to the secondary ink, and
+   a link that leaves the site (target="_blank", rel~="external" or
+   .talos-link--external) ends in the icon set's `external` glyph. The glyph
+   is decorative: say "opens in a new tab" in the text or an aria-label. */
+.talos-link {
+  color: var(--talos-text-primary);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: hsl(var(--talos-foreground-hsl) / 0.45);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--talos-dur-fast) ease, color var(--talos-dur-fast) ease;
+}
+.talos-link:hover {
+  color: var(--talos-foreground);
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+}
+.talos-link:visited { color: var(--talos-text-secondary); }
+.talos-link:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+  text-decoration-color: currentColor;
+}
+.talos-link:is([target="_blank"], [rel~="external"], .talos-link--external)::after {
+  content: "";
+  display: inline-block;
+  inline-size: 0.8em;
+  block-size: 0.8em;
+  margin-inline-start: 0.2em;
+  vertical-align: -0.05em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M11 5H5v11l3 3h11v-6M14 4h6v6M20 4l-9 9'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'%3E%3Cpath d='M11 5H5v11l3 3h11v-6M14 4h6v6M20 4l-9 9'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .talos-link:is([target="_blank"], [rel~="external"], .talos-link--external)::after { background: LinkText; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talos-link { transition: none; }
+}
+
 } /* @layer components.talos */
