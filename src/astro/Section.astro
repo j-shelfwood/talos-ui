@@ -1,0 +1,46 @@
+---
+/**
+ * Section: a titled page section (eyebrow, heading, lead) around its content.
+ * The other marketing wrappers render inside it when given a `title`.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <Section eyebrow="Pricing" title="Plans" lead="…" center>…</Section>
+ *
+ * Without a title, eyebrow or lead it renders its content alone, so a wrapper
+ * can always pass through it.
+ */
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"section"> {
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+  /** Heading level of the title (default 2). */
+  level?: 2 | 3;
+  /** Centre the head. */
+  center?: boolean;
+}
+
+const { title, eyebrow, lead, level = 2, center = false, class: className, id, ...rest } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+const titled = Boolean(title || eyebrow || lead);
+const headingId = title ? `${id ?? `talos-section-${Math.random().toString(36).slice(2, 8)}`}-title` : undefined;
+---
+
+{titled ? (
+  <section
+    class:list={["talos-section", center && "talos-section--center", className]}
+    id={id}
+    aria-labelledby={headingId}
+    {...rest}
+  >
+    <header class="talos-section__head">
+      {eyebrow && <p class="talos-eyebrow">{eyebrow}</p>}
+      {title && <Heading class="talos-section__title" id={headingId}>{title}</Heading>}
+      {lead && <p class="talos-section__lead">{lead}</p>}
+    </header>
+    <slot />
+  </section>
+) : (
+  <slot />
+)}

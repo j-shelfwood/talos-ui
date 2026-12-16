@@ -1,0 +1,73 @@
+---
+/**
+ * ArticleGrid: the latest articles. Each card has an optional image, the
+ * date (a <time>), the title as a link stretched over the card (one tab
+ * stop per card) and an excerpt, in LinkCard's title voice and hover arrow.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <ArticleGrid title="Latest" articles={[
+ *     { href: "/blog/bands", title: "Bands, not colours", date: "2026-12-01",
+ *       excerpt: "…", image: "/img/bands.jpg", tag: "Design" },
+ *   ]} />
+ */
+import type { HTMLAttributes } from "astro/types";
+import Section from "./Section.astro";
+
+export interface Article {
+  href: string;
+  title: string;
+  /** ISO date (the <time datetime>). */
+  date?: string;
+  excerpt?: string;
+  image?: string;
+  /** Alt text of the image; empty by default (the title names the card). */
+  imageAlt?: string;
+  /** Short category after the date. */
+  tag?: string;
+}
+
+interface Props extends HTMLAttributes<"ul"> {
+  articles: Article[];
+  /** Intl date format for the visible date (default "en-GB", day month year). */
+  locale?: string;
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+}
+
+const { articles, locale = "en-GB", title, eyebrow, lead, class: className, ...rest } = Astro.props;
+const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const shown = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : fmt.format(d);
+};
+---
+
+<Section title={title} eyebrow={eyebrow} lead={lead}>
+  <ul class:list={["talos-articles", className]} {...rest}>
+    {articles.map((a) => (
+      <li>
+        <article class="talos-article-card talos-chamfer">
+          {a.image && (
+            <div class="talos-article-card__media">
+              <img src={a.image} alt={a.imageAlt ?? ""} loading="lazy" />
+            </div>
+          )}
+          <div class="talos-article-card__body">
+            {(a.date || a.tag) && (
+              <p class="talos-article-card__meta">
+                {a.date && <time datetime={a.date}>{shown(a.date)}</time>}
+                {a.tag && <span>{a.tag}</span>}
+              </p>
+            )}
+            <h3 class="talos-article-card__title">
+              <a class="talos-article-card__link" href={a.href}>{a.title}</a>
+            </h3>
+            {a.excerpt && <p class="talos-article-card__excerpt">{a.excerpt}</p>}
+          </div>
+          <span class="talos-article-card__arrow" aria-hidden="true">↗</span>
+        </article>
+      </li>
+    ))}
+  </ul>
+</Section>

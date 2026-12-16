@@ -2,8 +2,11 @@
 @layer components.talos {
 /* ============================================================================
    @j_shelfwood/talos-ui — TALOS-MARKETING.CSS   (Tier 2, opt-in)
-   The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a
-   data-driven footer. Pairs with the `Navbar.astro` / `Footer.astro` wrappers.
+   The marketing-site layer: the chrome (a fixed compact-on-scroll navbar pill,
+   a data-driven footer) and the page sections a marketing site is built from
+   (section heading, page heading, call to action, feature grid, pricing,
+   testimonials, logo row, article grid, contact, sign-in, 404, release notes,
+   preview card). Pairs with the Astro wrappers in `src/astro/`.
 
      <link rel="stylesheet" href=".../talos-ui/talos-marketing.css">
      // or:  import "@j_shelfwood/talos-ui/talos-marketing.css";
@@ -569,6 +572,1166 @@
   .talos-footer-contact > span { justify-content: center; }
 }
 
+/* ============================================================================
+   PAGE SECTIONS — the blocks a marketing page is built from. Each is plain
+   semantic HTML plus these classes; the Astro wrappers in src/astro render the
+   same markup from props. Chamfered surfaces carry `.talos-chamfer` next to
+   their block class (the engine in talos.css draws the cut and the hairline,
+   and squares the box under forced colors). Icons are consumer-side: every
+   icon position is an empty slot element the page fills or leaves out.
+   ========================================================================== */
+
+/* Visually hidden text for state that a glyph shows (included / excluded,
+   recommended). Read by assistive tech, never painted. */
+.talos-mk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ----------------------------------------------------------------------------
+   SECTION — a titled page section: eyebrow, heading, lead, then content.
+     <section class="talos-section" aria-labelledby="pricing-h">
+       <header class="talos-section__head">
+         <p class="talos-eyebrow">Pricing</p>
+         <h2 class="talos-section__title" id="pricing-h">Plans</h2>
+         <p class="talos-section__lead">…</p>
+       </header>
+       …
+     </section>
+   -------------------------------------------------------------------------- */
+.talos-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-6);
+  padding-block: var(--talos-space-8);
+}
+.talos-section__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  max-width: 48rem;
+}
+.talos-section--center .talos-section__head {
+  align-self: center;
+  align-items: center;
+  text-align: center;
+}
+.talos-section__title {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-xl);
+  font-weight: 300;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+  text-wrap: balance;
+}
+.talos-section__lead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--talos-text-base);
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--talos-text-secondary);
+  text-wrap: pretty;
+}
+
+/* ----------------------------------------------------------------------------
+   PAGE HEADING — the title block at the top of a page: breadcrumb slot,
+   eyebrow, h1, lead, and the page's actions.
+     <header class="talos-page-heading">
+       <nav class="talos-page-heading__crumbs" aria-label="Breadcrumb">…</nav>
+       <div class="talos-page-heading__row">
+         <div class="talos-page-heading__main">
+           <p class="talos-eyebrow">Docs</p>
+           <h1 class="talos-page-heading__title">Install</h1>
+           <p class="talos-page-heading__lead">…</p>
+         </div>
+         <div class="talos-page-heading__actions">…buttons…</div>
+       </div>
+     </header>
+   -------------------------------------------------------------------------- */
+.talos-page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  padding-block: var(--talos-space-6);
+  border-bottom: 1px solid var(--talos-edge-subtle);
+}
+/* A long trail scrolls sideways on a phone instead of widening the page. */
+.talos-page-heading__crumbs {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.talos-page-heading__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--talos-space-4) var(--talos-space-6);
+}
+.talos-page-heading__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  min-width: 0;
+  flex: 1 1 28rem;
+}
+.talos-page-heading__title {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xl);
+  font-weight: 300;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+  text-wrap: balance;
+}
+.talos-page-heading__lead {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--talos-text-md);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--talos-text-secondary);
+}
+.talos-page-heading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--talos-space-2);
+}
+
+/* ----------------------------------------------------------------------------
+   CALL TO ACTION — one next step: heading, one line, a primary and an
+   optional secondary action. A chamfered band; --center stacks it.
+     <section class="talos-cta talos-chamfer" aria-labelledby="cta-h">
+       <div class="talos-cta__body">
+         <h2 class="talos-cta__title" id="cta-h">Start a trial</h2>
+         <p class="talos-cta__line">…</p>
+       </div>
+       <div class="talos-cta__actions">
+         <a class="talos-button talos-button--solid" href="…">Start</a>
+         <a class="talos-button talos-button--secondary" href="…">Talk to us</a>
+       </div>
+     </section>
+   -------------------------------------------------------------------------- */
+.talos-cta {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-edge-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--talos-space-5) var(--talos-space-8);
+  padding: var(--talos-space-8) var(--talos-space-6);
+}
+.talos-cta__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+.talos-cta__title {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-xl);
+  font-weight: 300;
+  line-height: 1.15;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+  text-wrap: balance;
+}
+.talos-cta__line {
+  margin: 0;
+  max-width: 56ch;
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--talos-text-secondary);
+}
+.talos-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--talos-space-3);
+}
+.talos-cta--center {
+  flex-direction: column;
+  text-align: center;
+}
+.talos-cta--center .talos-cta__body { align-items: center; flex-basis: auto; }
+.talos-cta--center .talos-cta__actions { justify-content: center; }
+
+/* ----------------------------------------------------------------------------
+   FEATURE GRID — what a product does: one tile per feature (icon slot,
+   title, line) on an auto-fit bento grid; --wide spans two tracks.
+     <ul class="talos-features">
+       <li class="talos-feature talos-chamfer">
+         <span class="talos-feature__icon" aria-hidden="true"><svg…/></span>
+         <h3 class="talos-feature__title">Live bands</h3>
+         <p class="talos-feature__line">…</p>
+       </li>
+     </ul>
+   -------------------------------------------------------------------------- */
+.talos-features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-auto-flow: dense;
+  gap: var(--talos-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-feature {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-hud-edge);
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  padding: var(--talos-space-5);
+}
+@media (min-width: 48rem) {
+  .talos-feature--wide { grid-column: span 2; }
+}
+.talos-feature__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: var(--talos-space-2);
+  border: 1px solid var(--talos-edge-default);
+  color: var(--talos-text-primary);
+}
+.talos-feature__icon:empty { display: none; }
+.talos-feature__icon > svg { width: 1.1rem; height: 1.1rem; }
+.talos-feature__title {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-md);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-feature__line {
+  margin: 0;
+  font-size: var(--talos-text-sm);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--talos-text-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   PRICING — plans side by side as a list; each plan names itself, its price
+   and period, a feature list and one action. --featured is the highlighted
+   plan: a stronger edge plus a visible text flag, never colour alone.
+     <ul class="talos-pricing">
+       <li class="talos-plan talos-plan--featured talos-chamfer" aria-labelledby="plan-pro">
+         <span class="talos-plan__flag talos-flag">Recommended</span>
+         <h3 class="talos-plan__name" id="plan-pro">Pro</h3>
+         <p class="talos-plan__price">
+           <span class="talos-plan__amount">€29</span>
+           <span class="talos-plan__period">per month</span>
+         </p>
+         <p class="talos-plan__line">…</p>
+         <ul class="talos-plan__features">
+           <li class="talos-plan__feature">Unlimited panels</li>
+           <li class="talos-plan__feature talos-plan__feature--excluded">
+             <span class="talos-mk-sr">Not included:</span> SSO
+           </li>
+         </ul>
+         <a class="talos-plan__action talos-button talos-button--solid" href="…">Choose Pro</a>
+       </li>
+     </ul>
+   The included / excluded marks are ::before glyphs with empty alt text; the
+   excluded row also carries the visually hidden "Not included:" so the
+   difference is spoken, not only drawn.
+   -------------------------------------------------------------------------- */
+.talos-pricing {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: stretch;
+  gap: var(--talos-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-plan {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-hud-edge);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  padding: var(--talos-space-6) var(--talos-space-5);
+}
+.talos-plan--featured {
+  --_fill: var(--talos-surface-2);
+  --_edge: var(--talos-edge-strong);
+}
+/* The flag sits on the name's row, so plan names line up across the list. */
+.talos-plan__flag {
+  position: absolute;
+  top: var(--talos-space-6);
+  right: var(--talos-space-6);
+}
+.talos-plan__name {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-lg);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-primary);
+}
+.talos-plan__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--talos-space-2);
+  margin: 0;
+}
+.talos-plan__amount {
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xl);
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--talos-text-primary);
+}
+.talos-plan__period {
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-tertiary);
+}
+.talos-plan__line {
+  margin: 0;
+  font-size: var(--talos-text-sm);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--talos-text-secondary);
+}
+.talos-plan__features {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  margin: 0;
+  padding: var(--talos-space-4) 0 0;
+  list-style: none;
+  border-top: 1px solid var(--talos-edge-subtle);
+  flex: 1;
+}
+.talos-plan__feature {
+  display: grid;
+  grid-template-columns: 1rem 1fr;
+  gap: var(--talos-space-2);
+  font-size: var(--talos-text-sm);
+  line-height: 1.45;
+  color: var(--talos-text-primary);
+}
+.talos-plan__feature::before {
+  content: "+";
+  content: "+" / "";
+  font-family: var(--talos-font-mono);
+  color: var(--talos-text-secondary);
+}
+.talos-plan__feature--excluded { color: var(--talos-text-tertiary); }
+.talos-plan__feature--excluded::before {
+  content: "–";
+  content: "–" / "";
+  color: var(--talos-text-disabled);
+}
+.talos-plan__action { align-self: stretch; justify-content: center; }
+
+/* ----------------------------------------------------------------------------
+   TESTIMONIALS — quotes with the person behind them. Each quote is a
+   <figure>: the <blockquote> and a <figcaption> naming the person, their
+   role and an avatar (.talos-avatar). Grid by default; --single sets one
+   large quote on its own.
+     <ul class="talos-testimonials">
+       <li>
+         <figure class="talos-testimonial talos-chamfer">
+           <blockquote class="talos-testimonial__quote"><p>…</p></blockquote>
+           <figcaption class="talos-testimonial__person">
+             <span class="talos-avatar"><img src="…" alt=""></span>
+             <span class="talos-testimonial__who">
+               <span class="talos-testimonial__name">Ada Vos</span>
+               <span class="talos-testimonial__role">CTO, Northwind</span>
+             </span>
+           </figcaption>
+         </figure>
+       </li>
+     </ul>
+   -------------------------------------------------------------------------- */
+.talos-testimonials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--talos-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-testimonials > li { display: flex; }
+.talos-testimonial {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-hud-edge);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--talos-space-5);
+  width: 100%;
+  margin: 0;
+  padding: var(--talos-space-5);
+}
+.talos-testimonial__quote {
+  margin: 0;
+  padding-left: var(--talos-space-4);
+  border-left: 1px solid var(--talos-edge-strong);
+  font-size: var(--talos-text-base);
+  font-weight: 300;
+  line-height: 1.6;
+  color: var(--talos-text-primary);
+}
+.talos-testimonial__quote > p { margin: 0; }
+.talos-testimonial__quote > p + p { margin-top: var(--talos-space-3); }
+.talos-testimonial__person {
+  display: flex;
+  align-items: center;
+  gap: var(--talos-space-3);
+}
+.talos-testimonial__who {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.talos-testimonial__name {
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-sm);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-testimonial__role {
+  font-size: var(--talos-text-xs);
+  color: var(--talos-text-tertiary);
+}
+.talos-testimonial--single {
+  align-items: center;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: var(--talos-space-8) var(--talos-space-6);
+  text-align: center;
+}
+.talos-testimonial--single .talos-testimonial__quote {
+  padding-left: 0;
+  border-left: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-lg);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.talos-testimonial--single .talos-testimonial__who { align-items: flex-start; text-align: left; }
+
+/* ----------------------------------------------------------------------------
+   LOGO ROW — customer logos in one muted row. Default: a centred row that
+   wraps. --marquee scrolls it sideways: the list is given twice, the copy
+   marked aria-hidden + inert, and the scroll runs only when the user has not
+   asked for reduced motion (then the copy hides and the row wraps). The
+   scroll pauses while the pointer or focus is in the row.
+     <div class="talos-logos talos-logos--marquee">
+       <ul class="talos-logos__list" aria-label="Customers">
+         <li class="talos-logos__item"><img src="…" alt="Northwind"></li>
+       </ul>
+       <ul class="talos-logos__list" aria-hidden="true" inert>…same…</ul>
+     </div>
+   Knobs: --talos-logos-h (logo height), --talos-logos-duration (one loop).
+   -------------------------------------------------------------------------- */
+.talos-logos {
+  --_logo-h: var(--talos-logos-h, 1.75rem);
+  --_gap: var(--talos-space-8);
+  display: flex;
+  justify-content: center;
+}
+.talos-logos__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--talos-space-5) var(--_gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-logos__item {
+  display: inline-flex;
+  align-items: center;
+  color: var(--talos-muted-foreground);
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-md);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  white-space: nowrap;
+}
+.talos-logos__item > :is(img, svg) {
+  display: block;
+  height: var(--_logo-h);
+  width: auto;
+  opacity: 0.65;
+  filter: grayscale(1);
+}
+.talos-logos__item > a {
+  display: inline-flex;
+  color: inherit;
+  text-decoration: none;
+}
+.talos-logos__item > a:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+}
+.talos-logos__item:hover > :is(img, svg),
+.talos-logos__item > a:focus-visible > :is(img, svg) { opacity: 1; }
+
+.talos-logos--marquee {
+  justify-content: flex-start;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, var(--talos-foreground) 8%, var(--talos-foreground) 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, var(--talos-foreground) 8%, var(--talos-foreground) 92%, transparent);
+}
+.talos-logos--marquee .talos-logos__list {
+  flex: none;
+  flex-wrap: nowrap;
+  min-width: 100%;
+  justify-content: space-around;
+  padding-inline-end: var(--_gap);
+}
+/* Reduced motion (and no preference expressed by the motion block below):
+   one wrapping row, the copy gone. */
+@media (prefers-reduced-motion: reduce) {
+  .talos-logos--marquee { -webkit-mask-image: none; mask-image: none; justify-content: center; }
+  .talos-logos--marquee .talos-logos__list { flex: initial; flex-wrap: wrap; min-width: 0; padding-inline-end: 0; justify-content: center; }
+  .talos-logos--marquee .talos-logos__list[aria-hidden="true"] { display: none; }
+}
+@keyframes talos-logos-scroll {
+  to { transform: translateX(-100%); }
+}
+
+/* ----------------------------------------------------------------------------
+   ARTICLE GRID — the latest articles: card with image, date, title and
+   excerpt; the title link stretches over the card (one tab stop per card).
+   Same title voice and hover arrow as LinkCard.astro.
+     <ul class="talos-articles">
+       <li>
+         <article class="talos-article-card talos-chamfer">
+           <div class="talos-article-card__media"><img src="…" alt=""></div>
+           <div class="talos-article-card__body">
+             <p class="talos-article-card__meta"><time datetime="2026-12-01">1 Dec 2026</time></p>
+             <h3 class="talos-article-card__title">
+               <a class="talos-article-card__link" href="…">Bands, not colours</a>
+             </h3>
+             <p class="talos-article-card__excerpt">…</p>
+           </div>
+           <span class="talos-article-card__arrow" aria-hidden="true">↗</span>
+         </article>
+       </li>
+     </ul>
+   -------------------------------------------------------------------------- */
+.talos-articles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--talos-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-articles > li { display: flex; }
+.talos-article-card {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-hud-edge);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+}
+.talos-article-card:hover,
+.talos-article-card:focus-within { --_edge: var(--talos-edge-strong); }
+/* The card clips its own box, so focus shows on its edge as well as on the link. */
+.talos-article-card:has(.talos-article-card__link:focus-visible) { --_edge: var(--talos-focus-ring); }
+.talos-article-card__media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--talos-surface-1);
+  border-bottom: 1px solid var(--talos-edge-subtle);
+}
+.talos-article-card__media > :is(img, picture, video) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.talos-article-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  padding: var(--talos-space-4) var(--talos-space-5) var(--talos-space-5);
+}
+.talos-article-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--talos-space-2);
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-tertiary);
+}
+.talos-article-card__title {
+  margin: 0;
+  padding-right: var(--talos-space-5);
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-md);
+  font-weight: 300;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-article-card__link {
+  color: inherit;
+  text-decoration: none;
+}
+.talos-article-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.talos-article-card__link:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+}
+.talos-article-card__excerpt {
+  margin: 0;
+  font-size: var(--talos-text-sm);
+  font-weight: 300;
+  line-height: 1.55;
+  color: var(--talos-text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.talos-article-card__arrow {
+  position: absolute;
+  right: var(--talos-space-4);
+  bottom: var(--talos-space-4);
+  color: var(--talos-text-tertiary);
+}
+.talos-article-card:hover .talos-article-card__arrow,
+.talos-article-card:focus-within .talos-article-card__arrow { color: var(--talos-text-primary); }
+
+/* ----------------------------------------------------------------------------
+   CONTACT SECTION — a form of talos-forms fields beside a side panel of the
+   other routes in (mail, phone, office, calendar). Stacks below 48rem.
+     <section class="talos-contact" aria-labelledby="contact-h">
+       <form class="talos-contact__form">
+         <div class="talos-contact__row">
+           <div class="talos-field">…name…</div><div class="talos-field">…email…</div>
+         </div>
+         <div class="talos-field">…message (.talos-textarea)…</div>
+         <div class="talos-contact__actions"><button class="talos-button talos-button--solid">Send</button></div>
+       </form>
+       <aside class="talos-contact__aside talos-chamfer" aria-label="Other ways to reach us">
+         <ul class="talos-contact__routes">
+           <li class="talos-contact__route">
+             <span class="talos-contact__route-icon" aria-hidden="true"></span>
+             <span class="talos-contact__route-label">Mail</span>
+             <a class="talos-contact__route-value" href="mailto:…">hello@…</a>
+           </li>
+         </ul>
+       </aside>
+     </section>
+   -------------------------------------------------------------------------- */
+.talos-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--talos-space-6);
+}
+@media (max-width: 48rem) {
+  .talos-contact { grid-template-columns: minmax(0, 1fr); }
+}
+.talos-contact__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  margin: 0;
+}
+.talos-contact__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--talos-space-4);
+}
+.talos-contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--talos-space-3);
+}
+.talos-contact__aside {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-hud-edge);
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  padding: var(--talos-space-5);
+}
+.talos-contact__routes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-contact__route {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "icon label" "icon value";
+  column-gap: var(--talos-space-3);
+  row-gap: 0.15rem;
+  align-items: center;
+}
+.talos-contact__route-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--talos-edge-default);
+  color: var(--talos-text-primary);
+}
+.talos-contact__route-icon:empty { display: none; }
+.talos-contact__route:not(:has(> .talos-contact__route-icon:not(:empty))) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "label" "value";
+}
+.talos-contact__route-icon > svg { width: 1rem; height: 1rem; }
+.talos-contact__route-label {
+  grid-area: label;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-tertiary);
+}
+.talos-contact__route-value {
+  grid-area: value;
+  font-size: var(--talos-text-sm);
+  color: var(--talos-text-primary);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+a.talos-contact__route-value:hover { text-decoration: underline; text-underline-offset: 3px; }
+a.talos-contact__route-value:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+}
+
+/* ----------------------------------------------------------------------------
+   SIGN-IN FORM — email and password (<talos-password-field> around a native
+   input, so it still submits without JS), remember me, a forgot link,
+   provider buttons and an error state.
+     <section class="talos-signin talos-chamfer" aria-labelledby="signin-h">
+       <header class="talos-signin__head">
+         <h1 class="talos-signin__title" id="signin-h">Sign in</h1>
+       </header>
+       <div class="talos-signin__error talos-alert talos-alert--critical" role="alert">…</div>
+       <form class="talos-signin__form" method="post">
+         <div class="talos-field">…email…</div>
+         <div class="talos-field">…<talos-password-field>…</talos-password-field></div>
+         <div class="talos-signin__row">
+           <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" name="remember"> Remember me</label>
+           <a class="talos-signin__link" href="…">Forgot password?</a>
+         </div>
+         <button class="talos-button talos-button--solid talos-signin__submit">Sign in</button>
+       </form>
+       <p class="talos-signin__divider"><span>or</span></p>
+       <ul class="talos-signin__providers">
+         <li><a class="talos-button talos-button--secondary talos-signin__provider" href="…">
+           <span class="talos-signin__provider-icon" aria-hidden="true"></span> Continue with GitHub</a></li>
+       </ul>
+       <p class="talos-signin__foot">No account? <a class="talos-signin__link" href="…">Create one</a></p>
+     </section>
+   -------------------------------------------------------------------------- */
+.talos-signin {
+  --_fill: var(--talos-hud-fill);
+  --_edge: var(--talos-hud-edge);
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-5);
+  width: 100%;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: var(--talos-space-6);
+}
+.talos-signin__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+}
+.talos-signin__title {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-lg);
+  font-weight: 300;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-primary);
+}
+.talos-signin__line {
+  margin: 0;
+  font-size: var(--talos-text-sm);
+  color: var(--talos-text-secondary);
+}
+.talos-signin__error:empty { display: none; }
+.talos-signin__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  margin: 0;
+}
+.talos-signin__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--talos-space-2) var(--talos-space-4);
+}
+.talos-signin__link {
+  font-size: var(--talos-text-sm);
+  color: var(--talos-text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--talos-edge-strong);
+  text-underline-offset: 3px;
+}
+.talos-signin__link:hover { text-decoration-color: currentColor; }
+.talos-signin__link:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+}
+.talos-signin__submit,
+.talos-signin__provider {
+  width: 100%;
+  justify-content: center;
+}
+.talos-signin__divider {
+  display: flex;
+  align-items: center;
+  gap: var(--talos-space-3);
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-tertiary);
+}
+.talos-signin__divider::before,
+.talos-signin__divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--talos-edge-subtle);
+}
+.talos-signin__providers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-signin__provider-icon {
+  display: inline-flex;
+  width: 1rem;
+  height: 1rem;
+}
+.talos-signin__provider-icon:empty { display: none; }
+.talos-signin__provider-icon > svg { width: 100%; height: 100%; }
+.talos-signin__foot {
+  margin: 0;
+  text-align: center;
+  font-size: var(--talos-text-sm);
+  color: var(--talos-text-secondary);
+}
+
+/* ----------------------------------------------------------------------------
+   PAGE NOT FOUND — the 404 pattern on .talos-empty: the code, what happened,
+   a search and a way back.
+     <section class="talos-empty talos-notfound" aria-labelledby="nf-h">
+       <p class="talos-notfound__code" aria-hidden="true">404</p>
+       <h1 class="talos-empty__title" id="nf-h">Page not found</h1>
+       <p class="talos-empty__body">…</p>
+       <form class="talos-notfound__search" role="search" action="/search">
+         <div class="talos-search"><span class="talos-search__icon" aria-hidden="true"></span><input class="talos-input" type="search" name="q" aria-label="Search the site"></div>
+       </form>
+       <div class="talos-empty__actions"><a class="talos-button" href="/">Back home</a></div>
+     </section>
+   -------------------------------------------------------------------------- */
+.talos-notfound {
+  gap: var(--talos-space-4);
+  min-height: min(32rem, 70dvh);
+}
+.talos-notfound__code {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: clamp(3.5rem, 14vw, 7rem);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: var(--talos-tracking-hud);
+  font-variant-numeric: tabular-nums;
+  color: var(--talos-text-secondary);
+}
+.talos-notfound .talos-empty__title {
+  margin: 0;
+  font-size: var(--talos-text-lg);
+}
+.talos-notfound .talos-empty__body { margin: 0; }
+.talos-notfound__search {
+  width: 100%;
+  max-width: 24rem;
+  margin: var(--talos-space-2) 0 0;
+}
+
+/* ----------------------------------------------------------------------------
+   RELEASE NOTES — one entry per release: version, date, changes grouped by
+   kind (Added, Changed, Fixed, Removed). The version heading has an id and a
+   self-link, so a release is linkable; anchors land below the fixed navbar.
+     <ol class="talos-releases">
+       <li class="talos-release" id="v0-18-0">
+         <header class="talos-release__head">
+           <h2 class="talos-release__version">
+             <a class="talos-release__anchor" href="#v0-18-0">0.18.0</a>
+           </h2>
+           <time class="talos-release__date" datetime="2026-12-16">16 Dec 2026</time>
+         </header>
+         <div class="talos-release__body">
+           <section class="talos-release__group" aria-label="Added">
+             <h3 class="talos-release__kind">Added</h3>
+             <ul class="talos-release__changes"><li>…</li></ul>
+           </section>
+         </div>
+       </li>
+     </ol>
+   -------------------------------------------------------------------------- */
+.talos-releases {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-release {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  gap: var(--talos-space-3) var(--talos-space-6);
+  padding-block: var(--talos-space-6);
+  border-top: 1px solid var(--talos-edge-subtle);
+  scroll-margin-top: var(--talos-nav-h);
+}
+@media (max-width: 48rem) {
+  .talos-release { grid-template-columns: minmax(0, 1fr); }
+}
+.talos-release__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-1);
+  align-self: start;
+}
+.talos-release__version {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-lg);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-release__anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.talos-release__anchor::after {
+  content: "#";
+  content: "#" / "";
+  margin-left: var(--talos-space-2);
+  color: var(--talos-text-tertiary);
+  opacity: 0;
+}
+.talos-release__anchor:hover::after,
+.talos-release__anchor:focus-visible::after { opacity: 1; }
+.talos-release__anchor:focus-visible {
+  outline: var(--talos-focus-ring-width) solid var(--talos-focus-ring);
+  outline-offset: var(--talos-focus-ring-offset);
+}
+.talos-release__date {
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-tertiary);
+}
+.talos-release__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-4);
+  min-width: 0;
+}
+.talos-release__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+}
+.talos-release__kind {
+  margin: 0;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-xs);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud);
+  color: var(--talos-text-secondary);
+}
+.talos-release__changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.talos-release__changes > li {
+  position: relative;
+  padding-left: var(--talos-space-4);
+  font-size: var(--talos-text-sm);
+  line-height: 1.55;
+  color: var(--talos-text-primary);
+}
+.talos-release__changes > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--talos-edge-strong);
+}
+
+/* ----------------------------------------------------------------------------
+   PREVIEW CARD — the peek at a person or link, shown in <talos-popover>
+   (trigger="hover" for a peek, click for touch): avatar or favicon, title,
+   meta and one line. Spans only, so the peek can sit inside a paragraph
+   (a <div>, <p> or heading there would close the paragraph); the popover's
+   `label` names it.
+     <a href="https://…">Ada Vos</a>
+     <talos-popover trigger="hover" placement="bottom-start" label="Ada Vos">
+       <span class="talos-preview-card">
+         <span class="talos-preview-card__head">
+           <span class="talos-avatar"><img src="…" alt=""></span>
+           <span class="talos-preview-card__id">
+             <strong class="talos-preview-card__title">Ada Vos</strong>
+             <span class="talos-preview-card__meta">CTO · Northwind</span>
+           </span>
+         </span>
+         <span class="talos-preview-card__line">…</span>
+       </span>
+     </talos-popover>
+   A link preview puts <img class="talos-preview-card__favicon"> where the avatar is.
+   -------------------------------------------------------------------------- */
+.talos-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--talos-space-3);
+  width: min(20rem, 80vw);
+}
+.talos-preview-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--talos-space-3);
+  min-width: 0;
+}
+.talos-preview-card__favicon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+}
+.talos-preview-card__id {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.talos-preview-card__title {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--talos-font-display);
+  font-size: var(--talos-text-sm);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--talos-tracking-hud-tight);
+  color: var(--talos-text-primary);
+}
+.talos-preview-card__meta {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--talos-text-xs);
+  color: var(--talos-text-tertiary);
+}
+.talos-preview-card__line {
+  display: block;
+  margin: 0;
+  font-size: var(--talos-text-sm);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--talos-text-secondary);
+}
+
+/* Forced colors: the highlighted plan keeps its weight as a thicker system
+   border (the engine paints every chamfered box 1px CanvasText), the card
+   focus edge becomes Highlight, and logos keep their own colours readable. */
+@media (forced-colors: active) {
+  .talos-plan--featured { border-width: 3px !important; }
+  .talos-article-card:has(.talos-article-card__link:focus-visible) { outline: 2px solid Highlight; outline-offset: 2px; }
+  .talos-logos__item > :is(img, svg) { opacity: 1; filter: none; }
+  .talos-signin__divider::before,
+  .talos-signin__divider::after,
+  .talos-release__changes > li::before { background: CanvasText; }
+}
+
 /* ----------------------------------------------------------------------------
    MOTION — every transition in this module, granted only when the user has
    not asked for reduced motion. A no-preference query (rather than a later
@@ -657,6 +1820,24 @@
   .talos-footer-contact > span {
     transition: color var(--talos-dur-fast) ease;
   }
+  .talos-article-card,
+  .talos-plan,
+  .talos-feature {
+    transition: border-color var(--talos-dur-fast) ease;
+  }
+  .talos-article-card__arrow {
+    transition: transform var(--talos-dur-mid) var(--talos-ease-out), color var(--talos-dur-fast) ease;
+  }
+  .talos-article-card:hover .talos-article-card__arrow,
+  .talos-article-card:focus-within .talos-article-card__arrow { transform: translate(3px, -3px); }
+  .talos-logos__item > :is(img, svg),
+  .talos-release__anchor::after {
+    transition: opacity var(--talos-dur-fast) ease;
+  }
+  .talos-logos--marquee .talos-logos__list {
+    animation: talos-logos-scroll var(--talos-logos-duration, 40s) linear infinite;
+  }
+  .talos-logos--marquee:is(:hover, :focus-within) .talos-logos__list { animation-play-state: paused; }
 }
 
 } /* @layer components.talos */

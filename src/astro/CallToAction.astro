@@ -1,0 +1,60 @@
+---
+/**
+ * CallToAction: one clear next step. A heading, one line, a primary action
+ * and an optional secondary one, on a chamfered band.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <CallToAction
+ *     title="Ship the console this week"
+ *     line="Start from the kit."
+ *     primary={{ label: "Start building", href: "/start" }}
+ *     secondary={{ label: "Book a call", href: "/call" }}
+ *   />
+ * The `actions` slot replaces both buttons (a form, a <talos-action>).
+ */
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+export interface CtaAction {
+  label: string;
+  href: string;
+}
+
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  line?: string;
+  primary?: CtaAction;
+  secondary?: CtaAction;
+  /** Heading level (default 2). */
+  level?: 2 | 3;
+  /** Stack and centre the band. */
+  center?: boolean;
+}
+
+const { title, line, primary, secondary, level = 2, center = false, class: className, id, ...rest } = Astro.props;
+const Heading = `h${level}` as "h2" | "h3";
+const headingId = `${id ?? `talos-cta-${Math.random().toString(36).slice(2, 8)}`}-title`;
+---
+
+<section
+  class:list={["talos-cta", "talos-chamfer", center && "talos-cta--center", className]}
+  id={id}
+  aria-labelledby={headingId}
+  {...rest}
+>
+  <div class="talos-cta__body">
+    <Heading class="talos-cta__title" id={headingId}>{title}</Heading>
+    {line && <p class="talos-cta__line">{line}</p>}
+    <slot />
+  </div>
+  <div class="talos-cta__actions">
+    {Astro.slots.has("actions") ? (
+      <slot name="actions" />
+    ) : (
+      <>
+        {primary && <Button href={primary.href} variant="solid">{primary.label}</Button>}
+        {secondary && <Button href={secondary.href} variant="secondary">{secondary.label}</Button>}
+      </>
+    )}
+  </div>
+</section>

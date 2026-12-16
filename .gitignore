@@ -4,3 +4,5 @@ node_modules/
 dist/
 custom-elements.json
 talos-classes.json
+test/visual/.shots/
+.scratch/

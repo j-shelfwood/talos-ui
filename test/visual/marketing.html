@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>talos-ui marketing sections</title>
+<link rel="stylesheet" href="../../src/all.css" />
+<link rel="stylesheet" href="../../src/talos-marketing.css" />
+<!-- Fixture for test/visual/marketing.ts: every marketing section in plain HTML,
+     with no wrapper and no script beyond the two web components the sections
+     compose (<talos-password-field>, <talos-popover>), which the test injects. -->
+<style>
+  body { margin: 0; padding: 0 24px 48px; background: var(--talos-background); color: var(--talos-foreground); font-family: var(--talos-font-body); }
+  main { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px; }
+  .shot { padding: 16px 0; }
+</style>
+<main>
+
+<div class="shot" id="s-page-heading">
+  <header class="talos-page-heading">
+    <nav class="talos-page-heading__crumbs" aria-label="Breadcrumb">
+      <div class="talos-breadcrumbs">
+        <a class="talos-breadcrumb" href="#">Docs</a>
+        <a class="talos-breadcrumb" href="#">Guides</a>
+        <span class="talos-breadcrumb" aria-current="page">Install</span>
+      </div>
+    </nav>
+    <div class="talos-page-heading__row">
+      <div class="talos-page-heading__main">
+        <p class="talos-eyebrow">Guide</p>
+        <h1 class="talos-page-heading__title">Install talos</h1>
+        <p class="talos-page-heading__lead">Add the package, import one stylesheet, and every panel, button and field on the page follows the system.</p>
+      </div>
+      <div class="talos-page-heading__actions">
+        <a class="talos-button talos-button--secondary" href="#">View source</a>
+        <a class="talos-button talos-button--solid" href="#">Get started</a>
+      </div>
+    </div>
+  </header>
+</div>
+
+<div class="shot" id="s-call-to-action">
+  <section class="talos-cta talos-chamfer" aria-labelledby="cta-h">
+    <div class="talos-cta__body">
+      <h2 class="talos-cta__title" id="cta-h">Ship the console this week</h2>
+      <p class="talos-cta__line">Start from the kit, wire your data into the instruments, and keep one design language across every screen.</p>
+    </div>
+    <div class="talos-cta__actions">
+      <a class="talos-button talos-button--solid" href="#">Start building</a>
+      <a class="talos-button talos-button--secondary" href="#">Book a call</a>
+    </div>
+  </section>
+</div>
+
+<div class="shot" id="s-feature-grid">
+  <section class="talos-section" aria-labelledby="feat-h">
+    <header class="talos-section__head">
+      <p class="talos-eyebrow">Capabilities</p>
+      <h2 class="talos-section__title" id="feat-h">What it does</h2>
+      <p class="talos-section__lead">Instruments that bind state, not decoration.</p>
+    </header>
+    <ul class="talos-features">
+      <li class="talos-feature talos-feature--wide talos-chamfer">
+        <span class="talos-feature__icon" aria-hidden="true"></span>
+        <h3 class="talos-feature__title">Live bands</h3>
+        <p class="talos-feature__line">Every instrument reports nominal, warning or critical, with a cue that reads without colour.</p>
+      </li>
+      <li class="talos-feature talos-chamfer">
+        <span class="talos-feature__icon" aria-hidden="true"></span>
+        <h3 class="talos-feature__title">Chamfer engine</h3>
+        <p class="talos-feature__line">One cut, exact at any width.</p>
+      </li>
+      <li class="talos-feature talos-chamfer">
+        <span class="talos-feature__icon" aria-hidden="true"></span>
+        <h3 class="talos-feature__title">Forms</h3>
+        <p class="talos-feature__line">Native controls, form-associated elements.</p>
+      </li>
+      <li class="talos-feature talos-chamfer">
+        <span class="talos-feature__icon" aria-hidden="true"></span>
+        <h3 class="talos-feature__title">Charts</h3>
+        <p class="talos-feature__line">Thirty-six chart rows, one frame.</p>
+      </li>
+      <li class="talos-feature talos-chamfer">
+        <span class="talos-feature__icon" aria-hidden="true"></span>
+        <h3 class="talos-feature__title">No build step</h3>
+        <p class="talos-feature__line">Plain CSS and custom elements.</p>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<div class="shot" id="s-pricing-card">
+  <section class="talos-section talos-section--center" aria-labelledby="price-h">
+    <header class="talos-section__head">
+      <p class="talos-eyebrow">Pricing</p>
+      <h2 class="talos-section__title" id="price-h">Plans</h2>
+    </header>
+    <ul class="talos-pricing">
+      <li class="talos-plan talos-chamfer" id="plan-free" aria-labelledby="plan-free-h">
+        <h3 class="talos-plan__name" id="plan-free-h">Free</h3>
+        <p class="talos-plan__price"><span class="talos-plan__amount">€0</span><span class="talos-plan__period">per month</span></p>
+        <p class="talos-plan__line">For one project and the people on it.</p>
+        <ul class="talos-plan__features">
+          <li class="talos-plan__feature">All CSS modules</li>
+          <li class="talos-plan__feature">Community support</li>
+          <li class="talos-plan__feature talos-plan__feature--excluded" id="excluded"><span class="talos-mk-sr">Not included:</span> Single sign-on</li>
+        </ul>
+        <a class="talos-plan__action talos-button talos-button--secondary" href="#">Choose Free</a>
+      </li>
+      <li class="talos-plan talos-plan--featured talos-chamfer" id="plan-pro" aria-labelledby="plan-pro-h">
+        <span class="talos-plan__flag talos-flag">Recommended</span>
+        <h3 class="talos-plan__name" id="plan-pro-h">Pro</h3>
+        <p class="talos-plan__price"><span class="talos-plan__amount">€29</span><span class="talos-plan__period">per month</span></p>
+        <p class="talos-plan__line">For a team shipping every week.</p>
+        <ul class="talos-plan__features">
+          <li class="talos-plan__feature">Everything in Free</li>
+          <li class="talos-plan__feature">Priority support</li>
+          <li class="talos-plan__feature">Single sign-on</li>
+        </ul>
+        <a class="talos-plan__action talos-button talos-button--solid" href="#">Choose Pro</a>
+      </li>
+      <li class="talos-plan talos-chamfer" aria-labelledby="plan-ent-h">
+        <h3 class="talos-plan__name" id="plan-ent-h">Enterprise</h3>
+        <p class="talos-plan__price"><span class="talos-plan__amount">Custom</span></p>
+        <p class="talos-plan__line">For an estate of consoles.</p>
+        <ul class="talos-plan__features">
+          <li class="talos-plan__feature">Everything in Pro</li>
+          <li class="talos-plan__feature">A named engineer</li>
+        </ul>
+        <a class="talos-plan__action talos-button talos-button--secondary" href="#">Talk to us</a>
+      </li>
+    </ul>
+  </section>
+</div>
+
+<div class="shot" id="s-testimonials">
+  <ul class="talos-testimonials">
+    <li>
+      <figure class="talos-testimonial talos-chamfer">
+        <blockquote class="talos-testimonial__quote"><p>We replaced three dashboards with one console and nobody asked for the old ones back.</p></blockquote>
+        <figcaption class="talos-testimonial__person">
+          <span class="talos-avatar">AV</span>
+          <span class="talos-testimonial__who"><span class="talos-testimonial__name">Ada Vos</span><span class="talos-testimonial__role">CTO, Northwind</span></span>
+        </figcaption>
+      </figure>
+    </li>
+    <li>
+      <figure class="talos-testimonial talos-chamfer">
+        <blockquote class="talos-testimonial__quote"><p>The bands made our on-call calmer. Warnings read as warnings.</p></blockquote>
+        <figcaption class="talos-testimonial__person">
+          <span class="talos-avatar">JM</span>
+          <span class="talos-testimonial__who"><span class="talos-testimonial__name">Jun Mori</span><span class="talos-testimonial__role">SRE lead, Halcyon</span></span>
+        </figcaption>
+      </figure>
+    </li>
+  </ul>
+  <figure class="talos-testimonial talos-testimonial--single talos-chamfer" id="testimonial-single" style="margin-top: 24px">
+    <blockquote class="talos-testimonial__quote"><p>It looks like an instrument panel because it behaves like one.</p></blockquote>
+    <figcaption class="talos-testimonial__person">
+      <span class="talos-avatar talos-avatar--lg">RK</span>
+      <span class="talos-testimonial__who"><span class="talos-testimonial__name">Rin Kato</span><span class="talos-testimonial__role">Founder, Lumen</span></span>
+    </figcaption>
+  </figure>
+</div>
+
+<div class="shot" id="s-logo-row">
+  <div class="talos-logos" id="logos-wrap">
+    <ul class="talos-logos__list" aria-label="Customers">
+      <li class="talos-logos__item">Northwind</li>
+      <li class="talos-logos__item">Halcyon</li>
+      <li class="talos-logos__item"><svg viewBox="0 0 96 20" width="96" height="20" role="img" aria-label="Lumen"><rect x="1" y="1" width="18" height="18" fill="none" stroke="currentColor"/><text x="26" y="15" fill="currentColor" font-size="13">LUMEN</text></svg></li>
+      <li class="talos-logos__item">Veyra</li>
+      <li class="talos-logos__item">Orbital</li>
+    </ul>
+  </div>
+  <div class="talos-logos talos-logos--marquee" id="logos-marquee" style="margin-top: 24px">
+    <ul class="talos-logos__list" aria-label="Customers">
+      <li class="talos-logos__item">Northwind</li>
+      <li class="talos-logos__item">Halcyon</li>
+      <li class="talos-logos__item">Lumen</li>
+      <li class="talos-logos__item">Veyra</li>
+      <li class="talos-logos__item">Orbital</li>
+    </ul>
+    <ul class="talos-logos__list" aria-hidden="true" inert>
+      <li class="talos-logos__item">Northwind</li>
+      <li class="talos-logos__item">Halcyon</li>
+      <li class="talos-logos__item">Lumen</li>
+      <li class="talos-logos__item">Veyra</li>
+      <li class="talos-logos__item">Orbital</li>
+    </ul>
+  </div>
+</div>
+
+<div class="shot" id="s-article-grid">
+  <ul class="talos-articles">
+    <li>
+      <article class="talos-article-card talos-chamfer" id="article-1">
+        <div class="talos-article-card__media"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%23222'/%3E%3Cpath d='M0 9 L6 3 L10 7 L16 1' stroke='%23777' stroke-width='.2' fill='none'/%3E%3C/svg%3E" /></div>
+        <div class="talos-article-card__body">
+          <p class="talos-article-card__meta"><time datetime="2026-12-01">1 Dec 2026</time><span>Design</span></p>
+          <h3 class="talos-article-card__title"><a class="talos-article-card__link" href="#article-1">Bands, not colours</a></h3>
+          <p class="talos-article-card__excerpt">Why every instrument carries a non-colour cue, and how the band model keeps warning and critical readable in forced colors.</p>
+        </div>
+        <span class="talos-article-card__arrow" aria-hidden="true">↗</span>
+      </article>
+    </li>
+    <li>
+      <article class="talos-article-card talos-chamfer">
+        <div class="talos-article-card__media"><img alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'%3E%3Crect width='16' height='9' fill='%231c1c1c'/%3E%3Ccircle cx='8' cy='4.5' r='3' stroke='%23777' stroke-width='.2' fill='none'/%3E%3C/svg%3E" /></div>
+        <div class="talos-article-card__body">
+          <p class="talos-article-card__meta"><time datetime="2026-11-18">18 Nov 2026</time></p>
+          <h3 class="talos-article-card__title"><a class="talos-article-card__link" href="#">One cut at any width</a></h3>
+          <p class="talos-article-card__excerpt">The chamfer engine, corner-shape bevel, and the fallback gradients.</p>
+        </div>
+        <span class="talos-article-card__arrow" aria-hidden="true">↗</span>
+      </article>
+    </li>
+    <li>
+      <article class="talos-article-card talos-chamfer">
+        <div class="talos-article-card__body">
+          <p class="talos-article-card__meta"><time datetime="2026-11-02">2 Nov 2026</time></p>
+          <h3 class="talos-article-card__title"><a class="talos-article-card__link" href="#">Release 0.17</a></h3>
+          <p class="talos-article-card__excerpt">A card without an image keeps the same rhythm.</p>
+        </div>
+        <span class="talos-article-card__arrow" aria-hidden="true">↗</span>
+      </article>
+    </li>
+  </ul>
+</div>
+
+<div class="shot" id="s-contact-form-section">
+  <section class="talos-contact" id="contact" aria-labelledby="contact-h">
+    <form class="talos-contact__form" action="#" aria-labelledby="contact-h">
+      <h2 class="talos-section__title" id="contact-h">Write to us</h2>
+      <div class="talos-contact__row">
+        <div class="talos-field"><label class="talos-label" for="c-name">Name</label><input class="talos-input" id="c-name" name="name" autocomplete="name" required /></div>
+        <div class="talos-field"><label class="talos-label" for="c-email">Email</label><input class="talos-input" id="c-email" name="email" type="email" autocomplete="email" required /></div>
+      </div>
+      <div class="talos-field"><label class="talos-label" for="c-msg">Message</label><textarea class="talos-textarea" id="c-msg" name="message" rows="5" required></textarea></div>
+      <div class="talos-contact__actions"><button class="talos-button talos-button--solid" type="submit">Send message</button></div>
+    </form>
+    <aside class="talos-contact__aside talos-chamfer" aria-label="Other ways to reach us">
+      <p class="talos-eyebrow">Other routes</p>
+      <ul class="talos-contact__routes">
+        <li class="talos-contact__route"><span class="talos-contact__route-icon" aria-hidden="true"></span><span class="talos-contact__route-label">Mail</span><a class="talos-contact__route-value" href="mailto:hello@example.com">hello@example.com</a></li>
+        <li class="talos-contact__route"><span class="talos-contact__route-icon" aria-hidden="true"></span><span class="talos-contact__route-label">Phone</span><a class="talos-contact__route-value" href="tel:+31200000000">+31 20 000 0000</a></li>
+        <li class="talos-contact__route"><span class="talos-contact__route-icon" aria-hidden="true"></span><span class="talos-contact__route-label">Office</span><span class="talos-contact__route-value">Amsterdam, NL</span></li>
+      </ul>
+    </aside>
+  </section>
+</div>
+
+<div class="shot" id="s-sign-in-form">
+  <section class="talos-signin talos-chamfer" aria-labelledby="signin-h">
+    <header class="talos-signin__head">
+      <h1 class="talos-signin__title" id="signin-h">Sign in</h1>
+      <p class="talos-signin__line">Welcome back to the console.</p>
+    </header>
+    <div class="talos-signin__error talos-alert talos-alert--critical" role="alert" id="signin-error">That email and password do not match.</div>
+    <form class="talos-signin__form" action="#" method="post">
+      <div class="talos-field"><label class="talos-label" for="si-email">Email</label><input class="talos-input" id="si-email" name="email" type="email" autocomplete="email" required aria-invalid="true" aria-describedby="signin-error" /></div>
+      <div class="talos-field">
+        <label class="talos-label" for="si-password">Password</label>
+        <talos-password-field id="si-pw"><input class="talos-input" id="si-password" name="password" type="password" autocomplete="current-password" required /></talos-password-field>
+      </div>
+      <div class="talos-signin__row">
+        <label class="talos-check-row"><input class="talos-checkbox" type="checkbox" name="remember" /> Remember me</label>
+        <a class="talos-signin__link" href="#">Forgot password?</a>
+      </div>
+      <button class="talos-button talos-button--solid talos-signin__submit" type="submit">Sign in</button>
+    </form>
+    <p class="talos-signin__divider"><span>or</span></p>
+    <ul class="talos-signin__providers">
+      <li><a class="talos-button talos-button--secondary talos-signin__provider" href="#"><span class="talos-signin__provider-icon" aria-hidden="true"></span>Continue with GitHub</a></li>
+      <li><a class="talos-button talos-button--secondary talos-signin__provider" href="#"><span class="talos-signin__provider-icon" aria-hidden="true"></span>Continue with Google</a></li>
+    </ul>
+    <p class="talos-signin__foot">No account? <a class="talos-signin__link" href="#">Create one</a></p>
+  </section>
+</div>
+
+<div class="shot" id="s-page-not-found">
+  <section class="talos-empty talos-notfound" aria-labelledby="nf-h">
+    <p class="talos-notfound__code" aria-hidden="true">404</p>
+    <h1 class="talos-empty__title" id="nf-h">Page not found</h1>
+    <p class="talos-empty__body">The page you asked for is not here. It may have moved; search for it or go back.</p>
+    <form class="talos-notfound__search" role="search" action="#">
+      <label class="talos-mk-sr" for="nf-q">Search the site</label>
+      <div class="talos-search"><span class="talos-search__icon" aria-hidden="true"></span><input class="talos-input" id="nf-q" name="q" type="search" placeholder="Search the site" /></div>
+    </form>
+    <div class="talos-empty__actions">
+      <a class="talos-button talos-button--solid" href="#">Back home</a>
+      <a class="talos-button talos-button--secondary" href="#">Go back</a>
+    </div>
+  </section>
+</div>
+
+<div class="shot" id="s-release-notes">
+  <ol class="talos-releases">
+    <li class="talos-release" id="v0-18-0">
+      <header class="talos-release__head">
+        <h2 class="talos-release__version"><a class="talos-release__anchor" href="#v0-18-0">0.18.0</a></h2>
+        <time class="talos-release__date" datetime="2026-12-16">16 Dec 2026</time>
+      </header>
+      <div class="talos-release__body">
+        <section class="talos-release__group" aria-labelledby="v0-18-0-added">
+          <h3 class="talos-release__kind" id="v0-18-0-added">Added</h3>
+          <ul class="talos-release__changes"><li>Marketing page sections in talos-marketing.css.</li><li>Twelve Astro wrappers.</li></ul>
+        </section>
+        <section class="talos-release__group" aria-labelledby="v0-18-0-fixed">
+          <h3 class="talos-release__kind" id="v0-18-0-fixed">Fixed</h3>
+          <ul class="talos-release__changes"><li>One-time code keeps its shadow root.</li></ul>
+        </section>
+      </div>
+    </li>
+    <li class="talos-release" id="v0-17-3">
+      <header class="talos-release__head">
+        <h2 class="talos-release__version"><a class="talos-release__anchor" href="#v0-17-3">0.17.3</a></h2>
+        <time class="talos-release__date" datetime="2026-12-10">10 Dec 2026</time>
+      </header>
+      <div class="talos-release__body">
+        <section class="talos-release__group" aria-labelledby="v0-17-3-changed">
+          <h3 class="talos-release__kind" id="v0-17-3-changed">Changed</h3>
+          <ul class="talos-release__changes"><li>Chart rows read on the right axis beside a stream stack.</li></ul>
+        </section>
+      </div>
+    </li>
+  </ol>
+</div>
+
+<div class="shot" id="s-preview-card" style="min-height: 240px">
+  <p id="peek-para">Built by <a id="peek-trigger" href="#">Ada Vos</a><talos-popover id="peek" trigger="hover" delay="0" placement="bottom-start" label="Ada Vos">
+    <span class="talos-preview-card">
+      <span class="talos-preview-card__head">
+        <span class="talos-avatar">AV</span>
+        <span class="talos-preview-card__id">
+          <strong class="talos-preview-card__title">Ada Vos</strong>
+          <span class="talos-preview-card__meta">CTO · Northwind</span>
+        </span>
+      </span>
+      <span class="talos-preview-card__line">Runs the platform team; wrote the band model.</span>
+    </span>
+  </talos-popover>, see also <a href="#">talos-ui.shelfwood.co</a>.</p>
+</div>
+
+</main>
+</html>

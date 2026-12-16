@@ -1,0 +1,80 @@
+---
+/**
+ * ReleaseNotes: what changed per release. Each entry has the version as a
+ * linkable heading (id `v<version>` with dots as dashes, plus a self-link),
+ * the date as a <time>, and its changes grouped by kind.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <ReleaseNotes releases={[
+ *     { version: "0.18.0", date: "2026-12-16", groups: [
+ *       { kind: "Added", changes: ["Marketing sections."] },
+ *       { kind: "Fixed", changes: ["…"] },
+ *     ] },
+ *   ]} />
+ * Change text is plain; pass `html: true` on a group to render trusted
+ * markup (inline code, links) from a changelog.
+ */
+import type { HTMLAttributes } from "astro/types";
+import Section from "./Section.astro";
+
+export interface ReleaseGroup {
+  /** "Added", "Changed", "Fixed", "Removed", … */
+  kind: string;
+  changes: string[];
+  html?: boolean;
+}
+export interface Release {
+  version: string;
+  /** ISO date. */
+  date?: string;
+  groups: ReleaseGroup[];
+}
+
+interface Props extends HTMLAttributes<"ol"> {
+  releases: Release[];
+  locale?: string;
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+}
+
+const { releases, locale = "en-GB", title, eyebrow, lead, class: className, ...rest } = Astro.props;
+const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const shown = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : fmt.format(d);
+};
+const anchor = (version: string) => `v${version.replace(/^v/, "").replace(/[^\w-]+/g, "-")}`;
+const slug = (s: string) => s.toLowerCase().replace(/[^\w-]+/g, "-");
+// Under a section title the versions step down one level, so the outline holds.
+const Version = title ? "h3" : "h2";
+const Kind = title ? "h4" : "h3";
+---
+
+<Section title={title} eyebrow={eyebrow} lead={lead}>
+  <ol class:list={["talos-releases", className]} {...rest}>
+    {releases.map((r) => {
+      const id = anchor(r.version);
+      return (
+        <li class="talos-release" id={id}>
+          <header class="talos-release__head">
+            <Version class="talos-release__version">
+              <a class="talos-release__anchor" href={`#${id}`}>{r.version}</a>
+            </Version>
+            {r.date && <time class="talos-release__date" datetime={r.date}>{shown(r.date)}</time>}
+          </header>
+          <div class="talos-release__body">
+            {r.groups.map((g) => (
+              <section class="talos-release__group" aria-labelledby={`${id}-${slug(g.kind)}`}>
+                <Kind class="talos-release__kind" id={`${id}-${slug(g.kind)}`}>{g.kind}</Kind>
+                <ul class="talos-release__changes">
+                  {g.changes.map((c) => (g.html ? <li set:html={c} /> : <li>{c}</li>))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </li>
+      );
+    })}
+  </ol>
+</Section>

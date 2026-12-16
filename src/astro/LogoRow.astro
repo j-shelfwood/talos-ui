@@ -1,0 +1,55 @@
+---
+/**
+ * LogoRow: the companies that use a product, in one muted row. Default: a
+ * centred row that wraps. `marquee` scrolls it sideways (the list rendered
+ * twice, the copy aria-hidden and inert); under reduced motion the copy
+ * hides and the row wraps, and the scroll pauses on hover and focus.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <LogoRow label="Customers" marquee logos={[
+ *     { name: "Northwind", src: "/logos/northwind.svg", href: "https://…" },
+ *     { name: "Halcyon" },               // no src: the name as a wordmark
+ *   ]} />
+ */
+import type { HTMLAttributes } from "astro/types";
+
+export interface Logo {
+  /** Company name: the image's alt text, or the wordmark without one. */
+  name: string;
+  src?: string;
+  href?: string;
+}
+
+interface Props extends HTMLAttributes<"div"> {
+  logos: Logo[];
+  /** Accessible name of the list. */
+  label?: string;
+  marquee?: boolean;
+  /** Logo height (sets --talos-logos-h), e.g. "2rem". */
+  height?: string;
+  /** One marquee loop (sets --talos-logos-duration), e.g. "30s". */
+  duration?: string;
+}
+
+const { logos, label = "Customers", marquee = false, height, duration, class: className, style, ...rest } = Astro.props;
+const knobs = [height && `--talos-logos-h:${height}`, duration && `--talos-logos-duration:${duration}`, style]
+  .filter(Boolean)
+  .join(";");
+const copies = marquee ? [false, true] : [false];
+---
+
+<div class:list={["talos-logos", marquee && "talos-logos--marquee", className]} style={knobs || undefined} {...rest}>
+  {copies.map((copy) => (
+    <ul
+      class="talos-logos__list"
+      aria-label={copy ? undefined : label}
+      aria-hidden={copy ? "true" : undefined}
+      inert={copy || undefined}
+    >
+      {logos.map((logo) => {
+        const mark = logo.src ? <img src={logo.src} alt={logo.name} loading="lazy" /> : logo.name;
+        return <li class="talos-logos__item">{logo.href ? <a href={logo.href}>{mark}</a> : mark}</li>;
+      })}
+    </ul>
+  ))}
+</div>
