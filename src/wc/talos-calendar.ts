@@ -232,6 +232,8 @@ export class TalosCalendar extends FormControl {
         td[aria-selected="true"], td[aria-selected="true"]:hover { background-color: var(--_on-bg); color: var(--_on-fg); }
         /* Range: the ends are filled, the days between carry a tint and a
            hairline top and bottom, so the run reads without colour alone. */
+        /* Range mode drags across days: a touch drag must not scroll the page. */
+        :host([range]) td[data-date] { touch-action: none; }
         td[data-range="middle"], td[data-range="middle"]:hover {
           background-color: var(--_hover); color: var(--_fg);
           border-block-color: var(--_edge-strong); border-radius: 0;
@@ -378,6 +380,8 @@ export class TalosCalendar extends FormControl {
 
   /** Range mode: a press on a committed end grabs it; on another day it starts a stroke. */
   private onPointerDown = (e: PointerEvent): void => {
+    // A drag ended outside the grid leaves no click to swallow: this press is fresh.
+    this.swallowClick = false;
     if (!this.isRange() || this.isDisabled() || e.button > 0 || this.anchor) return;
     const iso = this.cellAt(e);
     if (!iso) return;

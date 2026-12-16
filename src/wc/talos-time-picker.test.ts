@@ -102,6 +102,17 @@ describe("<talos-time-picker>", async () => {
     expect(internals(el).formValue).toBeNull();
   });
 
+  test("a step that does not divide 60 cycles through valid minutes only", async () => {
+    const { el, key } = await Promise.resolve(mount(`value="09:45" step="45" locale="nl-NL"`));
+    key("minute", "ArrowUp");
+    expect(el.value).toBe("09:00");
+    expect(internals(el).flags).toEqual({});
+    key("minute", "ArrowDown");
+    expect(el.value).toBe("09:45");
+    key("minute", "End");
+    expect(el.value).toBe("09:45");
+  });
+
   test("min, max and step set validity", () => {
     const { el } = mount(`value="07:00" min="08:00" max="18:00" step="15" locale="nl-NL"`);
     expect(internals(el).flags.rangeUnderflow).toBe(true);

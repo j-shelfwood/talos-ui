@@ -247,14 +247,19 @@ export class TalosTimePicker extends FormControl {
         case "End": next = within(this.twelve() ? base + 12 : 23) * 60 + m; break;
       }
     } else if (seg === "minute") {
-      const snapDown = Math.floor(m / step) * step;
+      // The valid minutes (0, step, 2·step, … < 60); stepping cycles through them,
+      // so a step that does not divide 60 never lands off the grid.
+      const grid = Array.from({ length: Math.ceil(60 / step) }, (_, k) => k * step);
+      const at = Math.floor(m / step);
+      const onGrid = m === grid[at];
+      const cycle = (k: number) => grid[((k % grid.length) + grid.length) % grid.length];
       switch (e.key) {
-        case "ArrowUp": next = h * 60 + ((Math.floor(m / step) + 1) * step) % 60; break;
-        case "ArrowDown": next = h * 60 + (m !== snapDown ? snapDown : (((m - step) % 60) + 60) % 60); break;
-        case "PageUp": next = h * 60 + (m + step * 10) % 60; break;
-        case "PageDown": next = h * 60 + (((m - step * 10) % 60) + 60) % 60; break;
+        case "ArrowUp": next = h * 60 + cycle(at + 1); break;
+        case "ArrowDown": next = h * 60 + (onGrid ? cycle(at - 1) : grid[at]); break;
+        case "PageUp": next = h * 60 + cycle(at + 10); break;
+        case "PageDown": next = h * 60 + cycle((onGrid ? at : at + 1) - 10); break;
         case "Home": next = h * 60; break;
-        case "End": next = h * 60 + Math.floor(59 / step) * step; break;
+        case "End": next = h * 60 + grid[grid.length - 1]; break;
       }
     } else {
       const k = e.key.toLowerCase();

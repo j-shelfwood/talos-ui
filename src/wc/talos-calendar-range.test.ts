@@ -93,6 +93,18 @@ describe("<talos-calendar range>", async () => {
     expect(changes).toHaveLength(2);
   });
 
+  test("a drag with no click after it does not swallow the next tap", () => {
+    const { el, pointer, cell } = mount(`value=""`);
+    pointer("pointerdown", "2026-12-03");
+    pointer("pointermove", "2026-12-06");
+    pointer("pointerup", "2026-12-06");
+    pointer("pointerdown", "2026-12-10");
+    pointer("pointerup", "2026-12-10");
+    cell("2026-12-10").click();
+    expect(el.value).toBe("2026-12-03/2026-12-06");
+    expect(el.shadowRoot!.querySelector('[part="span"]')!.textContent).toBe("From 10 Dec");
+  });
+
   test("a press-and-drag on another day selects a range in one stroke", () => {
     const { el, pointer, cell } = mount(`value=""`);
     pointer("pointerdown", "2026-12-03");
