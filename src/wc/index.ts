@@ -88,6 +88,32 @@ import { TalosWaterfall } from "./talos-waterfall";
 import { TalosSunburst } from "./talos-sunburst";
 import { TalosRibbon } from "./talos-ribbon";
 
+// Media and studies.
+import { TalosCrop } from "./talos-crop";
+import { TalosJourney } from "./talos-journey";
+import { TalosSeatMap } from "./talos-seat-map";
+import { TalosWorldClock } from "./talos-world-clock";
+import { TalosAudio } from "./talos-audio";
+import { TalosPalette } from "./talos-palette";
+import { TalosPreviewRail } from "./talos-preview-rail";
+import { TalosCarousel } from "./talos-carousel";
+import { TalosGallery } from "./talos-gallery";
+import { TalosPictureViewer } from "./talos-picture-viewer";
+import { TalosBeforeAfter } from "./talos-before-after";
+import { TalosPicture } from "./talos-picture";
+
+export { TalosPicture, TalosBeforeAfter, TalosPictureViewer, TalosGallery, TalosCarousel, TalosPreviewRail, TalosPalette, TalosAudio, TalosWorldClock, TalosSeatMap, TalosJourney, TalosCrop };
+export type { CropRect } from "./talos-crop";
+export type { JourneyStage } from "./talos-journey";
+export type { SeatChangeDetail } from "./talos-seat-map";
+export type { ClockZone } from "./talos-world-clock";
+export type { AudioChangeDetail } from "./talos-audio";
+export type { PaletteColor } from "./palette";
+export { extractPalette } from "./palette";
+export type { RailItem } from "./talos-preview-rail";
+export type { ViewerItem } from "./talos-picture-viewer";
+export type { BeforeAfterChangeDetail } from "./talos-before-after";
+
 export { TalosPanel, TalosCorner, TalosNotch, TalosGauge, TalosTrend, TalosMeter, TalosFlow, TalosOrbital, TalosSheen, TalosReadout, TalosSpark, TalosDots, TalosDelta, TalosStat, TalosLed, TalosToggle, TalosSoundToggle, TalosStatus, TalosMatrix, TalosGroundtrack, TalosHistogram, TalosPlane, TalosSpacecraft, TalosRange, TalosCompass, TalosPercentile, TalosTicker, TalosOdometer, TalosPopover, TalosCombobox, TalosMenuButton, TalosCalendar, TalosDatePicker, TalosCommand, TalosChart, TalosStatChart, TalosMultiples, TalosAction, TalosCursorCaption, TalosContextMenu, TalosHighlight, TalosPrivate, TalosCount, TalosHold, TalosDelete, TalosDownload, TalosCopy, TalosRating, TalosRangeSlider, TalosArcPicker, TalosWheelPicker, TalosTimePicker, TalosColorPicker, TalosFileUpload, TalosSignaturePad, TalosExpandingPicker, TalosNumberField, TalosMoneyInput, TalosPasswordField, TalosOneTimeCode, TalosTagInput, TalosEditInPlace, TalosNumberPad, TalosPhoneNumber, TalosBars, TalosShare, TalosTreemap, TalosRings, TalosWaterfall, TalosSunburst, TalosRibbon, TalosScatter, TalosSwarm, TalosRidge, TalosHorizon, TalosSlope, TalosPin, TalosFilterToolbar, TalosBulkActions, TalosLoadMore, TalosReorderList, TalosIcon, TalosThemeToggle, TalosMotionSwitch, TalosBackToTop, TalosTextReveal, TalosCover };
 export type { Band, BandEventDetail } from "./bands";
 export type { DataState } from "./state";
@@ -229,4 +255,16 @@ if (typeof customElements !== "undefined") {
   define("talos-bulk-actions", TalosBulkActions);
   define("talos-load-more", TalosLoadMore);
   define("talos-reorder-list", TalosReorderList);
+  define("talos-picture", TalosPicture);
+  define("talos-before-after", TalosBeforeAfter);
+  define("talos-picture-viewer", TalosPictureViewer);
+  define("talos-gallery", TalosGallery);
+  define("talos-carousel", TalosCarousel);
+  define("talos-preview-rail", TalosPreviewRail);
+  define("talos-palette", TalosPalette);
+  define("talos-audio", TalosAudio);
+  define("talos-world-clock", TalosWorldClock);
+  define("talos-seat-map", TalosSeatMap);
+  define("talos-journey", TalosJourney);
+  define("talos-crop", TalosCrop);
 }

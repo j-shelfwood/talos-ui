@@ -60,6 +60,13 @@ const CUES: Record<string, { html: string; cue: Cue; setup?: (el: HTMLElement) =
   "talos-spark": { html: `data="10 95" crit="90"`, cue: "gutter" },
   "talos-led": { html: `value="95" warn="70" crit="90"`, cue: "shape" },
   "talos-share": { html: `value="95" warn="70" crit="90"`, cue: "readout" },
+  "talos-journey": {
+    html: `current="0"`,
+    cue: "text",
+    setup: (el) => {
+      (el as unknown as { stages: unknown[] }).stages = [{ label: "Held at customs", severity: "critical" }, { label: "Delivered" }];
+    },
+  },
   "talos-waterfall": {
     html: `warn="70" crit="90"`,
     cue: "readout",

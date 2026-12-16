@@ -331,6 +331,21 @@ const INSTRUMENTS: Instrument[] = [
       duration: true, static: true, ...STATE,
     },
   },
+  {
+    tag: "talos-world-clock", base: `zones="Europe/Amsterdam Asia/Tokyo" value="1797422400000"`,
+    probes: { value: true, label: true, locale: true, ...STATE },
+  },
+  {
+    tag: "talos-seat-map", base: `rows="3" cols="4" taken="A2" value="B1"`,
+    probes: { label: true, ...STATE },
+  },
+  {
+    tag: "talos-journey", base: `current="1" progress="0.5"`,
+    setup: (el) => {
+      el.stages = [{ label: "Picked up", at: "2026-12-14T09:12:00Z" }, { label: "Hub", at: "2026-12-15T21:40:00Z" }, { label: "Delivered", at: "2026-12-16T15:00:00Z" }];
+    },
+    probes: { label: true, locale: true, static: { css: ":host([static]) li .node::after" }, ...STATE },
+  },
 ];
 
 // ── harness ────────────────────────────────────────────────────────────────

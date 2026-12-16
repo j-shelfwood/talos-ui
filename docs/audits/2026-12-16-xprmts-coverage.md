@@ -19,18 +19,18 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 118 | 1 | 4 | 0 |
+| Core UI | 123 | 123 | 0 | 0 | 0 |
 | Sounds | 19 | 19 | 0 | 0 | 0 |
-| Media and lists | 5 | 2 | 0 | 3 | 0 |
+| Media and lists | 5 | 5 | 0 | 0 | 0 |
 | Charts | 36 | 36 | 0 | 0 | 0 |
-| Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **177** | **3** | **9** | **6** |
+| Studies | 12 | 6 | 0 | 0 | 6 |
+| **all** | **195** | **189** | **0** | **0** | **6** |
 
 ## Core UI
 
 | | xprmts | purpose | talos today / gap |
 |---|---|---|---|
-| [~] | picture-frame | Keep a picture's shape before it loads | `.talos-skeleton`; no aspect-ratio image frame |
+| [x] | picture-frame | Keep a picture's shape before it loads | `<talos-picture>` (ratio frame before load, hatched placeholder, fade in on load, alt fallback on error) |
 | [x] | icon-set | One consistent set of icons | `@j_shelfwood/talos-ui/icons` (`iconSvg`, `iconSprite`, 40 glyphs) + `<talos-icon>` |
 | [x] | film-grain | Film grain texture | `.noise-overlay-subtle` |
 | [x] | call-to-action | Prompt one clear next step | `.talos-cta` (talos-marketing.css), `CallToAction.astro` |
@@ -42,15 +42,15 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | alert | Show an important notice | `.talos-alert` |
 | [x] | ambient-light | Light a page from its picture | `glowFromImage(img)` (`/ambient`) + `.ambient-glow` |
 | [x] | article-grid | Browse the latest articles | `.talos-articles`, `.talos-article-card` (talos-marketing.css), `ArticleGrid.astro` |
-| [ ] | audio-player | Play a sound or song | |
+| [x] | audio-player | Play a sound or song | `<talos-audio>` (controls over a native `<audio>`: play/pause, scrubber, time, mute, volume, keys) |
 | [x] | back-to-top | Jump back to the page top | `<talos-back-to-top>` |
 | [x] | badge | Label something with a tag | `.talos-badge`, `Tag.astro` |
-| [ ] | before-and-after | Compare two pictures with a slider | |
+| [x] | before-and-after | Compare two pictures with a slider | `<talos-before-after>` (draggable divider, APG slider keys, form-associated position) |
 | [x] | breadcrumb | See where I am | `.talos-breadcrumbs` |
 | [x] | button | Press to do something | `.talos-button`, `Button.astro` |
 | [x] | button-group | Related buttons together | `.talos-button-group` (joined, shared hairline, last keeps the cut) |
 | [x] | card | Group content in a box | `.glass-panel`, `<talos-panel>` |
-| [ ] | carousel | Browse items sideways | |
+| [x] | carousel | Browse items sideways | `<talos-carousel>` (scroll-snap track, prev/next, position, APG carousel; autoplay only on request, pausable) |
 | [x] | changing-label | Button's changing state | `<talos-action>` (idle/busy/done/failed label, live region) |
 | [x] | checkbox | Tick options | `.talos-checkbox`, `.talos-check-row` |
 | [x] | code-block | Show code to read or copy | `.talos-code` (copy button is styling only, see copy-button) |
@@ -94,7 +94,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | pagination | Pages of results | `.talos-pagination` |
 | [x] | password-field | Type a password safely | `<talos-password-field>` |
 | [x] | phone-number | Enter a phone number | `<talos-phone-number>` |
-| [ ] | picture-viewer | View a picture large | |
+| [x] | picture-viewer | View a picture large | `<talos-picture-viewer>` (native modal dialog, zoom and pan, prev/next, Esc) |
 | [x] | popover | Detail next to a control | `<talos-popover>` |
 | [x] | preview-card | Peek at a person or link | `.talos-preview-card` in `<talos-popover>` (talos-marketing.css), `PreviewCard.astro` |
 | [x] | pricing-card | Compare plans and prices | `.talos-pricing`, `.talos-plan` (`--featured`; talos-marketing.css), `PricingPlans.astro` |
@@ -182,9 +182,9 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | | xprmts | purpose | gap |
 |---|---|---|---|
-| [ ] | color-palette | Colors in a picture | |
-| [ ] | preview-rail | Jump along a rail with previews | |
-| [ ] | image-gallery | Browse a set of pictures | |
+| [x] | color-palette | Colors in a picture | `<talos-palette>` (canvas sampling, median cut, swatches with hex and share, copy) |
+| [x] | preview-rail | Jump along a rail with previews | `<talos-preview-rail>` (ticks or thumbnails, preview on hover/focus, jumps and follows `<talos-carousel>`) |
+| [x] | image-gallery | Browse a set of pictures | `<talos-gallery>` (thumbnail grid, arrow keys, opens `<talos-picture-viewer>`) |
 | [x] | pin-button | Pin an item to keep it | `<talos-pin>` (`aria-pressed`, `talos:change`, form value) |
 | [x] | bulk-actions-bar | Act on many selected rows | `<talos-bulk-actions>` (count, actions, clear selection, select-all, announced) |
 
@@ -233,14 +233,14 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | | xprmts | purpose | talos today / gap |
 |---|---|---|---|
-| [ ] | crop-selector | Crop a picture | |
+| [x] | crop-selector | Crop a picture | `<talos-crop>` (eight handles, aspect lock, keyboard nudge and resize, rect in source pixels) |
 | [-] | card-stack | Flip through a pile of cards | |
 | [x] | arc-picker | Turn a dial to set a level | `<talos-arc-picker>` |
-| [ ] | world-clock | Local times across cities | |
+| [x] | world-clock | Local times across cities | `<talos-world-clock>` (Intl zones on one scale, shared cursor, 15 min / 1 h moves) |
 | [-] | film-strip-with-color-barcode | Scrub a film strip | |
-| [~] | seat-map | Choose seats | `<talos-matrix>` emits `talos:cell`; no seat selection model |
+| [x] | seat-map | Choose seats | `<talos-seat-map>` (APG grid, taken/selected, aisles, pairs, max, form value) |
 | [x] | wheel-picker | Roll through values | `<talos-wheel-picker>` |
-| [~] | delivery-tracker | A parcel's journey | `.talos-steps`, `.talos-timeline` |
+| [x] | delivery-tracker | A parcel's journey | `<talos-journey>` (stages with timestamps, current position and leg progress, banded holds) |
 | [-] | color-wash-editor | Blended color background | |
 | [-] | print-dots | A shape in dots | |
 | [-] | turning-page | Turn pages like a book | |

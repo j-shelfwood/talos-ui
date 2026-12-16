@@ -475,6 +475,42 @@ Parts: `caption`, `dial`, `handle`, `readout`, `svg`, `track`, `value-arc`
 </details>
 
 <details>
+<summary><code>&lt;talos-audio&gt;</code> Play a sound or a recording.</summary>
+
+Play a sound or a recording: a HUD control strip over a native <audio> element (play/pause, a scrubber, elapsed and total time, mute and volume), operable from the keyboard.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-audio`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `src` | string |  | audio URL (when there is no child <audio>) |
+| `label` | string | `Audio` | accessible name of the player. |
+| `preload` | string | `metadata` | passed to the internal <audio>. |
+
+Properties:
+
+- `.audio: HTMLAudioElement` (read-only): The native <audio> this player drives.
+- `.playing: boolean` (read-only)
+
+Methods:
+
+- `play(): Promise<void>`
+- `pause(): void`
+- `toggle(): void`
+- `seek(seconds: number): void`: Jump to `seconds`, clamped to the known duration.
+- `clock(s: number): string`: Seconds as m:ss (h:mm:ss past an hour); non-finite is no data.
+
+Events:
+
+- `talos:change`: `CustomEvent<{ playing, time, volume, muted }>`
+
+Parts: `mute`, `play`, `player`, `scrubber`, `time`, `volume`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-back-to-top&gt;</code> A jump back to the top of the page.</summary>
 
 A jump back to the top of the page. Hidden until the page has scrolled past `threshold`; a press scrolls to the top (instantly when motion is off) and moves focus to the top target, so keyboard and screen-reader users land where sighted users look.
@@ -534,6 +570,55 @@ Properties:
 - `.items: ArrayLike<unknown>`: The bars: `[{ label, value }]`.
 
 Parts: `bar`, `caption`, `name`, `plot`, `rank`, `row`, `track`, `value`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-before-after&gt;</code> Compare two pictures with a divider.</summary>
+
+Compare two pictures with a divider: the before picture on one side, the after picture on the other, the divider dragged across them or moved from the keyboard (an APG slider and a form control).
+
+Import: `@j_shelfwood/talos-ui/wc/talos-before-after`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | number | `50` | divider position, percent of the width from the left edge, snapped to `step` (reflects; default 50) |
+| `step` | number | `1` | key step in percent. |
+| `ratio` | string |  | frame aspect ratio ("16/9"); default the before img's width/height attributes, else 16/9. |
+| `before-label` | string | `Before` | the corner captions. |
+| `after-label` | string | `After` | the corner captions. |
+| `label` | string | `Before and after` | accessible name of the divider. |
+| `disabled` | string |  | no interaction; out of the tab order. |
+| `name` | string |  | form field name; submits the position. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: number`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `after`, `after-label`, `before`, `before-label`, `divider`, `frame`, `handle`
+
+Slots: `after`, `before`
 
 </details>
 
@@ -626,6 +711,46 @@ Events:
 - `talos:select`: `CustomEvent<{ value }>`
 
 Parts: `caption`, `day`, `grid`, `header`, `next`, `panel`, `prev`, `span`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-carousel&gt;</code> Browse items sideways.</summary>
+
+Browse items sideways: a horizontal scroll-snap track of slides with previous / next buttons and a position indicator, on the WAI-ARIA APG carousel pattern. It never moves by itself unless `autoplay` is set, and then it has a rotation button, pauses while hovered or focused, and holds still under reduced motion or `static`.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-carousel`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `index` | number | `0` | the current slide, 0-based (reflects) |
+| `label` | string | `Carousel` | accessible name of the carousel. |
+| `per-view` | number | `1` | slides visible at once; the index then stops at count − per-view, the last position the track can rest on. |
+| `loop` | boolean |  | previous / next wrap at the ends. |
+| `autoplay` | number |  | rotate every N ms (bare attribute: 5000); wraps at the end. |
+| `static` | string |  | no smooth scroll and no rotation (also under reduced motion and the page-wide motion switch) |
+
+Properties:
+
+- `.count: number` (read-only)
+- `.index: number`
+- `.playing: boolean` (read-only): Whether the carousel is rotating now (autoplay on, not paused, not suspended, motion allowed).
+
+Methods:
+
+- `goTo(i: number): void`
+- `next(): void`
+- `prev(): void`
+- `play(): void`: Start rotation (with `autoplay` set and motion allowed).
+- `pause(): void`: Stop rotation until play() or the rotation button.
+
+Events:
+
+- `talos:change`: `CustomEvent<{ index }>`
+
+Parts: `carousel`, `controls`, `next`, `position`, `prev`, `rotation`, `ticks`, `track`
+
+Slots: `(default)`
 
 </details>
 
@@ -974,6 +1099,56 @@ Events:
 Parts: `content`, `cover`
 
 Slots: `(default)`, `cover`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-crop&gt;</code> Crop a picture.</summary>
+
+Crop a picture: a box over the image, dragged to move, resized by its eight handles, optionally locked to an aspect ratio, nudged from the keyboard; its value is the crop rectangle in the image's own pixels.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-crop`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | "x y width height" in source pixels (reflects); absent = the centred default box (80 % of the image, at `aspect`) |
+| `aspect` | string |  | lock the box's ratio ("1", "16/9", "4:3") |
+| `min-size` | number | `16` | smallest box side in source pixels. |
+| `width` | number |  |  |
+| `height` | number |  |  |
+| `label` | string |  |  |
+| `disabled` | string |  |  |
+| `required` | boolean |  |  |
+
+Properties:
+
+- `.value: string | null`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.rect: CropRect | null` (read-only): The crop rectangle in source pixels; null until the source size is known.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+- `focus(options?: FocusOptions): void`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent`
+
+Parts: `box`, `frame`, `grid`, `readout`
+
+Slots: `(default)`
 
 </details>
 
@@ -1411,6 +1586,35 @@ Parts: `base`, `chevrons`, `cue`, `dash`, `svg`
 </details>
 
 <details>
+<summary><code>&lt;talos-gallery&gt;</code> Browse a set of pictures.</summary>
+
+Browse a set of pictures: a grid of thumbnails, each opening the set in <talos-picture-viewer> at that picture, with the arrow keys moving between pictures in the grid and in the viewer.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-gallery`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `label` | string |  | accessible name of the grid. |
+| `min` | string | `9rem` | minimum thumbnail width, a CSS length. |
+| `ratio` | string | `1` | thumbnail aspect ratio. |
+| `max-zoom` | string | `4` | passed to the viewer. |
+
+Properties:
+
+- `.pictures: ViewerItem[]` (read-only): What the viewer shows, one entry per thumbnail.
+
+Methods:
+
+- `open(index: number): void`
+- `close(): void`
+
+Parts: `grid`, `viewer`
+
+Slots: `(default)`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-gauge&gt;</code> A radial gauge that renders a VALUE'S MEANING, not a value.</summary>
 
 Import: `@j_shelfwood/talos-ui/wc/talos-gauge`
@@ -1594,6 +1798,39 @@ Import: `@j_shelfwood/talos-ui/wc/talos-icon`
 | `size` | string | `1em` | edge as a CSS length or px number. |
 
 Parts: `svg`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-journey&gt;</code> A shipment's journey.</summary>
+
+A shipment's journey: its stages in order with the time each was reached (or is planned), where it is now, and how far along the current leg it has come. The stepper vocabulary of `.talos-steps` (done, current, pending; a held stage in its band) with timestamps and a position marker, horizontal or as a vertical timeline.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-journey`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `current` | number | `the last stage with a past `at`, else 0` | index of the stage reached, 0-based. |
+| `progress` | number | `0` | 0..1 along the current leg. |
+| `orientation` | string | `horizontal` | horizontal \| vertical. |
+| `label` | string |  | caption and accessible name. |
+| `locale` | string |  | date and time formatting. |
+| `time-zone` | string | `the viewer's` | IANA zone the times are shown in. |
+| `static` | string |  | no pulse on the current stage (also under reduced motion) |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.stages: JourneyStage[]`
+- `.current: number` (read-only): The stage reached: `current`, else the last stage whose time has passed, else the first.
+
+Events:
+
+- `talos:band`: `CustomEvent<BandEventDetail>`
+
+Parts: `caption`, `label`, `leg`, `list`, `marker`, `node`, `note`, `place`, `stage`, `time`
 
 </details>
 
@@ -2144,6 +2381,40 @@ Parts: `tooltip`
 </details>
 
 <details>
+<summary><code>&lt;talos-palette&gt;</code> The colours in a picture.</summary>
+
+The colours in a picture: samples the image on a small canvas, finds its dominant colours (median cut, palette.ts) and lists them as swatches with their hex value and share; a press on a swatch copies its hex to the clipboard.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-palette`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `src` | string |  | image URL. |
+| `for` | string |  | id of an <img> to read. |
+| `count` | number | `5` | colours to find, 1..MAX_COLORS. |
+| `label` | string | `Palette` | accessible name of the list. |
+| `format` | string | `hex` | swatch text: hex \| rgb. |
+| `locale` | string |  | share percentages (format.ts) |
+
+Properties:
+
+- `.colors: PaletteColor[]`
+
+Methods:
+
+- `analyze(img: CanvasImageSource & { width: number; height: number }): PaletteColor[]`: Read the colours of a decoded image now (the element's own loader calls this).
+
+Events:
+
+- `talos:error`: `CustomEvent<{ message }>`
+- `talos:load`: `CustomEvent<{ colors }>`
+- `talos:select`: `CustomEvent<{ hex }>`
+
+Parts: `bar`, `chip`, `hex`, `list`, `live`, `share`, `status`, `swatch`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-panel&gt;</code> Chamfered/notched panel rendered as an SVG outline, with slotted content on top.</summary>
 
 Chamfered/notched panel rendered as an SVG outline, with slotted content on top. Monochrome: hairline white-on-black border, dark fill. No glow, no neon. Shape composes from child <talos-corner> / <talos-notch> decorators.
@@ -2298,6 +2569,80 @@ Parts: `country`, `field`, `input`
 </details>
 
 <details>
+<summary><code>&lt;talos-picture&gt;</code> Keep a picture's shape before it loads.</summary>
+
+Keep a picture's shape before it loads: a frame at the picture's aspect ratio holding a hatched placeholder, with the image fading in over it once it has loaded, so nothing on the page moves.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-picture`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `ratio` | string |  | aspect ratio of the frame. |
+| `fit` | string | `cover` | cover \| contain. |
+| `static` | string |  | no fade: the image appears at once (also under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.loaded: boolean` (read-only): Whether the image has loaded.
+
+Methods:
+
+- `ratio(): number`: The frame's ratio: the attribute, else the img's own width/height, else square.
+
+Events:
+
+- `talos:error`: `CustomEvent`
+- `talos:load`: `CustomEvent`
+
+Parts: `fallback`, `frame`
+
+Slots: `(default)`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-picture-viewer&gt;</code> View a picture large.</summary>
+
+View a picture large: a lightbox on a native modal <dialog> (top layer, focus trap, Escape closes) with zoom and pan, and previous / next through a set of pictures.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-picture-viewer`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `src` | string |  |  |
+| `alt` | string |  |  |
+| `caption` | string |  |  |
+| `index` | number | `0` |  |
+| `max-zoom` | number | `4` |  |
+| `label` | string |  |  |
+
+Properties:
+
+- `.items: ViewerItem[]`: The pictures to step through; null falls back to `src`/`alt`/`caption`.
+- `.index: number`
+- `.open: boolean` (read-only)
+- `.zoom: number` (read-only)
+
+Methods:
+
+- `show(index?: number): void`: Open the viewer, on picture `index` when given. Nothing to show: stays closed.
+- `close(): void`
+- `next(): void`
+- `prev(): void`
+- `zoomTo(level: number, cx?, cy?): void`: Zoom to `level` (1 = fit, up to `max-zoom`), about the stage centre or the point (cx, cy) in stage px from its centre.
+
+Events:
+
+- `talos:close`: `CustomEvent`
+- `talos:open`: `CustomEvent<{ index }>`
+- `talos:select`: `CustomEvent<{ index }>`
+- `talos:zoom`: `CustomEvent<{ zoom }>`
+
+Parts: `bar`, `caption`, `close`, `counter`, `dialog`, `image`, `live`, `next`, `prev`, `stage`, `zoom-in`, `zoom-out`, `zoom-reset`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-pin&gt;</code> Pin an item to keep it.</summary>
 
 Pin an item to keep it. A toggle button (`aria-pressed`) with a pin mark: hollow and tilted when loose, filled and upright when pinned. The state reads in a static frame (fill + edge), so nothing is lost under reduced motion.
@@ -2405,6 +2750,39 @@ Events:
 Parts: `arrow`, `panel`
 
 Slots: `(default)`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-preview-rail&gt;</code> Jump along a rail with previews.</summary>
+
+Jump along a rail with previews: a row of ticks (or thumbnails), one per item of a target view, that shows a preview of the item under the pointer or the keyboard focus and jumps the view to it on a press. Pairs with <talos-carousel> (and follows it), or drives any scroll container whose children are the items.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-preview-rail`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `for` | string |  | id of the target view. |
+| `current` | number | `0` | the item the view shows, 0-based (reflects; follows the target's talos:change) |
+| `label` | string | `Preview rail` | accessible name of the rail. |
+| `thumbs` | boolean |  | draw thumbnails instead of ticks (items with a picture) |
+| `static` | string |  | the jump scrolls instantly (also under reduced motion) Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.items: RailItem[]`
+- `.current: number`
+
+Methods:
+
+- `jump(index: number): void`: Jump the target view to item `index` and make it current.
+
+Events:
+
+- `talos:hover`: `CustomEvent<{ index }>`
+- `talos:select`: `CustomEvent<{ index }>`
+
+Parts: `preview`, `preview-image`, `preview-label`, `rail`, `tick`
 
 </details>
 
@@ -2790,6 +3168,58 @@ Events:
 - `talos:select`: `CustomEvent<{ id, visible }>`
 
 Parts: `axis`, `caption`, `fit`, `grid`, `legend`, `marks`, `plot`, `reading-line`, `svg`, `values`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-seat-map&gt;</code> Choose seats.</summary>
+
+Choose seats: a grid of seats (rows A, B, … and numbered columns, with aisles) where each seat is available, taken or selected, on the WAI-ARIA APG grid pattern, as a form control whose value is the selected seats.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-seat-map`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `rows` | string |  |  |
+| `cols` | string |  |  |
+| `aisles` | string |  |  |
+| `taken` | string |  |  |
+| `value` | string |  |  |
+| `max` | number |  |  |
+| `pairs` | boolean |  |  |
+| `label` | string |  |  |
+| `front` | string |  |  |
+| `disabled` | string |  |  |
+| `required` | boolean |  |  |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.value: string[]`: The selected seats, in grid order; taken or missing seats are never selected.
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, seat, selected }>`
+
+Parts: `caption`, `col-label`, `front`, `grid`, `row-label`, `seat`, `summary`
 
 </details>
 
@@ -3598,6 +4028,37 @@ Events:
 - `talos:change`: `CustomEvent<{ value }>`
 
 Parts: `band`, `frame`, `item`, `wheel`
+
+</details>
+
+<details>
+<summary><code>&lt;talos-world-clock&gt;</code> Local times across cities on one scale.</summary>
+
+Local times across cities on one scale: a row per time zone, each a 24-hour strip of its own local hours (night hatched, local midnight marked) laid on one shared time axis, with one cursor through all of them. Move the cursor and every row reads the same instant in its own local time, which is how a meeting slot across cities is found.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-world-clock`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `zones` | string |  | IANA zones, space or comma separated; label = the city part. |
+| `value` | string |  | the instant: epoch ms or ISO 8601 (reflects on a user move; absent = now) |
+| `span` | number | `24` | hours shown across the scale, 6..48. |
+| `label` | string |  | caption and accessible name. |
+| `locale` | string |  | time formatting (12/24 hour follows it) |
+| `state` | string |  |  |
+| `updated-at` | string |  |  |
+| `stale-after` | string |  |  |
+
+Properties:
+
+- `.zones: ClockZone[]`
+- `.value: number | null`: The instant under the cursor as epoch ms; null when it follows now.
+
+Events:
+
+- `talos:change`: `CustomEvent<{ value }>`
+
+Parts: `caption`, `city`, `cursor`, `earlier`, `later`, `now`, `offset`, `row`, `scale`, `strip`, `time`
 
 </details>
 
