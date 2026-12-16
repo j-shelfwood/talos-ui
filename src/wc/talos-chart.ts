@@ -66,7 +66,7 @@ import {
   areaPath, brushDomain, CHART_CSS, extentX, extentY, forecastCrossing, formatX, lastReading, linearScale, linePath,
   markFilled, markPath, minGap, nearestIndex, niceDomain, niceTicks, normalizeSeries, onBaseline, patternDefs,
   patternFill, periodDelta, primarySeries, readingAt, renderLegend, renderTicks, stackSeries, stepIndex, timeTicks,
-  visible, xValues, type ChartSeries, type ChartSeriesInput, type LinearScale, type ReadingValue, type SeriesKind, type StackedPoint,
+  visible, xValues, setActiveOption, svgPoint, type ChartSeries, type ChartSeriesInput, type LinearScale, type ReadingValue, type SeriesKind, type StackedPoint,
   type StackOffset, type XType,
 } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, formatPlain, NO_DATA } from "./format";
@@ -136,16 +136,11 @@ export class TalosChart extends elementBase() {
           color: var(--talos-foreground, #e7e9ec);
         }
         ${CHART_CSS}
-        .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
         .side { display: flex; align-items: baseline; gap: 0.75rem; }
-        [part~="caption"] {
-          font-size: calc(0.62rem * var(--talos-type-scale, 1)); text-transform: uppercase;
-          letter-spacing: var(--talos-tracking-hud, 0.18em); color: var(--_muted);
-        }
-        [part~="caption"]:empty, [part~="delta"]:empty, [part~="forecast"]:empty, [part~="values"]:empty { display: none; }
+        [part~="delta"]:empty, [part~="forecast"]:empty { display: none; }
         [part~="readout"] { font-size: 1.25rem; font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1; color: var(--_c); }
         .unit { font-size: 0.6em; color: var(--_muted); margin-left: 0.1em; }
-        [part~="delta"], [part~="forecast"], [part~="values"] {
+        [part~="delta"], [part~="forecast"] {
           font-size: calc(0.68rem * var(--talos-type-scale, 1)); color: var(--_muted); font-variant-numeric: tabular-nums;
         }
         [part~="values"] { min-height: 1.2em; }
@@ -154,8 +149,6 @@ export class TalosChart extends elementBase() {
           text-transform: uppercase; letter-spacing: 0.12em; border-bottom: 1px dotted currentColor;
         }
         [part~="reset"][hidden] { display: none; }
-        .plot { position: relative; outline-offset: 2px; }
-        .plot:focus-visible { outline: 1px solid var(--talos-focus-ring, currentColor); }
         .series.primary { color: var(--_c); }
         .rule { stroke-width: 1; stroke-dasharray: 4 3; }
         .rule.warning { stroke: var(--_warning); }
@@ -365,9 +358,7 @@ export class TalosChart extends elementBase() {
 
   /** Pointer x in viewBox px, or null when the SVG has no layout box. */
   private px(e: PointerEvent): number | null {
-    const box = this.svg.getBoundingClientRect();
-    if (!box.width) return null;
-    return ((e.clientX - box.left) / box.width) * num(this, "width", 480);
+    return svgPoint(this.svg, e)?.x ?? null;
   }
 
   private onPointerMove = (e: PointerEvent): void => {
@@ -481,7 +472,7 @@ export class TalosChart extends elementBase() {
     const ext = extentY(vis, { axis: "left", stacked, xDomain });
     const fcEndY = fc ? fc.from.y + fc.fit.slope * ((fc.x ?? xDomain[1]) - fc.from.x) : NaN;
     const ys = [...(ext ?? []), ...extra, ...(Number.isFinite(fcEndY) ? [fcEndY] : [])];
-    const [ny0, ny1] = ys.length ? niceDomain(Math.min(...ys), Math.max(...ys)) : [0, 1];
+    const [ny0, ny1] = offset === "expand" ? [0, 1] : ys.length ? niceDomain(Math.min(...ys), Math.max(...ys)) : [0, 1];
     const sy = linearScale([num(this, "min", ny0), num(this, "max", ny1)], [H - B, T]);
     const ext2 = right ? extentY(vis, { axis: "right", xDomain }) : null;
     const sy2 = right ? linearScale(ext2 ? niceDomain(ext2[0], ext2[1]) : [0, 1], [H - B, T]) : sy;
@@ -654,9 +645,7 @@ export class TalosChart extends elementBase() {
     const i = this.readIdx;
     if (i < 0 || i >= v.xs.length) {
       this.els.values.textContent = "";
-      this.option.removeAttribute("id");
-      this.option.removeAttribute("aria-label");
-      this.plot.removeAttribute("aria-activedescendant");
+      setActiveOption(this.plot, this.option, null);
       return;
     }
     const x = v.xs[i];
@@ -673,10 +662,7 @@ export class TalosChart extends elementBase() {
     }
     const text = this.readingText(x, values, stacked);
     this.els.values.textContent = text;
-    const id = `reading-${i}`;
-    this.option.id = id;
-    this.option.setAttribute("aria-label", text);
-    this.plot.setAttribute("aria-activedescendant", id);
+    setActiveOption(this.plot, this.option, `reading-${i}`, text);
   }
 
   /** "x: A 12, B —, Δ +3 vs previous" (with `stacked="expand"`, "A 12 (25 %)"): the reading as one line of text. */

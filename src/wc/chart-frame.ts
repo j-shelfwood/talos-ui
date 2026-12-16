@@ -25,7 +25,7 @@
  *   - FORECAST  {@link linearFit}, {@link forecastCrossing}.
  *   - COMPARE   {@link periodDelta}.
  *   - DOM       {@link renderTicks}, {@link renderLegend}, {@link patternDefs},
- *               {@link CHART_CSS}.
+ *               {@link setActiveOption}, {@link svgPoint}, {@link CHART_CSS}.
  */
 import { coord, formatPlain, localeOf } from "./format";
 import { dateFormat } from "./date";
@@ -781,6 +781,31 @@ export function renderLegend(container: HTMLElement, series: readonly ChartSerie
   );
 }
 
+/**
+ * Point a listbox at its one visually hidden option: `id` and `label` name the
+ * focused item, null clears it. The option is the announced reading of every
+ * chart's keyboard model.
+ */
+export function setActiveOption(listbox: Element, option: Element, id: string | null, label = ""): void {
+  if (id === null) {
+    option.removeAttribute("id");
+    option.removeAttribute("aria-label");
+    listbox.removeAttribute("aria-activedescendant");
+    return;
+  }
+  option.id = id;
+  option.setAttribute("aria-label", label);
+  listbox.setAttribute("aria-activedescendant", id);
+}
+
+/** A pointer position in the SVG's viewBox units, or null when the SVG has no layout box. */
+export function svgPoint(svg: SVGSVGElement, e: { clientX: number; clientY: number }): { x: number; y: number } | null {
+  const box = svg.getBoundingClientRect();
+  const vb = (svg.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+  if (!box.width || !box.height || vb.length !== 4 || !vb.every(Number.isFinite)) return null;
+  return { x: vb[0] + ((e.clientX - box.left) / box.width) * vb[2], y: vb[1] + ((e.clientY - box.top) / box.height) * vb[3] };
+}
+
 /** Styles for the frame's shared parts: axes, grid, marks, patterns, reading line, brush, legend. */
 export const CHART_CSS = /* css */ `
   :host {
@@ -816,5 +841,17 @@ export const CHART_CSS = /* css */ `
   [part~="legend-item"][aria-pressed="false"] { color: var(--_muted); text-decoration: line-through; }
   [part~="legend-item"][aria-pressed="false"] .swatch { opacity: 0.35; }
   [part~="legend-item"]:focus-visible { outline: 1px solid var(--talos-focus-ring, currentColor); outline-offset: 2px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  [part~="caption"] {
+    font-size: calc(0.62rem * var(--talos-type-scale, 1)); text-transform: uppercase;
+    letter-spacing: var(--talos-tracking-hud, 0.18em); color: var(--_muted);
+  }
+  [part~="caption"]:empty, [part~="values"]:empty { display: none; }
+  [part~="values"] {
+    font-size: calc(0.68rem * var(--talos-type-scale, 1)); color: var(--_muted); font-variant-numeric: tabular-nums;
+  }
+  .plot { position: relative; outline-offset: 2px; }
+  .plot:focus-visible { outline: 1px solid var(--talos-focus-ring, currentColor); }
+  .row-label { fill: var(--_muted); font-size: 9px; letter-spacing: 0.04em; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
         clip-path: inset(50%); white-space: nowrap; }`;
