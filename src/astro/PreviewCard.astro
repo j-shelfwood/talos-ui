@@ -1,0 +1,66 @@
+---
+/**
+ * PreviewCard: a peek at a person or a link. The trigger (default slot) is
+ * followed by a <talos-popover> holding the card: avatar or favicon, title,
+ * meta and one line. Opens on hover and keyboard focus; a click opens it on
+ * touch.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css,
+ * talos-data.css for the avatar); register the element with
+ * `import "@j_shelfwood/talos-ui/wc/talos-popover"`.
+ *
+ *   <PreviewCard title="Ada Vos" meta="CTO · Northwind" avatar="/ada.jpg"
+ *     line="Runs the platform team.">
+ *     <a href="/people/ada">Ada Vos</a>
+ *   </PreviewCard>
+ *   <PreviewCard title="talos-ui" meta="talos-ui.shelfwood.co"
+ *     favicon="https://talos-ui.shelfwood.co/favicon.svg">
+ *     <a href="https://talos-ui.shelfwood.co">talos-ui</a>
+ *   </PreviewCard>
+ * The trigger must be one element (the popover anchors to its previous
+ * sibling). The card is spans only, so it may sit inside a paragraph (a
+ * <div>, <p> or heading there would end the paragraph). The `media` slot
+ * replaces the avatar or favicon.
+ */
+
+interface Props {
+  title: string;
+  meta?: string;
+  line?: string;
+  /** Person image; initials of `title` are shown when neither image is set. */
+  avatar?: string;
+  /** Site icon for a link preview. */
+  favicon?: string;
+  placement?: "bottom-start" | "bottom-end" | "top-start" | "top-end" | "start" | "end";
+  /** "hover" (default) peeks on hover; "click" opens on press only. */
+  trigger?: "hover" | "click";
+  delay?: number;
+}
+
+const { title, meta, line, avatar, favicon, placement = "bottom-start", trigger = "hover", delay } = Astro.props;
+const initials = title
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((w) => w[0])
+  .join("");
+---
+
+<slot />
+<talos-popover trigger={trigger} placement={placement} delay={delay} label={title}>
+  <span class="talos-preview-card">
+    <span class="talos-preview-card__head">
+      {Astro.slots.has("media") ? (
+        <slot name="media" />
+      ) : favicon ? (
+        <img class="talos-preview-card__favicon" src={favicon} alt="" />
+      ) : (
+        <span class="talos-avatar">{avatar ? <img src={avatar} alt="" /> : initials}</span>
+      )}
+      <span class="talos-preview-card__id">
+        <strong class="talos-preview-card__title">{title}</strong>
+        {meta && <span class="talos-preview-card__meta">{meta}</span>}
+      </span>
+    </span>
+    {line && <span class="talos-preview-card__line">{line}</span>}
+  </span>
+</talos-popover>

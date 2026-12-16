@@ -19,7 +19,7 @@ Framework-agnostic by design — three layers, take what you need:
 |---|---|---|
 | **CSS** | `talos.css` + `tokens.css` + fonts | nothing (just a `<link>`) |
 | **Web components** | panel chrome + 24 data-binding instruments | a `<script type="module">` |
-| **Astro wrappers** | 11 components in `src/astro/` (GlassPanel, Button, Navbar, Window, Terminal, …) | Astro |
+| **Astro wrappers** | 24 components in `src/astro/` (GlassPanel, Button, Navbar, Window, Terminal, the marketing sections, …) | Astro |
 
 No Tailwind, no build step required for the CSS layer. Works in Astro,
 Laravel/Blade, or plain HTML.
@@ -47,8 +47,13 @@ Laravel/Blade, or plain HTML.
 > **Marketing chrome is opt-in.** The one concession to front-of-site needs:
 > `talos-marketing.css` + the `Navbar.astro` / `Footer.astro` wrappers ship a
 > fixed compact-on-scroll navbar pill (with an optional in-pill table of
-> contents) and a data-driven footer. It is a separate import — **not** in the
-> core or in `all.css` — so the rest of the pack stays free of page chrome.
+> contents) and a data-driven footer, plus the page sections a marketing site
+> is built from: page heading, call to action, feature grid, pricing,
+> testimonials, logo row, article grid, contact, sign-in, 404, release notes
+> and the preview card. Each section works from the CSS alone in plain HTML or
+> Blade; its Astro wrapper renders the same markup from props. It is a separate
+> import — **not** in the core or in `all.css` — so the rest of the pack stays
+> free of page chrome.
 
 ## Install
 
@@ -123,7 +128,10 @@ the `href` (plus `aria-disabled="true"`) on a link; `loading` adds `aria-busy`
 and a spinner that keeps the button's width.
 
 Astro wrappers: `GlassPanel`, `Button`, `BrandMark`, `Tag`, `BackButton`,
-`BentoGrid`, `LinkCard`, and the opt-in marketing chrome (`Navbar`, `Footer`).
+`BentoGrid`, `LinkCard`, and the opt-in marketing layer: chrome (`Navbar`,
+`Footer`) and sections (`Section`, `PageHeading`, `CallToAction`,
+`FeatureGrid`, `PricingPlans`, `Testimonials`, `LogoRow`, `ArticleGrid`,
+`ContactSection`, `SignInForm`, `NotFound`, `ReleaseNotes`, `PreviewCard`).
 Content-shaped cards (hero, mission, service, project, title, toolkit, quote,
 profile) belong in the consuming site: compose them from `GlassPanel`.
 

@@ -1,0 +1,95 @@
+---
+/**
+ * PricingPlans: plans side by side. Each plan names itself, its price and
+ * period, a feature list (included and excluded, both spoken) and one
+ * action. `featured` highlights one plan with a stronger edge and a visible
+ * flag, so the highlight never rests on colour alone.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <PricingPlans title="Plans" eyebrow="Pricing" center plans={[
+ *     { name: "Free", price: "€0", period: "per month", features: ["All CSS"],
+ *       excluded: ["SSO"], action: { label: "Choose Free", href: "/free" } },
+ *     { name: "Pro", price: "€29", period: "per month", featured: true, … },
+ *   ]} />
+ */
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+import Section from "./Section.astro";
+
+export interface Plan {
+  name: string;
+  /** Formatted amount ("€29", "Custom"). */
+  price: string;
+  /** Period read after the price ("per month"). */
+  period?: string;
+  line?: string;
+  features?: string[];
+  /** Features the plan lacks: drawn with a dash, spoken as "Not included". */
+  excluded?: string[];
+  action?: { label: string; href: string };
+  featured?: boolean;
+}
+
+interface Props extends HTMLAttributes<"ul"> {
+  plans: Plan[];
+  /** Text of the featured plan's flag. */
+  featuredLabel?: string;
+  /** Spoken before each excluded feature. */
+  excludedLabel?: string;
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+  center?: boolean;
+}
+
+const {
+  plans,
+  featuredLabel = "Recommended",
+  excludedLabel = "Not included:",
+  title,
+  eyebrow,
+  lead,
+  center = true,
+  class: className,
+  ...rest
+} = Astro.props;
+const uid = `talos-plan-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<Section title={title} eyebrow={eyebrow} lead={lead} center={center}>
+  <ul class:list={["talos-pricing", className]} {...rest}>
+    {plans.map((plan, i) => (
+      <li
+        class:list={["talos-plan", "talos-chamfer", plan.featured && "talos-plan--featured"]}
+        aria-labelledby={`${uid}-${i}`}
+      >
+        {plan.featured && <span class="talos-plan__flag talos-flag">{featuredLabel}</span>}
+        <h3 class="talos-plan__name" id={`${uid}-${i}`}>{plan.name}</h3>
+        <p class="talos-plan__price">
+          <span class="talos-plan__amount">{plan.price}</span>
+          {plan.period && <span class="talos-plan__period">{plan.period}</span>}
+        </p>
+        {plan.line && <p class="talos-plan__line">{plan.line}</p>}
+        {((plan.features?.length ?? 0) + (plan.excluded?.length ?? 0)) > 0 && (
+          <ul class="talos-plan__features">
+            {plan.features?.map((f) => <li class="talos-plan__feature">{f}</li>)}
+            {plan.excluded?.map((f) => (
+              <li class="talos-plan__feature talos-plan__feature--excluded">
+                <span class="talos-mk-sr">{excludedLabel}</span> {f}
+              </li>
+            ))}
+          </ul>
+        )}
+        {plan.action && (
+          <Button
+            class="talos-plan__action"
+            href={plan.action.href}
+            variant={plan.featured ? "solid" : "secondary"}
+          >
+            {plan.action.label}
+          </Button>
+        )}
+      </li>
+    ))}
+  </ul>
+</Section>

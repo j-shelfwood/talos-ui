@@ -97,6 +97,7 @@ Consumers rebuilt these although the package ships them:
 - Zoned full-viewport console grid (rail, scope, aside, status): `.talos-console`, `.console-rail`, `.console-scope`, `.console-aside`, `.console-status`, `.console-cell`
 - List of items: row with media, title, meta and trailing actions; task list on checkboxes: `.talos-list`, `.talos-list-row`, `.talos-task-list`
 - Code block and syntax colours: `.talos-code`, `.talos-inline-code`, `--talos-code-*`
+- Marketing page sections (opt-in talos-marketing.css; Astro wrappers of the same names): `.talos-section`, `.talos-page-heading`, `.talos-cta`, `.talos-features`, `.talos-pricing`, `.talos-plan`, `.talos-testimonials`, `.talos-logos`, `.talos-articles`, `.talos-article-card`, `.talos-contact`, `.talos-signin`, `.talos-notfound`, `.talos-releases`, `.talos-preview-card`
 - Corner radius, type scale and monospace stack: `--talos-radius-*`, `--talos-text-*`, `--talos-font-mono`
 
 ## Web components
@@ -392,11 +393,17 @@ The decorative-motion layer: a staggered grid entrance and the HUD viewfinder br
 
 ### Marketing: `talos-marketing.css` (opt-in, not in all.css)
 
-The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a data-driven footer. Pairs with the `Navbar.astro` / `Footer.astro` wrappers.
+The marketing-site layer: the chrome (a fixed compact-on-scroll navbar pill, a data-driven footer) and the page sections a marketing site is built from (section heading, page heading, call to action, feature grid, pricing, testimonials, logo row, article grid, contact, sign-in, 404, release notes, preview card). Pairs with the Astro wrappers in `src/astro/`.
 
+- `.talos-article-card`: elements `__arrow` `__body` `__excerpt` `__link` `__media` `__meta` `__title`
+- `.talos-articles`
 - `.talos-backbtn`: elements `__arrow` `__label`
 - `.talos-brand`
 - `.talos-brand-word`
+- `.talos-contact`: elements `__actions` `__aside` `__form` `__route` `__route-icon` `__route-label` `__route-value` `__routes` `__row`
+- `.talos-cta`: elements `__actions` `__body` `__line` `__title`; modifiers `--center`
+- `.talos-feature`: elements `__icon` `__line` `__title`; modifiers `--wide`
+- `.talos-features`
 - `.talos-footer`
 - `.talos-footer-col`: modifiers `--brand` `--contact` `--links`
 - `.talos-footer-contact`
@@ -405,6 +412,8 @@ The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a dat
 - `.talos-footer-grid`
 - `.talos-footer-heading`
 - `.talos-footer-link`
+- `.talos-logos`: elements `__item` `__list`; modifiers `--marquee`
+- `.talos-mk-sr`
 - `.talos-nav-brand`
 - `.talos-nav-link`
 - `.talos-nav-text`
@@ -418,11 +427,22 @@ The marketing-site chrome layer: a fixed compact-on-scroll navbar pill and a dat
 - `.talos-navbar-menu-list`
 - `.talos-navbar-pill`
 - `.talos-navbar-sep`
+- `.talos-notfound`: elements `__code` `__search`
+- `.talos-page-heading`: elements `__actions` `__crumbs` `__lead` `__main` `__row` `__title`
+- `.talos-plan`: elements `__action` `__amount` `__feature` `__features` `__flag` `__line` `__name` `__period` `__price`; modifiers `--featured` `__feature--excluded`
+- `.talos-preview-card`: elements `__favicon` `__head` `__id` `__line` `__meta` `__title`
+- `.talos-pricing`
+- `.talos-release`: elements `__anchor` `__body` `__changes` `__date` `__group` `__head` `__kind` `__version`
+- `.talos-releases`
+- `.talos-section`: elements `__head` `__lead` `__title`; modifiers `--center`
+- `.talos-signin`: elements `__divider` `__error` `__foot` `__form` `__head` `__line` `__link` `__provider` `__provider-icon` `__providers` `__row` `__submit` `__title`
+- `.talos-testimonial`: elements `__name` `__person` `__quote` `__role` `__who`; modifiers `--single`
+- `.talos-testimonials`
 - `.talos-toc`
 - `.talos-toc-button`
 - `.talos-toc-glyph`
 - `.talos-toc-list`
-- Knobs: `--talos-navbar-centered-w` `--talos-navbar-chamfer` `--talos-navbar-compact-w` `--talos-navbar-gap` `--talos-navbar-notch-d` `--talos-navbar-notch-w` `--talos-navbar-z`
+- Knobs: `--talos-logos-duration` `--talos-logos-h` `--talos-navbar-centered-w` `--talos-navbar-chamfer` `--talos-navbar-compact-w` `--talos-navbar-gap` `--talos-navbar-notch-d` `--talos-navbar-notch-w` `--talos-navbar-z`
 
 ### chip: `talos-chip.css`
 
@@ -670,4 +690,4 @@ All tokens live on `:root` in `tokens.css`; override them on `:root` or a scope 
 
 ## Astro wrappers
 
-Shipped as source under `@j_shelfwood/talos-ui/astro/*`: `BackButton.astro`, `BentoGrid.astro`, `BrandMark.astro`, `Button.astro`, `Footer.astro`, `GlassPanel.astro`, `LinkCard.astro`, `Navbar.astro`, `Tag.astro`, `Terminal.astro`, `Window.astro`.
+Shipped as source under `@j_shelfwood/talos-ui/astro/*`: `ArticleGrid.astro`, `BackButton.astro`, `BentoGrid.astro`, `BrandMark.astro`, `Button.astro`, `CallToAction.astro`, `ContactSection.astro`, `FeatureGrid.astro`, `Footer.astro`, `GlassPanel.astro`, `LinkCard.astro`, `LogoRow.astro`, `Navbar.astro`, `NotFound.astro`, `PageHeading.astro`, `PreviewCard.astro`, `PricingPlans.astro`, `ReleaseNotes.astro`, `Section.astro`, `SignInForm.astro`, `Tag.astro`, `Terminal.astro`, `Testimonials.astro`, `Window.astro`.

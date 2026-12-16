@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 93 | 14 | 16 | 0 |
+| Core UI | 123 | 105 | 7 | 11 | 0 |
 | Sounds | 19 | 19 | 0 | 0 | 0 |
 | Media and lists | 5 | 2 | 0 | 3 | 0 |
 | Charts | 36 | 36 | 0 | 0 | 0 |
 | Studies | 12 | 2 | 2 | 2 | 6 |
-| **all** | **195** | **152** | **16** | **21** | **6** |
+| **all** | **195** | **164** | **9** | **16** | **6** |
 
 ## Core UI
 
@@ -33,7 +33,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | picture-frame | Keep a picture's shape before it loads | `.talos-skeleton`; no aspect-ratio image frame |
 | [ ] | icon-set | One consistent set of icons | no icon set ships |
 | [x] | film-grain | Film grain texture | `.noise-overlay-subtle` |
-| [~] | call-to-action | Prompt one clear next step | `.talos-button`, `LinkCard.astro`; no CTA section |
+| [x] | call-to-action | Prompt one clear next step | `.talos-cta` (talos-marketing.css), `CallToAction.astro` |
 | [x] | avatar | Show who someone is | `.talos-avatar`, `.talos-avatar-group` |
 | [x] | date-picker | Pick a date | `<talos-date-picker>`, `<talos-calendar>` |
 | [x] | date-range-picker | Pick a start and end date, drag either end | `<talos-calendar range>` |
@@ -41,7 +41,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | accordion | Open one section at a time | `.talos-accordion` (native details, `name` group) |
 | [x] | alert | Show an important notice | `.talos-alert` |
 | [ ] | ambient-light | Light a page from its picture | `.ambient-overlay` is the grid, not image-derived |
-| [~] | article-grid | Browse the latest articles | `BentoGrid.astro` + `LinkCard.astro`; no article card |
+| [x] | article-grid | Browse the latest articles | `.talos-articles`, `.talos-article-card` (talos-marketing.css), `ArticleGrid.astro` |
 | [ ] | audio-player | Play a sound or song | |
 | [ ] | back-to-top | Jump back to the page top | |
 | [x] | badge | Label something with a tag | `.talos-badge`, `Tag.astro` |
@@ -56,7 +56,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | code-block | Show code to read or copy | `.talos-code` (copy button is styling only, see copy-button) |
 | [x] | color-picker | Choose an exact color | `<talos-color-picker>` |
 | [x] | command-menu | Run any command by typing | `<talos-command>` |
-| [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
+| [x] | contact-form-section | Write to the people behind a site | `.talos-contact` (talos-marketing.css), `ContactSection.astro` |
 | [x] | copy-button | Copy text with one press | `<talos-copy>` (wires `.talos-code__copy`: clipboard write, "Copied" + `[data-copied]`, announced) |
 | [x] | count-badge | Show an unread count | `<talos-count corner>` (99+ cap via `max`, full count spoken, hidden at 0) |
 | [x] | delete-button | Delete with a way to undo | `<talos-delete>` (undo window counting down, pauses when the pointer returns or on keyboard focus, `talos:commit`) |
@@ -68,7 +68,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | empty-state | Page with nothing yet | `.talos-empty` |
 | [x] | error-signal | Show an entry is wrong | `.talos-field--error`, `.talos-field__error` |
 | [x] | expanding-picker | Open each option, then choose | `<talos-expanding-picker>` |
-| [~] | feature-grid | List what a product does | `BentoGrid.astro`; no feature block |
+| [x] | feature-grid | List what a product does | `.talos-features`, `.talos-feature` (talos-marketing.css), `FeatureGrid.astro` |
 | [x] | file-upload | Upload a file or picture | `<talos-file-upload>` |
 | [x] | filter-toolbar | Narrow a list with filters | `<talos-filter-toolbar>` on `.talos-toolbar` + `.talos-chip` (counts, summary, clear-all, form value) |
 | [x] | following-highlight | Slide a highlight between items | `<talos-highlight>` (box follows hover and focus, rests on the selected item) |
@@ -81,7 +81,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | live-readout | One live number | `<talos-readout>`, `<talos-stat>` |
 | [x] | load-more | Keep loading more items | `<talos-load-more>` (busy label, focus on the first new item, `auto` IntersectionObserver mode) |
 | [x] | loading-placeholder | Hold space while loading | `.talos-skeleton` |
-| [ ] | logo-row | Companies that trust a product | |
+| [x] | logo-row | Companies that trust a product | `.talos-logos` (`--marquee`, reduced motion wraps; talos-marketing.css), `LogoRow.astro` |
 | [x] | menu | Choose an action | `<talos-menu-button>`, `.talos-menu` |
 | [x] | money-input | Enter an amount of money | `<talos-money-input>` |
 | [~] | motion-switch | Stop all movement on the page | per-element `static`, reduced motion; no page-wide switch |
@@ -89,15 +89,15 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | number-field | Enter or nudge a number | `<talos-number-field>` |
 | [x] | number-pad | Quantity keypad | `<talos-number-pad>` |
 | [x] | one-time-code | Enter a code sent to me | `<talos-one-time-code>` |
-| [~] | page-heading | Title a page | `.talos-eyebrow`; no page header block |
-| [~] | page-not-found | Page is missing | `.talos-empty`; no 404 pattern |
+| [x] | page-heading | Title a page | `.talos-page-heading` (talos-marketing.css), `PageHeading.astro` |
+| [x] | page-not-found | Page is missing | `.talos-empty.talos-notfound` (talos-marketing.css), `NotFound.astro` |
 | [x] | pagination | Pages of results | `.talos-pagination` |
 | [x] | password-field | Type a password safely | `<talos-password-field>` |
 | [x] | phone-number | Enter a phone number | `<talos-phone-number>` |
 | [ ] | picture-viewer | View a picture large | |
 | [x] | popover | Detail next to a control | `<talos-popover>` |
-| [~] | preview-card | Peek at a person or link | `<talos-popover>` + `.talos-chip`; no card content pattern |
-| [ ] | pricing-card | Compare plans and prices | |
+| [x] | preview-card | Peek at a person or link | `.talos-preview-card` in `<talos-popover>` (talos-marketing.css), `PreviewCard.astro` |
+| [x] | pricing-card | Compare plans and prices | `.talos-pricing`, `.talos-plan` (`--featured`; talos-marketing.css), `PricingPlans.astro` |
 | [x] | private-balance | Hide figures until held | `<talos-private>` + `.talos-private__value` (CSS mask, hold or toggle reveal) |
 | [x] | progress | How far a task has got | `.talos-progress`, `<talos-meter>` |
 | [x] | questions-and-answers | Common questions | `.talos-accordion` |
@@ -105,7 +105,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | range-slider | Pick a low and high value | `<talos-range-slider>` |
 | [x] | rating | Give a star rating | `<talos-rating>` |
 | [x] | refresh-button | Reload and see what changed | `<talos-action>` + `.talos-action__icon` (spins while busy, `done-label="Updated"`) |
-| [ ] | release-notes | What changed per release | |
+| [x] | release-notes | What changed per release | `.talos-releases`, `.talos-release` (talos-marketing.css), `ReleaseNotes.astro` |
 | [x] | reorderable-list | Change the order of items | `<talos-reorder-list>` (keyboard and drag, announced, `talos:change`, form value) |
 | [x] | right-click-menu | Actions for what I pressed | `<talos-context-menu>` (contextmenu at the pointer, Shift+F10 / ContextMenu key; `.talos-menu` keys from `<talos-menu-button>`) |
 | [x] | rolling-number | Watch a number change | `<talos-odometer>` |
@@ -118,7 +118,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | select | Choose one from a list | `.talos-select`, `<talos-combobox>` |
 | [x] | show-and-hide | Show or hide extra content | native details + `.talos-accordion` |
 | [x] | sidebar | Move around an app | `.talos-sidebar`, `.talos-nav-item` |
-| [ ] | sign-in-form | Log in | |
+| [x] | sign-in-form | Log in | `.talos-signin` + `<talos-password-field>` (talos-marketing.css), `SignInForm.astro` |
 | [x] | signature-pad | Sign by hand | `<talos-signature-pad>` |
 | [x] | footer | Links at the page end | `Footer.astro`, `.talos-footer` |
 | [x] | header-and-phone-menu | Site nav on a phone | `.talos-navbar-menu` |
@@ -137,7 +137,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | tabs | Switch panels | `.talos-tabs` (CSS; consumer wires roles) |
 | [x] | tag-input | Add several short tags | `<talos-tag-input>` |
 | [x] | task-list | Tick off things to do | `.talos-task-list` in `talos-list.css` (native checkboxes, done state, remaining count by CSS counters) |
-| [ ] | testimonials | What customers say | |
+| [x] | testimonials | What customers say | `.talos-testimonials`, `.talos-testimonial` (`--single`; talos-marketing.css), `Testimonials.astro` |
 | [x] | text-area | Several lines | `.talos-textarea` |
 | [x] | text-input | A short line | `.talos-input` |
 | [~] | text-link | Link in text | `.prose a`; no standalone link class |

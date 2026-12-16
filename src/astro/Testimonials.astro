@@ -1,0 +1,79 @@
+---
+/**
+ * Testimonials: what customers say. Each quote is a <figure> with the
+ * <blockquote> and a <figcaption> naming the person, their role and an
+ * avatar (an image, else their initials). One quote, or `single`, renders the
+ * large stand-alone variant; more render a grid.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ *   <Testimonials quotes={[
+ *     { quote: "…", name: "Ada Vos", role: "CTO, Northwind", avatar: "/ada.jpg" },
+ *   ]} />
+ */
+import type { HTMLAttributes } from "astro/types";
+import Section from "./Section.astro";
+
+export interface Testimonial {
+  quote: string;
+  name: string;
+  role?: string;
+  /** Avatar image URL; initials of `name` are shown without one. */
+  avatar?: string;
+}
+
+/** Extra attributes land on the grid <ul>, or on the single <figure>. */
+interface Props extends HTMLAttributes<"ul"> {
+  quotes: Testimonial[];
+  /** Force the stand-alone variant (the default for exactly one quote). */
+  single?: boolean;
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+}
+
+const { quotes, single, title, eyebrow, lead, class: className, ...rest } = Astro.props;
+const alone = single ?? quotes.length === 1;
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("");
+---
+
+<Section title={title} eyebrow={eyebrow} lead={lead} center={alone}>
+  {alone ? (
+      quotes.slice(0, 1).map((q) => (
+        <figure class:list={["talos-testimonial", "talos-testimonial--single", "talos-chamfer", className]} {...rest}>
+          <blockquote class="talos-testimonial__quote"><p>{q.quote}</p></blockquote>
+          <figcaption class="talos-testimonial__person">
+            <span class="talos-avatar talos-avatar--lg">
+              {q.avatar ? <img src={q.avatar} alt="" /> : initials(q.name)}
+            </span>
+            <span class="talos-testimonial__who">
+              <span class="talos-testimonial__name">{q.name}</span>
+              {q.role && <span class="talos-testimonial__role">{q.role}</span>}
+            </span>
+          </figcaption>
+        </figure>
+      ))
+    ) : (
+      <ul class:list={["talos-testimonials", className]} {...rest}>
+        {quotes.map((q) => (
+          <li>
+            <figure class="talos-testimonial talos-chamfer">
+              <blockquote class="talos-testimonial__quote"><p>{q.quote}</p></blockquote>
+              <figcaption class="talos-testimonial__person">
+                <span class="talos-avatar">{q.avatar ? <img src={q.avatar} alt="" /> : initials(q.name)}</span>
+                <span class="talos-testimonial__who">
+                  <span class="talos-testimonial__name">{q.name}</span>
+                  {q.role && <span class="talos-testimonial__role">{q.role}</span>}
+                </span>
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    )}
+</Section>

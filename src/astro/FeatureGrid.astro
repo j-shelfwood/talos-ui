@@ -1,0 +1,48 @@
+---
+/**
+ * FeatureGrid: what a product does, one chamfered tile per feature (icon,
+ * title, line) on an auto-fit bento grid. `wide` spans two tracks.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css).
+ *
+ * Icons stay consumer-side: `icon` is trusted SVG markup placed in the tile's
+ * icon slot (omit it and the slot collapses). Hand-written
+ * <li class="talos-feature talos-chamfer"> items in the default slot follow
+ * the generated ones.
+ *
+ *   <FeatureGrid eyebrow="Capabilities" title="What it does" features={[
+ *     { title: "Live bands", line: "…", wide: true, icon: "<svg…/>" },
+ *   ]} />
+ */
+import type { HTMLAttributes } from "astro/types";
+import Section from "./Section.astro";
+
+export interface Feature {
+  title: string;
+  line?: string;
+  /** Trusted SVG/HTML for the icon slot. */
+  icon?: string;
+  wide?: boolean;
+}
+
+interface Props extends HTMLAttributes<"ul"> {
+  features?: Feature[];
+  title?: string;
+  eyebrow?: string;
+  lead?: string;
+}
+
+const { features = [], title, eyebrow, lead, class: className, ...rest } = Astro.props;
+---
+
+<Section title={title} eyebrow={eyebrow} lead={lead}>
+  <ul class:list={["talos-features", className]} {...rest}>
+    {features.map((f) => (
+      <li class:list={["talos-feature", "talos-chamfer", f.wide && "talos-feature--wide"]}>
+        {f.icon && <span class="talos-feature__icon" aria-hidden="true" set:html={f.icon} />}
+        <h3 class="talos-feature__title">{f.title}</h3>
+        {f.line && <p class="talos-feature__line">{f.line}</p>}
+      </li>
+    ))}
+    <slot />
+  </ul>
+</Section>

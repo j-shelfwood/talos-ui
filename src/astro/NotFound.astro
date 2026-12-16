@@ -1,0 +1,59 @@
+---
+/**
+ * NotFound: the 404 pattern on .talos-empty. The code, what happened, a site
+ * search and a way back.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css,
+ * talos-feedback.css, talos-forms.css).
+ *
+ *   <NotFound searchAction="/search" homeHref="/" />
+ * The default slot replaces the body line; the `actions` slot replaces the
+ * buttons.
+ */
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+
+interface Props extends HTMLAttributes<"section"> {
+  code?: string;
+  title?: string;
+  body?: string;
+  /** Search form action; omit to drop the search. */
+  searchAction?: string;
+  /** Query parameter name (default "q"). */
+  searchName?: string;
+  searchLabel?: string;
+  homeHref?: string;
+  homeLabel?: string;
+}
+
+const {
+  code = "404",
+  title = "Page not found",
+  body = "The page you asked for is not here. It may have moved; search for it or go back home.",
+  searchAction,
+  searchName = "q",
+  searchLabel = "Search the site",
+  homeHref = "/",
+  homeLabel = "Back home",
+  class: className,
+  id,
+  ...rest
+} = Astro.props;
+const uid = id ?? `talos-notfound-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<section class:list={["talos-empty", "talos-notfound", className]} id={id} aria-labelledby={`${uid}-title`} {...rest}>
+  <p class="talos-notfound__code" aria-hidden="true">{code}</p>
+  <h1 class="talos-empty__title" id={`${uid}-title`}>{title}</h1>
+  <div class="talos-empty__body">{Astro.slots.has("default") ? <slot /> : body}</div>
+  {searchAction && (
+    <form class="talos-notfound__search" role="search" action={searchAction} method="get">
+      <div class="talos-search">
+        <span class="talos-search__icon" aria-hidden="true"></span>
+        <input class="talos-input" type="search" name={searchName} placeholder={searchLabel} aria-label={searchLabel} />
+      </div>
+    </form>
+  )}
+  <div class="talos-empty__actions">
+    {Astro.slots.has("actions") ? <slot name="actions" /> : <Button href={homeHref} variant="solid">{homeLabel}</Button>}
+  </div>
+</section>

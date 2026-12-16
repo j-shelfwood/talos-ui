@@ -69,6 +69,7 @@ export const DO_NOT_REIMPLEMENT: Array<{ need: string; use: string[] }> = [
   { need: "Zoned full-viewport console grid (rail, scope, aside, status)", use: [".talos-console", ".console-rail", ".console-scope", ".console-aside", ".console-status", ".console-cell"] },
   { need: "List of items: row with media, title, meta and trailing actions; task list on checkboxes", use: [".talos-list", ".talos-list-row", ".talos-task-list"] },
   { need: "Code block and syntax colours", use: [".talos-code", ".talos-inline-code", "--talos-code-*"] },
+  { need: "Marketing page sections (opt-in talos-marketing.css; Astro wrappers of the same names)", use: [".talos-section", ".talos-page-heading", ".talos-cta", ".talos-features", ".talos-pricing", ".talos-plan", ".talos-testimonials", ".talos-logos", ".talos-articles", ".talos-article-card", ".talos-contact", ".talos-signin", ".talos-notfound", ".talos-releases", ".talos-preview-card"] },
   { need: "Corner radius, type scale and monospace stack", use: ["--talos-radius-*", "--talos-text-*", "--talos-font-mono"] },
 ];
 

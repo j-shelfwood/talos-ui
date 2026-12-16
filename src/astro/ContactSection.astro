@@ -1,0 +1,113 @@
+---
+/**
+ * ContactSection: a contact form of talos-forms fields beside a side panel
+ * of the other routes in (mail, phone, office, a booking link). The default
+ * form is name, email and message posting to `action`; the default slot
+ * replaces its fields (keep the .talos-field markup), the `aside` slot adds
+ * to the panel. Route icons go in the `icon-<kind>` slots.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css,
+ * talos-forms.css).
+ *
+ *   <ContactSection title="Write to us" action="/contact" routes={[
+ *     { kind: "mail", label: "Mail", value: "hello@site.co", href: "mailto:hello@site.co" },
+ *     { kind: "office", label: "Office", value: "Amsterdam, NL" },
+ *   ]}>
+ *     <Icon slot="icon-mail" name="mail" />
+ *   </ContactSection>
+ */
+import type { HTMLAttributes } from "astro/types";
+
+export interface ContactRoute {
+  /** Names the icon slot: "mail" fills from slot="icon-mail". */
+  kind: "mail" | "phone" | "office" | "calendar" | "chat";
+  label: string;
+  value: string;
+  href?: string;
+}
+
+interface Props extends HTMLAttributes<"section"> {
+  title: string;
+  /** Form endpoint and method. */
+  action?: string;
+  method?: "post" | "get" | "dialog";
+  submitLabel?: string;
+  routes?: ContactRoute[];
+  /** Heading above the routes. */
+  asideLabel?: string;
+  /** Field labels of the default form. */
+  labels?: { name?: string; email?: string; message?: string };
+}
+
+const {
+  title,
+  action,
+  method = "post",
+  submitLabel = "Send message",
+  routes = [],
+  asideLabel = "Other routes",
+  labels = {},
+  class: className,
+  id,
+  ...rest
+} = Astro.props;
+const uid = id ?? `talos-contact-${Math.random().toString(36).slice(2, 8)}`;
+const slots = {
+  mail: Astro.slots.has("icon-mail") ? await Astro.slots.render("icon-mail") : "",
+  phone: Astro.slots.has("icon-phone") ? await Astro.slots.render("icon-phone") : "",
+  office: Astro.slots.has("icon-office") ? await Astro.slots.render("icon-office") : "",
+  calendar: Astro.slots.has("icon-calendar") ? await Astro.slots.render("icon-calendar") : "",
+  chat: Astro.slots.has("icon-chat") ? await Astro.slots.render("icon-chat") : "",
+};
+---
+
+<section class:list={["talos-contact", className]} id={id} aria-labelledby={`${uid}-title`} {...rest}>
+  <form class="talos-contact__form" action={action} method={method}>
+    <h2 class="talos-section__title" id={`${uid}-title`}>{title}</h2>
+    {Astro.slots.has("default") ? (
+      <slot />
+    ) : (
+      <>
+        <div class="talos-contact__row">
+          <div class="talos-field">
+            <label class="talos-label" for={`${uid}-name`}>{labels.name ?? "Name"}</label>
+            <input class="talos-input" id={`${uid}-name`} name="name" autocomplete="name" required />
+          </div>
+          <div class="talos-field">
+            <label class="talos-label" for={`${uid}-email`}>{labels.email ?? "Email"}</label>
+            <input class="talos-input" id={`${uid}-email`} name="email" type="email" autocomplete="email" required />
+          </div>
+        </div>
+        <div class="talos-field">
+          <label class="talos-label" for={`${uid}-message`}>{labels.message ?? "Message"}</label>
+          <textarea class="talos-textarea" id={`${uid}-message`} name="message" rows="5" required></textarea>
+        </div>
+      </>
+    )}
+    <div class="talos-contact__actions">
+      <button class="talos-button talos-button--solid" type="submit">
+        <span class="talos-button__label">{submitLabel}</span>
+      </button>
+    </div>
+  </form>
+  {(routes.length > 0 || Astro.slots.has("aside")) && (
+    <aside class="talos-contact__aside talos-chamfer" aria-labelledby={`${uid}-aside`}>
+      <p class="talos-eyebrow" id={`${uid}-aside`}>{asideLabel}</p>
+      {routes.length > 0 && (
+        <ul class="talos-contact__routes">
+          {routes.map((r) => (
+            <li class="talos-contact__route">
+              <span class="talos-contact__route-icon" aria-hidden="true" set:html={slots[r.kind]} />
+              <span class="talos-contact__route-label">{r.label}</span>
+              {r.href ? (
+                <a class="talos-contact__route-value" href={r.href}>{r.value}</a>
+              ) : (
+                <span class="talos-contact__route-value">{r.value}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <slot name="aside" />
+    </aside>
+  )}
+</section>

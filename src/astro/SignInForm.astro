@@ -1,0 +1,151 @@
+---
+/**
+ * SignInForm: email and password, remember me, a forgot-password link,
+ * provider buttons and an error state. The password input sits inside
+ * <talos-password-field> (reveal toggle, Caps Lock hint); without its script
+ * it stays a plain password input, so the form still submits.
+ * Requires "@j_shelfwood/talos-ui/talos-marketing.css" (and talos.css,
+ * talos-forms.css, talos-feedback.css); register the element with
+ * `import "@j_shelfwood/talos-ui/wc/talos-password-field"`.
+ *
+ *   <SignInForm action="/login" forgotHref="/forgot" signUpHref="/register"
+ *     error={errors.first("email")}
+ *     providers={[{ label: "Continue with GitHub", href: "/auth/github", id: "github" }]}>
+ *     <Icon slot="icon-github" name="github" />
+ *   </SignInForm>
+ * Slots: `icon-<provider id>` per provider, `fields` (extra fields such as a
+ * CSRF token) and the default slot (below the form, before the providers).
+ */
+import type { HTMLAttributes } from "astro/types";
+
+export interface SignInProvider {
+  /** Names the icon slot: "github" fills from slot="icon-github". */
+  id: string;
+  label: string;
+  href: string;
+}
+
+interface Props extends HTMLAttributes<"section"> {
+  action?: string;
+  method?: "post" | "get";
+  title?: string;
+  line?: string;
+  /** Error message; shown in an alert and tied to the email field. */
+  error?: string;
+  /** Email to refill after a failed attempt. */
+  email?: string;
+  forgotHref?: string;
+  signUpHref?: string;
+  providers?: SignInProvider[];
+  /** Show the remember-me checkbox (default true). */
+  remember?: boolean;
+  labels?: {
+    email?: string;
+    password?: string;
+    remember?: string;
+    forgot?: string;
+    submit?: string;
+    divider?: string;
+    noAccount?: string;
+    signUp?: string;
+  };
+}
+
+const {
+  action,
+  method = "post",
+  title = "Sign in",
+  line,
+  error,
+  email,
+  forgotHref,
+  signUpHref,
+  providers = [],
+  remember = true,
+  labels = {},
+  class: className,
+  id,
+  ...rest
+} = Astro.props;
+const uid = id ?? `talos-signin-${Math.random().toString(36).slice(2, 8)}`;
+const icons: Record<string, string> = {};
+for (const p of providers) {
+  const name = `icon-${p.id}`;
+  icons[p.id] = Astro.slots.has(name) ? await Astro.slots.render(name) : "";
+}
+---
+
+<section class:list={["talos-signin", "talos-chamfer", className]} id={id} aria-labelledby={`${uid}-title`} {...rest}>
+  <header class="talos-signin__head">
+    <h1 class="talos-signin__title" id={`${uid}-title`}>{title}</h1>
+    {line && <p class="talos-signin__line">{line}</p>}
+  </header>
+  {error && (
+    <div class="talos-signin__error talos-alert talos-alert--critical" role="alert" id={`${uid}-error`}>{error}</div>
+  )}
+  <form class="talos-signin__form" action={action} method={method}>
+    <slot name="fields" />
+    <div class="talos-field">
+      <label class="talos-label" for={`${uid}-email`}>{labels.email ?? "Email"}</label>
+      <input
+        class="talos-input"
+        id={`${uid}-email`}
+        name="email"
+        type="email"
+        autocomplete="username"
+        value={email}
+        required
+        aria-invalid={error ? "true" : undefined}
+        aria-describedby={error ? `${uid}-error` : undefined}
+      />
+    </div>
+    <div class="talos-field">
+      <label class="talos-label" for={`${uid}-password`}>{labels.password ?? "Password"}</label>
+      <talos-password-field>
+        <input
+          class="talos-input"
+          id={`${uid}-password`}
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+      </talos-password-field>
+    </div>
+    {(remember || forgotHref) && (
+      <div class="talos-signin__row">
+        {remember && (
+          <label class="talos-check-row">
+            <input class="talos-checkbox" type="checkbox" name="remember" value="1" />
+            {labels.remember ?? "Remember me"}
+          </label>
+        )}
+        {forgotHref && <a class="talos-signin__link" href={forgotHref}>{labels.forgot ?? "Forgot password?"}</a>}
+      </div>
+    )}
+    <button class="talos-button talos-button--solid talos-signin__submit" type="submit">
+      <span class="talos-button__label">{labels.submit ?? title}</span>
+    </button>
+  </form>
+  <slot />
+  {providers.length > 0 && (
+    <>
+      <p class="talos-signin__divider"><span>{labels.divider ?? "or"}</span></p>
+      <ul class="talos-signin__providers">
+        {providers.map((p) => (
+          <li>
+            <a class="talos-button talos-button--secondary talos-signin__provider" href={p.href}>
+              <span class="talos-signin__provider-icon" aria-hidden="true" set:html={icons[p.id]} />
+              <span class="talos-button__label">{p.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  {signUpHref && (
+    <p class="talos-signin__foot">
+      {labels.noAccount ?? "No account?"} <a class="talos-signin__link" href={signUpHref}>{labels.signUp ?? "Create one"}</a>
+    </p>
+  )}
+</section>
