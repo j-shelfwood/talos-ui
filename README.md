@@ -1395,6 +1395,59 @@ Parts: `box`, `caption`, `marks`, `rail`, `svg`, `whiskers`
 </details>
 
 <details>
+<summary><code>&lt;talos-phone-number&gt;</code> A phone number as a country.</summary>
+
+A phone number as a country (with its calling code) and a national number, submitted in E.164 form ("+31612345678"). The country is a native select, listed by name in the element's locale; the national number is typed freely. Typing or pasting an international number ("+44 20 7946 0000", "0044...") switches the country to match.
+
+Import: `@j_shelfwood/talos-ui/wc/talos-phone-number`
+
+| Attribute | Type | Default | Description |
+|---|---|---|---|
+| `value` | string |  | the number in E.164 form; sets the country too (reflects) |
+| `country` | string | `the locale's region, else US` | ISO 3166-1 alpha-2 of the selected country (reflects) |
+| `countries` | string | `all` | comma list of ISO codes to offer, in that order. |
+| `locale` | string | `nearest lang` | BCP 47 tag for the country names. |
+| `label` | string |  | accessible name of the number field. |
+| `country-label` | string | `Country` | accessible name of the country select. |
+| `placeholder` | string |  | text shown while the number is empty. |
+| `disabled` | boolean |  | no editing; not submitted. |
+| `required` | boolean |  | an empty number is invalid (valueMissing) |
+| `required-message` | string | `Enter a phone number.` | validation message when required and empty. |
+| `invalid-message` | string | `Enter a valid phone number.` | validation message for a number too short or too long. |
+| `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
+| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
+
+Properties:
+
+- `.value: string`
+- `.name: string`
+- `.disabled: boolean`
+- `.form: HTMLFormElement | null` (read-only): The owning form, as on a native control; null without one or without ElementInternals.
+- `.validity: ValidityState | undefined` (read-only): The native constraint-validation surface, read from ElementInternals.
+- `.validationMessage: string` (read-only)
+- `.willValidate: boolean` (read-only)
+- `.country: string`
+- `.national: string` (read-only): The national digits of the current value.
+
+Methods:
+
+- `formResetCallback(): void`
+- `formStateRestoreCallback(state: unknown): void`
+- `formDisabledCallback(disabled: boolean): void`
+- `checkValidity(): boolean`
+- `reportValidity(): boolean`
+
+Events:
+
+- `change`: `Event`
+- `input`: `Event`
+- `talos:change`: `CustomEvent<{ value, country }>`
+
+Parts: `country`, `field`, `input`
+
+</details>
+
+<details>
 <summary><code>&lt;talos-plane&gt;</code> One orbital PLANE as the train it actually is.</summary>
 
 One orbital PLANE as the train it actually is: the N satellites of a single plane spaced along their shared orbit track, each following the one ahead (the "constellation train"). This is the middle magnification between the whole-shell matrix and a single spacecraft — drill from a plane-column in the fleet grid into the satellites that column represents, seen as a line on their orbit, not an abstraction.

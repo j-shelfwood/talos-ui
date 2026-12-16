@@ -51,6 +51,7 @@
     "./dist/wc/talos-panel.js",
     "./dist/wc/talos-password-field.js",
     "./dist/wc/talos-percentile.js",
+    "./dist/wc/talos-phone-number.js",
     "./dist/wc/talos-plane.js",
     "./dist/wc/talos-popover.js",
     "./dist/wc/talos-range.js",

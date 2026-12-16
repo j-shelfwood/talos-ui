@@ -21,6 +21,7 @@ const FORM = /* html */ `
     <talos-tag-input id="tags" name="tags" label="Tags" value="ops"></talos-tag-input>
     <talos-edit-in-place id="eip" name="title" label="Run name" value="Nightly"></talos-edit-in-place>
     <talos-number-pad id="pad" name="pad" max="500"></talos-number-pad>
+    <talos-phone-number id="tel" name="phone" label="Phone" country="NL" locale="en"></talos-phone-number>
   </form>`;
 
 /** The active element through shadow roots. */
@@ -174,6 +175,24 @@ export async function formInputChecks(browser: Browser, check: Check): Promise<v
   assertEq(check, "number pad: click, typed digits, Backspace; End then Enter submits", pad, { submit: [{ value: 42 }], form: "42" });
   await page.keyboard.type("99");
   assertEq(check, "number pad: a digit past max (500) is refused", await page.$eval("#pad", (e) => (e as HTMLElement & { value: string }).value), "429");
+
+  // Phone: focus lands on the number; typing commits on Tab; the select re-codes it; +44 switches country.
+  await page.focus("#tel");
+  assertEq(check, "phone: focus lands on the number input", await deepActive(page), "tel:input");
+  await page.keyboard.type("06 1234 5678");
+  await page.keyboard.press("Tab");
+  assertEq(check, "phone: the form submits E.164", (await formData(page)).find((e) => e.startsWith("phone=")), "phone=+31612345678");
+  await page.locator("#tel").locator("select").selectOption("BE");
+  assertEq(check, "phone: choosing a country re-codes the number", (await formData(page)).find((e) => e.startsWith("phone=")), "phone=+32612345678");
+  await page.locator("#tel").locator("input").focus();
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.type("+44 20 7946 0000");
+  await page.keyboard.press("Enter");
+  const tel = await page.evaluate(() => {
+    const el = document.getElementById("tel")!;
+    return { country: el.shadowRoot!.querySelector("select")!.value, text: el.shadowRoot!.querySelector(".cc-text")!.textContent };
+  });
+  assertEq(check, "phone: an international number switches the country", tel, { country: "GB", text: "🇬🇧 +44" });
 
   await page.evaluate(() => (document.getElementById("fi") as HTMLFormElement).reset());
   assertEq(check, "form.reset() restores the initial values", await formData(page), ["qty=5", "pw=", "tags=ops", "title=Nightly"]);
