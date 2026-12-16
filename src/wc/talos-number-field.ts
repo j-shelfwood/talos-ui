@@ -205,6 +205,11 @@ export class TalosNumberField extends FormControl {
     return formatNumber(this, v, { precision: d });
   }
 
+  /** Typed text to a number in the element's locale; NaN when unreadable. */
+  protected parse(text: string): number {
+    return parseNumber(this, text);
+  }
+
   /** `v` limited to the bounds and rounded to the kept digits. */
   protected fit(v: number): number {
     return roundTo(clamp(v, this.min, this.max), this.decimals());
@@ -291,7 +296,7 @@ export class TalosNumberField extends FormControl {
       this.commit(NaN);
       return;
     }
-    const v = parseNumber(this, text);
+    const v = this.parse(text);
     if (Number.isFinite(v)) this.commit(this.fit(v));
     else this.render();
   }

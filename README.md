@@ -1516,7 +1516,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-phone-number`
 | `disabled` | boolean |  | no editing; not submitted. |
 | `required` | boolean |  | an empty number is invalid (valueMissing) |
 | `required-message` | string | `Enter a phone number.` | validation message when required and empty. |
-| `invalid-message` | string | `Enter a valid phone number.` | validation message for a number too short or too long. |
+| `invalid-message` | string | `Enter a valid phone number.` | validation message for a number too short or too long, or from a country not in `countries`. |
 | `aria-invalid` | string |  | "true" draws the danger edge (server-side validation) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 
@@ -1892,6 +1892,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-tag-input`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
+| `name` | string |  | form field name. |
 | `value` | string |  | the tags, a comma-separated list (reflects) |
 | `label` | string |  | accessible name of the field. |
 | `placeholder` | string |  | text shown while the field is empty. |
@@ -1901,7 +1902,6 @@ Import: `@j_shelfwood/talos-ui/wc/talos-tag-input`
 | `remove-label` | string | `Remove {tag}` | chip remove button name; {tag} is the tag. |
 | `required-message` | string |  |  |
 | `aria-invalid` | string |  |  |
-| `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
 | `added-label` | string | `{tag} added` | announcement after an add; {tag}. Read on render, not observed: set it before the element connects. |
 
 Properties:

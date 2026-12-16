@@ -25,7 +25,8 @@
  *   required      an empty number is invalid (valueMissing) (flag)
  *   required-message validation message when required and empty
  *                 (default "Enter a phone number.")
- *   invalid-message  validation message for a number too short or too long
+ *   invalid-message  validation message for a number too short or too long,
+ *                 or from a country not in `countries`
  *                 (default "Enter a valid phone number.")
  *   aria-invalid  "true" draws the danger edge (server-side validation)
  *
@@ -114,6 +115,10 @@ export class TalosPhoneNumber extends FormControl {
   /** The user typed since the last commit: a render keeps their text. */
   private draft = false;
   private touched = false;
+  /** An international number from a country not offered: shown, not submitted, invalid. */
+  private foreign: string | null = null;
+  /** The `country` attribute at first connect, restored by a form reset. */
+  private initialCountry: string | null | undefined;
 
   constructor() {
     super();
@@ -148,17 +153,24 @@ export class TalosPhoneNumber extends FormControl {
   connectedCallback(): void {
     super.connectedCallback();
     upgradeProps(this, ["name", "disabled", "value", "country"]);
+    if (this.initialCountry === undefined) this.initialCountry = this.getAttribute("country");
     this.render();
   }
 
   attributeChangedCallback(name: string): void {
-    if (name === "value") this.draft = false;
+    if (name === "value") {
+      this.draft = false;
+      this.foreign = null;
+    }
     if (this.isConnected) this.render();
   }
 
   formResetCallback(): void {
     this.touched = false;
     this.draft = false;
+    this.foreign = null;
+    if (this.initialCountry == null) this.removeAttribute("country");
+    else this.setAttribute("country", this.initialCountry);
     super.formResetCallback();
   }
 
@@ -203,6 +215,7 @@ export class TalosPhoneNumber extends FormControl {
   private onInput = (e: Event): void => {
     e.stopPropagation();
     this.draft = true;
+    this.foreign = null;
     // An international number typed or pasted switches the country at once.
     const intl = fromE164(this.input.value, this.country);
     if (intl && this.offered().some((c) => c.iso === intl.country.iso) && intl.country.iso !== this.select.value) {
@@ -215,8 +228,17 @@ export class TalosPhoneNumber extends FormControl {
     this.draft = false;
     const text = this.input.value;
     const intl = fromE164(text, this.country);
-    const country = intl && this.offered().some((c) => c.iso === intl.country.iso) ? intl.country : countryOf(this.select.value) ?? this.currentCountry();
-    this.commit(country, intl ? intl.national : text);
+    if (intl && !this.offered().some((c) => c.iso === intl.country.iso)) {
+      // Never re-code a foreign number into the selected country: refuse it.
+      const had = this.value;
+      this.touched = true;
+      this.value = "";
+      this.foreign = text;
+      this.render();
+      if (had) fireValueChange(this, { value: "", country: this.country });
+      return;
+    }
+    this.commit(intl ? intl.country : countryOf(this.select.value) ?? this.currentCountry(), intl ? intl.national : text);
   }
 
   /** A user change: reflect both parts, announce when the E.164 number or country changed. */
@@ -274,7 +296,8 @@ export class TalosPhoneNumber extends FormControl {
     this.select.disabled = disabled;
     this.select.setAttribute("aria-label", this.getAttribute("country-label") ?? "Country");
     const national = this.national;
-    if (!this.draft) this.input.value = national;
+    if (this.foreign !== null) this.input.value = this.foreign;
+    else if (!this.draft) this.input.value = national;
     this.input.disabled = disabled;
     this.input.placeholder = this.getAttribute("placeholder") ?? "";
     const label = this.getAttribute("label");
@@ -285,8 +308,8 @@ export class TalosPhoneNumber extends FormControl {
 
     const value = this.value;
     const digits = value.replace(/\D/g, "");
-    const bad = Boolean(value) && (national.length < NATIONAL_MIN || digits.length > E164_MAX);
-    const missing = !value && this.hasAttribute("required");
+    const bad = this.foreign !== null || (Boolean(value) && (national.length < NATIONAL_MIN || digits.length > E164_MAX));
+    const missing = !value && !bad && this.hasAttribute("required");
     this.setFormValue(disabled || !value ? null : value);
     if (missing) this.setValidity({ valueMissing: true }, this.getAttribute("required-message") ?? "Enter a phone number.", this.input);
     else if (bad) this.setValidity({ typeMismatch: true }, this.getAttribute("invalid-message") ?? "Enter a valid phone number.", this.input);

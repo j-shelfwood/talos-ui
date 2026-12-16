@@ -60,4 +60,14 @@ describe("<talos-money-input>", () => {
     el.setAttribute("currency", "GBP");
     expect(affixes[0].textContent).toBe("£");
   });
+
+  test("a pasted amount with its symbol or code is read", () => {
+    const { el, commit } = mount(`currency="USD" locale="en" value="5"`);
+    commit("$1,234.50");
+    expect(el.value).toBe("1234.5");
+    commit("USD 12");
+    expect(el.value).toBe("12");
+    commit("US$ 7.25");
+    expect(el.value).toBe("7.25");
+  });
 });

@@ -189,15 +189,15 @@ export class TalosOneTimeCode extends FormControl {
     e.stopPropagation();
     const i = this.indexOf(e.target);
     if (i < 0) return;
-    const chars = this.clean(this.cells[i].value);
+    const raw = this.cells[i].value;
     const old = this.value[i];
-    if (!chars) {
+    // One key on a filled cell leaves two characters: keep the new one.
+    // More (the first cell's autofill) fill onward.
+    const typed = old !== undefined && raw.length === 2 && raw.includes(old) ? this.clean(raw[0] === old ? raw[1] : raw[0]) : this.clean(raw);
+    if (!typed) {
       this.render();
       return;
     }
-    // One key on a filled cell leaves two characters: keep the new one.
-    // More (the first cell's autofill) fill onward.
-    const typed = chars.length === 2 && old !== undefined && chars.includes(old) ? (chars[0] === old ? chars[1] : chars[0]) : chars;
     this.fill(i, typed);
   };
 

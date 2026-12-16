@@ -96,7 +96,7 @@ function parseTags(v: string | readonly string[] | null): string[] {
 
 export class TalosTagInput extends FormControl {
   static get observedAttributes() {
-    return ["value", "label", "placeholder", "max", "disabled", "required", "remove-label", "required-message", "aria-invalid"];
+    return ["name", "value", "label", "placeholder", "max", "disabled", "required", "remove-label", "required-message", "aria-invalid"];
   }
 
   private root: ShadowRoot;

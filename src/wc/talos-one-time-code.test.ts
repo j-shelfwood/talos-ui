@@ -133,4 +133,11 @@ describe("<talos-one-time-code>", () => {
     el.formResetCallback();
     expect(el.value).toBe("12");
   });
+
+  test("a character outside the mode typed into a filled cell changes nothing and keeps focus", () => {
+    const { el, type, active } = mount(`value="12"`);
+    type(0, "1a");
+    expect(el.value).toBe("12");
+    expect(active()).toBe(0);
+  });
 });

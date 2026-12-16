@@ -111,4 +111,12 @@ describe("<talos-tag-input>", () => {
     el.formResetCallback();
     expect(el.value).toEqual(["ops", "nightly"]);
   });
+
+  test("a name set after connect is used for the form entries", () => {
+    document.body.innerHTML = `<talos-tag-input value="a,b"></talos-tag-input>`;
+    const el = document.querySelector("talos-tag-input") as TalosTagInput;
+    expect(internals(el).formValue).toBe(null);
+    el.setAttribute("name", "labels");
+    expect(entries(internals(el).formValue)).toEqual([["labels", "a"], ["labels", "b"]]);
+  });
 });

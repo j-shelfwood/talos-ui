@@ -54,6 +54,12 @@ export class TalosMoneyInput extends TalosNumberField {
     return formatNumber(this, v, { precision: this.decimals(), grouping: true });
   }
 
+  /** A pasted amount may carry the symbol or the ISO code ("$1,234.50", "EUR 12"). */
+  protected parse(text: string): number {
+    const { symbol } = currencyParts(this);
+    return super.parse(text.split(symbol).join("").replace(/\p{L}/gu, ""));
+  }
+
   protected showStepper(): boolean {
     return this.getAttribute("step") !== null;
   }

@@ -131,4 +131,30 @@ describe("<talos-phone-number>", () => {
     expect([select.disabled, input.disabled]).toEqual([true, true]);
     expect(fake().formValue).toBe(null);
   });
+
+  test("an international number from a country not offered is refused, never re-coded", () => {
+    const { el, input, type, commit, fake, details } = mount(`countries="NL,BE" value="+31612345678"`);
+    type("+44 20 7946 0000");
+    commit();
+    expect(el.value).toBe("");
+    expect(el.country).toBe("NL");
+    expect(input.value).toBe("+44 20 7946 0000");
+    expect(fake().formValue).toBe(null);
+    expect(fake().validity!.flags).toEqual({ typeMismatch: true });
+    expect(details.at(-1)).toEqual({ value: "", country: "NL" });
+    type("0612345678");
+    commit();
+    expect(el.value).toBe("+31612345678");
+    expect(fake().validity!.flags).toEqual({});
+  });
+
+  test("a form reset restores the initial country as well as the number", () => {
+    const { el, select } = mount(`country="NL"`);
+    select.value = "DE";
+    select.dispatchEvent(new Event("change"));
+    expect(el.country).toBe("DE");
+    el.formResetCallback();
+    expect(el.country).toBe("NL");
+    expect(select.value).toBe("NL");
+  });
 });
