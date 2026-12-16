@@ -91,3 +91,25 @@ export function placeAnchored(box: HTMLElement, trigger: HTMLElement, o: AnchorO
 export function releaseAnchor(trigger: HTMLElement, name: string): void {
   if (name && trigger.style.getPropertyValue("anchor-name") === name) trigger.style.removeProperty("anchor-name");
 }
+
+/**
+ * Place a fixed `box` at a viewport point (a context menu at the pointer, a
+ * caption beside it), flipping to stay on screen, and return its side. Clears
+ * any anchor placement the box carried. place.ts does the geometry.
+ */
+export function placeAtPoint(box: HTMLElement, x: number, y: number, o: { gap: number; margin: number; placement?: Placement }): Side {
+  for (const p of PLACED_BOX_PROPS) if (p !== "left" && p !== "top") box.style.removeProperty(p);
+  const r = box.getBoundingClientRect();
+  const placed = computePlacement({
+    anchor: { left: x, right: x, top: y, bottom: y },
+    width: r.width,
+    height: r.height,
+    viewport: { width: document.documentElement.clientWidth || innerWidth, height: innerHeight },
+    placement: o.placement ?? "bottom-start",
+    gap: o.gap,
+    margin: o.margin,
+  });
+  box.style.left = `${Math.round(placed.left)}px`;
+  box.style.top = `${Math.round(placed.top)}px`;
+  return placed.side;
+}

@@ -41,11 +41,21 @@ export const DO_NOT_REIMPLEMENT: Array<{ need: string; use: string[] }> = [
   { need: "Text input, select, textarea, input with addon", use: [".talos-input", ".talos-select", ".talos-textarea", ".talos-input-group", ".talos-input-addon"] },
   { need: "Empty state", use: [".talos-empty", ".talos-empty--compact"] },
   { need: "Skeleton placeholder", use: [".talos-skeleton", ".talos-skeleton--text", ".talos-skeleton--circle"] },
-  { need: "Badge / count", use: [".talos-badge", ".talos-badge--dot"] },
+  { need: "Badge / count", use: [".talos-badge", ".talos-badge--dot", "<talos-count>"] },
   { need: "Flag / chip / toggle pill", use: [".talos-flag", ".talos-flag--active"] },
   { need: "Table with sortable header, empty row and loading row", use: [".talos-table", ".talos-table__sort", ".talos-table__empty", ".talos-table__loading", ".talos-table__num", ".talos-table-wrap"] },
   { need: "Tooltip", use: [".talos-has-tooltip", ".talos-tooltip"] },
-  { need: "Toast / notification stack", use: [".talos-toast", ".talos-toast-region"] },
+  { need: "Toast / notification stack (queue: `toast()` from `/toast`)", use: [".talos-toast", ".talos-toast-region", ".talos-toast__actions"] },
+  { need: "Button whose label tracks a run (save, refresh: busy, done, failed)", use: ["<talos-action>", ".talos-action__icon"] },
+  { need: "Copy to clipboard with a Copied confirmation", use: ["<talos-copy>", ".talos-code__copy"] },
+  { need: "Download with progress", use: ["<talos-download>"] },
+  { need: "Delete with an undo window", use: ["<talos-delete>"] },
+  { need: "Confirm a serious action by press-and-hold", use: ["<talos-hold>"] },
+  { need: "Joined buttons / split button (action + menu)", use: [".talos-button-group", ".talos-split-button", ".talos-split-button__toggle", "<talos-menu-button>"] },
+  { need: "Right-click / context menu", use: ["<talos-context-menu>", ".talos-menu"] },
+  { need: "Caption following the pointer", use: ["<talos-cursor-caption>"] },
+  { need: "Highlight sliding between hovered and selected items", use: ["<talos-highlight>"] },
+  { need: "Figures masked until held or toggled", use: ["<talos-private>", ".talos-private__value"] },
   { need: "Alert / callout", use: [".talos-alert"] },
   { need: "Modal dialog / confirm dialog (native <dialog> + showModal())", use: [".talos-dialog", ".talos-dialog__header", ".talos-dialog__title", ".talos-dialog__body", ".talos-dialog__actions"] },
   { need: "Accordion / disclosure (native <details name>)", use: [".talos-accordion", ".talos-accordion__item", ".talos-accordion__summary", ".talos-accordion__body"] },
@@ -176,6 +186,7 @@ function importPaths(pkg: RenderInput["pkg"]): string[] {
     else if (key === "./ambient") note = "`ambient.js`: the pointer-tracked ambient grid";
     else if (key === "./theme") note = "`brandInk(hex)` and `brandChannels(hex)`: the `data-talos-brand-ink` attribute and the `--talos-brand-hsl` triple for a brand hex (no DOM)";
     else if (key === "./dialog") note = "`installDialogOpener`: `data-talos-dialog-open`/`-close` and polyfilled Invoker Commands for `.talos-dialog`, `talos:open`/`talos:close`, focus return (in the CDN bundle, installed)"
+    else if (key === "./toast") note = "`toast(opts)`: the `.talos-toast` queue in `.talos-toast-region` (auto-dismiss held on hover and focus, close button and Esc, `max` on screen, polite live region, critical as alert), `dismissAllToasts()` (in the CDN bundle)";
     else if (key === "./livewire") note = "`installLivewireAdapter(Livewire)`: keeps open dialogs, accordion sections, menu buttons and popovers open (state, aria wiring, placement, generated ids) across a Livewire morph (not in the CDN bundle)";
     else if (key === "./canvas") note = "`createCanvas`: a pannable node/edge/lane graph with time axis, minimap and legend on `.talos-graph` (optional peer `@xyflow/system`); `ticks`, `timeScale`";
     else if (key === "./astro/*") note = "Astro wrapper source, e.g. `/astro/GlassPanel.astro`";

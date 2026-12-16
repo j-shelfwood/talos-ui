@@ -19,12 +19,12 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 
 | group | rows | covered | partial | missing | out of scope |
 |---|---|---|---|---|---|
-| Core UI | 123 | 56 | 23 | 44 | 0 |
+| Core UI | 123 | 70 | 17 | 36 | 0 |
 | Sounds | 19 | 0 | 0 | 19 | 0 |
 | Media and lists | 5 | 0 | 0 | 5 | 0 |
 | Charts | 36 | 27 | 0 | 9 | 0 |
 | Studies | 12 | 0 | 3 | 3 | 6 |
-| **all** | **195** | **83** | **26** | **80** | **6** |
+| **all** | **195** | **97** | **20** | **72** | **6** |
 
 ## Core UI
 
@@ -37,7 +37,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | avatar | Show who someone is | `.talos-avatar`, `.talos-avatar-group` |
 | [x] | date-picker | Pick a date | `<talos-date-picker>`, `<talos-calendar>` |
 | [ ] | date-range-picker | Pick a start and end date, drag either end | calendar picks one date only |
-| [ ] | cursor-caption | Label what a press will do | |
+| [x] | cursor-caption | Label what a press will do | `<talos-cursor-caption>` (`[data-caption]` or `caption` beside the pointer, also at :focus-visible) |
 | [x] | accordion | Open one section at a time | `.talos-accordion` (native details, `name` group) |
 | [x] | alert | Show an important notice | `.talos-alert` |
 | [ ] | ambient-light | Light a page from its picture | `.ambient-overlay` is the grid, not image-derived |
@@ -48,21 +48,21 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | before-and-after | Compare two pictures with a slider | |
 | [x] | breadcrumb | See where I am | `.talos-breadcrumbs` |
 | [x] | button | Press to do something | `.talos-button`, `Button.astro` |
-| [~] | button-group | Related buttons together | `.talos-toolbar`; no joined group |
+| [x] | button-group | Related buttons together | `.talos-button-group` (joined, shared hairline, last keeps the cut) |
 | [x] | card | Group content in a box | `.glass-panel`, `<talos-panel>` |
 | [ ] | carousel | Browse items sideways | |
-| [~] | changing-label | Button's changing state | `.talos-button--loading`; no idle/busy/done label sequence |
+| [x] | changing-label | Button's changing state | `<talos-action>` (idle/busy/done/failed label, live region) |
 | [x] | checkbox | Tick options | `.talos-checkbox`, `.talos-check-row` |
 | [x] | code-block | Show code to read or copy | `.talos-code` (copy button is styling only, see copy-button) |
 | [ ] | color-picker | Choose an exact color | |
 | [x] | command-menu | Run any command by typing | `<talos-command>` |
 | [~] | contact-form-section | Write to the people behind a site | form primitives; no section |
-| [~] | copy-button | Copy text with one press | `.talos-code__copy` styling; no clipboard behaviour or confirmation |
-| [~] | count-badge | Show an unread count | `.talos-tab__count`, `.talos-badge`; no count anchored on an icon |
-| [ ] | delete-button | Delete with a way to undo | |
+| [x] | copy-button | Copy text with one press | `<talos-copy>` (wires `.talos-code__copy`: clipboard write, "Copied" + `[data-copied]`, announced) |
+| [x] | count-badge | Show an unread count | `<talos-count corner>` (99+ cap via `max`, full count spoken, hidden at 0) |
+| [x] | delete-button | Delete with a way to undo | `<talos-delete>` (undo window counting down, pauses when the pointer returns or on keyboard focus, `talos:commit`) |
 | [x] | dialog | Decide in a pop-up | `.talos-dialog` (native dialog) |
 | [x] | divider | Split sections with a line | `.talos-rule` |
-| [ ] | download-button | Download and see progress | |
+| [x] | download-button | Download and see progress | `<talos-download>` (fetch with byte progress fill + percent label, then save) |
 | [x] | drawer | Panel from the edge | `.talos-drawer` + `.talos-scrim` (in talos-timeline.css) |
 | [ ] | edit-in-place | Rename without a form | |
 | [x] | empty-state | Page with nothing yet | `.talos-empty` |
@@ -71,9 +71,9 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | feature-grid | List what a product does | `BentoGrid.astro`; no feature block |
 | [ ] | file-upload | Upload a file or picture | |
 | [~] | filter-toolbar | Narrow a list with filters | `.talos-toolbar`, `.talos-chip`; no filter pattern |
-| [ ] | following-highlight | Slide a highlight between items | |
+| [x] | following-highlight | Slide a highlight between items | `<talos-highlight>` (box follows hover and focus, rests on the selected item) |
 | [x] | form-field | Field with its error | `.talos-field` |
-| [ ] | hold-to-burn | Confirm by holding | |
+| [x] | hold-to-burn | Confirm by holding | `<talos-hold>` (pointer or Space/Enter hold, danger fill, `talos:confirm`; click alone only announces the hint) |
 | [x] | input-group | Input paired with an action | `.talos-input-group`, `.talos-input-addon` |
 | [x] | key-cap | Show a key to press | `.talos-kbd` |
 | [x] | line-chart | Value over time | `<talos-chart>` (multi-series, axes, ticks); `<talos-trend>` the sparkline |
@@ -98,16 +98,16 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | popover | Detail next to a control | `<talos-popover>` |
 | [~] | preview-card | Peek at a person or link | `<talos-popover>` + `.talos-chip`; no card content pattern |
 | [ ] | pricing-card | Compare plans and prices | |
-| [ ] | private-balance | Hide figures until held | |
+| [x] | private-balance | Hide figures until held | `<talos-private>` + `.talos-private__value` (CSS mask, hold or toggle reveal) |
 | [x] | progress | How far a task has got | `.talos-progress`, `<talos-meter>` |
 | [x] | questions-and-answers | Common questions | `.talos-accordion` |
 | [x] | radio-group | Pick exactly one | `.talos-radio` |
 | [ ] | range-slider | Pick a low and high value | `.talos-range` is a single native thumb |
 | [ ] | rating | Give a star rating | |
-| [ ] | refresh-button | Reload and see what changed | |
+| [x] | refresh-button | Reload and see what changed | `<talos-action>` + `.talos-action__icon` (spins while busy, `done-label="Updated"`) |
 | [ ] | release-notes | What changed per release | |
 | [ ] | reorderable-list | Change the order of items | |
-| [~] | right-click-menu | Actions for what I pressed | `.talos-menu`; no contextmenu trigger |
+| [x] | right-click-menu | Actions for what I pressed | `<talos-context-menu>` (contextmenu at the pointer, Shift+F10 / ContextMenu key; `.talos-menu` keys from `<talos-menu-button>`) |
 | [x] | rolling-number | Watch a number change | `<talos-odometer>` |
 | [x] | scroll-area | Scroll a box | `.talos-scroll` |
 | [~] | scroll-reveal | Content appears as it scrolls | `.cascade-in` runs on load, not on scroll |
@@ -126,7 +126,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [ ] | sliding-cover | Uncover content behind a cover | |
 | [ ] | sound-kit | Turn all interface sounds on/off | see Sounds |
 | [ ] | speed-guard | Scale back effects on slow devices | |
-| [ ] | split-button | Main action or alternatives | |
+| [x] | split-button | Main action or alternatives | `.talos-split-button` + `<talos-menu-button>` (`.talos-split-button__toggle` trigger) |
 | [x] | stat-card | Number and how it changed | `<talos-stat>`, `<talos-delta>`, `.talos-stat` |
 | [x] | status-light | Is something working | `<talos-led>` |
 | [x] | steady-phone-height | Stop a page jumping on phones | `dvh` in console, dialog, marketing |
@@ -144,7 +144,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [~] | text-reveal | Text as it appears | `<talos-readout>` decode on change; no reveal of prose |
 | [~] | theme-toggle | Light and dark | light token set exists; no toggle |
 | [ ] | time-picker | Pick a time of day | |
-| [~] | toast | Something just happened | `.talos-toast`, `.talos-toast-region`; no queue or dismiss JS |
+| [x] | toast | Something just happened | `toast()` from `@j_shelfwood/talos-ui/toast` (queue, `max` on screen, auto-dismiss held on hover/focus, close + Esc, polite region, critical as alert) |
 | [x] | toggle-button | Setting on or off | `aria-pressed` on `.talos-button` |
 | [~] | toggle-group | Toggle several options | `<talos-toggle>` is single-select |
 | [x] | tooltip | Hint on hover | `.talos-tooltip`, `.talos-has-tooltip` |

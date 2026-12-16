@@ -323,7 +323,9 @@
    supported) that anchor.ts places next to the trigger; hidden until the
    element upgrades, so server-rendered markup does not flash open. */
 talos-menu-button { display: inline-block; }
-talos-menu-button > .talos-menu {
+/* <talos-context-menu> adds no box of its own: the target lays out as if unwrapped. */
+talos-context-menu { display: contents; }
+:is(talos-menu-button, talos-context-menu) > .talos-menu {
   position: fixed;
   inset: auto;
   margin: 0;
@@ -331,9 +333,9 @@ talos-menu-button > .talos-menu {
   overflow: auto;
   max-height: calc(100vh - 16px);
 }
-talos-menu-button:not(:defined) > .talos-menu { display: none; }
-talos-menu-button[static] > .talos-menu { transition: none; }
-talos-menu-button > .talos-menu[data-side="top"] { transform-origin: bottom left; }
+:is(talos-menu-button, talos-context-menu):not(:defined) > .talos-menu { display: none; }
+:is(talos-menu-button, talos-context-menu)[static] > .talos-menu { transition: none; }
+:is(talos-menu-button, talos-context-menu) > .talos-menu[data-side="top"] { transform-origin: bottom left; }
 @media (forced-colors: active) {
   .talos-menu { border: 1px solid CanvasText; }
   .talos-menu__item:focus-visible { outline: 2px solid Highlight; }
