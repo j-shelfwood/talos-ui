@@ -116,6 +116,9 @@
 <talos-popover id="pop" placement="bottom-start"><h3 style="margin:0">Run 42</h3><p>nightly backup, 4m</p><button id="pop-inner">act</button></talos-popover>
 <button id="pop-low-trigger" class="talos-chip" style="position:fixed;left:840px;bottom:8px">low</button>
 <talos-popover id="pop-low"><p>flipped above</p></talos-popover>
+<!-- Open in the markup before the element is defined: the upgrade must show it in the top layer. -->
+<button id="pop-pre-trigger" class="talos-chip" style="position:fixed;left:700px;top:24px">pre</button>
+<talos-popover id="pop-pre" open><p>open from the markup</p></talos-popover>
 <!-- Comboboxes in a real form, so FormData reads what ElementInternals submits. -->
 <form id="cb-form" style="position:fixed;left:840px;top:240px;width:260px">
   <talos-combobox id="cb" name="planet" label="Planet" placeholder="Pick one">

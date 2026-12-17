@@ -92,6 +92,8 @@ export class TalosDatePicker extends FormControl {
   private pop: HTMLElement;
   private calendar: TalosCalendar;
   private shown = false;
+  /** Set once connectedCallback has given the popover part its popover attribute; an upgrade fires attributeChangedCallback before that. */
+  private wired = false;
   /** The typed text is no date: badInput until the text or the value changes. */
   private badText = false;
   /** The open state when the pointer pressed the button, so the click after a light dismiss does not reopen. */
@@ -210,17 +212,19 @@ export class TalosDatePicker extends FormControl {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", settle, { once: true });
       else queueMicrotask(settle);
     }
+    this.wired = true;
     this.render();
     this.sync();
   }
 
   disconnectedCallback(): void {
+    this.wired = false;
     if (this.shown) this.hide(false);
     releaseAnchor(this.field, this.anchorName);
   }
 
   attributeChangedCallback(name: string, old: string | null, value: string | null): void {
-    if (!this.isConnected || old === value) return;
+    if (!this.wired || old === value) return;
     if (name === "open") return this.sync();
     if (name === "value") this.badText = false;
     if (name === "placement" && this.shown) this.position();

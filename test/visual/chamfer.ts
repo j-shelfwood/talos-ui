@@ -356,6 +356,13 @@ async function popoverChecks(page: Page) {
   const bundle = await Bun.build({ entrypoints: [join(dirname(fileURLToPath(import.meta.url)), "../../src/wc/register/talos-popover.ts")], target: "browser" });
   await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
   await page.waitForFunction(() => customElements.get("talos-popover") !== undefined);
+  const pre = await page.evaluate(() => {
+    const pop = document.getElementById("pop-pre") as HTMLElement & { open: boolean };
+    const state = { open: pop.open, native: pop.matches(":popover-open") };
+    pop.open = false;
+    return state;
+  });
+  check("popover: open in the markup before define() upgrades into the top layer", () => assert.ok(pre.open && pre.native, JSON.stringify(pre)));
   await page.click("#pop-trigger");
   const open = await page.evaluate(() => {
     const pop = document.getElementById("pop")!;
@@ -546,10 +553,18 @@ async function datePickerChecks(page: Page) {
           <input class="talos-input" id="dp-input">
         </talos-date-picker>
         <button id="df-after" type="button">after</button>
-      </form>`;
+      </form>
+      <talos-date-picker id="dp-pre" open value="2026-12-14" style="position:fixed;left:420px;top:40px"></talos-date-picker>`;
   });
   await page.addScriptTag({ content: await bundle.outputs[0].text(), type: "module" });
   await page.waitForFunction(() => customElements.get("talos-date-picker") !== undefined && customElements.get("talos-calendar") !== undefined);
+  const pre = await page.evaluate(() => {
+    const dp = document.getElementById("dp-pre") as HTMLElement & { open: boolean };
+    const state = { open: dp.open, native: dp.shadowRoot!.querySelector('[part="popover"]')!.matches(":popover-open") };
+    dp.remove();
+    return state;
+  });
+  check("date picker: open in the markup before define() upgrades into the top layer", () => assert.ok(pre.open && pre.native, JSON.stringify(pre)));
   await page.evaluate(() => {
     (window as unknown as { seen: string[] }).seen = [];
     for (const t of ["input", "change", "talos:change"])

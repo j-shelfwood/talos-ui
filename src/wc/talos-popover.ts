@@ -66,6 +66,8 @@ export class TalosPopover extends elementBase() {
   private triggerEl: HTMLElement | null = null;
   /** Whether the popover is shown (lags the `open` attribute only inside sync()). */
   private shown = false;
+  /** Set once connectedCallback has given the host its popover attribute; an upgrade fires attributeChangedCallback before that. */
+  private wired = false;
   /** The open state when the pointer pressed the trigger, so the click that follows a light dismiss does not reopen. */
   private openAtPress: boolean | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
@@ -148,17 +150,19 @@ export class TalosPopover extends elementBase() {
     if (!this.hasAttribute("tabindex")) this.tabIndex = -1;
     this.useAnchor = supportsAnchor();
     this.bindTrigger();
+    this.wired = true;
     this.sync();
   }
 
   disconnectedCallback(): void {
+    this.wired = false;
     this.clearHover();
     if (this.shown) this.hide(false);
     this.unbindTrigger();
   }
 
   attributeChangedCallback(name: string, old: string | null, value: string | null): void {
-    if (!this.isConnected || old === value) return;
+    if (!this.wired || old === value) return;
     if (name === "open") this.sync();
     else if (name === "anchor" || name === "trigger") this.bindTrigger();
     else if (name === "placement" && this.shown) this.position();

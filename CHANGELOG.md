@@ -7,6 +7,7 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 ## [Unreleased]
 
 ### Fixed
+- `<talos-popover open>` and `<talos-date-picker open>` in the markup before the element is defined now open in the top layer. The upgrade fired `attributeChangedCallback("open")` before `connectedCallback` gave the box its `popover` attribute, so it showed inline through the `[open]` style without light dismiss.
 - `<talos-waterfall>`: a value label is never cut mid-number. When one is wider than its column the labels read compact (`€11.2K`, through format.ts), and when that still does not fit only the totals keep a label, or the final total alone when totals collide (`data-fit="compact" | "totals" | "final"` on the plot). Refits on resize.
 - `<talos-percentile>`: every percentile label stays inside the element. A label centres on its marker and clamps to the rail ends by its rendered width; the old edge flip never applied, because the stylesheet's `text-anchor: middle` overrode the attribute.
 
