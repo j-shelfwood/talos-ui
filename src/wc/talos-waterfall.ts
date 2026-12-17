@@ -32,8 +32,9 @@ interface Column {
  *             ▲ / ■ on a warning or critical band.
  *   - FIT     a value label is never cut mid-number: when one is wider than
  *             its column the labels read compact (€11.2K), and when that still
- *             does not fit only the totals keep a label (`data-fit` on the
- *             plot: absent, `compact`, `totals`). Refits on resize.
+ *             does not fit only the totals keep a label, or the final total
+ *             alone when totals collide (`data-fit` on the plot: absent,
+ *             `compact`, `totals`, `final`). Refits on resize.
  *
  * Attributes:
  *   total-label  label of the closing column          (default "Total")
@@ -86,9 +87,10 @@ export class TalosWaterfall extends elementBase() {
         .val, .name { font-size: calc(0.62rem * var(--talos-type-scale, 1)); font-variant-numeric: tabular-nums;
           white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
         .val { text-overflow: clip; }
-        .plot[data-fit="totals"] .col:not([data-kind="total"]) .val { visibility: hidden; }
-        .plot[data-fit="totals"] .val { overflow: visible; max-width: none; }
-        .plot[data-fit="totals"] .col:last-child .val { align-self: flex-end; }
+        .plot[data-fit="totals"] .col:not([data-kind="total"]) .val,
+        .plot[data-fit="final"] .col:not(:last-child) .val { visibility: hidden; }
+        .plot:is([data-fit="totals"], [data-fit="final"]) .val { overflow: visible; max-width: none; }
+        .plot:is([data-fit="totals"], [data-fit="final"]) .col:last-child .val { align-self: flex-end; }
         .name { color: var(--_muted); letter-spacing: 0.06em; }
         .track { position: relative; width: 100%; height: var(--_col-h); }
         .bar { position: absolute; left: 0; right: 0; bottom: calc(var(--_a, 0) * 100%); height: calc(var(--_f, 0) * 100%); }
@@ -177,6 +179,12 @@ export class TalosWaterfall extends elementBase() {
       });
       if (this.plot.clientWidth === 0 || fits()) break;
       fit = "totals";
+    }
+    if (fit === "totals") {
+      // Totals spill into their hidden neighbours; two that still collide leave the final total alone.
+      this.plot.dataset.fit = fit;
+      const boxes = this.cols.flatMap((c, i) => (c.kind === "total" && vals[i] ? [vals[i].getBoundingClientRect()] : []));
+      if (boxes.some((b, i) => i > 0 && b.left < boxes[i - 1].right)) fit = "final";
     }
     if (fit) this.plot.dataset.fit = fit;
     else delete this.plot.dataset.fit;

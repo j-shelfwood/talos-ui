@@ -3,10 +3,11 @@
  * Run: bun run test:visual   (PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH to reuse a cached Chromium)
  *
  *   - <talos-waterfall> with currency steps: no value label is clipped (no ellipsis, no overflow of its own
- *     box), no two labels overlap, and every label stays inside the host, at 260, 400 and 900 px stages
+ *     box), no two labels overlap, and every label stays inside the host, at 260, 400 and 900 px stages,
+ *     with two adjacent totals, and after the stage shrinks from 900 to 260 px (the resize refit)
  *   - <talos-percentile> with p99 near the right edge (and p05 near the left): every percentile label lies
  *     inside the element's box
- * and writes screenshots to $TMPDIR/talos-labels-{waterfall,percentile}-{260,400,900}.png.
+ * and writes screenshots to $TMPDIR/talos-labels-{waterfall,percentile}-<case>.png.
  */
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
@@ -56,15 +57,27 @@ try {
   await page.addScriptTag({ content: bundle, type: "module" });
   await page.waitForFunction(() => customElements.get("talos-waterfall") && customElements.get("talos-percentile"));
 
-  for (const width of [260, 400, 900]) {
-    await check(`waterfall labels whole and inside at ${width} px`, async () => {
+  /** Waterfall cases: the site's bridge at three stages; adjacent totals with a unit; a stage shrunk after render. */
+  const SUBTOTAL_LAST = [...BRIDGE, { label: "sub", total: true }];
+  const cases = [
+    ...[260, 400, 900].map((width) => ({ name: `${width} px`, width, from: width, items: BRIDGE as unknown[], attrs: "" })),
+    { name: "260 px, adjacent totals with a unit", width: 260, from: 260, items: SUBTOTAL_LAST, attrs: 'unit="/ month"' },
+    { name: "900 px shrunk to 260 px", width: 260, from: 900, items: BRIDGE, attrs: "" },
+  ];
+  for (const c of cases) {
+    await check(`waterfall labels whole and inside at ${c.name}`, async () => {
       const boxes = await page.evaluate(
-        async ({ width, items }) => {
+        async ({ width, from, items, attrs }) => {
+          const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
           const main = document.getElementById("main")!;
-          main.innerHTML = `<div class="stage" id="stage" style="width:${width}px"><talos-waterfall id="wf" static total-label="Dec" format="currency" currency="EUR" precision="0" locale="en" warn="11000" crit="12500" label="spend bridge"></talos-waterfall></div>`;
+          main.innerHTML = `<div class="stage" id="stage" style="width:${from}px"><talos-waterfall id="wf" static total-label="Dec" format="currency" currency="EUR" precision="0" locale="en" warn="11000" crit="12500" label="spend bridge" ${attrs}></talos-waterfall></div>`;
           const el = document.getElementById("wf") as HTMLElement & { items: unknown };
           el.items = items;
-          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          await frames();
+          if (from !== width) {
+            document.getElementById("stage")!.style.width = `${width}px`;
+            await frames();
+          }
           const host = el.getBoundingClientRect();
           return [...el.shadowRoot!.querySelectorAll<HTMLElement>('[part~="value"]')]
             .filter((v) => getComputedStyle(v).visibility !== "hidden" && v.textContent)
@@ -78,10 +91,10 @@ try {
               };
             });
         },
-        { width, items: BRIDGE },
+        c,
       );
-      await page.locator("#stage").screenshot({ path: join(tmpdir(), `talos-labels-waterfall-${width}.png`) });
-      assert.ok(boxes.length >= 2, `expected the totals labelled at least, got ${JSON.stringify(boxes)}`);
+      await page.locator("#stage").screenshot({ path: join(tmpdir(), `talos-labels-waterfall-${c.name.replace(/\W+/g, "-")}.png`) });
+      assert.ok(boxes.length >= 1, `expected the final total labelled at least, got ${JSON.stringify(boxes)}`);
       const clipped = boxes.filter((b: Box) => b.clipped).map((b: Box) => b.text);
       assert.deepEqual(clipped, [], "clipped value labels");
       const sorted = [...boxes].sort((a: Box, b: Box) => a.left - b.left);
@@ -89,7 +102,9 @@ try {
         assert.ok(sorted[i].left >= sorted[i - 1].right - 0.5, `"${sorted[i - 1].text}" overlaps "${sorted[i].text}"`);
       }
     });
+  }
 
+  for (const width of [260, 400, 900]) {
     await check(`percentile labels inside the element at ${width} px`, async () => {
       const out = await page.evaluate(async (width) => {
         const main = document.getElementById("main")!;
