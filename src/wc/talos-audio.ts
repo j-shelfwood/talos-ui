@@ -18,7 +18,7 @@
  * Attributes:
  *   src       audio URL (when there is no child <audio>)
  *   label     accessible name of the player            (default "Audio")
- *   preload   passed to the internal <audio>           (default metadata)
+ *   preload   {"none" | "metadata" | "auto"} passed to the internal <audio> (default metadata)
  *
  * Methods:  play(), pause(), toggle(), seek(seconds).
  * Property: .audio (read-only) — the native element; .playing (read-only).

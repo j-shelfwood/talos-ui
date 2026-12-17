@@ -89,6 +89,14 @@ describe("attribute metadata for the sandbox controls", () => {
     expect(missing).toEqual([]);
   });
 
+  test("a shared flag stays a flag where an element documents it in its own block", () => {
+    // `static` is read inside motionOff() and `invert` inside bandOf(), not by the element's code.
+    const notFlag = decls.flatMap((d) =>
+      d.attributes.filter((a) => ["static", "invert"].includes(a.name) && a.type?.text !== "boolean").map((a) => `<${d.tagName}> ${a.name}: ${a.type?.text}`),
+    );
+    expect(notFlag).toEqual([]);
+  });
+
   test("a threshold bounded by an automatic min/max resolves to the element's data domain, not the catch-all", () => {
     // The site resolves a named bound to that attribute's value, else its numeric default, else its own
     // range bound on the same side. Where min/max default to auto or are unset, that own range is the

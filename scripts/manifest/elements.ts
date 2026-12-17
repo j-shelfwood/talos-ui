@@ -824,7 +824,8 @@ function extractElement(file: string, tag: string, clsName: string): CemElement 
   const docAttrs = parseAttrBlock(doc, known);
   const docByName = new Map<string, DocAttr>();
   for (const e of docAttrs) for (const n of e.names) if (!docByName.has(n)) docByName.set(n, e);
-  const shared = sharedDocs(sf, known);
+  // A documented name inherits too: `static` is read inside motionOff(), not by the element's own code.
+  const shared = sharedDocs(sf, new Set([...known, ...docByName.keys()]));
   for (const [n, e] of shared) if (!docByName.has(n)) docByName.set(n, e);
 
   const ignoredReads = new Set(["role", "aria-label", "tabindex", "data-band", "part", "class", "id", "style"]);

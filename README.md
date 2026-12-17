@@ -396,7 +396,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-action`
 | `done-label` | string | `Done` | label after success. |
 | `failed-label` | string | `Failed` | label after failure. |
 | `reset` | number (0..10000, step 250) | `2000` | ms before done or failed returns to idle; 0 keeps it. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | no spin or fill transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no spin or fill transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -486,7 +486,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-audio`
 |---|---|---|---|
 | `src` | string |  | audio URL (when there is no child <audio>) |
 | `label` | string | `Audio` | accessible name of the player. |
-| `preload` | string | `metadata` | passed to the internal <audio>. |
+| `preload` | "none" \| "metadata" \| "auto" | `metadata` | passed to the internal <audio>. |
 
 Properties:
 
@@ -678,7 +678,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 | `range` | boolean |  | pick a start and an end date. |
 | `span-unit` | "nights" \| "days" | `nights` | range caption unit: nights counts end − start, days counts inclusive. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | no colour transitions (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no colour transitions (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -992,8 +992,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-context-menu`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `open` | string |  | present while shown (reflects); setting it opens at the target's corner. |
-| `static` | string |  | no open/close transition. Read on render, not observed: set it before the element connects. |
+| `open` | boolean |  | present while shown (reflects); setting it opens at the target's corner. |
+| `static` | boolean |  | no open/close transition. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1022,7 +1022,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-copy`
 | `failed-label` | string | `Copy failed` | label when the clipboard refuses. |
 | `value` | string |  | the text to copy. |
 | `for` | string |  | id of the element whose value or text to copy. |
-| `reset` | string | `2000` | ms before the label returns. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) | `2000` | ms before the label returns. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1422,7 +1422,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-expanding-picker`
 | `disabled` | boolean |  | headers still open (preview), nothing can be chosen. |
 | `required` | boolean |  | no choice is invalid (valueMissing) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1691,7 +1691,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-highlight`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `items` | string |  | CSS selector for the items (scoped to the element) |
-| `static` | string |  | no slide: the box jumps to each item. Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no slide: the box jumps to each item. Read on render, not observed: set it before the element connects. |
 
 </details>
 
@@ -1888,7 +1888,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-load-more`
 | `margin` | string |  | auto mode: how far before the viewport edge it loads (rootMargin, default "200px") |
 | `for` | string |  | id of the list the items are appended to. Default: the previous sibling. Read on render, not observed: set it before the element connects. |
 | `added-label` | string | `{count} more loaded` | announced after a load, `{count}` filled. Read on render, not observed: set it before the element connects. |
-| `reset` | number (0..10000, step 250) |  | as <talos-action>. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) | `2000` | as <talos-action>. Read on render, not observed: set it before the element connects. |
 | `static` | boolean |  | no spin or fill transition. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -1957,7 +1957,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-menu-button`
 |---|---|---|---|
 | `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
 | `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the menu opens. |
-| `static` | string |  | no open/close transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no open/close transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2584,7 +2584,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture`
 |---|---|---|---|
 | `ratio` | string |  | aspect ratio of the frame. |
 | `fit` | "cover" \| "contain" | `cover` | how the image fills the frame. |
-| `static` | string |  | no fade: the image appears at once (also under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no fade: the image appears at once (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2620,7 +2620,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture-viewer`
 | `index` | number | `0` | the picture shown, 0-based (reflects) |
 | `max-zoom` | number (1..10, step 0.5) | `4` | the zoom ceiling. |
 | `label` | string |  | the dialog's accessible name. Default: the picture's alt. |
-| `static` | string |  | zoom and pan jump instead of easing (also under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | zoom and pan jump instead of easing (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2662,7 +2662,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-pin`
 | `disabled` | boolean |  | no toggling. |
 | `value` | string | `on` | submitted while pinned, as a checkbox does. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2772,7 +2772,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-preview-rail`
 | `current` | number | `0` | the item the view shows, 0-based (reflects; follows the target's talos:change) |
 | `label` | string | `Preview rail` | accessible name of the rail. |
 | `thumbs` | boolean |  | draw thumbnails instead of ticks (items with a picture) |
-| `static` | string |  | the jump scrolls instantly (also under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | the jump scrolls instantly (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 

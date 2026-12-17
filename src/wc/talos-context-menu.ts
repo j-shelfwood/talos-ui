@@ -21,8 +21,8 @@
  * modified right-click (Shift held) keeps the browser's own menu.
  *
  * Attributes:
- *   open     present while shown (reflects); setting it opens at the target's corner
- *   static   no open/close transition
+ *   open     present while shown (reflects); setting it opens at the target's corner (flag)
+ *   static   no open/close transition                                                   (flag)
  *
  * Method: el.openAt(x?, y?) opens at a viewport point (default: the target's corner).
  * Events: talos:select {value, item, checked?}, talos:open, talos:close {trigger}
