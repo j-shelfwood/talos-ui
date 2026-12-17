@@ -37,7 +37,7 @@ interface Column {
  *
  * Attributes:
  *   total-label  label of the closing column          (default "Total")
- *   min / max    scale ends   (default levels with 0) (range -1000..1000 step 1)
+ *   min / max    scale ends   (default levels with 0) (range 0..20000 step 100)
  *   warn / crit  band thresholds for the total        (optional)
  *   invert       low = bad                            (flag)
  *   label        caption above the chart              (optional)

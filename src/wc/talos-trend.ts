@@ -25,7 +25,7 @@
  *   points         deprecated alias of `cap` (warns once); in <talos-spark>
  *                  `points` is the data series, so `cap` is the shared name
  *   min / max      {number | "auto"} vertical domain; auto tracks the buffer
- *                  (default auto) (range -1000..1000 step 1)
+ *                  (default auto) (range 0..100 step 1)
  *   warn / crit    band thresholds on the CURRENT value     (optional)
  *   invert         low = bad (band trips as value FALLS)    (flag)
  *   width / height px              (default 220 / 60) (range 40..800 step 10)

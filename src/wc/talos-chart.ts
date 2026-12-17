@@ -41,7 +41,7 @@
  *                  0 (also the bare attribute or any other value), expand shows
  *                  shares of the whole (0-100 %), stream centres the layers (no y scale)
  *   x-type         {"number" | "time"} x as numbers, or as epoch ms or dates (default number)
- *   min / max      left y domain        (default auto, nice) (range -1000..1000 step 1)
+ *   min / max      left y domain        (default auto, nice) (range 0..100 step 1)
  *   warn / crit    band thresholds on the primary series' current reading; drawn as rules
  *   invert         low = bad                                    (flag)
  *   limit          a ceiling (or floor) drawn as a rule

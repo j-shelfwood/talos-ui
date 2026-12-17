@@ -41,7 +41,7 @@
  *   p25 / p75         interquartile box bounds                   (optional) (range min..max step 1)
  *   p05               low whisker end                            (optional) (range min..max step 1)
  *   min / max         scale domain; auto-fit to percentiles when absent
- *                     (range -1000..1000 step 1)
+ *                     (range 0..1000 step 1)
  *   warn / crit       band thresholds, applied to p99 by default (optional)
  *   label             caption above the rail                     (optional)
  *   unit              appended to the percentile labels          (optional)

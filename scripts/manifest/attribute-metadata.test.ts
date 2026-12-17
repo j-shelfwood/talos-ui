@@ -89,6 +89,30 @@ describe("attribute metadata for the sandbox controls", () => {
     expect(missing).toEqual([]);
   });
 
+  test("a threshold bounded by an automatic min/max resolves to the element's data domain, not the catch-all", () => {
+    // The site resolves a named bound to that attribute's value, else its numeric default, else its own
+    // range bound on the same side. Where min/max default to auto or are unset, that own range is the
+    // warn/crit slider, so it must be the element's data domain rather than the generic -1000..1000.
+    const resolve = (attrs: CemAttribute[], b: number | string, side: "min" | "max"): number | undefined => {
+      if (typeof b === "number") return b;
+      const ref = attrs.find((x) => x.name === b);
+      const def = Number(ref?.default);
+      if (ref?.default !== undefined && Number.isFinite(def)) return def;
+      const own = ref?.["x-talos-range"]?.[side];
+      return typeof own === "number" ? own : undefined;
+    };
+    const catchAll = decls.flatMap((d) =>
+      d.attributes
+        .filter((a) => (a.name === "warn" || a.name === "crit") && a["x-talos-range"])
+        .filter((a) => {
+          const r = a["x-talos-range"]!;
+          return resolve(d.attributes, r.min, "min") === -1000 && resolve(d.attributes, r.max, "max") === 1000;
+        })
+        .map((a) => `<${d.tagName}> ${a.name}`),
+    );
+    expect(catchAll).toEqual([]);
+  });
+
   test("a range is well formed: min < max, step > 0, named bounds are attributes, the default inside", () => {
     const bad: string[] = [];
     for (const d of decls) {

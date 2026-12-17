@@ -10,6 +10,8 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 - `<talos-waterfall>`: a value label is never cut mid-number. When one is wider than its column the labels read compact (`€11.2K`, through format.ts), and when that still does not fit only the totals keep a label (`data-fit="compact" | "totals"` on the plot). Refits on resize.
 - `<talos-percentile>`: every percentile label stays inside the element. A label centres on its marker and clamps to the rail ends by its rendered width; the old edge flip never applied, because the stylesheet's `text-anchor: middle` overrode the attribute.
 
+- Manifest: `warn`/`crit` (and the percentile marks) on `<talos-bars>`, `<talos-chart>`, `<talos-multiples>`, `<talos-percentile>`, `<talos-stat-chart>`, `<talos-trend>` and `<talos-waterfall>` no longer resolve to a -1000..1000 slider. Their `min`/`max` default to auto or are unset, so the named bound falls back to the `min`/`max` range, which is now the element's data domain (trend, chart, multiples 0..100; percentile 0..1000; stat-chart 0..2500; bars 0..5000; waterfall 0..20000). A numeric `min`/`max` still bounds the slider live. Guarded in attribute-metadata.test.ts.
+
 ### Added
 - `formatNumber(el, n, { compact: true })`: compact notation for number and currency text short of room; an element `precision` still holds.
 
