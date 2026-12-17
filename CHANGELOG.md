@@ -6,6 +6,13 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- `<talos-waterfall>`: a value label is never cut mid-number. When one is wider than its column the labels read compact (`€11.2K`, through format.ts), and when that still does not fit only the totals keep a label (`data-fit="compact" | "totals"` on the plot). Refits on resize.
+- `<talos-percentile>`: every percentile label stays inside the element. A label centres on its marker and clamps to the rail ends by its rendered width; the old edge flip never applied, because the stylesheet's `text-anchor: middle` overrode the attribute.
+
+### Added
+- `formatNumber(el, n, { compact: true })`: compact notation for number and currency text short of room; an element `precision` still holds.
+
 ## [0.19.0] — 2026-12-16
 
 ### Added

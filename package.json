@@ -282,7 +282,7 @@
     "typecheck": "tsc --noEmit",
     "test:ssr": "node test/node/ssr-import.mjs",
     "test:pack": "bash test/pack/run.sh",
-    "test:visual": "bun test/visual/chamfer.ts && bun test/visual/page.ts",
+    "test:visual": "bun test/visual/chamfer.ts && bun test/visual/page.ts && bun test/visual/labels.ts",
     "test:visual:canvas": "bun test/visual/canvas.ts",
     "test:visual:sound": "bun test/visual/sound.ts",
     "test:visual:marketing": "bun test/visual/marketing.ts",

@@ -43,6 +43,8 @@ export interface FormatDefaults {
   grouping?: boolean;
   /** Zero-pad the integer part to this many digits. */
   minDigits?: number;
+  /** Short form for a label short of room: number and currency read in compact notation (€11.2K). */
+  compact?: boolean;
 }
 
 const cache = new Map<string, Intl.NumberFormat>();
@@ -112,6 +114,11 @@ export function formatNumber(el: Element, n: number, defaults: FormatDefaults = 
   const base: Intl.NumberFormatOptions = { useGrouping: grouping };
   if (defaults.minDigits) base.minimumIntegerDigits = Math.max(1, Math.min(21, defaults.minDigits));
 
+  // Compact text ignores a component's plain-number precision (1240 → 1.2K, not 1K); an element `precision` holds.
+  const short = defaults.compact && (fmt === "number" || fmt === "currency");
+  const own = precisionOf(el, undefined);
+  if (short) Object.assign(base, { notation: "compact" }, own === undefined ? { maximumFractionDigits: 1, minimumFractionDigits: 0 } : digits(own));
+
   switch (fmt) {
     case "compact":
       return formatter(locale, {
@@ -122,14 +129,14 @@ export function formatNumber(el: Element, n: number, defaults: FormatDefaults = 
     case "percent":
       return formatter(locale, { ...base, style: "percent", ...digits(prec) }).format(n);
     case "currency": {
-      return formatter(locale, { ...base, style: "currency", currency: currencyOf(el), ...digits(prec) }).format(n);
+      return formatter(locale, { style: "currency", currency: currencyOf(el), ...digits(prec), ...base }).format(n);
     }
     case "bytes":
       return formatBytes(locale, n, prec, base);
     case "duration":
       return formatDuration(locale, n, prec);
     default:
-      return formatter(locale, { ...base, ...digits(prec) }).format(n);
+      return formatter(locale, { ...digits(prec), ...base }).format(n);
   }
 }
 

@@ -30,6 +30,10 @@ interface Column {
  *   - BAND    the final total is the one reading: it takes the band colour
  *             from warn/crit, emits `talos:band`, and the readout leads with
  *             ▲ / ■ on a warning or critical band.
+ *   - FIT     a value label is never cut mid-number: when one is wider than
+ *             its column the labels read compact (€11.2K), and when that still
+ *             does not fit only the totals keep a label (`data-fit` on the
+ *             plot: absent, `compact`, `totals`). Refits on resize.
  *
  * Attributes:
  *   total-label  label of the closing column          (default "Total")
@@ -51,6 +55,8 @@ export class TalosWaterfall extends elementBase() {
   private readout: HTMLElement;
   private plot: HTMLElement;
   private _items: ArrayLike<unknown> = [];
+  private cols: Column[] = [];
+  private resize: ResizeObserver | null = null;
 
   constructor() {
     super();
@@ -79,6 +85,10 @@ export class TalosWaterfall extends elementBase() {
         .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; }
         .val, .name { font-size: calc(0.62rem * var(--talos-type-scale, 1)); font-variant-numeric: tabular-nums;
           white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+        .val { text-overflow: clip; }
+        .plot[data-fit="totals"] .col:not([data-kind="total"]) .val { visibility: hidden; }
+        .plot[data-fit="totals"] .val { overflow: visible; max-width: none; }
+        .plot[data-fit="totals"] .col:last-child .val { align-self: flex-end; }
         .name { color: var(--_muted); letter-spacing: 0.06em; }
         .track { position: relative; width: 100%; height: var(--_col-h); }
         .bar { position: absolute; left: 0; right: 0; bottom: calc(var(--_a, 0) * 100%); height: calc(var(--_f, 0) * 100%); }
@@ -112,16 +122,21 @@ export class TalosWaterfall extends elementBase() {
   connectedCallback(): void {
     upgradeProps(this, ["items"]);
     this.render();
+    if (typeof ResizeObserver === "function") {
+      this.resize ??= new ResizeObserver(() => this.fitValues());
+      this.resize.observe(this.plot);
+    }
   }
   disconnectedCallback(): void {
     releaseState(this);
+    this.resize?.disconnect();
   }
   attributeChangedCallback(): void {
     this.render();
   }
 
-  private valueText(v: number, signed = false): string {
-    const text = formatNumber(this, v);
+  private valueText(v: number, signed = false, compact = false): string {
+    const text = formatNumber(this, v, { compact });
     const unit = this.getAttribute("unit");
     const sign = signed && v > 0 ? "+" : "";
     return Number.isFinite(v) && unit ? `${sign}${text} ${unit}` : `${sign}${text}`;
@@ -143,6 +158,28 @@ export class TalosWaterfall extends elementBase() {
     }
     if (items.length) cols.push({ label: this.getAttribute("total-label") || "Total", kind: "total", value: run, from: 0, to: run });
     return cols;
+  }
+
+  /**
+   * Writes the column value labels in the widest form every one of them fits:
+   * full, then compact, then the totals only. Unmeasurable (not laid out):
+   * full text.
+   */
+  private fitValues(): void {
+    const vals = [...this.plot.querySelectorAll<HTMLElement>(".val")];
+    const fits = () => vals.every((v) => v.scrollWidth <= v.clientWidth + 0.5);
+    delete this.plot.dataset.fit;
+    let fit = "";
+    for (const mode of ["", "compact"]) {
+      fit = mode;
+      this.cols.forEach((c, i) => {
+        if (vals[i]) vals[i].textContent = this.valueText(c.value, c.kind !== "total", mode === "compact");
+      });
+      if (this.plot.clientWidth === 0 || fits()) break;
+      fit = "totals";
+    }
+    if (fit) this.plot.dataset.fit = fit;
+    else delete this.plot.dataset.fit;
   }
 
   private render(): void {
@@ -181,10 +218,11 @@ export class TalosWaterfall extends elementBase() {
       col.style.setProperty("--_a", coord(known ? frac(Math.min(c.from, c.to)) : 0, 4));
       col.style.setProperty("--_f", coord(known ? Math.abs(frac(c.to) - frac(c.from)) : 0, 4));
       col.style.setProperty("--_l", coord(known ? frac(c.to) : 0, 4));
-      (col.querySelector(".val") as HTMLElement).textContent = this.valueText(c.value, c.kind !== "total");
       (col.querySelector(".name") as HTMLElement).textContent = c.label;
     });
     for (let i = nodes.length - 1; i >= cols.length; i--) nodes[i].remove();
+    this.cols = cols;
+    this.fitValues();
 
     this.readout.textContent = this.valueText(total);
     const label = this.getAttribute("label");
