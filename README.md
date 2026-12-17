@@ -396,7 +396,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-action`
 | `done-label` | string | `Done` | label after success. |
 | `failed-label` | string | `Failed` | label after failure. |
 | `reset` | number (0..10000, step 250) | `2000` | ms before done or failed returns to idle; 0 keeps it. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | no spin or fill transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no spin or fill transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -486,7 +486,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-audio`
 |---|---|---|---|
 | `src` | string |  | audio URL (when there is no child <audio>) |
 | `label` | string | `Audio` | accessible name of the player. |
-| `preload` | string | `metadata` | passed to the internal <audio>. |
+| `preload` | "none" \| "metadata" \| "auto" | `metadata` | passed to the internal <audio>. |
 
 Properties:
 
@@ -549,8 +549,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-bars`
 |---|---|---|---|
 | `orientation` | "horizontal" \| "vertical" | `horizontal` | bar direction. |
 | `ranked` | boolean |  | sort largest first and show the rank column. |
-| `min` | number (-1000..1000, step 1) |  | scale ends; absent: the data range with 0. |
-| `max` | number (-1000..1000, step 1) |  | scale ends; absent: the data range with 0. |
+| `min` | number (0..5000, step 10) |  | scale ends; absent: the data range with 0. |
+| `max` | number (0..5000, step 10) |  | scale ends; absent: the data range with 0. |
 | `warn` | number (min..max, step 1) |  | per-bar band thresholds. |
 | `crit` | number (min..max, step 1) |  | per-bar band thresholds. |
 | `invert` | boolean |  | low = bad. |
@@ -678,7 +678,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-calendar`
 | `range` | boolean |  | pick a start and an end date. |
 | `span-unit` | "nights" \| "days" | `nights` | range caption unit: nights counts end − start, days counts inclusive. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | no colour transitions (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no colour transitions (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -769,8 +769,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-chart`
 | `kind` | "line" \| "area" \| "bar" | `line` | default series kind. |
 | `stacked` | "on" \| "expand" \| "stream" |  | stack the area series: on stacks from 0 (also the bare attribute or any other value), expand shows shares of the whole (0-100 %), stream centres the layers (no y scale) |
 | `x-type` | "number" \| "time" | `number` | x as numbers, or as epoch ms or dates. |
-| `min` | number (-1000..1000, step 1) |  | left y domain. Default: auto, nice. |
-| `max` | number (-1000..1000, step 1) |  | left y domain. Default: auto, nice. |
+| `min` | number (0..100, step 1) |  | left y domain. Default: auto, nice. |
+| `max` | number (0..100, step 1) |  | left y domain. Default: auto, nice. |
 | `warn` | number (min..max, step 1) |  | band thresholds on the primary series' current reading; drawn as rules. |
 | `crit` | number (min..max, step 1) |  | band thresholds on the primary series' current reading; drawn as rules. |
 | `invert` | boolean |  | low = bad. |
@@ -992,8 +992,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-context-menu`
 
 | Attribute | Type | Default | Description |
 |---|---|---|---|
-| `open` | string |  | present while shown (reflects); setting it opens at the target's corner. |
-| `static` | string |  | no open/close transition. Read on render, not observed: set it before the element connects. |
+| `open` | boolean |  | present while shown (reflects); setting it opens at the target's corner. |
+| `static` | boolean |  | no open/close transition. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1022,7 +1022,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-copy`
 | `failed-label` | string | `Copy failed` | label when the clipboard refuses. |
 | `value` | string |  | the text to copy. |
 | `for` | string |  | id of the element whose value or text to copy. |
-| `reset` | string | `2000` | ms before the label returns. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) | `2000` | ms before the label returns. Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1422,7 +1422,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-expanding-picker`
 | `disabled` | boolean |  | headers still open (preview), nothing can be chosen. |
 | `required` | boolean |  | no choice is invalid (valueMissing) |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | panels open without the height transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -1691,7 +1691,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-highlight`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `items` | string |  | CSS selector for the items (scoped to the element) |
-| `static` | string |  | no slide: the box jumps to each item. Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no slide: the box jumps to each item. Read on render, not observed: set it before the element connects. |
 
 </details>
 
@@ -1888,7 +1888,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-load-more`
 | `margin` | string |  | auto mode: how far before the viewport edge it loads (rootMargin, default "200px") |
 | `for` | string |  | id of the list the items are appended to. Default: the previous sibling. Read on render, not observed: set it before the element connects. |
 | `added-label` | string | `{count} more loaded` | announced after a load, `{count}` filled. Read on render, not observed: set it before the element connects. |
-| `reset` | number (0..10000, step 250) |  | as <talos-action>. Read on render, not observed: set it before the element connects. |
+| `reset` | number (0..10000, step 250) | `2000` | as <talos-action>. Read on render, not observed: set it before the element connects. |
 | `static` | boolean |  | no spin or fill transition. Read on render, not observed: set it before the element connects. |
 
 Properties:
@@ -1957,7 +1957,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-menu-button`
 |---|---|---|---|
 | `open` | boolean |  | present while shown; set or remove it to show or hide (reflects) |
 | `placement` | "bottom-start" \| "bottom-end" \| "top-start" \| "top-end" \| "start" \| "end" | `bottom-start` | where the menu opens. |
-| `static` | string |  | no open/close transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no open/close transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2093,8 +2093,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-multiples`
 |---|---|---|---|
 | `columns` | number (1..8, step 1) |  | cells per row. Default: auto-fill. |
 | `scale` | "shared" \| "independent" | `shared` | one y domain for every cell, or one per cell. |
-| `min` | number (-1000..1000, step 1) |  | the shared y domain. Default: auto, nice. |
-| `max` | number (-1000..1000, step 1) |  | the shared y domain. Default: auto, nice. |
+| `min` | number (0..100, step 1) |  | the shared y domain. Default: auto, nice. |
+| `max` | number (0..100, step 1) |  | the shared y domain. Default: auto, nice. |
 | `kind` | "line" \| "area" | `line` | chart kind of each cell. |
 | `warn` | number (min..max, step 1) |  | band thresholds on each cell's current reading. |
 | `crit` | number (min..max, step 1) |  | band thresholds on each cell's current reading. |
@@ -2490,8 +2490,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-percentile`
 | `p75` | number (min..max, step 1) |  | interquartile box bounds. |
 | `p90` | number (min..max, step 1) |  | the canonical percentiles (median, tail, far tail) |
 | `p99` | number (min..max, step 1) |  | the canonical percentiles (median, tail, far tail) |
-| `min` | number (-1000..1000, step 1) |  | scale domain; auto-fit to percentiles when absent. |
-| `max` | number (-1000..1000, step 1) |  | scale domain; auto-fit to percentiles when absent. |
+| `min` | number (0..1000, step 1) |  | scale domain; auto-fit to percentiles when absent. |
+| `max` | number (0..1000, step 1) |  | scale domain; auto-fit to percentiles when absent. |
 | `warn` | number (min..max, step 1) |  | band thresholds, applied to p99 by default. |
 | `crit` | number (min..max, step 1) |  | band thresholds, applied to p99 by default. |
 | `invert` | boolean |  | low = bad: the band trips as the value falls. |
@@ -2584,7 +2584,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture`
 |---|---|---|---|
 | `ratio` | string |  | aspect ratio of the frame. |
 | `fit` | "cover" \| "contain" | `cover` | how the image fills the frame. |
-| `static` | string |  | no fade: the image appears at once (also under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no fade: the image appears at once (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2620,7 +2620,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-picture-viewer`
 | `index` | number | `0` | the picture shown, 0-based (reflects) |
 | `max-zoom` | number (1..10, step 0.5) | `4` | the zoom ceiling. |
 | `label` | string |  | the dialog's accessible name. Default: the picture's alt. |
-| `static` | string |  | zoom and pan jump instead of easing (also under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | zoom and pan jump instead of easing (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2662,7 +2662,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-pin`
 | `disabled` | boolean |  | no toggling. |
 | `value` | string | `on` | submitted while pinned, as a checkbox does. |
 | `name` | string |  | form field name. Read on render, not observed: set it before the element connects. |
-| `static` | string |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | no colour or tilt transition (as under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -2772,7 +2772,7 @@ Import: `@j_shelfwood/talos-ui/wc/talos-preview-rail`
 | `current` | number | `0` | the item the view shows, 0-based (reflects; follows the target's talos:change) |
 | `label` | string | `Preview rail` | accessible name of the rail. |
 | `thumbs` | boolean |  | draw thumbnails instead of ticks (items with a picture) |
-| `static` | string |  | the jump scrolls instantly (also under reduced motion) Read on render, not observed: set it before the element connects. |
+| `static` | boolean |  | the jump scrolls instantly (also under reduced motion) Read on render, not observed: set it before the element connects. |
 
 Properties:
 
@@ -3522,8 +3522,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-stat-chart`
 | `warn` | number (min..max, step 1) |  | band thresholds on the current reading. |
 | `crit` | number (min..max, step 1) |  | band thresholds on the current reading. |
 | `invert` | boolean |  | low = bad. |
-| `min` | number (-1000..1000, step 1) |  | the chart's y domain; absent: auto, nice. |
-| `max` | number (-1000..1000, step 1) |  | the chart's y domain; absent: auto, nice. |
+| `min` | number (0..2500, step 10) |  | the chart's y domain; absent: auto, nice. |
+| `max` | number (0..2500, step 10) |  | the chart's y domain; absent: auto, nice. |
 | `x-type` | "number" \| "time" | `number` | number \| time, passed to the chart. |
 | `duration` | number (0..10000, step 100) |  | replay length in ms, passed to the chart. |
 | `static` | boolean |  | no fold or replay animation. |
@@ -3915,8 +3915,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-trend`
 | `value` | string | `0` | push this as the newest sample when it changes. |
 | `cap` | number (2..256, step 1) | `48` | max samples kept in the window, 2..MAX_CAP. |
 | ~~`points`~~ | string |  | deprecated alias of `cap` (warns once); in <talos-spark> `points` is the data series, so `cap` is the shared name. |
-| `min` | number \| "auto" (-1000..1000, step 1) | `auto` | vertical domain; auto tracks the buffer. |
-| `max` | number \| "auto" (-1000..1000, step 1) | `auto` | vertical domain; auto tracks the buffer. |
+| `min` | number \| "auto" (0..100, step 1) | `auto` | vertical domain; auto tracks the buffer. |
+| `max` | number \| "auto" (0..100, step 1) | `auto` | vertical domain; auto tracks the buffer. |
 | `warn` | number (min..max, step 1) |  | band thresholds on the CURRENT value. |
 | `crit` | number (min..max, step 1) |  | band thresholds on the CURRENT value. |
 | `invert` | boolean |  | low = bad (band trips as value FALLS) |
@@ -3959,8 +3959,8 @@ Import: `@j_shelfwood/talos-ui/wc/talos-waterfall`
 | Attribute | Type | Default | Description |
 |---|---|---|---|
 | `total-label` | string | `Total` | label of the closing column. |
-| `min` | number (-1000..1000, step 1) |  | scale ends. Default: levels with 0. |
-| `max` | number (-1000..1000, step 1) |  | scale ends. Default: levels with 0. |
+| `min` | number (0..20000, step 100) |  | scale ends. Default: levels with 0. |
+| `max` | number (0..20000, step 100) |  | scale ends. Default: levels with 0. |
 | `warn` | number (min..max, step 1) |  | band thresholds for the total. |
 | `crit` | number (min..max, step 1) |  | band thresholds for the total. |
 | `invert` | boolean |  | low = bad. |

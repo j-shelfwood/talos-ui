@@ -13,7 +13,7 @@
  * Attributes:
  *   ratio     aspect ratio of the frame
  *   fit       {"cover" | "contain"} how the image fills the frame (default cover)
- *   static    no fade: the image appears at once (also under reduced motion)
+ *   static    no fade: the image appears at once (also under reduced motion) (flag)
  *
  * Host state: `data-loaded` once the image has loaded; `data-failed` when it
  * errors, the placeholder stays and `part="fallback"` names the picture (its

@@ -17,7 +17,7 @@
  *   columns        cells per row        (default auto-fill) (range 1..8 step 1)
  *   scale          {"shared" | "independent"} one y domain for every cell, or one
  *                  per cell                                 (default shared)
- *   min / max      the shared y domain  (default auto, nice) (range -1000..1000 step 1)
+ *   min / max      the shared y domain  (default auto, nice) (range 0..100 step 1)
  *   kind           {"line" | "area"} chart kind of each cell (default line)
  *   warn / crit    band thresholds on each cell's current reading
  *   invert         low = bad                                (flag)

@@ -38,6 +38,13 @@ describe("formatNumber", () => {
     expect(formatNumber(el({ ...attrs, locale: "nl" }), n, defaults).replace(/ /g, " ")).toBe(nl);
   });
 
+  test("compact shortens number and currency, keeps an element precision, leaves the other formats", () => {
+    expect(formatNumber(el({ locale: "en", format: "currency" }), 11180, { compact: true })).toBe("€11.2K");
+    expect(formatNumber(el({ locale: "en", format: "currency", precision: "0" }), 11180, { compact: true })).toBe("€11K");
+    expect(formatNumber(el({ locale: "en" }), 1240, { precision: 0, compact: true })).toBe("1.2K");
+    expect(formatNumber(el({ locale: "en", format: "percent" }), 0.42, { compact: true })).toBe("42%");
+  });
+
   test("non-finite input is no data, never 0", () => {
     expect(formatNumber(el(), NaN)).toBe(NO_DATA);
     expect(formatNumber(el(), Infinity)).toBe(NO_DATA);

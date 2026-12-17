@@ -6,6 +6,16 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- `<talos-waterfall>`: a value label is never cut mid-number. When one is wider than its column the labels read compact (`€11.2K`, through format.ts), and when that still does not fit only the totals keep a label, or the final total alone when totals collide (`data-fit="compact" | "totals" | "final"` on the plot). Refits on resize.
+- `<talos-percentile>`: every percentile label stays inside the element. A label centres on its marker and clamps to the rail ends by its rendered width; the old edge flip never applied, because the stylesheet's `text-anchor: middle` overrode the attribute.
+
+- Manifest: `warn`/`crit` (and the percentile marks) on `<talos-bars>`, `<talos-chart>`, `<talos-multiples>`, `<talos-percentile>`, `<talos-stat-chart>`, `<talos-trend>` and `<talos-waterfall>` no longer resolve to a -1000..1000 slider. Their `min`/`max` default to auto or are unset, so the named bound falls back to the `min`/`max` range, which is now the element's data domain (trend, chart, multiples 0..100; percentile 0..1000; stat-chart 0..2500; bars 0..5000; waterfall 0..20000). A numeric `min`/`max` still bounds the slider live. Guarded in attribute-metadata.test.ts.
+- Manifest: `static` is a flag (`boolean`) on the ten elements that document it in their own block (action, calendar, context-menu, expanding-picker, highlight, menu-button, picture, picture-viewer, pin, preview-rail), and `<talos-context-menu open>` too; an own entry now inherits the shared module's flag, union, range and default for every name it documents, not only for names the element's code reads (`<talos-copy reset>` gains its 0..10000 range, `<talos-load-more reset>` its default 2000). `<talos-audio preload>` is typed `"none" | "metadata" | "auto"`. Elements whose only controls are free text: 6, now 3 (bulk-actions, motion-switch, theme-toggle: ids, selectors and labels).
+
+### Added
+- `formatNumber(el, n, { compact: true })`: compact notation for number and currency text short of room; an element `precision` still holds.
+
 ## [0.19.0] — 2026-12-16
 
 ### Added

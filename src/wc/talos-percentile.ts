@@ -41,7 +41,7 @@
  *   p25 / p75         interquartile box bounds                   (optional) (range min..max step 1)
  *   p05               low whisker end                            (optional) (range min..max step 1)
  *   min / max         scale domain; auto-fit to percentiles when absent
- *                     (range -1000..1000 step 1)
+ *                     (range 0..1000 step 1)
  *   warn / crit       band thresholds, applied to p99 by default (optional)
  *   label             caption above the rail                     (optional)
  *   unit              appended to the percentile labels          (optional)
@@ -78,6 +78,17 @@ const SVG = "http://www.w3.org/2000/svg";
 /** Estimated label advance per character in viewBox units (7px tabular font). */
 const LABEL_CHAR_W = 3.9;
 const LABEL_GAP = 1.5;
+
+/** A label's advance in viewBox units: measured once laid out, else estimated from its length. */
+function labelWidth(text: SVGTextElement, shown: string): number {
+  let measured = 0;
+  try {
+    measured = text.getComputedTextLength?.() ?? 0;
+  } catch {
+    // Not rendered (display: none, not connected): estimate.
+  }
+  return measured > 0 ? measured : shown.length * LABEL_CHAR_W;
+}
 
 export class TalosPercentile extends elementBase() {
   static get observedAttributes(): string[] {
@@ -132,7 +143,6 @@ export class TalosPercentile extends elementBase() {
           font-size: 7px;
           font-variant-numeric: tabular-nums;
           fill: var(--talos-muted-foreground, hsl(0 0% 60%));
-          text-anchor: middle;
         }
         .lbl.median { fill: var(--_nominal); }
         :host(:not([reduced])) .mark,
@@ -314,29 +324,27 @@ export class TalosPercentile extends elementBase() {
         this.gMarks.append(line, text);
       }
       const { line, text } = node;
-      const shift = `translate(${coord(x, 2)}px, 0)`;
       line.setAttribute("class", `mark ${m.cls}`);
-      line.style.transform = shift;
+      line.style.transform = `translate(${coord(x, 2)}px, 0)`;
       if (m.colour) line.setAttribute("stroke", m.colour);
       else line.removeAttribute("stroke");
 
-      // Keep edge labels inside the field: flip the text-anchor near the rails
-      // so the readout never clips.
-      const anchor = x < 12 ? "start" : x > 88 ? "end" : "middle";
+      // Keep every label inside the field: centred on its marker, then clamped
+      // to the rail ends by its rendered width (estimated until laid out).
       const shown = (m.cue ?? "") + m.text;
-      const w = shown.length * LABEL_CHAR_W;
-      const left = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2;
+      text.setAttribute("class", `lbl ${m.cls}`);
+      text.textContent = shown;
+      const w = labelWidth(text, shown);
+      const left = Math.max(0, Math.min(100 - w, x - w / 2));
       let row = rowEnds.findIndex((end) => end <= left);
       if (row < 0) row = rowEnds[0] <= rowEnds[1] ? 0 : 1;
       rowEnds[row] = left + w + LABEL_GAP;
 
-      text.setAttribute("class", `lbl ${m.cls}`);
-      text.setAttribute("text-anchor", anchor);
+      text.setAttribute("text-anchor", "start");
       text.setAttribute("y", row === 0 ? "3" : "25");
-      text.style.transform = shift;
+      text.style.transform = `translate(${coord(left, 2)}px, 0)`;
       if (m.colour) text.setAttribute("fill", m.colour);
       else text.removeAttribute("fill");
-      text.textContent = shown;
     }
 
     // --- ARIA: the text alternative is the full summary. ---------------------

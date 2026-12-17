@@ -23,7 +23,7 @@ import { CHART_HOST_CSS, MAX_ITEMS, MOTION_ATTRS, chartItems, hasReading, motion
  *   orientation  {"horizontal" | "vertical"} bar direction (default horizontal)
  *   ranked       sort largest first and show the rank column (flag)
  *   min / max    scale ends; absent: the data range with 0
- *                (range -1000..1000 step 1)
+ *                (range 0..5000 step 10)
  *   warn / crit  per-bar band thresholds            (optional)
  *   invert       low = bad                          (flag)
  *   label        caption above the chart            (optional)
