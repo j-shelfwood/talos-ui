@@ -33,6 +33,9 @@ import { NO_DATA, coord, formatPlain, localeOf } from "./format";
 import { MEDIA_BUTTON_CSS } from "./media";
 import { STATE_ATTRS, parseTime, releaseState, stateNote, syncState } from "./state";
 import { clamp } from "../util";
+import { cityOf, offsetLabel, zoneOffset } from "./timezone";
+
+export { cityOf, offsetLabel, zoneOffset };
 
 export interface ClockZone {
   zone: string;
@@ -45,46 +48,6 @@ export const MAX_ZONES = 24;
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const STEP = 15 * MIN;
-
-const partsCache = new Map<string, Intl.DateTimeFormat | null>();
-
-/** The formatter that reads wall-clock fields in `zone`; null for an unknown zone. */
-function fieldsOf(zone: string): Intl.DateTimeFormat | null {
-  if (!partsCache.has(zone)) {
-    try {
-      partsCache.set(zone, new Intl.DateTimeFormat("en-US", {
-        timeZone: zone, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric",
-      }));
-    } catch {
-      partsCache.set(zone, null);
-    }
-  }
-  return partsCache.get(zone)!;
-}
-
-/** Minutes `zone` is ahead of UTC at instant `t`; null for an unknown zone. */
-export function zoneOffset(zone: string, t: number): number | null {
-  const f = fieldsOf(zone);
-  if (!f) return null;
-  const p: Record<string, number> = {};
-  for (const part of f.formatToParts(t)) if (part.type !== "literal") p[part.type] = Number(part.value);
-  const wall = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
-  return Math.round((wall - Math.floor(t / MIN) * MIN) / MIN);
-}
-
-/** The city part of an IANA zone: "America/New_York" → "New York". */
-export function cityOf(zone: string): string {
-  return (zone.split("/").pop() ?? zone).replace(/_/g, " ");
-}
-
-/** "UTC+5:30" style offset label; `digits` writes the numbers (the element's locale). */
-export function offsetLabel(minutes: number, digits: (n: number, pad?: number) => string = (n, pad = 1) => String(n).padStart(pad, "0")): string {
-  const sign = minutes < 0 ? "−" : "+";
-  const a = Math.abs(minutes);
-  const h = Math.floor(a / 60);
-  const m = a % 60;
-  return `UTC${sign}${digits(h)}${m ? `:${digits(m, 2)}` : ""}`;
-}
 
 export class TalosWorldClock extends elementBase() {
   static get observedAttributes() {

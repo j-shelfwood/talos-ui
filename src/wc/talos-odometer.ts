@@ -164,12 +164,9 @@ export class TalosOdometer extends elementBase() {
     this.build(this.shown, /* immediate */ true);
     this.paintStatic();
     this.reflectAria();
-    // Reactivity is a filtered MutationObserver, not attributeChangedCallback:
-    // render() writes role/aria-* back onto the host, and the observer's
-    // attributeFilter excludes those, so one mechanism handles inputs without
-    // looping on its own write-backs — the pattern the live instruments share
-    // (talos-meter, talos-readout). It also coalesces a burst of value writes
-    // into the microtask the observer fires on, which suits a fast counter.
+    // attributeFilter is REQUIRED: the aria write-backs on the host would
+    // otherwise re-trigger the observer. The observer also coalesces a burst
+    // of value writes into one microtask, which suits a fast counter.
     this.observer = new MutationObserver(() => this.onAttrs());
     this.observer.observe(this, {
       attributeFilter: TalosOdometer.observedAttributes,

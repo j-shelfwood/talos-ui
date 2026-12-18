@@ -185,11 +185,6 @@ export class TalosRange extends elementBase() {
     upgradeProps(this, ["value"]);
     this.shown = num(this, "value", num(this, "min", 0));
     this.render();
-    // Reactivity is driven by a filtered MutationObserver (not
-    // attributeChangedCallback). render() writes role/aria-* back onto the host,
-    // and the observer's attributeFilter excludes those, so a single mechanism
-    // handles inputs without looping on its own writes — the pattern the
-    // animated instruments share.
     this.observer = new MutationObserver(() => this.update());
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
     // unfiltered observer would loop on its own write-backs.
@@ -235,7 +230,6 @@ export class TalosRange extends elementBase() {
 
     // No band declared → no window to violate (absence is the contract).
     if (!hasBand) return "nominal";
-    // Inside the tolerance window → nominal.
     if (value >= lo && value <= hi) return "nominal";
 
     // Outside the window: escalate to critical past the outer thresholds, if set.
@@ -286,7 +280,6 @@ export class TalosRange extends elementBase() {
 
     this.drawMarker();
 
-    // Optional setpoint tick.
     const spv = num(this, "setpoint", NaN);
     if (Number.isFinite(spv)) {
       this.setpointEl.classList.add("on");

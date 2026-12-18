@@ -63,10 +63,6 @@ function shortestDelta(a: number, b: number): number {
 }
 
 export class TalosCompass extends elementBase() {
-  // CONVENTION: every Talos web component declares observedAttributes as a
-  // static GETTER (not a class field), uniformly across the library — the getter
-  // is unambiguously evaluated before customElements.define() reads it, with no
-  // dependency on how the bundler lowers static fields. Keep new components here.
   static get observedAttributes(): string[] {
     return ["heading", "target", "warn", "crit", "invert", "label", "size", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
@@ -198,12 +194,9 @@ export class TalosCompass extends elementBase() {
   connectedCallback(): void {
     this.shown = norm360(num(this, "heading", 0));
     this.render();
-    // Reactivity via a filtered MutationObserver (not attributeChangedCallback).
-    // render() writes role/aria-* back onto the host on each render; the observe()
-    // call below uses an explicit attributeFilter that excludes those, so a
-    // single mechanism handles real inputs without looping on its own
-    // write-backs (an unfiltered observer would freeze the renderer). This is
-    // the pattern the animated instruments share.
+    // attributeFilter is REQUIRED: render() writes role/aria-* on the host, and
+    // an unfiltered observer would catch its own write-backs and freeze the
+    // renderer. Only observe the real inputs.
     this.observer = new MutationObserver(() => this.update());
     this.observer.observe(this, {
       attributeFilter: TalosCompass.observedAttributes,
