@@ -15,6 +15,7 @@ const NEEDS: Array<[file: string, label: string]> = [
   ["talos-data.css", "Data"],
   ["talos-list.css", "Lists and collections"],
   ["talos-feedback.css", "Feedback"],
+  ["talos-chip.css", "Entity chips"],
   ["talos-forms.css", "Forms"],
   ["talos-nav.css", "Navigation"],
   ["talos-dialog.css", "Dialog"],
@@ -298,8 +299,20 @@ export function renderLlms(input: RenderInput): string {
   return out.join("\n");
 }
 
+/** Event name → the tags that dispatch it, in tag order. */
+function eventIndex(cem: Cem): Map<string, string[]> {
+  const index = new Map<string, string[]>();
+  for (const el of elements(cem)) {
+    for (const e of el.events) index.set(e.name, [...(index.get(e.name) ?? []), el.tagName]);
+  }
+  return new Map([...index].sort(([a], [b]) => a.localeCompare(b)));
+}
+
 export function renderReadmeReference(cem: Cem): string {
   const out: string[] = [README_START, ""];
+  out.push("Events by name (each element's entry below gives the `detail` type):", "", "| Event | Dispatched by |", "|---|---|");
+  for (const [name, tags] of eventIndex(cem)) out.push(`| ${code(name)} | ${tags.map((t) => code(`<${t}>`)).join(" ")} |`);
+  out.push("");
   for (const el of elements(cem)) {
     out.push("<details>", `<summary><code>&lt;${el.tagName}&gt;</code> ${escapeHtml(el.summary)}</summary>`, "");
     if (el.description && el.description !== el.summary) out.push(el.description, "");
@@ -342,6 +355,12 @@ export function renderReadmeReference(cem: Cem): string {
 
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** CDN URLs in the README pin the package's current minor, `@j_shelfwood/talos-ui@<major>.<minor>/`. */
+export function pinCdnVersion(readme: string, name: string, version: string): string {
+  const minor = version.split(".").slice(0, 2).join(".");
+  return readme.replace(new RegExp(`${name}@\\d+\\.\\d+(?:\\.\\d+)?/`, "g"), `${name}@${minor}/`);
 }
 
 /** Replace the marked block in README text; throws when the markers are absent. */

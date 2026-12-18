@@ -139,7 +139,7 @@ exception: every visual property here is bound to domain state, full stop. This
 is what Talos is *for*, and it is where new design energy goes first.
 
 **Tier 2 — the frame (the chrome and controls).** The chamfered panels, the
-buttons, forms, navigation, feedback, data display, and prose — a complete
+buttons, forms, navigation, feedback and data display — a complete
 dark-monochrome HUD component kit. Honestly, by surface area this tier is most
 of the library, and most of what a consumer touches day to day. We do not
 pretend otherwise. But it is the *frame*: it exists to house the instruments and
@@ -156,22 +156,28 @@ The relationship between the tiers is the discipline:
 - **Tier 2 serves Tier 1.** A new control is measured by whether it helps house
   or drive instruments. Tier 2 does not grow for its own sake; if a component
   belongs to a generic SaaS kit and does nothing for an instrument console, it
-  is out of scope (this is why *prose* styling is *not* part of the pack — see
-  DESIGN.md).
+  is out of scope.
 
-  There are two sanctioned exceptions, both *quarantined* opt-in modules — never
+  There are three sanctioned exceptions, all *quarantined* opt-in modules — never
   imported by the core or `all.css`, held outside the Tier-1/Tier-2 test, each
   measured by one job: letting the design system dress its own front-end in the
   same aesthetic rather than forcing every site to re-hand-roll the chrome.
 
-  - `talos-marketing.css` — a fixed navbar pill + footer. It frames no
-    instrument; it is page chrome a marketing front-end needs.
-  - `talos-motion.css` — the staggered grid entrance and the HUD hover brackets.
+  - `talos-marketing.css` — a fixed navbar pill + footer and the page sections a
+    marketing site is built from (heading, call to action, features, pricing,
+    testimonials, logos, articles, contact, sign-in, 404, release notes,
+    preview card). It frames no instrument; it is page chrome a marketing
+    front-end needs.
+  - `talos-prose.css` — long-form typography for docs and blogs, mapped onto
+    `@tailwindcss/typography`'s `.prose-invert`. Body copy frames no instrument;
+    it ships for the consumers that render articles (docs, blogs).
+  - `talos-motion.css` — the staggered grid entrance, the HUD hover brackets and
+    the scroll-driven `.talos-reveal`.
     Both directly violate Principle 3 ("motion is telemetry, not transition"):
     the entrance depicts nothing, the brackets encode nothing the lift + sheen
     don't already signal. That is *why* they are quarantined rather than core —
     available only via the `<BentoGrid stagger>` / `<GlassPanel brackets>` props
-    for sites that knowingly want the decoration.
+    and the `.talos-reveal` class, for sites that knowingly want the decoration.
 
 Every Tier 1 addition is measured against the thesis, the law, and the test
 above. Every Tier 2 addition is measured against: *does this frame an

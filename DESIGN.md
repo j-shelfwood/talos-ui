@@ -12,19 +12,27 @@ applied in `tesseract-dash` (HUD telemetry), refined to monochrome in
 
 Strictly monochrome. Emphasis comes from **contrast and geometry**, not hue.
 
-| Token | Value | Use |
-|---|---|---|
-| `--talos-background-hsl` | `0 0% 0%` | page void |
-| `--talos-foreground-hsl` | `0 0% 100%` | primary text |
-| `--talos-muted-hsl` | `0 0% 10%` | raised surfaces |
-| `--talos-muted-foreground-hsl` | `0 0% 60%` | labels, hints |
-| `--talos-border-hsl` | `0 0% 20%` | dividers |
-| `--talos-accent-hsl` | `140 90% 60%` | the *one* accent — status pulse only |
+| Token | Dark (default) | Light | Use |
+|---|---|---|---|
+| `--talos-background-hsl` | `0 0% 0%` | `0 0% 100%` | page void |
+| `--talos-foreground-hsl` | `0 0% 100%` | `0 0% 0%` | primary text |
+| `--talos-muted-hsl` | `0 0% 10%` | `0 0% 92%` | raised surfaces |
+| `--talos-muted-foreground-hsl` | `0 0% 60%` | `0 0% 36%` | labels, hints |
+| `--talos-border-hsl` | `0 0% 20%` | `0 0% 80%` | dividers |
+| `--talos-accent-hsl` | `140 90% 60%` | `140 70% 28%` | the *one* accent |
+
+Dark is the default; `data-talos-scheme="light"` on `<html>` or a container
+switches to the light column (`tokens.css`, README "Light scheme"). Under
+`data-talos-brand` the accent follows a client brand instead of the green
+(README "Theming: brand"); the status bands never change.
 
 HSL channel vars compose opacity: `hsl(var(--talos-foreground-hsl) / 0.6)`.
 
-**Do** keep accent rare (a single live-status dot). **Don't** reintroduce the
-old talos cyan/orange/red neon — the monochrome direction is deliberate.
+**Do** keep accent rare: it marks the live and the selected, not decoration
+(the status pulse and live dots; a selected button, checked switch, active tab
+and nav tick, the current step; meter and progress fill; the code tag colour).
+**Don't** reintroduce the old talos cyan/orange/red neon — the monochrome
+direction is deliberate.
 
 ## Type
 

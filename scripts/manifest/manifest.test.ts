@@ -4,6 +4,7 @@ import { join } from "node:path";
 import * as wc from "../../src/wc/index";
 import { registeredTags, registrationGaps } from "./registration";
 import { generate } from "./index";
+import { pinCdnVersion } from "./render";
 
 /**
  * The generated manifest must cover every registered element and every
@@ -77,8 +78,13 @@ describe("committed generated text", () => {
     expect(readFileSync(join(ROOT, "llms.txt"), "utf8")).toBe(g.files["llms.txt"]);
   });
 
-  test("the README component reference matches the generator (run `bun run generate`)", () => {
+  test("the README component reference and CDN pin match the generator (run `bun run generate`)", () => {
     expect(readFileSync(join(ROOT, "README.md"), "utf8")).toBe(g.files["README.md"]);
+  });
+
+  test("CDN URLs pin the current minor", () => {
+    const pinned = pinCdnVersion("npm/@j_shelfwood/talos-ui@0.16/dist/a.css unpkg.com/@j_shelfwood/talos-ui@0.9.3/dist/b.js", "@j_shelfwood/talos-ui", "0.19.1");
+    expect(pinned).toBe("npm/@j_shelfwood/talos-ui@0.19/dist/a.css unpkg.com/@j_shelfwood/talos-ui@0.19/dist/b.js");
   });
 });
 
