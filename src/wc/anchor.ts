@@ -37,6 +37,10 @@ const GAP_MARGIN: Record<Placement, string> = {
 export const PLACED_BOX_PROPS: readonly string[] = ["position-anchor", "position-area", "position-try-fallbacks", ...new Set(Object.values(GAP_MARGIN)), "left", "top"];
 export const PLACED_TRIGGER_PROPS: readonly string[] = ["anchor-name"];
 
+/** Whether the engine has the Popover API (`showPopover`), so a floating box can open in the top layer. */
+export const supportsPopover = (): boolean =>
+  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
+
 /** Whether the engine places with CSS anchor positioning. Read once per connect. */
 export const supportsAnchor = (): boolean =>
   typeof CSS !== "undefined" &&

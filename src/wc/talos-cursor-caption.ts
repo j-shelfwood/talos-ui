@@ -25,15 +25,12 @@
  * Host: data-showing while the caption is visible.
  */
 import { num } from "./bands";
-import { placeAtPoint } from "./anchor";
+import { placeAtPoint, supportsPopover } from "./anchor";
 import { elementBase } from "./base";
 
 const DEFAULT_OFFSET = 14;
 const MARGIN = 8;
 const BOX = "talos-cursor-caption__box";
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 export class TalosCursorCaption extends elementBase() {
   static get observedAttributes() {

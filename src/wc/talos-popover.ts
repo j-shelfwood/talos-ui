@@ -42,7 +42,7 @@
  */
 import { motionOff, num, upgradeProps } from "./bands";
 import { parsePlacement, type Side } from "./place";
-import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
+import { placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { elementBase } from "./base";
 import { CHAMFER_DECLS } from "./render";
 
@@ -53,9 +53,6 @@ const ARROW_INSET = 24;
 /** Every popover open right now, for the one-open-at-a-time rule. */
 const openSet = new Set<TalosPopover>();
 let seq = 0;
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 export class TalosPopover extends elementBase() {
   static get observedAttributes() {

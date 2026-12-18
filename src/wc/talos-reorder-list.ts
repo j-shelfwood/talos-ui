@@ -63,6 +63,9 @@ const INTERACTIVE = "a[href], button, input, select, textarea, [contenteditable]
 
 let seq = 0;
 
+/** An item's entry in the order: its `data-value`. */
+const valueOf = (item: HTMLElement): string => item.dataset.value ?? "";
+
 export class TalosReorderList extends FormControl {
   static get observedAttributes() {
     return ["value", "label", "instructions", "disabled", "orientation"];
@@ -371,8 +374,6 @@ export class TalosReorderList extends FormControl {
     this.observer?.takeRecords();
   }
 }
-
-const valueOf = (item: HTMLElement): string => item.dataset.value ?? "";
 
 declare global {
   interface HTMLElementTagNameMap {

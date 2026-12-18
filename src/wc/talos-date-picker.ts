@@ -65,7 +65,7 @@ import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
 import { parsePlacement } from "./place";
-import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
+import { placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { dateValidity, isIso, parseDateText, parseIsoRange, rangeValidity, todayIso } from "./date";
 import type { TalosCalendar, CalendarChangeDetail } from "./talos-calendar";
 
@@ -77,9 +77,6 @@ const PASSED = ["min", "max", "weekdays-only", "locale", "prev-label", "next-lab
 const RANGE_JOIN = /\s+(?:[-–—]|to)\s+/;
 
 let seq = 0;
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 export class TalosDatePicker extends FormControl {
   static get observedAttributes() {

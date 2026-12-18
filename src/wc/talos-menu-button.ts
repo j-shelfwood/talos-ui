@@ -55,7 +55,7 @@
  */
 import { upgradeProps } from "./bands";
 import { parsePlacement } from "./place";
-import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
+import { placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { elementBase } from "./base";
 
 const GAP = 4;
@@ -74,9 +74,6 @@ export interface MenuSelectDetail {
 }
 
 let seq = 0;
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 const isDisabled = (el: HTMLElement): boolean =>
   el.hasAttribute("disabled") || el.hasAttribute("data-disabled") || el.getAttribute("aria-disabled") === "true";
