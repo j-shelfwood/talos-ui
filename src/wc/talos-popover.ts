@@ -42,7 +42,7 @@
  */
 import { motionOff, num, upgradeProps } from "./bands";
 import { parsePlacement, type Side } from "./place";
-import { placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
+import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { elementBase } from "./base";
 import { CHAMFER_DECLS } from "./render";
 
@@ -68,7 +68,7 @@ export class TalosPopover extends elementBase() {
   /** The open state when the pointer pressed the trigger, so the click that follows a light dismiss does not reopen. */
   private openAtPress: boolean | null = null;
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
-  private frame = 0;
+  private releaseViewport: (() => void) | null = null;
   private useAnchor = false;
   private anchorName = "";
   /** Set while Esc hands focus back to the trigger, so a hover trigger's focus handler does not reopen. */
@@ -309,8 +309,9 @@ export class TalosPopover extends elementBase() {
     this.position();
     document.addEventListener("keydown", this.onKeydown, true);
     document.addEventListener("pointerdown", this.onOutside, true);
-    document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
-    window.addEventListener("resize", this.onViewport);
+    this.releaseViewport = followViewport(() => {
+      if (this.shown) this.position();
+    });
     if (!motionOff(this) && typeof this.animate === "function") {
       // The host, so the arrow fades with the panel.
       this.animate(
@@ -335,10 +336,8 @@ export class TalosPopover extends elementBase() {
     this.triggerEl?.setAttribute("aria-expanded", "false");
     document.removeEventListener("keydown", this.onKeydown, true);
     document.removeEventListener("pointerdown", this.onOutside, true);
-    document.removeEventListener("scroll", this.onViewport, { capture: true });
-    window.removeEventListener("resize", this.onViewport);
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
+    this.releaseViewport?.();
+    this.releaseViewport = null;
     if (refocus && this.triggerEl?.isConnected) {
       this.refocusing = true;
       this.triggerEl.focus();
@@ -368,14 +367,6 @@ export class TalosPopover extends elementBase() {
     const path = e.composedPath();
     if (path.includes(this) || (this.triggerEl && path.includes(this.triggerEl))) return;
     this.hide(false);
-  };
-
-  private onViewport = (): void => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      if (this.shown) this.position();
-    });
   };
 
   /** role="dialog" needs a name: the first heading in the content, else `label`. */

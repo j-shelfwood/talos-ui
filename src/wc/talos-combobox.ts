@@ -50,7 +50,7 @@
  * `aria-invalid="true"` on the host.
  */
 import { motionOff, upgradeProps } from "./bands";
-import { placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
+import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { FormControl, fireValueChange } from "./form";
 import { Listbox, type ListboxItem } from "./listbox";
 
@@ -269,7 +269,7 @@ export class TalosCombobox extends FormControl {
   private observer: MutationObserver | null = null;
   private useAnchor = false;
   private anchorName = "";
-  private frame = 0;
+  private releaseViewport: (() => void) | null = null;
   private readonly uid = ++seq;
 
   constructor() {
@@ -553,8 +553,9 @@ export class TalosCombobox extends FormControl {
       }
       this.position();
       document.addEventListener("pointerdown", this.onOutside, true);
-      document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
-      window.addEventListener("resize", this.onViewport);
+      this.releaseViewport = followViewport(() => {
+        if (this.shown) this.position();
+      });
       if (!motionOff(this) && typeof this.listbox.animate === "function") {
         this.listbox.animate([{ opacity: 0, transform: "translateY(-2px)" }, { opacity: 1, transform: "none" }], { duration: 140, easing: "cubic-bezier(0, 0, 0.2, 1)" });
       }
@@ -586,10 +587,8 @@ export class TalosCombobox extends FormControl {
       }
     }
     document.removeEventListener("pointerdown", this.onOutside, true);
-    document.removeEventListener("scroll", this.onViewport, { capture: true });
-    window.removeEventListener("resize", this.onViewport);
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
+    this.releaseViewport?.();
+    this.releaseViewport = null;
     this.list.active = -1;
     this.control.setAttribute("aria-expanded", "false");
     this.renderOptions();
@@ -605,14 +604,6 @@ export class TalosCombobox extends FormControl {
     this.listbox.style.setProperty("--_width", `${Math.round(this.field.getBoundingClientRect().width)}px`);
     placeAnchored(this.listbox, this.field, { placement: "bottom-start", gap: GAP, margin: MARGIN, css: this.useAnchor, name: this.anchorName });
   }
-
-  private onViewport = (): void => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      if (this.shown) this.position();
-    });
-  };
 
   /** The browser closed the native popover (light dismiss, Esc): follow it. */
   private onNativeToggle = (e: Event & { newState?: string }): void => {
