@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import * as wc from "../../src/wc/index";
-import { registeredTags, registrationGaps } from "./elements";
+import { registeredTags, registrationGaps } from "./registration";
 import { generate } from "./index";
 
 /**
