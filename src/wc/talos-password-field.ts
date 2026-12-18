@@ -31,11 +31,12 @@
  * Events:   the native input's own input / change; talos:change — detail =
  *           { revealed } — when the reveal button is pressed.
  */
-import { bandColorVar, BAND_TOKENS_CSS, upgradeProps, type Band } from "./bands";
+import { bandColorVar, BAND_TOKENS_CSS, upgradeProps } from "./bands";
 import { elementBase } from "./base";
+import { bandOfScore, passwordScore } from "./password-strength";
 
-/** Passwords shorter than this score 0 whatever they contain. */
-const MIN_LENGTH = 8;
+export { passwordScore } from "./password-strength";
+
 const DEFAULT_STRENGTH = "Very weak,Weak,Fair,Good,Strong";
 const EYE = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_OFF = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>`;
@@ -107,32 +108,6 @@ const STYLE = /* css */ `
     .caps { color: CanvasText; }
   }
 `;
-
-/**
- * A 0-4 strength for `text`: 0 under 8 characters, then one point each for
- * 12+ characters, 16+ characters, and three or more character classes (lower,
- * upper, digit, other), minus one for a run of 3+ repeated characters or a
- * 4-character sequence (abcd, 1234). A guide for the person typing, not a
- * policy: the server decides what it accepts.
- */
-export function passwordScore(text: string): number {
-  if (!text) return -1;
-  if ([...text].length < MIN_LENGTH) return 0;
-  const classes = [/[a-z]/, /[A-Z]/, /\d/, /[^a-zA-Z\d]/].filter((re) => re.test(text)).length;
-  let score = 1 + (text.length >= 12 ? 1 : 0) + (text.length >= 16 ? 1 : 0) + (classes >= 3 ? 1 : 0);
-  if (/(.)\1\1/.test(text) || hasSequence(text.toLowerCase())) score -= 1;
-  return Math.max(0, Math.min(4, score));
-}
-
-function hasSequence(s: string): boolean {
-  for (let i = 0; i + 3 < s.length; i++) {
-    const c = [0, 1, 2, 3].map((k) => s.charCodeAt(i + k));
-    if (c[1] - c[0] === 1 && c[2] - c[1] === 1 && c[3] - c[2] === 1) return true;
-  }
-  return false;
-}
-
-const bandOfScore = (score: number): Band => (score <= 1 ? "critical" : score === 2 ? "warning" : "nominal");
 
 export class TalosPasswordField extends elementBase() {
   static get observedAttributes() {

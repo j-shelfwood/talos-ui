@@ -39,46 +39,9 @@
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
+import { clockText, parseClock, periodNames, stepSegment, usesTwelveHours, type Segment } from "./clock";
 
-type Segment = "hour" | "minute" | "period";
-
-/** Minutes since midnight of `HH:MM`; null for anything else. */
-export function parseClock(raw: string | null | undefined): number | null {
-  const m = /^(\d{1,2}):(\d{2})$/.exec((raw ?? "").trim());
-  if (!m) return null;
-  const h = Number(m[1]);
-  const min = Number(m[2]);
-  return h < 24 && min < 60 ? h * 60 + min : null;
-}
-
-/** `HH:MM` of minutes since midnight (wrapped into the day). */
-export function clockText(minutes: number): string {
-  const t = ((Math.round(minutes) % 1440) + 1440) % 1440;
-  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-}
-
-/** Whether the locale counts the day in two 12-hour halves. */
-export function usesTwelveHours(locale: string | undefined): boolean {
-  try {
-    const cycle = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions().hourCycle;
-    return cycle === "h12" || cycle === "h11";
-  } catch {
-    return false;
-  }
-}
-
-/** The locale's AM and PM words. */
-function periodNames(locale: string | undefined): [string, string] {
-  const at = (h: number) => {
-    try {
-      const parts = new Intl.DateTimeFormat(locale, { hour: "numeric", hourCycle: "h12", timeZone: "UTC" }).formatToParts(Date.UTC(2024, 0, 1, h));
-      return parts.find((p) => p.type === "dayPeriod")?.value ?? (h < 12 ? "AM" : "PM");
-    } catch {
-      return h < 12 ? "AM" : "PM";
-    }
-  };
-  return [at(9), at(21)];
-}
+export { clockText, parseClock, usesTwelveHours } from "./clock";
 
 export interface TimeChangeDetail {
   value: string;
@@ -233,41 +196,7 @@ export class TalosTimePicker extends FormControl {
     const t = current ?? parseClock(this.getAttribute("min")) ?? 0;
     const h = Math.floor(t / 60);
     const m = t % 60;
-    const step = this.step();
-    let next: number | null = null;
-    if (seg === "hour") {
-      const span = this.twelve() ? 12 : 24;
-      const base = this.twelve() ? h - (h % 12) : 0;
-      const within = (hh: number) => base + ((((hh - base) % span) + span) % span);
-      switch (e.key) {
-        case "ArrowUp": next = (h + 1) * 60 + m; break;
-        case "ArrowDown": next = (h - 1) * 60 + m; break;
-        case "PageUp": next = (h + 1) * 60 + m; break;
-        case "PageDown": next = (h - 1) * 60 + m; break;
-        case "Home": next = within(this.twelve() ? base + 1 : 0) * 60 + m; break;
-        case "End": next = within(this.twelve() ? base + 12 : 23) * 60 + m; break;
-      }
-    } else if (seg === "minute") {
-      // The valid minutes (0, step, 2·step, … < 60); stepping cycles through them,
-      // so a step that does not divide 60 never lands off the grid.
-      const grid = Array.from({ length: Math.ceil(60 / step) }, (_, k) => k * step);
-      const at = Math.floor(m / step);
-      const onGrid = m === grid[at];
-      const cycle = (k: number) => grid[((k % grid.length) + grid.length) % grid.length];
-      switch (e.key) {
-        case "ArrowUp": next = h * 60 + cycle(at + 1); break;
-        case "ArrowDown": next = h * 60 + (onGrid ? cycle(at - 1) : grid[at]); break;
-        case "PageUp": next = h * 60 + cycle(at + 10); break;
-        case "PageDown": next = h * 60 + cycle((onGrid ? at : at + 1) - 10); break;
-        case "Home": next = h * 60; break;
-        case "End": next = h * 60 + grid[grid.length - 1]; break;
-      }
-    } else {
-      const k = e.key.toLowerCase();
-      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) next = t + (h < 12 ? 720 : -720);
-      else if (e.key === "Home" || k === "a") next = h >= 12 ? t - 720 : t;
-      else if (e.key === "End" || k === "p") next = h < 12 ? t + 720 : t;
-    }
+    let next = stepSegment(seg, e.key, t, this.step(), this.twelve());
     if (next === null && /^\d$/.test(e.key) && seg !== "period") next = this.typeDigit(seg, e.key, h, m, order, at);
     if (next === null) return;
     e.preventDefault();
