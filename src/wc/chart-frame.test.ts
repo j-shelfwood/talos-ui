@@ -1,11 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
-  areaPath, brushDomain, CHART_PATTERNS, DASHES, extentX, extentY, forecastCrossing, formatX, lastReading,
-  linearFit, linearScale, linePath, MARK_SHAPES, markFilled, markPath, MAX_POINTS, MAX_SERIES, nearestIndex,
-  niceDomain, niceTicks, normalizeSeries, onBaseline, patternDefs, patternFill, periodDelta, primarySeries,
-  readingAt, renderLegend, renderTicks, stackSeries, stepIndex, timeTicks, toX, xValues, bandwidth, density,
-  quantile, rankSeries,
-} from "./chart-frame";
+  extentX, extentY, lastReading, MAX_POINTS, MAX_SERIES, normalizeSeries, primarySeries, stackSeries, toX, rankSeries,
+} from "./chart-series";
+import { CHART_PATTERNS, DASHES, MARK_SHAPES, markFilled, markPath, patternDefs, patternFill } from "./chart-marks";
+import { brushDomain, formatX, linearScale, niceDomain, niceTicks, timeTicks } from "./chart-scale";
+import { areaPath, linePath, onBaseline } from "./chart-paths";
+import { forecastCrossing, linearFit, periodDelta, bandwidth, density, quantile } from "./chart-stats";
+import { nearestIndex, readingAt, stepIndex, xValues } from "./chart-reading";
+import { renderLegend, renderTicks } from "./chart-frame";
 
 const id = (v: number) => v;
 

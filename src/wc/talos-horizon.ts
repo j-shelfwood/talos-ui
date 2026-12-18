@@ -31,10 +31,13 @@
  */
 import { num, upgradeProps } from "./bands";
 import {
-  areaPath, CHART_CSS, extentX, formatX, lastReading, linearScale, nearestIndex, normalizeSeries, patternDefs, pointAt,
-  readingAt, renderTicks, setActiveOption, stepIndex, svgPoint, timeTicks, niceTicks, xValues, type ChartPoint,
-  type ChartSeries, type ChartSeriesInput, type XType,
-} from "./chart-frame";
+  extentX, lastReading, normalizeSeries, type ChartPoint, type ChartSeries, type ChartSeriesInput,
+} from "./chart-series";
+import { patternDefs } from "./chart-marks";
+import { formatX, linearScale, timeTicks, niceTicks, type XType } from "./chart-scale";
+import { areaPath } from "./chart-paths";
+import { nearestIndex, pointAt, readingAt, stepIndex, xValues } from "./chart-reading";
+import { CHART_CSS, renderTicks, setActiveOption, svgPoint } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, NO_DATA } from "./format";
 import { svgEl } from "./render";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";

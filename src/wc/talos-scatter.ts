@@ -36,11 +36,12 @@
  * `talos:select` {id, visible} on a legend toggle.
  */
 import { num, upgradeProps } from "./bands";
-import {
-  CHART_CSS, formatX, linearFit, linearScale, markFilled, markPath, MARK_SHAPES, MAX_POINTS, MAX_SERIES, niceDomain,
-  niceTicks, renderLegend, renderTicks, setActiveOption, stepIndex, svgPoint, timeTicks, toX, toY, type ChartSeries,
-  type MarkShape, type XType,
-} from "./chart-frame";
+import { MAX_POINTS, MAX_SERIES, toX, toY, type ChartSeries } from "./chart-series";
+import { markFilled, markPath, MARK_SHAPES, type MarkShape } from "./chart-marks";
+import { formatX, linearScale, niceDomain, niceTicks, timeTicks, type XType } from "./chart-scale";
+import { linearFit } from "./chart-stats";
+import { stepIndex } from "./chart-reading";
+import { CHART_CSS, renderLegend, renderTicks, setActiveOption, svgPoint } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, NO_DATA } from "./format";
 import { svgEl } from "./render";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";
@@ -48,6 +49,7 @@ import { elementBase } from "./base";
 
 /** Upper bound on `size-max` in px. */
 export const MAX_RADIUS = 40;
+/** Prefix of the shadow-root ids: the fit clip path and the legend swatch patterns. */
 const P = "sc";
 
 /** One item as a consumer passes it. */

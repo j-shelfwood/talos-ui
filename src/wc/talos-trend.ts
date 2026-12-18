@@ -63,7 +63,6 @@ export class TalosTrend extends elementBase() {
   private caption!: HTMLElement;
 
   private buf: number[] = [];
-  private frame = 0;
 
   constructor() {
     super();
@@ -211,7 +210,7 @@ export class TalosTrend extends elementBase() {
           this.push(num(this, "value", 0));
         }
       } else {
-        this.scheduleRender();
+        this.render();
       }
     });
     // attributeFilter REQUIRED — render() writes role/aria-* on the host; an
@@ -222,7 +221,6 @@ export class TalosTrend extends elementBase() {
   }
 
   disconnectedCallback(): void {
-    cancelAnimationFrame(this.frame);
     this.observer?.disconnect();
     releaseState(this);
   }
@@ -233,19 +231,9 @@ export class TalosTrend extends elementBase() {
     const cap = this.cap();
     this.buf.push(value);
     while (this.buf.length > cap) this.buf.shift();
-    // Render synchronously. A one-shot requestAnimationFrame coalesce
-    // (cancel + reschedule) was getting starved under the stream cadence and
-    // never painted — the same failure that broke the gauge tween. A trend has
-    // no value to ease, so a direct render per sample is correct and cheap.
+    // Render synchronously: a trend has no value to ease, and a frame-coalesced
+    // render can starve under a fast stream and never paint.
     this.render();
-  }
-
-  private scheduleRender(): void {
-    this.render();
-  }
-
-  private band(value: number): Band {
-    return bandOf(this, value);
   }
 
   private render(): void {
@@ -276,11 +264,9 @@ export class TalosTrend extends elementBase() {
     let hi = num(this, "max", Math.max(...data, hasData ? current : 0));
     if (hi - lo < 1e-6) hi = lo + 1;
 
-    const band = hasData ? this.band(current) : "nominal";
+    const band: Band = hasData ? bandOf(this, current) : "nominal";
     emitBand(this, hasData ? band : null, current);
-    const bandVar =
-      bandColorVar(band);
-    this.style.setProperty("--_c", `var(${bandVar})`);
+    this.style.setProperty("--_c", `var(${bandColorVar(band)})`);
 
     // Map buffer to points across the width; newest at the right edge.
     const n = data.length;

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import "./register/talos-slope";
 import { spreadLabels, type TalosSlope } from "./talos-slope";
-import type { ChartSeriesInput } from "./chart-frame";
+import type { ChartSeriesInput } from "./chart-series";
 
 afterEach(() => {
   document.body.innerHTML = "";

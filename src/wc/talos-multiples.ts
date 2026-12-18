@@ -32,10 +32,13 @@
  */
 import { BAND_TOKENS_CSS, bandColorVar, bandCue, bandOf, num, upgradeProps, type Band } from "./bands";
 import {
-  areaPath, CHART_CSS, extentX, extentY, formatX, lastReading, linearScale, linePath, markPath, niceDomain,
-  normalizeSeries, onBaseline, pointAt, readingAt, setActiveOption, stepIndex, xValues, type ChartSeries, type ChartSeriesInput,
-  type XType,
-} from "./chart-frame";
+  extentX, extentY, lastReading, normalizeSeries, type ChartSeries, type ChartSeriesInput,
+} from "./chart-series";
+import { markPath } from "./chart-marks";
+import { formatX, linearScale, niceDomain, type XType } from "./chart-scale";
+import { areaPath, linePath, onBaseline } from "./chart-paths";
+import { pointAt, readingAt, stepIndex, xValues } from "./chart-reading";
+import { CHART_CSS, setActiveOption } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, NO_DATA } from "./format";
 import { svgEl } from "./render";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";

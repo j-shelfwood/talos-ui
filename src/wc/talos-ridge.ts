@@ -4,7 +4,7 @@
  * chart). It answers "how does the spread shift from group to group?": a peak
  * further right is a higher typical value, a wider ridge is more spread.
  *
- *   - SHAPE    each ridge is a kernel density estimate (chart-frame `density`)
+ *   - SHAPE    each ridge is a kernel density estimate (chart-stats `density`)
  *              of its group's values over the shared axis; all ridges share one
  *              height scale, so a taller peak is a more concentrated group.
  *   - MEDIAN   a tick at each group's median; the reading names the median, the
@@ -26,10 +26,11 @@
  * Events: `talos:hover` {index, id, label, n, median, q1, q3} when the reading moves.
  */
 import { num, upgradeProps } from "./bands";
-import {
-  CHART_CSS, density, linearScale, MAX_POINTS, niceDomain, niceTicks, quantile, renderTicks, setActiveOption, stepIndex,
-  svgPoint, toY,
-} from "./chart-frame";
+import { MAX_POINTS, toY } from "./chart-series";
+import { linearScale, niceDomain, niceTicks } from "./chart-scale";
+import { density, quantile } from "./chart-stats";
+import { stepIndex } from "./chart-reading";
+import { CHART_CSS, renderTicks, setActiveOption, svgPoint } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, NO_DATA } from "./format";
 import { svgEl } from "./render";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";

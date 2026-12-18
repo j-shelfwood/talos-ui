@@ -5,7 +5,7 @@
  * crossed. With `rank` it plots positions instead of values (a bump chart):
  * who leads at each step and how places changed.
  *
- *   - LINES    each item keeps its dash and point mark (chart-frame), so items
+ *   - LINES    each item keeps its dash and point mark (chart-marks), so items
  *              differ without colour; labels at the first and last column are
  *              spread so they never overlap.
  *   - MOVES    the last column names each item's change since its last
@@ -37,11 +37,12 @@
  * reading moves (`rank` null in value mode; `change` null in the first column).
  */
 import { num, upgradeProps } from "./bands";
-import {
-  CHART_CSS, formatX, linearScale, linePath, markFilled, markPath, nearestIndex, niceDomain, normalizeSeries, pointAt,
-  rankSeries, setActiveOption, stepIndex, svgPoint, xValues, type ChartPoint, type ChartSeries, type ChartSeriesInput,
-  type XType,
-} from "./chart-frame";
+import { normalizeSeries, rankSeries, type ChartPoint, type ChartSeries, type ChartSeriesInput } from "./chart-series";
+import { markFilled, markPath } from "./chart-marks";
+import { formatX, linearScale, niceDomain, type XType } from "./chart-scale";
+import { linePath } from "./chart-paths";
+import { nearestIndex, pointAt, stepIndex, xValues } from "./chart-reading";
+import { CHART_CSS, setActiveOption, svgPoint } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, NO_DATA } from "./format";
 import { svgEl } from "./render";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";
