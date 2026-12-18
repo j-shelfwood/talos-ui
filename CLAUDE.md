@@ -47,7 +47,9 @@ dark-monochrome HUD design system. See `README.md` (consumer docs),
   (verified). So both patterns ship and are fine:
   - Nine instruments (`talos-gauge`, `talos-meter`, `talos-compass`, `talos-flow`,
     `talos-odometer`, `talos-range`, `talos-readout`, `talos-ticker`, `talos-trend`;
-    `rg -l attributeFilter src/wc`) use a **filtered `MutationObserver`**. Its `attributeFilter` is REQUIRED — an unfiltered
+    `rg -l 'attributeFilter: Talos\w+\.observedAttributes' src/wc`) use a **filtered
+    `MutationObserver`** on their own attributes. (Other `attributeFilter` hits
+    watch children, the document root or a dialog, not the host.) Its `attributeFilter` is REQUIRED — an unfiltered
     observer loops on render()'s own aria/role write-backs and freezes the
     renderer. This is the one genuine footgun; never drop the filter.
   - The rest use plain **`attributeChangedCallback`** — simpler, and immune to the write-back loop
@@ -68,8 +70,10 @@ should import, never re-implement:
   components call `motionOff(this)`, below).
   `watchReducedMotion(cb)` / `watchMedia(query, cb)` subscribe to changes and
   return the unsubscribe (call it in `disconnectedCallback`); `mediaMatches(q)`
-  reads any other query. `bands.ts` is the only `matchMedia` call site
-  (`rg matchMedia src/wc src/ambient.ts` hits it and `test-dom.ts` only).
+  reads any other query. `bands.ts` is the only `matchMedia` call site among
+  the components and the ambient layer (`rg -l matchMedia src/wc src/ambient
+  src/ambient.ts` hits it and `test-dom.ts` only); `scheme.ts` and `Navbar.astro`
+  run outside the components and read their own queries.
 - `upgradeProps(this, [...names])` — first line of `connectedCallback` in every
   component with a property API (`.nodes`, `.sats`, `.values`, …): a property
   set before `define()` is an own data property that shadows the class setter.
@@ -105,15 +109,17 @@ The rest of the 0.13 contract (docs/specs/0.13-instrument-contract.md) has one
 module each; components call them, never re-implement them:
 - `format.ts` — `formatNumber(el, n, defaults)` / `formatValue` for every
   numeric text (reads `format`, `precision`, `currency`, `locale`; observe
-  `FORMAT_ATTRS`). `coord(n, d)` for SVG/CSS geometry. `toFixed` appears only
-  in format.ts (`rg -n toFixed src/wc --glob '!*.test.ts'`).
+  `FORMAT_ATTRS`). `coord(n, d)` for SVG/CSS geometry. No text goes through
+  `toFixed` outside format.ts: `rg -n toFixed src/wc --glob '!*.test.ts'` hits
+  format.ts and `slider.ts` `snap()`, which rounds a value to its step's
+  decimals (a number, never text).
 - `state.ts` — `syncState(this, root, { hasData, rerender })` at the top of each
   full render (before any aria write) and `releaseState(this)` on disconnect;
   observe `STATE_ATTRS`. It reflects `data-state`, `aria-busy`, the `part="age"`
   caption and the shared 1 Hz stale timer. The a11y helpers append the state;
   a hand-written aria-label appends `stateNote(this)`.
 - `form.ts` — a value-bearing element extends `FormControl` (form association, reset/restore/disabled callbacks, `setFormValue`, `setValidity`, `isDisabled()`) and announces a user change with `fireValueChange(this, detail)` (native `input` + `change`, then `talos:change`); `attachInternals` appears only there.
-- `anchor.ts` — a floating element places itself with `placeAnchored(box, trigger, opts)` (CSS anchor positioning, else place.ts) and frees the trigger with `releaseAnchor`; `anchor-name`/`position-area` appear only there.
+- `anchor.ts` — a floating element places itself with `placeAnchored(box, trigger, opts)` (CSS anchor positioning, else place.ts) or `placeAtPoint(box, x, y, opts)`, frees the trigger with `releaseAnchor`, re-places on scroll and resize with `followViewport(cb)` (returns the unsubscribe), and checks the top layer with `supportsPopover()`; `anchor-name`/`position-area` appear only there.
 - `attrs.ts` — `renamedAttr(el, name, old)` for a renamed attribute: the old
   name keeps working and warns once per element class.
 - `label` renders into `part="caption"`; an instrument whose label was only
@@ -131,13 +137,16 @@ per-component import `@j_shelfwood/talos-ui/wc/talos-<name>` works with no confi
 edit. Export any imperative-input type from `index.ts`.
 
 **Event + a11y contract.** Interactive instruments emit `composed`, bubbling
-`talos:*` CustomEvents (`talos:change`/`cell`/`sat`/`part`/`select`/`hover`/`open`/`close`/`zoom`; panel chrome emits `talos:decorator-changed`) and are keyboard
+`talos:*` CustomEvents (the full set, by element, opens the README component
+reference: `talos:change`/`select`/`hover`/`open`/`close`/… ; panel chrome emits
+`talos:decorator-changed`, which the manifest leaves out) and are keyboard
 operable (tabindex + arrows + Enter/Space). Every instrument with one current band
 also emits `talos:band` {from, to, value} when it changes (via `emitBand`). A keyboard-operable instrument is
 never `role="img"`: orbital, matrix, plane and spacecraft put a `role="listbox"`
 in the shadow root with `aria-activedescendant` (or a selected option) naming the
-focused item. Read-only instruments set
-`role="img"` + a live `aria-label` rebuilt each render — safe because role/aria
+focused item. Read-only instruments set their role and a live `aria-label`
+each render through `a11y.ts` (`setImageA11y` → `role="img"`, `setMeterA11y`
+→ `role="meter"`, `setStatusA11y` → `role="status"`) — safe because role/aria
 are never in `observedAttributes`/the MutationObserver `attributeFilter`, so the
 write-back can't loop.
 
@@ -145,12 +154,15 @@ write-back can't loop.
 
 ```sh
 bun install
-bun run build   # tsup → dist/ (gitignored; `npm publish` and `publish.yml` build it, and
+bun run build   # tsup, then the CDN bundle (scripts/bundle) and `generate` → dist/ (gitignored; `npm publish` and `publish.yml` build it, and
                 # consumers install from npm — there are no git-dependency consumers.
                 # There is no `prepare`/install-time build. fleet-ui/trace pins the npm
                 # release; its TALOS_UI_DIR builds against a local src/ for talos development.)
 bun run test    # bun test: unit tests + the chamfer engine registry guard
-bun run test:visual  # real-browser contract for the chamfer engine (test/visual); needs Chromium
+bun run typecheck  # tsc --noEmit
+bun run test:visual  # real-browser checks (needs Chromium): chamfer.ts runs the chamfer engine and the
+                     # corner, form-input, overlay, date-picker, theming, dialog and Livewire-morph groups;
+                     # then page.ts and labels.ts
 bun run dev     # tsup --watch
 bun run generate  # scripts/manifest → custom-elements.json, talos-classes.json (gitignored),
                   # llms.txt and the README reference block (committed). Run after changing any

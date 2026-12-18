@@ -196,7 +196,7 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | goal-rings | Progress against a goal | `<talos-rings>` with a `goal` per item |
 | [x] | bulb-chart | Value from lit bulbs | `<talos-dots>` |
 | [x] | dot-swarm | Every item as a dot | `<talos-swarm>` (beeswarm, groups by mark, median) |
-| [x] | ridge-chart | Distributions across groups | `<talos-ridge>` (density ridges, chart-frame `density`) |
+| [x] | ridge-chart | Distributions across groups | `<talos-ridge>` (density ridges, chart-stats.ts `density`) |
 | [x] | ring-chart-by-level | Hierarchy as rings (sunburst) | `<talos-sunburst>` (keyboard drill) |
 | [x] | usage-forecast | When I will hit a limit | `<talos-chart limit forecast>` (projection, crossing x) |
 | [x] | gauge | One value on a dial | `<talos-gauge>` |
@@ -211,10 +211,10 @@ Legend: `[x]` covered, `[~]` partial (the gap is named), `[ ]` missing, `[-]` ou
 | [x] | area-chart | Volume under a trend line | `<talos-chart kind="area" stacked>` |
 | [x] | bars-and-lines-together | Bars and a line | `<talos-chart>` bar + line series, `axis: "right"` |
 | [x] | chart-reading-line | Exact values on hover | `<talos-chart>` / `<talos-multiples>` reading line (pointer + keyboard) |
-| [x] | chart-point-marks | Lines apart without color | chart-frame `MARK_SHAPES` + `DASHES` in `<talos-chart>` |
-| [x] | chart-legend | Which color is which series | `<talos-chart>` legend toggles (chart-frame `renderLegend`) |
+| [x] | chart-point-marks | Lines apart without color | chart-marks.ts `MARK_SHAPES` + `DASHES` in `<talos-chart>` |
+| [x] | chart-legend | Which color is which series | `<talos-chart>` legend toggles (chart-frame.ts `renderLegend`) |
 | [x] | chart-range-selector | Zoom a chart to a range | `<talos-chart brush>`, `zoomTo()` |
-| [x] | chart-patterns | Fill areas without color | chart-frame `CHART_PATTERNS` / `patternDefs` (area and bar fills) |
+| [x] | chart-patterns | Fill areas without color | chart-marks.ts `CHART_PATTERNS` / `patternDefs` (area and bar fills) |
 | [x] | shares-over-time | Shares shift over time | `<talos-chart stacked="expand">` (100 % stacked area) |
 | [x] | pie-and-donut-chart | Shares of a whole | `<talos-share shape="donut\|pie">` |
 | [x] | tree-map | Parts by area | `<talos-treemap>` |

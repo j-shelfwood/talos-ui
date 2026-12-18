@@ -6,6 +6,9 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Changed
+- Docs only; exports, tags, attributes, classes and tokens are unchanged. `bun run generate` now writes the README CDN pin (the current minor, from package.json) and an index of every event by element at the top of the component reference, which replaces the hand-written five-element events table. README: a "Use — toast" section, the CSS module list, the `Window` and `Terminal` Astro wrappers, and the Livewire command-palette example without `wire:ignore.self` (the adapter keeps the dialog open). DESIGN.md gives the light-scheme palette and where the accent is used; PHILOSOPHY.md names `talos-prose.css` as the third opt-in module and lists the marketing sections; CLAUDE.md follows the chart, anchor and visual-test splits.
+
 ## [0.19.1] — 2026-12-17
 
 ### Fixed
@@ -121,9 +124,6 @@ Covers every in-scope component of ui.xprmts.com (189 of 195; audit: docs/audits
   - `<talos-seat-map>`: choose seats on an APG grid (row letters, numbered columns, `aisles`): available, `taken`, selected; `pairs` takes the partner in the same block, `max` caps the choice and says so. Form-associated: one `name=seat` entry per selected seat, `required`. Row in `contract.test.ts`. Covers xprmts seat-map.
   - `<talos-journey>`: a shipment's stages (`.stages`: label, time, place, note, severity) in the `.talos-steps` vocabulary, done / current / planned, with the marker `progress` along the current leg, horizontal or `orientation="vertical"`; the current stage's severity is the element's band with the ▲ / ■ cue. `locale`, `time-zone`, the state trio. Rows in `contract.test.ts` and `band-cue.test.ts`. Covers xprmts delivery-tracker.
   - `<talos-crop>`: a crop box over a slotted image, moved by drag or arrows, resized by eight handles or Alt+arrows, drawn anew by a press outside it, `aspect` locked; the value is "x y width height" in source pixels (the img's natural size or `width`/`height`). Form-associated. Covers xprmts crop-selector.
-
-### Changed
-- `FormControl.value` may be a number or null, for numeric controls.
 - `<talos-number-field>`: a number you type or nudge (APG Spinbutton). Decrement and increment buttons step once on press and repeat while held; Up/Down step, Page Up/Down step ten, Home/End go to `min`/`max`, Enter commits the typed text (read in the element's locale and clamped), Esc reverts it. A nudge snaps to the `step` grid from `min`. Form-associated: submits the raw number, `required` reports valueMissing. `.valueAsNumber`, `stepUp()`, `stepDown()`.
 - `<talos-money-input>`: an amount shown grouped to the currency's minor unit with the symbol on the locale's side (`currency`, `locale`); submits the raw number. The number field's keyboard; the stepper shows only with `step`.
 - `<talos-password-field>`: wraps a light-DOM native `<input type="password">` (created from `name`/`autocomplete`/`required` when absent), so password managers and the form see a plain field. A reveal toggle (`aria-pressed`, keeps focus and caret, hidden again on submit, `talos:change` `{ revealed }`), a Caps Lock hint (`part="caps"`, polite status) and, with `strength`, a four-bar meter with a word per score (`strength-labels`) and a band colour; `passwordScore(text)` is exported. `talos-forms.css` pads the input for the button.
@@ -133,6 +133,9 @@ Covers every in-scope component of ui.xprmts.com (189 of 195; audit: docs/audits
 - `<talos-number-pad>`: a quantity keypad (digits, clear, enter) under a readout. Keys are one roving tab stop with arrows through the 3 × 4 grid; typed digits, Backspace and Escape work with focus anywhere in the pad. A digit past `max` or `max-length` is refused and its key reads `aria-disabled`. Each change fires `talos:change` `{ value }`; Enter fires `talos:submit` `{ value }`. Form-associated.
 - `<talos-phone-number>`: a country (native select of names in the element's locale, shown as flag and calling code) and a national number, submitted in E.164 form. One trunk 0 is dropped (kept for IT, SM, VA); typing or pasting `+44…` / `0044…` switches the country; `value` sets both parts and `country` settles a shared code (+1, +7, +44). `countries` limits and orders the list; the default country is the locale's region. Form-associated: valueMissing when required, typeMismatch under 4 national or over 15 total digits. Calling codes and parsing live in `src/wc/phone.ts`.
 - `src/wc/field.ts` (`FIELD_CSS`, `FIELD_BUTTON_CSS`): the shadow-root text-field chrome (edge/fill ladder, cut corner, invalid and disabled states, forced colors) for form controls. `format.ts` gains `parseNumber(el, text)` (typed text in the element's locale), `currencyParts(el)` and `currencyOf(el)`.
+
+### Changed
+- `FormControl.value` may be a number or null, for numeric controls.
 
 ## [0.17.3] — 2026-12-14
 
@@ -214,8 +217,6 @@ Visible changes for every consumer: talos-gauge now opens at the bottom (it rend
 - An invalid checkbox or radio has a dashed border, not only a red one.
 - Server rendering: importing any web-component entry without a DOM threw `HTMLElement is not defined`. Elements extend `elementBase()` (`src/wc/base.ts`), which is an empty class without a DOM, so Astro frontmatter and Next/Nuxt SSR can import them.
 - Six type errors in tests (`tsc --noEmit` is clean).
-
-### Fixed
 - `<talos-gauge>`: the arc opens at the bottom and fills left to right across the top, as documented. It opened upward (a bowl): the start angle sat upper-left and the path swept through the bottom. The value arc, needle and hub follow the new geometry; the needle still starts outside the readout keep-out.
 - `<talos-plane>`, `<talos-spacecraft>`, `<talos-groundtrack>`: a sat or part with no `band` reads idle (muted colour) and its option announces "no data"; it rendered and announced nominal.
 - `<talos-histogram>`: NaN and other non-finite values are dropped instead of counted; a population of only non-finite values is no data. The bar tween runs only when motion is on (`static` and reduced motion turn it off); `static` and `duration` are observed.

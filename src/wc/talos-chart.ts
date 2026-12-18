@@ -1,6 +1,7 @@
 /**
- * <talos-chart> — a multi-series time-series chart on the shared chart frame
- * (chart-frame.ts): lines, filled or stacked areas and bars on one x axis, with
+ * <talos-chart> — a multi-series time-series chart on the shared chart modules
+ * (chart-series, chart-scale, chart-paths, chart-marks, chart-reading,
+ * chart-stats, and chart-frame for the DOM): lines, filled or stacked areas and bars on one x axis, with
  * a second y axis for a series of another unit. Where <talos-trend> is one live
  * sparkline, this is the reading instrument: axes, a reading line that names
  * every series' exact value at one x, a legend that switches series off, a brush

@@ -120,7 +120,7 @@ Consumers rebuilt these although the package ships them:
 | `<talos-bulk-actions>` | The bar a selection raises. | for, select (default `input[type="checkbox"]:not([data-select-all])`), count-label (default {count} selected), label (default Bulk actions), cleared-label (default Selection cleared) | .target (read-only), .selected (read-only), .values (read-only), .count (read-only), clear(), refresh(), talos:select |
 | `<talos-calendar>` | An inline month grid that picks one calendar date. | value, min, max, locale, weekdays-only, disabled, required, label, prev-label (default Previous month), next-label (default Next month), range, span-unit (nights/days, default nights), name, static | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .start (read-only), .end (read-only), .min, .max, .activeDate, focus(options), dropPendingStart(), change, input, talos:change, talos:select |
 | `<talos-carousel>` | Browse items sideways. | index (default 0), label (default Carousel), per-view (default 1), loop, autoplay, static | .count (read-only), .index, .playing (read-only), goTo(i), next(), prev(), play(), pause(), talos:change |
-| `<talos-chart>` | A multi-series time-series chart on the shared chart frame. | data, kind (line/area/bar, default line), stacked (on/expand/stream), x-type (number/time, default number), min, max, warn, crit, invert, limit, forecast, marks (auto/on/off, default auto), legend (auto/on/off, default auto), brush, replay, duration (default 2400), static, width (default 480), height (default 220), label, unit, format (number/compact/percent/bytes/duration/currency, default number), precision, currency (default EUR), locale, state (live/loading/stale/offline/unknown, default live), updated-at, stale-after | .series, .x, .zoom (read-only), zoomTo(from, to), resetZoom(), replay(), talos:band, talos:hover, talos:select, talos:zoom |
+| `<talos-chart>` | A multi-series time-series chart on the shared chart modules. | data, kind (line/area/bar, default line), stacked (on/expand/stream), x-type (number/time, default number), min, max, warn, crit, invert, limit, forecast, marks (auto/on/off, default auto), legend (auto/on/off, default auto), brush, replay, duration (default 2400), static, width (default 480), height (default 220), label, unit, format (number/compact/percent/bytes/duration/currency, default number), precision, currency (default EUR), locale, state (live/loading/stale/offline/unknown, default live), updated-at, stale-after | .series, .x, .zoom (read-only), zoomTo(from, to), resetZoom(), replay(), talos:band, talos:hover, talos:select, talos:zoom |
 | `<talos-color-picker>` | Choose an exact colour. | value, label, disabled, required, name | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), change, input, talos:change |
 | `<talos-combobox>` | A form-associated select with a listbox popup (WAI-ARIA APG Combobox). | name, value, placeholder, disabled, required, multiple, searchable, label, empty-label (default No matches), remove-label (default Remove {label}), required-message (default Select an option.), aria-invalid (true/false) | .value, formResetCallback(), formStateRestoreCallback(state), formDisabledCallback(disabled), .name, .disabled, .form (read-only), .validity (read-only), .validationMessage (read-only), .willValidate (read-only), checkValidity(), reportValidity(), .multiple, .required, .open (read-only), .optionList (read-only), change, input, talos:change, talos:close, talos:open |
 | `<talos-command>` | A command palette (WAI-ARIA APG Combobox in a modal Dialog). | placeholder, label (default the placeholder, else "Search"), empty-label (default No results), server, hotkey (default none) | .query, .value, .itemList (read-only), open(), close(), input, talos:select |
@@ -308,6 +308,13 @@ HUD feedback chrome: badges, alerts, toasts, tooltips, progress, spinner, skelet
 - `.talos-tooltip`
 - Knobs: `--talos-progress` `--talos-spinner-size` `--talos-toast-width` `--talos-tooltip-delay` `--talos-tooltip-max-width` `--talos-value`
 
+### Entity chips: `talos-chip.css`
+
+An entity chip: a compact reference to one thing (a run, a PR, a person, a host) that reads as one unit and, as an <a> or <button>, is one target.
+
+- `.talos-chip`: elements `__dot` `__icon` `__kind` `__meta` `__title`; modifiers `--critical` `--info` `--muted` `--nominal` `--sm` `--solid` `--warning`
+- `.talos-chip-list`
+
 ### Forms: `talos-forms.css`
 
 HUD form chrome: field wrapper, uppercase HUD label, chamfered text inputs and textareas, and a bordered fieldset divider. Plain CSS so it works in Blade / plain HTML as well as Astro. Import AFTER talos.css.
@@ -470,13 +477,6 @@ The marketing-site layer: the chrome (a fixed compact-on-scroll navbar pill, a d
 - `.talos-toc-glyph`
 - `.talos-toc-list`
 - Knobs: `--talos-logos-duration` `--talos-logos-h` `--talos-navbar-centered-w` `--talos-navbar-chamfer` `--talos-navbar-compact-w` `--talos-navbar-gap` `--talos-navbar-notch-d` `--talos-navbar-notch-w` `--talos-navbar-z`
-
-### chip: `talos-chip.css`
-
-An entity chip: a compact reference to one thing (a run, a PR, a person, a host) that reads as one unit and, as an <a> or <button>, is one target.
-
-- `.talos-chip`: elements `__dot` `__icon` `__kind` `__meta` `__title`; modifiers `--critical` `--info` `--muted` `--nominal` `--sm` `--solid` `--warning`
-- `.talos-chip-list`
 
 ## Tokens
 

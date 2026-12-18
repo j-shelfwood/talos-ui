@@ -35,10 +35,12 @@
 @import "./talos-window.css"; /* T2 window chrome: title bar, dots, tabs, body; file tree */
 @import "./talos-terminal.css"; /* T2 terminal transcript: prompt lines, outcomes, cursor */
 
-/* PROSE remains out of scope: a static long-form module contradicts the
-   "live, not static" thesis. Consumers needing prose styling bring their own.
+/* PROSE (long-form typography for docs and blogs) lives in talos-prose.css,
+   an opt-in module NOT imported here: most consumers render no articles.
 
-   MARKETING CHROME (navbar + footer) lives in talos-marketing.css — an opt-in
+     import "@j_shelfwood/talos-ui/talos-prose.css";
+
+   MARKETING CHROME (navbar, footer and the page sections) lives in talos-marketing.css — an opt-in
    module, intentionally NOT imported here. It carries page-level
    `position:fixed` chrome that most all.css consumers (app / docs shells)
    don't want injected globally, so it stays a deliberate separate import:
@@ -47,9 +49,9 @@
      import Navbar from "@j_shelfwood/talos-ui/astro/Navbar.astro";
      import Footer from "@j_shelfwood/talos-ui/astro/Footer.astro";
 
-   DECORATIVE MOTION (staggered entrance + HUD hover brackets) lives in
-   talos-motion.css — also opt-in, also NOT imported here. It is aesthetic
-   chrome the core deliberately omits (Principle 3); reach for it via the
-   `<BentoGrid stagger>` / `<GlassPanel brackets>` props:
+   DECORATIVE MOTION (staggered entrance, HUD hover brackets, scroll reveal)
+   lives in talos-motion.css — also opt-in, also NOT imported here. It is
+   aesthetic chrome the core deliberately omits (Principle 3); reach for it via
+   the `<BentoGrid stagger>` / `<GlassPanel brackets>` props and `.talos-reveal`:
 
      import "@j_shelfwood/talos-ui/talos-motion.css"; */

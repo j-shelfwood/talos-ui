@@ -1,14 +1,15 @@
 /**
  * One entry for every generated artifact. `generate()` is pure (reads src/,
  * README.md and package.json, returns strings); `write()` puts them on disk.
- * The test compares `generate()` with the committed llms.txt and README block.
+ * The README gets the generated reference block and the CDN version pin. The
+ * test compares `generate()` with the committed llms.txt and README.
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildManifest } from "./elements";
 import type { Cem } from "./cem";
 import { buildCatalogue, type ClassCatalogue } from "./css";
-import { renderLlms, renderReadmeReference, spliceReadme, unresolvedHints } from "./render";
+import { pinCdnVersion, renderLlms, renderReadmeReference, spliceReadme, unresolvedHints } from "./render";
 import { renderJsx } from "./jsx";
 import { renderVscodeCss, renderVscodeHtml, renderWebTypes } from "./ide";
 
@@ -35,7 +36,7 @@ export function generate(root: string): Generated {
 
   const astro = readdirSync(join(root, "src/astro")).filter((f) => f.endsWith(".astro")).sort();
   const llms = renderLlms({ pkg, cem, catalogue, astro });
-  const readme = spliceReadme(readFileSync(join(root, "README.md"), "utf8"), renderReadmeReference(cem));
+  const readme = pinCdnVersion(spliceReadme(readFileSync(join(root, "README.md"), "utf8"), renderReadmeReference(cem)), pkg.name, pkg.version);
   return {
     cem,
     catalogue,
