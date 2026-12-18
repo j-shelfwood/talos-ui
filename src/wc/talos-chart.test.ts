@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { installFrames } from "../../test/dom/frames";
 import { define } from "./register";
 import { TalosChart, type ChartHoverDetail } from "./talos-chart";
-import type { ChartSeriesInput } from "./chart-frame";
+import type { ChartSeriesInput } from "./chart-series";
 
 define("talos-chart", TalosChart);
 

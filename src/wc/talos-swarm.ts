@@ -32,10 +32,12 @@
  * `talos:select` {id, visible} on a legend toggle.
  */
 import { num, upgradeProps } from "./bands";
-import {
-  CHART_CSS, linearScale, markFilled, markPath, MARK_SHAPES, MAX_SERIES, niceDomain, niceTicks, quantile, renderLegend,
-  renderTicks, setActiveOption, stepIndex, svgPoint, toY, type ChartSeries, type MarkShape,
-} from "./chart-frame";
+import { MAX_SERIES, toY, type ChartSeries } from "./chart-series";
+import { markFilled, markPath, MARK_SHAPES, type MarkShape } from "./chart-marks";
+import { linearScale, niceDomain, niceTicks } from "./chart-scale";
+import { quantile } from "./chart-stats";
+import { stepIndex } from "./chart-reading";
+import { CHART_CSS, renderLegend, renderTicks, setActiveOption, svgPoint } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber } from "./format";
 import { parseNumberList } from "./parse";
 import { svgEl } from "./render";
@@ -46,6 +48,7 @@ import { elementBase } from "./base";
 export const MAX_ITEMS = 2000;
 /** Upper bound on `radius` in px. */
 export const MAX_RADIUS = 12;
+/** Prefix of the pattern ids the legend swatches reference. */
 const P = "sw";
 
 /** One item as a consumer passes it. */

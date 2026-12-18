@@ -13,6 +13,7 @@
 import ts from "typescript";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { isThisCall, visit } from "./source";
 
 type Literals = Map<string, Set<string>>;
 
@@ -26,23 +27,9 @@ function parse(file: string): ts.SourceFile {
   return sf;
 }
 
-function visit(node: ts.Node, fn: (n: ts.Node) => void): void {
-  fn(node);
-  node.forEachChild((c) => visit(c, fn));
-}
-
 function strip(e: ts.Expression): ts.Expression {
   while (ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e) || ts.isParenthesizedExpression(e)) e = e.expression;
   return e;
-}
-
-function isThisCall(n: ts.Node, method: string): n is ts.CallExpression {
-  return (
-    ts.isCallExpression(n) &&
-    ts.isPropertyAccessExpression(n.expression) &&
-    n.expression.expression.kind === ts.SyntaxKind.ThisKeyword &&
-    n.expression.name.text === method
-  );
 }
 
 /** A declaration named `id` in `sf`, or in the relative module `sf` imports it from. */

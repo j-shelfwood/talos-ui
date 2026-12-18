@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import "./register/talos-horizon";
 import { fold, type TalosHorizon } from "./talos-horizon";
-import type { ChartSeriesInput } from "./chart-frame";
+import type { ChartSeriesInput } from "./chart-series";
 
 afterEach(() => {
   document.body.innerHTML = "";

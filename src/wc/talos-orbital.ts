@@ -63,6 +63,9 @@ import { coord, formatNumber, FORMAT_ATTRS } from "./format";
 import { BAND_TOKENS_CSS, bandCue, num, upgradeProps, watchReducedMotion, type Band, motionOff, emitBand } from "./bands";
 import { clamp } from "../util";
 import { elementBase } from "./base";
+import { FrameLoop, watchVisibility } from "./loop";
+import { svgEl } from "./render";
+import * as orbit from "./orbit";
 
 export interface OrbitalNode {
   id: string;
@@ -78,7 +81,6 @@ export interface OrbitalEventDetail {
   node: OrbitalNode | null;
 }
 
-const SVG_NS = "http://www.w3.org/2000/svg";
 const ENTER_MS = 600;
 const EXIT_MS = 420;
 const ANNOUNCE_MS = 4000;
@@ -106,15 +108,6 @@ interface NodeView {
   particles: SVGCircleElement[];
 }
 
-function svg<K extends keyof SVGElementTagNameMap>(
-  tag: K,
-  attrs: Record<string, string> = {},
-): SVGElementTagNameMap[K] {
-  const el = document.createElementNS(SVG_NS, tag) as SVGElementTagNameMap[K];
-  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  return el;
-}
-
 /**
  * Write `text` into an SVG text element, led by the band glyph in a
  * band-coloured `tspan.cue` (SVG text takes no `::before`). Skips the write
@@ -127,9 +120,9 @@ function setCuedText(el: SVGTextElement, band: Band | null, text: string): void 
     el.textContent = text;
     return;
   }
-  const glyph = svg("tspan", { class: "cue" });
+  const glyph = svgEl("tspan", { class: "cue" });
   glyph.textContent = cue;
-  const rest = svg("tspan", {});
+  const rest = svgEl("tspan", {});
   rest.textContent = text;
   el.replaceChildren(glyph, rest);
 }
@@ -244,11 +237,11 @@ export class TalosOrbital extends elementBase() {
   private views = new Map<string, NodeView>();
   private order: string[] = []; // live node ids, in data order (keyboard order)
   private serial = 0;
-  private raf = 0;
+  private loop = new FrameLoop((t) => this.frame(t));
   private lastT = 0;
   private connected = false;
   private intersecting = true;
-  private io?: IntersectionObserver;
+  private unwatchView?: () => void;
   private unwatchMotion?: () => void;
   private hovered: string | null = null;
   private active: string | null = null; // roving focus target
@@ -266,20 +259,20 @@ export class TalosOrbital extends elementBase() {
     style.textContent = STYLE;
     this.sizeStyle = document.createElement("style");
 
-    this.svgRoot = svg("svg", { part: "svg", preserveAspectRatio: "xMidYMid meet" });
-    this.gRings = svg("g", { class: "rings", part: "rings" });
-    this.gLinks = svg("g", { class: "links", part: "arcs" });
-    this.gNodes = svg("g", { class: "nodes", part: "nodes" });
-    this.gCore = svg("g", { class: "core", part: "core", "data-band": "nominal" });
-    this.axes = [svg("line", { class: "ring ring--axis" }), svg("line", { class: "ring ring--axis" })];
-    this.coreHalo = svg("circle", { class: "core-halo" });
-    this.coreFill = svg("circle", { class: "core-fill" });
-    this.coreBand = svg("circle", { class: "core-band" });
-    this.coreInner = svg("circle", { class: "core-ring" });
-    this.coreLabel = svg("text", { class: "core-label", part: "caption" });
-    this.coreSub = svg("text", { class: "core-sub" });
+    this.svgRoot = svgEl("svg", { part: "svg", preserveAspectRatio: "xMidYMid meet" });
+    this.gRings = svgEl("g", { class: "rings", part: "rings" });
+    this.gLinks = svgEl("g", { class: "links", part: "arcs" });
+    this.gNodes = svgEl("g", { class: "nodes", part: "nodes" });
+    this.gCore = svgEl("g", { class: "core", part: "core", "data-band": "nominal" });
+    this.axes = [svgEl("line", { class: "ring ring--axis" }), svgEl("line", { class: "ring ring--axis" })];
+    this.coreHalo = svgEl("circle", { class: "core-halo" });
+    this.coreFill = svgEl("circle", { class: "core-fill" });
+    this.coreBand = svgEl("circle", { class: "core-band" });
+    this.coreInner = svgEl("circle", { class: "core-ring" });
+    this.coreLabel = svgEl("text", { class: "core-label", part: "caption" });
+    this.coreSub = svgEl("text", { class: "core-sub" });
     this.gCore.append(this.coreHalo, this.coreFill, this.coreBand, this.coreInner, this.coreLabel, this.coreSub);
-    const gAxes = svg("g", { class: "axes" });
+    const gAxes = svgEl("g", { class: "axes" });
     gAxes.append(...this.axes);
     this.svgRoot.append(gAxes, this.gRings, this.gLinks, this.gNodes, this.gCore);
 
@@ -311,13 +304,10 @@ export class TalosOrbital extends elementBase() {
     this.connected = true;
     this.layout();
     this.reconcile();
-    if (typeof IntersectionObserver !== "undefined") {
-      this.io = new IntersectionObserver((entries) => {
-        this.intersecting = entries[entries.length - 1]?.isIntersecting ?? true;
-        this.kick();
-      });
-      this.io.observe(this);
-    }
+    this.unwatchView = watchVisibility(this, (visible) => {
+      this.intersecting = visible;
+      this.kick();
+    });
     if (typeof document !== "undefined" && document.addEventListener) {
       document.addEventListener("visibilitychange", this.onVisibility);
     }
@@ -328,8 +318,8 @@ export class TalosOrbital extends elementBase() {
   disconnectedCallback(): void {
     this.connected = false;
     this.stop();
-    this.io?.disconnect();
-    this.io = undefined;
+    this.unwatchView?.();
+    this.unwatchView = undefined;
     document.removeEventListener?.("visibilitychange", this.onVisibility);
     this.unwatchMotion?.();
     this.unwatchMotion = undefined;
@@ -371,8 +361,7 @@ export class TalosOrbital extends elementBase() {
         }
       } else {
         const r = this.ringOf(n);
-        const angle = ((ringIndex.get(id) ?? 0) / (ringCounts.get(r) ?? 1)) * Math.PI * 2 + r * 0.7 - Math.PI / 2;
-        this.views.set(id, this.createView(n, angle));
+        this.views.set(id, this.createView(n, orbit.spawnAngle(ringIndex.get(id) ?? 0, ringCounts.get(r) ?? 1, r)));
       }
     }
     for (const [id, view] of this.views) {
@@ -410,15 +399,13 @@ export class TalosOrbital extends elementBase() {
     return Math.min(MAX_RINGS, Math.max(1, Math.round(num(this, "rings", 3))));
   }
   private get coreR(): number {
-    return this.sizePx * 0.1;
+    return orbit.coreRadius(this.sizePx);
   }
   private ringOf(n: OrbitalNode): number {
-    return clamp(Math.round(Number(n.ring) || 1), 1, this.ringCount);
+    return orbit.ringOf(n.ring, this.ringCount);
   }
-  private ringRadius(r: number): number {
-    const inner = this.coreR + this.sizePx * 0.06;
-    const outer = this.sizePx * 0.46;
-    return inner + ((outer - inner) * (r - 0.5)) / this.ringCount;
+  private ringRadius(ring: number): number {
+    return orbit.ringRadius(ring, this.ringCount, this.sizePx);
   }
   private bandOf(value: number): Band {
     // Defaulted thresholds (70 / 90), so not the shared bandOf(); `invert`
@@ -434,9 +421,6 @@ export class TalosOrbital extends elementBase() {
     const v = this.views.get(id);
     return !!v && v.exit < 0;
   }
-  private reduced(): boolean {
-    return motionOff(this);
-  }
 
   // ── static frame: viewBox, rings, axes, core geometry ──────────────────────
 
@@ -449,7 +433,7 @@ export class TalosOrbital extends elementBase() {
     const want = this.ringCount;
     const rings = Array.from(this.gRings.children) as SVGCircleElement[];
     while (rings.length < want) {
-      const ring = svg("circle", { class: "ring" });
+      const ring = svgEl("circle", { class: "ring" });
       this.gRings.appendChild(ring);
       rings.push(ring);
     }
@@ -460,7 +444,7 @@ export class TalosOrbital extends elementBase() {
       ring.setAttribute("r", f1(this.ringRadius(i + 1)));
     });
 
-    const reach = s * 0.46;
+    const reach = orbit.orbitReach(s);
     const [v, h] = this.axes;
     v.setAttribute("x1", f1(c)), v.setAttribute("x2", f1(c));
     v.setAttribute("y1", f1(c - reach)), v.setAttribute("y2", f1(c + reach));
@@ -489,16 +473,16 @@ export class TalosOrbital extends elementBase() {
   private createView(n: OrbitalNode, angle: number): NodeView {
     const key = `o${++this.serial}`;
     const id = String(n.id);
-    const g = svg("g", { class: "node", id: key, role: "option", "data-id": id, "aria-selected": "false" });
-    const halo = svg("circle", { class: "halo" });
-    const sel = svg("circle", { class: "sel" });
-    const focus = svg("circle", { class: "focus" });
-    const hit = svg("circle", { class: "hit" });
-    const dot = svg("circle", { class: "dot" });
-    const label = svg("text", { class: "label" });
+    const g = svgEl("g", { class: "node", id: key, role: "option", "data-id": id, "aria-selected": "false" });
+    const halo = svgEl("circle", { class: "halo" });
+    const sel = svgEl("circle", { class: "sel" });
+    const focus = svgEl("circle", { class: "focus" });
+    const hit = svgEl("circle", { class: "hit" });
+    const dot = svgEl("circle", { class: "dot" });
+    const label = svgEl("text", { class: "label" });
     g.append(halo, sel, focus, hit, dot, label);
-    const link = svg("g", { class: "link", "data-id": id });
-    const arc = svg("path", { class: "arc" });
+    const link = svgEl("g", { class: "link", "data-id": id });
+    const arc = svgEl("path", { class: "arc" });
     link.appendChild(arc);
 
     g.addEventListener("click", () => this.choose(id));
@@ -509,7 +493,7 @@ export class TalosOrbital extends elementBase() {
 
     this.gLinks.appendChild(link);
     this.gNodes.appendChild(g);
-    const instant = this.reduced() || !this.connected;
+    const instant = motionOff(this) || !this.connected;
     return {
       data: n,
       key,
@@ -548,7 +532,7 @@ export class TalosOrbital extends elementBase() {
   private reconcile(): void {
     // No nodes is no data (unknown).
     syncState(this, this.root, { hasData: this.order.length > 0, rerender: () => this.reconcile() });
-    if (this.reduced()) {
+    if (motionOff(this)) {
       for (const [id, v] of this.views) if (v.exit >= 0) this.removeView(id);
     }
     const s = this.sizePx;
@@ -563,7 +547,7 @@ export class TalosOrbital extends elementBase() {
       const value = Number(n.value) || 0;
       const band = this.bandOf(value);
       v.band = band;
-      v.dotR = 3 + clamp(Number(n.load) || 0, 0, 1) * s * 0.022;
+      v.dotR = orbit.dotRadius(n.load, s);
       v.g.setAttribute("data-band", band);
       v.link.setAttribute("data-band", band);
       v.dot.setAttribute("r", f1(v.dotR));
@@ -572,20 +556,19 @@ export class TalosOrbital extends elementBase() {
       v.focus.setAttribute("r", f1(v.dotR + 7));
       v.halo.setAttribute("r", f1(v.dotR + 3));
       if (band === "critical") {
-        const period = clamp(1.6 - (value - crit) * 0.08, 0.5, 1.6);
-        v.halo.style.animationDuration = `${coord(period, 2)}s`;
+        v.halo.style.animationDuration = `${coord(orbit.pulsePeriod(value, crit), 2)}s`;
       }
       setCuedText(v.label, band, n.label ?? "");
       v.g.setAttribute("aria-label", this.describe(n, band));
 
-      const rate = clamp(Number(n.rate) || 0, 0, 100);
+      const rate = orbit.flowRate(n.rate);
       const flowing = rate > 0;
-      v.arc.setAttribute("opacity", flowing ? coord(0.12 + (rate / 100) * 0.5, 2) : "0");
+      v.arc.setAttribute("opacity", flowing ? coord(orbit.arcOpacity(rate), 2) : "0");
       if (flowing) v.arc.removeAttribute("display");
       else v.arc.setAttribute("display", "none");
-      const want = flowing && !this.reduced() ? clamp(Math.ceil(rate / 25), 1, 4) : 0;
+      const want = flowing && !motionOff(this) ? orbit.particleCount(rate) : 0;
       while (v.particles.length < want) {
-        const p = svg("circle", { class: "particle", r: "1.6" });
+        const p = svgEl("circle", { class: "particle", r: "1.6" });
         v.link.appendChild(p);
         v.particles.push(p);
       }
@@ -777,7 +760,7 @@ export class TalosOrbital extends elementBase() {
   /** Advance motion by dt seconds and write positions. Returns true while
    *  anything still moves (orbit, particles, enter/exit or radius tweens). */
   private paint(dt: number): boolean {
-    const reduced = this.reduced();
+    const reduced = motionOff(this);
     const s = this.sizePx;
     const c = s / 2;
     const ms = dt * 1000;
@@ -786,7 +769,7 @@ export class TalosOrbital extends elementBase() {
 
     for (const [id, v] of this.views) {
       const n = v.data;
-      const rate = clamp(Number(n.rate) || 0, 0, 100);
+      const rate = orbit.flowRate(n.rate);
       const ring = this.ringOf(n);
       const target = this.ringRadius(ring);
 
@@ -799,8 +782,8 @@ export class TalosOrbital extends elementBase() {
         }
       } else {
         if (rate > 0) {
-          v.angle += (rate / 100) * 0.7 * (1 + (this.ringCount - ring) * 0.12) * dt;
-          v.phase = (v.phase + dt * (0.25 + (rate / 100) * 0.9)) % 1;
+          v.angle += orbit.angularVelocity(rate, ring, this.ringCount) * dt;
+          v.phase = (v.phase + dt * orbit.particleSpeed(rate)) % 1;
           if (v.exit < 0) moving = true;
         }
         const diff = target - v.radius;
@@ -836,16 +819,14 @@ export class TalosOrbital extends elementBase() {
       v.label.setAttribute("text-anchor", left ? "end" : "start");
 
       if (rate > 0) {
-        const mx = c + r * 0.5 * Math.cos(v.angle - 0.25);
-        const my = c + r * 0.5 * Math.sin(v.angle - 0.25);
-        v.arc.setAttribute("d", `M ${f1(c)} ${f1(c)} Q ${f1(mx)} ${f1(my)} ${f1(x)} ${f1(y)}`);
+        const ctrl = orbit.arcControl(c, r, v.angle);
+        v.arc.setAttribute("d", `M ${f1(c)} ${f1(c)} Q ${f1(ctrl.x)} ${f1(ctrl.y)} ${f1(x)} ${f1(y)}`);
         v.link.setAttribute("opacity", coord(grow * fade, 3));
         const count = v.particles.length;
         v.particles.forEach((p, k) => {
           const t = (v.phase + k / count) % 1;
-          const u = 1 - t;
-          p.setAttribute("cx", f1(u * u * c + 2 * u * t * mx + t * t * x));
-          p.setAttribute("cy", f1(u * u * c + 2 * u * t * my + t * t * y));
+          p.setAttribute("cx", f1(orbit.quadAt(t, c, ctrl.x, x)));
+          p.setAttribute("cy", f1(orbit.quadAt(t, c, ctrl.y, y)));
           p.setAttribute("opacity", coord(Math.sin(Math.PI * t), 2));
         });
       }
@@ -872,7 +853,7 @@ export class TalosOrbital extends elementBase() {
 
   /** Whether the next frame would change anything. */
   private needsFrame(): boolean {
-    if (this.reduced()) return false;
+    if (motionOff(this)) return false;
     for (const v of this.views.values()) {
       if (v.exit >= 0 || v.enter < ENTER_MS) return true;
       if ((Number(v.data.rate) || 0) > 0) return true;
@@ -883,33 +864,32 @@ export class TalosOrbital extends elementBase() {
 
   /** Start the loop if something moves and the element is visible. */
   private kick(): void {
-    if (this.raf || !this.visible || !this.needsFrame()) return;
+    if (this.loop.running || !this.visible || !this.needsFrame()) return;
     this.lastT = 0;
-    this.raf = requestAnimationFrame(this.frame);
+    this.loop.start();
   }
 
   private stop(): void {
-    if (this.raf) cancelAnimationFrame(this.raf);
-    this.raf = 0;
+    this.loop.stop();
     this.lastT = 0;
   }
 
-  private frame = (t: number): void => {
-    this.raf = 0;
+  /** One animation frame; returns whether to schedule the next. */
+  private frame(t: number): boolean {
     const dt = this.lastT ? Math.min(0.1, (t - this.lastT) / 1000) : 0;
     this.lastT = t;
     if (!this.visible) {
       this.lastT = 0;
-      return;
+      return false;
     }
-    const moving = this.paint(dt);
-    if (moving || this.needsFrame()) this.raf = requestAnimationFrame(this.frame);
-    else this.lastT = 0;
-  };
+    if (this.paint(dt) || this.needsFrame()) return true;
+    this.lastT = 0;
+    return false;
+  }
 
   /** Whether the animation loop is currently scheduled (for diagnostics/tests). */
   get running(): boolean {
-    return this.raf !== 0;
+    return this.loop.running;
   }
 
   private onVisibility = (): void => {

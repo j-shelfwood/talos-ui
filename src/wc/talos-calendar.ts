@@ -64,15 +64,14 @@ import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
 import { CHAMFER_DECLS } from "./render";
+import { gridKeyTarget, rangeSpanText, weekColumn, weekdayAt } from "./calendar-grid";
 import {
   addDays,
   addMonths,
-  addYears,
   clampIso,
   dateFormat,
   dateValidity,
   firstDayOfWeek,
-  daysBetween,
   isIso,
   isoWeekday,
   parseIsoRange,
@@ -409,31 +408,18 @@ export class TalosCalendar extends FormControl {
   private onKeydown = (e: KeyboardEvent): void => {
     if (this.isDisabled() || !this.active || e.altKey || e.ctrlKey || e.metaKey) return;
     if (!(e.target as Element).closest?.("td[data-date]")) return;
-    const a = this.active;
-    const dir = typeof getComputedStyle === "function" && getComputedStyle(this).direction === "rtl" ? -1 : 1;
-    const offset = (isoWeekday(a) - this.firstDay() + 7) % 7;
-    let to: IsoDate;
-    switch (e.key) {
-      case "ArrowRight": to = addDays(a, dir); break;
-      case "ArrowLeft": to = addDays(a, -dir); break;
-      case "ArrowDown": to = addDays(a, 7); break;
-      case "ArrowUp": to = addDays(a, -7); break;
-      case "PageDown": to = e.shiftKey ? addYears(a, 1) : addMonths(a, 1); break;
-      case "PageUp": to = e.shiftKey ? addYears(a, -1) : addMonths(a, -1); break;
-      case "Home": to = addDays(a, -offset); break;
-      case "End": to = addDays(a, 6 - offset); break;
-      case "Enter":
-      case " ":
-        e.preventDefault();
-        this.select(a);
-        return;
-      case "Escape":
-        if (!this.dropPendingStart()) return;
-        e.preventDefault();
-        return;
-      default:
-        return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      this.select(this.active);
+      return;
     }
+    if (e.key === "Escape") {
+      if (this.dropPendingStart()) e.preventDefault();
+      return;
+    }
+    const dir = typeof getComputedStyle === "function" && getComputedStyle(this).direction === "rtl" ? -1 : 1;
+    const to = gridKeyTarget(e.key, e.shiftKey, this.active, dir, this.firstDay());
+    if (!to) return;
     e.preventDefault();
     this.active = this.clamp(to);
     this.render();
@@ -617,7 +603,7 @@ export class TalosCalendar extends FormControl {
 
     this.panel.toggleAttribute("data-preview", !!shown?.preview);
     this.grid.setAttribute("aria-multiselectable", String(ranged));
-    this.spanCaption.textContent = shown ? this.spanText(shown.from, shown.to, locale, shown.preview && !!this.anchor) : "";
+    this.spanCaption.textContent = shown ? rangeSpanText(shown.from, shown.to, locale, shown.preview && !!this.anchor, this.getAttribute("span-unit") === "days" ? "days" : "nights") : "";
 
     if (ranged) {
       const r = this.range();
@@ -631,26 +617,13 @@ export class TalosCalendar extends FormControl {
     this.setValidity(flags, message, this.grid);
   }
 
-  /** "14 Dec – 18 Dec · 4 nights"; a pending start alone reads "From 14 Dec". */
-  private spanText(from: IsoDate, to: IsoDate, locale: string | undefined, pending: boolean): string {
-    const sameYear = from.slice(0, 4) === to.slice(0, 4);
-    const fmt = (iso: IsoDate, year: boolean) =>
-      dateFormat(locale, year ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }).format(utcDate(iso));
-    if (pending && from === to) return `From ${fmt(from, false)}`;
-    const days = this.getAttribute("span-unit") === "days";
-    const n = daysBetween(from, to) + (days ? 1 : 0);
-    const unit = days ? (n === 1 ? "day" : "days") : n === 1 ? "night" : "nights";
-    return `${fmt(from, !sameYear)} – ${fmt(to, !sameYear)} · ${n} ${unit}`;
-  }
-
   /** Rebuild the weekday header and the day cells for `month`. */
   private build(month: IsoDate, locale: string | undefined, first: number): void {
     const short = dateFormat(locale, { weekday: "short" });
     const long = dateFormat(locale, { weekday: "long" });
-    // 2024-01-01 is a Monday: weekday n (1..7) is 2024-01-0n.
     this.head.replaceChildren(
       ...Array.from({ length: 7 }, (_, i) => {
-        const day = utcDate(`2024-01-0${((first - 1 + i) % 7) + 1}`);
+        const day = weekdayAt(i, first);
         const th = document.createElement("th");
         th.scope = "col";
         th.abbr = long.format(day);
@@ -660,7 +633,7 @@ export class TalosCalendar extends FormControl {
     );
     this.caption.textContent = dateFormat(locale, { month: "long", year: "numeric" }).format(utcDate(month));
 
-    const lead = (isoWeekday(month) - first + 7) % 7;
+    const lead = weekColumn(month, first);
     const cells: HTMLTableCellElement[] = [];
     for (let i = 0; i < lead; i++) cells.push(document.createElement("td"));
     for (let iso = month; iso.slice(0, 7) === month.slice(0, 7); iso = addDays(iso, 1)) {

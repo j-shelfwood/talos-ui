@@ -4,7 +4,7 @@
  * `css.customData` settings) and JetBrains web-types (found through the
  * package.json `web-types` field).
  */
-import type { Cem, CemAttribute, CemElement } from "./elements";
+import type { Cem, CemAttribute, CemElement } from "./cem";
 import type { ClassCatalogue } from "./css";
 
 function elements(cem: Cem): CemElement[] {

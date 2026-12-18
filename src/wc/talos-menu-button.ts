@@ -55,7 +55,7 @@
  */
 import { upgradeProps } from "./bands";
 import { parsePlacement } from "./place";
-import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
+import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { elementBase } from "./base";
 
 const GAP = 4;
@@ -74,9 +74,6 @@ export interface MenuSelectDetail {
 }
 
 let seq = 0;
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 const isDisabled = (el: HTMLElement): boolean =>
   el.hasAttribute("disabled") || el.hasAttribute("data-disabled") || el.getAttribute("aria-disabled") === "true";
@@ -116,7 +113,7 @@ export class TalosMenuButton extends elementBase() {
   private activationKey: string | null = null;
   private typed = "";
   private typedAt = 0;
-  private frame = 0;
+  private releaseViewport: (() => void) | null = null;
   private useAnchor = false;
   private anchorName = "";
 
@@ -425,8 +422,9 @@ export class TalosMenuButton extends elementBase() {
     this.markExpanded(true);
     this.position();
     document.addEventListener("pointerdown", this.onOutside, true);
-    document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
-    window.addEventListener("resize", this.onViewport);
+    this.releaseViewport = followViewport(() => {
+      if (this.shown) this.position();
+    });
     this.emit("talos:open");
   }
 
@@ -445,10 +443,8 @@ export class TalosMenuButton extends elementBase() {
     }
     this.markExpanded(false);
     document.removeEventListener("pointerdown", this.onOutside, true);
-    document.removeEventListener("scroll", this.onViewport, { capture: true });
-    window.removeEventListener("resize", this.onViewport);
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
+    this.releaseViewport?.();
+    this.releaseViewport = null;
     if (refocus) this.restoreFocus();
     this.emit("talos:close");
   }
@@ -465,14 +461,6 @@ export class TalosMenuButton extends elementBase() {
   private onOutside = (e: Event): void => {
     if (this.ownsPress(e.composedPath())) return;
     this.hide(false);
-  };
-
-  private onViewport = (): void => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      if (this.shown) this.position();
-    });
   };
 
   protected position(): void {

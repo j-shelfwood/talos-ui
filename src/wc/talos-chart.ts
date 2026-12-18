@@ -68,12 +68,17 @@
  */
 import { BAND_CUE_CSS, BAND_TOKENS_CSS, bandColorVar, bandOf, emitBand, markBand, motionOff, num, type Band, upgradeProps } from "./bands";
 import {
-  areaPath, brushDomain, CHART_CSS, extentX, extentY, forecastCrossing, formatX, lastReading, linearScale, linePath,
-  markFilled, markPath, minGap, nearestIndex, niceDomain, niceTicks, normalizeSeries, onBaseline, patternDefs,
-  patternFill, periodDelta, primarySeries, readingAt, renderLegend, renderTicks, stackSeries, stepIndex, timeTicks,
-  visible, xValues, setActiveOption, svgPoint, type ChartSeries, type ChartSeriesInput, type LinearScale, type ReadingValue, type SeriesKind, type StackedPoint,
-  type StackOffset, type XType,
-} from "./chart-frame";
+  extentX, extentY, lastReading, normalizeSeries, primarySeries, stackSeries, visible, type ChartSeries,
+  type ChartSeriesInput, type SeriesKind, type StackedPoint, type StackOffset,
+} from "./chart-series";
+import { markFilled, markPath, patternDefs, patternFill } from "./chart-marks";
+import {
+  brushDomain, formatX, linearScale, niceDomain, niceTicks, timeTicks, type LinearScale, type XType,
+} from "./chart-scale";
+import { areaPath, linePath, minGap, onBaseline } from "./chart-paths";
+import { forecastCrossing, periodDelta } from "./chart-stats";
+import { nearestIndex, readingAt, stepIndex, xValues, type ReadingValue } from "./chart-reading";
+import { CHART_CSS, renderLegend, renderTicks, setActiveOption, svgPoint } from "./chart-frame";
 import { coord, FORMAT_ATTRS, formatNumber, formatPlain, NO_DATA } from "./format";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit, svgEl } from "./render";
@@ -84,6 +89,7 @@ import { elementBase } from "./base";
 export const AUTO_MARKS_MAX = 60;
 /** Upper bound on the replay length in ms. */
 export const MAX_DURATION = 60_000;
+/** Prefix of the shadow-root ids: fill patterns and the plot clip path. */
 const P = "c";
 
 /** Detail of `talos:hover`: the reading line's position and every series' value there. */

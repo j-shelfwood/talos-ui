@@ -1,11 +1,11 @@
 import { motionOff, num } from "./bands";
-import { CHART_PATTERNS, patternDefs, patternFill, type ChartPattern } from "./chart-frame";
+import { CHART_PATTERNS, patternDefs, patternFill, type ChartPattern } from "./chart-marks";
 import { coord, formatPlain, formatValue } from "./format";
 
 /**
  * The categorical chart kit: what bars, share, treemap, rings, sunburst,
  * waterfall and ribbon have in common, so each instrument file holds only its
- * own geometry. Series fills reuse chart-frame.ts's pattern vocabulary, so a
+ * own geometry. Series fills reuse chart-marks.ts's pattern vocabulary, so a
  * categorical and a time-series chart draw the same five patterns.
  *
  *   - ITEMS   `chartItems(raw)` normalises a property value into labelled
@@ -76,10 +76,10 @@ export function motionCss(selector: string, props: readonly string[]): string {
 
 // ── series fills without hue ────────────────────────────────────────────────
 
-/** The pattern id prefix of the categorical charts (chart-frame.ts `patternDefs`). */
+/** The pattern id prefix of the categorical charts (chart-marks.ts `patternDefs`). */
 const PATTERN_PREFIX = "talos-series";
 
-/** Distinct series styles (chart-frame.ts CHART_PATTERNS); series past this repeat, and their labels still tell them apart. */
+/** Distinct series styles (chart-marks.ts CHART_PATTERNS); series past this repeat, and their labels still tell them apart. */
 export const SERIES_STYLES = CHART_PATTERNS.length;
 
 const patternOf = (i: number): ChartPattern => CHART_PATTERNS[((i % SERIES_STYLES) + SERIES_STYLES) % SERIES_STYLES];

@@ -65,7 +65,7 @@ import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
 import { parsePlacement } from "./place";
-import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
+import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { dateValidity, isIso, parseDateText, parseIsoRange, rangeValidity, todayIso } from "./date";
 import type { TalosCalendar, CalendarChangeDetail } from "./talos-calendar";
 
@@ -77,9 +77,6 @@ const PASSED = ["min", "max", "weekdays-only", "locale", "prev-label", "next-lab
 const RANGE_JOIN = /\s+(?:[-–—]|to)\s+/;
 
 let seq = 0;
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 export class TalosDatePicker extends FormControl {
   static get observedAttributes() {
@@ -100,7 +97,7 @@ export class TalosDatePicker extends FormControl {
   private openAtPress: boolean | null = null;
   /** Range mode: ends picked since the calendar opened. */
   private picks = 0;
-  private frame = 0;
+  private releaseViewport: (() => void) | null = null;
   private useAnchor = false;
   private anchorName = "";
 
@@ -381,14 +378,6 @@ export class TalosDatePicker extends FormControl {
     this.hide(false);
   };
 
-  private onViewport = (): void => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      if (this.shown) this.position();
-    });
-  };
-
   // --- state -----------------------------------------------------------------
 
   private sync(): void {
@@ -419,8 +408,9 @@ export class TalosDatePicker extends FormControl {
     this.button.setAttribute("aria-expanded", "true");
     this.position();
     document.addEventListener("pointerdown", this.onOutside, true);
-    document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
-    window.addEventListener("resize", this.onViewport);
+    this.releaseViewport = followViewport(() => {
+      if (this.shown) this.position();
+    });
     this.calendar.focus();
     this.emit("talos:open");
   }
@@ -441,10 +431,8 @@ export class TalosDatePicker extends FormControl {
     }
     this.button.setAttribute("aria-expanded", "false");
     document.removeEventListener("pointerdown", this.onOutside, true);
-    document.removeEventListener("scroll", this.onViewport, { capture: true });
-    window.removeEventListener("resize", this.onViewport);
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
+    this.releaseViewport?.();
+    this.releaseViewport = null;
     if (refocus && this.isConnected) this.button.focus();
     this.emit("talos:close");
   }

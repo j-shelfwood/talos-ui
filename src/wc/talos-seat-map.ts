@@ -364,8 +364,8 @@ export class TalosSeatMap extends FormControl {
         seat.dataset.r = String(r);
         seat.dataset.c = String(c);
         seat.dataset.seat = id;
-        seat.textContent = taken.has(id) ? "" : String(c + 1);
         const isTaken = taken.has(id);
+        seat.textContent = isTaken ? "" : String(c + 1);
         seat.setAttribute("aria-label", `${id}${isTaken ? ", taken" : ""}`);
         seat.setAttribute("aria-selected", String(chosen.has(id)));
         if (isTaken) seat.setAttribute("aria-disabled", "true");

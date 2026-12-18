@@ -63,7 +63,7 @@ export function bandColorVar(band: Band): string {
  * The band-token block every instrument opens its `:host` with. One source of
  * truth for the three health colours (and their palette fallbacks), so a
  * retheme via `--talos-success/warning/danger` reaches every instrument and the
- * local names never fork (`--_ok/--_warn/--_crit` was a second scheme; retired).
+ * local names (`--_nominal/--_warning/--_critical`, mirroring `Band`) never fork.
  * Inject as the first declarations inside `:host { … }`.
  */
 export const BAND_TOKENS_CSS = /* css */ `

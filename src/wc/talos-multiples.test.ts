@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import "./register/talos-multiples";
 import type { TalosMultiples } from "./talos-multiples";
-import type { ChartSeriesInput } from "./chart-frame";
+import type { ChartSeriesInput } from "./chart-series";
 
 afterEach(() => {
   document.body.innerHTML = "";

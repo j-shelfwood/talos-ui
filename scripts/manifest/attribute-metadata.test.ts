@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { registeredTags, sharedUnions, type CemAttribute } from "./elements";
+import { registeredTags } from "./registration";
+import { sharedUnions } from "./attribute-docs";
+import type { CemAttribute } from "./cem";
 import { classIn, comparedLiterals, moduleLiterals } from "./literals";
 import { generate } from "./index";
 

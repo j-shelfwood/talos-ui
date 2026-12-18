@@ -5,7 +5,8 @@
  */
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { buildManifest, type Cem } from "./elements";
+import { buildManifest } from "./elements";
+import type { Cem } from "./cem";
 import { buildCatalogue, type ClassCatalogue } from "./css";
 import { renderLlms, renderReadmeReference, spliceReadme, unresolvedHints } from "./render";
 import { renderJsx } from "./jsx";

@@ -3,10 +3,8 @@
 /* ============================================================================
    @j_shelfwood/talos-ui — TALOS-LAYOUT.CSS
    Layout utilities: bento grid + spans, panel padding, flex primitives, and the
-   HUD eyebrow / status-dot vocabulary. Extracted from talos.css (which now holds
-   components only) and the showcase app layouts (which used to hand-roll
-   unprefixed .grid/.row/.stack/.muted/.eyebrow/.dot). All exported as .talos-*
-   so snippets copied from the docs work as-is against the published package.
+   HUD eyebrow / status-dot vocabulary, all prefixed .talos-* so snippets
+   copied from the docs work as-is against the published package.
    Requires talos.css (tokens + the shared talos-pulse keyframes).
    ========================================================================== */
 
@@ -72,8 +70,7 @@
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
-/* Flex primitives — the unprefixed .stack / .row the showcase layouts used to
-   redeclare per-file now live here once, prefixed. */
+/* Flex primitives: a column stack and a wrapping row. */
 .talos-stack { display: flex; flex-direction: column; gap: 1rem; }
 .talos-row   { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
 

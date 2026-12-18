@@ -153,8 +153,10 @@ export class TalosAudio extends elementBase() {
       const m = this.media;
       if (!m) return;
       m.volume = clamp(Number(this.volume.value), 0, 1);
-      if (m.volume > 0) this.lastVolume = m.volume;
-      if (m.volume > 0) m.muted = false;
+      if (m.volume > 0) {
+        this.lastVolume = m.volume;
+        m.muted = false;
+      }
       this.changed();
     });
     this.player.addEventListener("keydown", this.onKeydown);

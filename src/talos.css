@@ -789,7 +789,7 @@ button.talos-flag { cursor: pointer; }
 a.glass-panel,
 a.glass-panel .glass-panel-content { text-decoration: none; color: inherit; }
 
-/* Section + label vocabulary — slug + gradient rule (the eyebrow moved to
+/* Section + label vocabulary — slug + gradient rule (the eyebrow is in
    talos-layout.css). */
 .talos-slug {
   font-family: var(--talos-font-display);

@@ -29,7 +29,7 @@
  * registered (the barrel and this element's per-tag entry both register it).
  */
 import { BAND_CUE_CSS, BAND_TOKENS_CSS, bandColorVar, bandOf, emitBand, motionOff, upgradeProps } from "./bands";
-import { lastReading, normalizeSeries, primarySeries, type ChartSeriesInput } from "./chart-frame";
+import { lastReading, normalizeSeries, primarySeries, type ChartSeriesInput } from "./chart-series";
 import { FORMAT_ATTRS, formatNumber, formatValue, NO_DATA } from "./format";
 import { parseNumberList } from "./parse";
 import { replaceTextWithUnit } from "./render";

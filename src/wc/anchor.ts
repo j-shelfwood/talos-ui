@@ -37,6 +37,10 @@ const GAP_MARGIN: Record<Placement, string> = {
 export const PLACED_BOX_PROPS: readonly string[] = ["position-anchor", "position-area", "position-try-fallbacks", ...new Set(Object.values(GAP_MARGIN)), "left", "top"];
 export const PLACED_TRIGGER_PROPS: readonly string[] = ["anchor-name"];
 
+/** Whether the engine has the Popover API (`showPopover`), so a floating box can open in the top layer. */
+export const supportsPopover = (): boolean =>
+  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
+
 /** Whether the engine places with CSS anchor positioning. Read once per connect. */
 export const supportsAnchor = (): boolean =>
   typeof CSS !== "undefined" &&
@@ -112,4 +116,27 @@ export function placeAtPoint(box: HTMLElement, x: number, y: number, o: { gap: n
   box.style.left = `${Math.round(placed.left)}px`;
   box.style.top = `${Math.round(placed.top)}px`;
   return placed.side;
+}
+
+/**
+ * Call `onMove` at most once per frame while any scroller scrolls or the
+ * window resizes, so an open floating box can re-place itself. Returns the
+ * release, which also drops a pending frame.
+ */
+export function followViewport(onMove: () => void): () => void {
+  let frame = 0;
+  const schedule = (): void => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      onMove();
+    });
+  };
+  document.addEventListener("scroll", schedule, { capture: true, passive: true });
+  window.addEventListener("resize", schedule);
+  return () => {
+    document.removeEventListener("scroll", schedule, { capture: true });
+    window.removeEventListener("resize", schedule);
+    if (frame) cancelAnimationFrame(frame);
+  };
 }

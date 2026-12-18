@@ -50,7 +50,7 @@
  * `aria-invalid="true"` on the host.
  */
 import { motionOff, upgradeProps } from "./bands";
-import { placeAnchored, releaseAnchor, supportsAnchor } from "./anchor";
+import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { FormControl, fireValueChange } from "./form";
 import { Listbox, type ListboxItem } from "./listbox";
 
@@ -58,6 +58,8 @@ const GAP = 4;
 const MARGIN = 8;
 /** Type-ahead buffer lifetime. */
 const TYPEAHEAD_MS = 500;
+/** Options PageUp / PageDown move. */
+const PAGE = 10;
 
 /** One light-DOM option, as the listbox renders it; `group` is its `<optgroup label>`. */
 export interface ComboboxOption extends ListboxItem {
@@ -66,9 +68,6 @@ export interface ComboboxOption extends ListboxItem {
 }
 
 let seq = 0;
-
-const supportsPopover = (): boolean =>
-  typeof HTMLElement !== "undefined" && typeof (HTMLElement.prototype as { showPopover?: unknown }).showPopover === "function";
 
 const STYLE = /* css */ `
   :host {
@@ -261,15 +260,16 @@ export class TalosCombobox extends FormControl {
   private shown = false;
   /** Whether the filter text is the user's (true) or the selection's label (false). */
   private filtering = false;
-  private typeahead = "";
-  private typeaheadAt = 0;
+  /** The type-ahead buffer and when its last key arrived. */
+  private typed = "";
+  private typedAt = 0;
   /** A required-empty error is shown only after the user changed it or a submit failed. */
   private touched = false;
   private openAtPress: boolean | null = null;
   private observer: MutationObserver | null = null;
   private useAnchor = false;
   private anchorName = "";
-  private frame = 0;
+  private releaseViewport: (() => void) | null = null;
   private readonly uid = ++seq;
 
   constructor() {
@@ -407,7 +407,6 @@ export class TalosCombobox extends FormControl {
     const f = this.filter;
     return !f || this.list.items[i].label.toLowerCase().includes(f);
   }
-
 
   // --- rendering -------------------------------------------------------------
 
@@ -554,8 +553,9 @@ export class TalosCombobox extends FormControl {
       }
       this.position();
       document.addEventListener("pointerdown", this.onOutside, true);
-      document.addEventListener("scroll", this.onViewport, { capture: true, passive: true });
-      window.addEventListener("resize", this.onViewport);
+      this.releaseViewport = followViewport(() => {
+        if (this.shown) this.position();
+      });
       if (!motionOff(this) && typeof this.listbox.animate === "function") {
         this.listbox.animate([{ opacity: 0, transform: "translateY(-2px)" }, { opacity: 1, transform: "none" }], { duration: 140, easing: "cubic-bezier(0, 0, 0.2, 1)" });
       }
@@ -587,10 +587,8 @@ export class TalosCombobox extends FormControl {
       }
     }
     document.removeEventListener("pointerdown", this.onOutside, true);
-    document.removeEventListener("scroll", this.onViewport, { capture: true });
-    window.removeEventListener("resize", this.onViewport);
-    if (this.frame) cancelAnimationFrame(this.frame);
-    this.frame = 0;
+    this.releaseViewport?.();
+    this.releaseViewport = null;
     this.list.active = -1;
     this.control.setAttribute("aria-expanded", "false");
     this.renderOptions();
@@ -606,14 +604,6 @@ export class TalosCombobox extends FormControl {
     this.listbox.style.setProperty("--_width", `${Math.round(this.field.getBoundingClientRect().width)}px`);
     placeAnchored(this.listbox, this.field, { placement: "bottom-start", gap: GAP, margin: MARGIN, css: this.useAnchor, name: this.anchorName });
   }
-
-  private onViewport = (): void => {
-    if (this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      if (this.shown) this.position();
-    });
-  };
 
   /** The browser closed the native popover (light dismiss, Esc): follow it. */
   private onNativeToggle = (e: Event & { newState?: string }): void => {
@@ -673,9 +663,9 @@ export class TalosCombobox extends FormControl {
   /** Select-only type-ahead: jump to the next option whose label starts with the typed text. */
   private typeAhead(ch: string): void {
     const now = Date.now();
-    this.typeahead = now - this.typeaheadAt > TYPEAHEAD_MS ? ch : this.typeahead + ch;
-    this.typeaheadAt = now;
-    const q = this.typeahead.toLowerCase();
+    this.typed = now - this.typedAt > TYPEAHEAD_MS ? ch : this.typed + ch;
+    this.typedAt = now;
+    const q = this.typed.toLowerCase();
     const nav = this.list.navigable();
     if (!nav.length) return;
     // A repeated single letter cycles through the options with that initial.
@@ -736,7 +726,7 @@ export class TalosCombobox extends FormControl {
       case "PageUp":
         if (!open) return;
         handled();
-        this.move(e.key === "PageDown" ? 10 : -10);
+        this.move(e.key === "PageDown" ? PAGE : -PAGE);
         return;
       case "Enter":
         if (!open) {

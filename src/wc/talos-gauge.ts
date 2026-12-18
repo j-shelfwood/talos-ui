@@ -44,16 +44,11 @@ import { replaceTextWithUnit } from "./render";
 import { elementBase } from "./base";
 import { arcPath, arcSpan, polar } from "./arc";
 
-
-
 export class TalosGauge extends elementBase() {
-  // CONVENTION: every Talos web component declares observedAttributes as a
-  // static GETTER (not a class field), uniformly across the library. Both forms
-  // compile correctly under the current tsup/esbuild config (the field is
-  // emitted in-class, verified in dist/wc/index.js), so this is a coherence
-  // choice, not a workaround: the getter is unambiguously evaluated on the
-  // constructor before customElements.define() reads it, with no dependency on
-  // how the bundler lowers static fields. Keep new components on the getter.
+  // Every Talos component declares observedAttributes as a static GETTER, not a
+  // class field: the getter is evaluated on the constructor before
+  // customElements.define() reads it, whatever way the bundler lowers static
+  // fields. Keep new components on the getter.
   static get observedAttributes(): string[] {
     return ["value", "min", "max", "warn", "crit", "invert", "label", "unit", "sweep", "size", ...FORMAT_ATTRS, ...STATE_ATTRS, "static", "duration"];
   }
@@ -179,16 +174,10 @@ export class TalosGauge extends elementBase() {
     upgradeProps(this, ["value"]);
     this.shown = num(this, "value", num(this, "min", 0));
     this.render();
-    // Reactivity via a filtered MutationObserver (not attributeChangedCallback).
-    // render() writes role/aria-* back onto the host on each render; the observe()
-    // call below uses an explicit attributeFilter that excludes those, so a
-    // single mechanism handles real inputs without looping on its own write-backs
-    // (an unfiltered observer would freeze the renderer). This is the pattern
-    // the animated instruments share.
-    this.observer = new MutationObserver(() => this.update());
     // attributeFilter is REQUIRED: render() writes role/aria-* on the host, and
-    // an unfiltered observer would catch its own write-backs → infinite loop /
-    // frozen renderer. Only observe the real inputs.
+    // an unfiltered observer would catch its own write-backs and freeze the
+    // renderer. Only observe the real inputs.
+    this.observer = new MutationObserver(() => this.update());
     this.observer.observe(this, {
       attributeFilter: TalosGauge.observedAttributes,
     });
