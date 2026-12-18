@@ -295,7 +295,7 @@ export class Canvas<N extends CanvasNode = CanvasNode, C extends CanvasNode = Ca
 
   /* The world is its own compositor layer (will-change: transform), which the browser rasterizes at the scale it had
      when the layer was made and keeps while the zoom changes. Zoomed far out from there, the tiles of that scale in view
-     run past the GPU budget and whole layers paint black, the page's header included (Chrome, 2026-12-06). So the layer
+     run past the GPU budget and whole layers paint black, the page's header included (Chrome). So the layer
      is made again at the new scale: once a zoom settles, and at once when the zoom drops under RASTER_DROP of it. Two
      frames without will-change, then the stylesheet's value back. */
   private reraster(zoom: number) {

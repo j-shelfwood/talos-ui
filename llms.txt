@@ -239,7 +239,7 @@ The zero-JS core stylesheet. Plain CSS, no Tailwind, no build step required. Lin
 
 ### Layout: `talos-layout.css`
 
-Layout utilities: bento grid + spans, panel padding, flex primitives, and the HUD eyebrow / status-dot vocabulary. Extracted from talos.css (which now holds components only) and the showcase app layouts (which used to hand-roll unprefixed .grid/.row/.stack/.muted/.eyebrow/.dot). All exported as .talos-* so snippets copied from the docs work as-is against the published package. Requires talos.css (tokens + the shared talos-pulse keyframes).
+Layout utilities: bento grid + spans, panel padding, flex primitives, and the HUD eyebrow / status-dot vocabulary, all prefixed .talos-* so snippets copied from the docs work as-is against the published package. Requires talos.css (tokens + the shared talos-pulse keyframes).
 
 - `.anim-replay`
 - `.col-span-1` `.col-span-2` `.col-span-3` `.col-span-4` `.col-span-12` `.col-span-full`
