@@ -122,6 +122,7 @@ module each; components call them, never re-implement them:
 - `anchor.ts` — a floating element places itself with `placeAnchored(box, trigger, opts)` (CSS anchor positioning, else place.ts) or `placeAtPoint(box, x, y, opts)`, frees the trigger with `releaseAnchor`, re-places on scroll and resize with `followViewport(cb)` (returns the unsubscribe), and checks the top layer with `supportsPopover()`; `anchor-name`/`position-area` appear only there.
 - `attrs.ts` — `renamedAttr(el, name, old)` for a renamed attribute: the old
   name keeps working and warns once per element class.
+- `chamfer.ts` — a cut corner in a shadow root: `cutCss("tr", "bl")` on a box with `--_cut`, `--_edge` and `border: 1px solid var(--_edge)`; states rebind `--_edge`, never `border-color`. `cutShapeCss` + `cutOverlayCss` for a frame its children cover. Never write a cut polygon or diagonal in a component.
 - `label` renders into `part="caption"`; an instrument whose label was only
   announced uses `render.ts` `syncHiddenCaption(root, label)`.
 - `contract.test.ts` is the table of instrument × shared attribute; a new

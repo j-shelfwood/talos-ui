@@ -63,7 +63,7 @@
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
-import { CHAMFER_DECLS } from "./render";
+import { cutCss } from "./chamfer";
 import { gridKeyTarget, rangeSpanText, weekColumn, weekdayAt } from "./calendar-grid";
 import {
   addDays,
@@ -154,13 +154,11 @@ export class TalosCalendar extends FormControl {
           font-size: var(--talos-text-sm, 0.8rem);
         }
         :host([hidden]) { display: none; }
-        /* The chamfer engine (talos.css) does not reach into a shadow root:
-           the panel draws the same cut (clip-path plus a 1px diagonal per cut). */
         .panel {
           box-sizing: border-box;
           padding: 10px 12px 12px;
           border: 1px solid var(--_edge);
-          background-color: var(--_fill);${CHAMFER_DECLS}
+          background-color: var(--_fill);${cutCss("tr", "bl")}
         }
         :host([disabled]) .panel, .panel[data-disabled] { opacity: 0.5; }
         .header {
@@ -256,7 +254,7 @@ export class TalosCalendar extends FormControl {
         @media (prefers-reduced-motion: reduce) { .nav, td[data-date] { transition: none; } }
         :host([static]) .nav, :host([static]) td[data-date] { transition: none; }
         @media (forced-colors: active) {
-          .panel { border-color: CanvasText; background-image: none; clip-path: none; }
+          .panel { border-color: CanvasText; }
           .nav { border-color: ButtonText; color: ButtonText; }
           .nav:disabled { color: GrayText; border-color: GrayText; }
           td[aria-current="date"] { border-color: CanvasText; }

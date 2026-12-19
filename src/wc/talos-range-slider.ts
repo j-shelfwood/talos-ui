@@ -37,6 +37,7 @@
  * (`formData.getAll(name)`), resets to its first `value` attribute, and a
  * disabled fieldset disables it.
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { FORMAT_ATTRS, formatValue } from "./format";
@@ -115,10 +116,12 @@ export class TalosRangeSlider extends FormControl {
           height: var(--_thumb);
           box-sizing: border-box;
           translate: -50% 0;
-          border: 1px solid var(--_on);
-          background: var(--_fill-bg);
+          --_edge: var(--_on);
+          --_cut: calc(var(--_thumb) * 0.3);
+          border: 1px solid var(--_edge);
+          background-color: var(--_fill-bg);
           /* The talos notch: one cut corner, so the thumb reads as an instrument mark. */
-          clip-path: polygon(0 0, 70% 0, 100% 30%, 100% 100%, 0 100%);
+          ${cutCss("tr")}
           cursor: grab;
         }
         :host(:dir(rtl)) .thumb { translate: 50% 0; }
@@ -138,7 +141,7 @@ export class TalosRangeSlider extends FormControl {
         @media (forced-colors: active) {
           .track::before { background: CanvasText; }
           .fill { forced-color-adjust: none; background: Highlight; }
-          .thumb { forced-color-adjust: none; clip-path: none; border-color: CanvasText; background: Canvas; }
+          .thumb { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
           .thumb:focus-visible, .thumb[data-active] { background: Highlight; outline: 2px solid CanvasText; }
         }
       </style>

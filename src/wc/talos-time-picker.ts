@@ -36,6 +36,7 @@
  * and a disabled fieldset disables it. Validity: valueMissing, badInput (not
  * `HH:MM`), rangeUnderflow, rangeOverflow, stepMismatch (minute off the step).
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { localeOf } from "./format";
@@ -83,17 +84,12 @@ export class TalosTimePicker extends FormControl {
           padding: 0.35rem 0.6rem;
           border: 1px solid var(--_edge);
           background-color: var(--_fill);
-          background-image: linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut);
-          background-position: 100% 0;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, 0 100%);
+          ${cutCss("tr")}
           font-size: calc(0.9rem * var(--talos-type-scale, 1));
           font-variant-numeric: tabular-nums;
           color: var(--_fg);
         }
-        .field:focus-within { border-color: var(--_edge-strong); }
+        .field:focus-within { --_edge: var(--_edge-strong); }
         .seg {
           min-width: 2ch;
           padding: 0.05rem 0.15rem;
@@ -108,9 +104,9 @@ export class TalosTimePicker extends FormControl {
         .seg[part~="period"][hidden] { display: none; }
         .sep { color: var(--_dim); }
         .field[aria-disabled="true"] { opacity: 0.45; }
-        .field[data-invalid] { border-color: var(--talos-danger, hsl(0 80% 65%)); }
+        .field[data-invalid] { --_edge: var(--talos-danger, hsl(0 80% 65%)); }
         @media (forced-colors: active) {
-          .field { border-color: CanvasText; background-image: none; clip-path: none; }
+          .field { border-color: CanvasText; }
           .seg:focus { forced-color-adjust: none; background: Highlight; color: HighlightText; }
           .seg[data-empty] { color: GrayText; }
         }

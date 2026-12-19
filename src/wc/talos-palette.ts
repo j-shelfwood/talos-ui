@@ -28,6 +28,7 @@
  * Parts:    bar, list, swatch, chip, hex, share, status, live.
  * Host:     data-state="loading" while sampling, data-failed when it cannot.
  */
+import { cutCss } from "./chamfer";
 import { MAX_COLORS, extractPalette, luminance, type PaletteColor } from "./palette";
 import { num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
@@ -85,17 +86,18 @@ export class TalosPalette extends elementBase() {
           align-items: stretch;
           width: 100%;
           padding: 0;
-          border: 1px solid var(--talos-edge-default, hsl(0 0% 100% / 0.36));
-          background: var(--talos-surface-1, hsl(0 0% 7%));
+          --_edge: var(--talos-edge-default, hsl(0 0% 100% / 0.36));
+          border: 1px solid var(--_edge);
+          background-color: var(--talos-surface-1, hsl(0 0% 7%));
           color: var(--talos-text-primary, #e7e9ec);
           font: inherit;
           text-align: left;
           cursor: copy;
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+          ${cutCss("br")}
         }
-        .swatch:hover { border-color: var(--talos-edge-strong, hsl(0 0% 100% / 0.55)); }
+        .swatch:hover { --_edge: var(--talos-edge-strong, hsl(0 0% 100% / 0.55)); }
         .swatch:focus { outline: none; }
-        .swatch:focus-visible { border-color: var(--talos-focus-ring, #fff); box-shadow: inset 0 0 0 1px var(--talos-focus-ring, #fff); }
+        .swatch:focus-visible { --_edge: var(--talos-focus-ring, #fff); box-shadow: inset 0 0 0 1px var(--talos-focus-ring, #fff); }
         .chip { flex: none; width: 2.25rem; forced-color-adjust: none; }
         .text { display: grid; gap: 0.1rem; padding: 0.35rem 0.5rem; min-width: 0; }
         .hex { font-family: var(--talos-font-mono, ui-monospace, monospace); font-size: calc(0.75rem * var(--talos-type-scale, 1)); text-transform: lowercase; white-space: nowrap; }

@@ -22,7 +22,8 @@
  * Parts:    frame, fallback.
  * Slot:     the <img> (or <picture>).
  */
-import { CUT_CSS, HATCH_CSS, parseRatio } from "./media";
+import { cutOverlayCss, cutShapeCss } from "./chamfer";
+import { HATCH_CSS, parseRatio } from "./media";
 import { elementBase } from "./base";
 
 export class TalosPicture extends elementBase() {
@@ -54,7 +55,9 @@ export class TalosPicture extends elementBase() {
           aspect-ratio: var(--_ratio, 1);
           border: 1px solid var(--_edge);
           ${HATCH_CSS}
-          ${CUT_CSS}
+          ${cutShapeCss("br")}
+        }
+        .frame::after {${cutOverlayCss}
         }
         ::slotted(img), ::slotted(picture) {
           position: absolute;

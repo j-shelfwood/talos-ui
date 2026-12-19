@@ -28,6 +28,7 @@
  * Parts:    dialog, bar, caption, counter, stage, image, prev, next, zoom-in,
  *           zoom-out, zoom-reset, close, live.
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
 import { coord, formatPlain } from "./format";
@@ -80,11 +81,12 @@ export class TalosPictureViewer extends elementBase() {
           max-height: none;
           margin: auto;
           padding: 0;
-          border: 1px solid var(--talos-hud-edge-hot, hsl(0 0% 100% / 0.7));
-          background: var(--talos-surface-1, hsl(0 0% 7%));
+          --_edge: var(--talos-hud-edge-hot, hsl(0 0% 100% / 0.7));
+          border: 1px solid var(--_edge);
+          background-color: var(--talos-surface-1, hsl(0 0% 7%));
           color: var(--talos-text-primary, #e7e9ec);
           font-family: var(--talos-font-display, system-ui);
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+          ${cutCss("br")}
           overflow: hidden;
         }
         dialog[open] { display: grid; grid-template-rows: auto 1fr; }

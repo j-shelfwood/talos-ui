@@ -33,6 +33,7 @@
  * Form-associated: submits `name=#rrggbb`, resets to its first `value`
  * attribute, and a disabled fieldset disables it.
  */
+import { cutCss } from "./chamfer";
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { clamp } from "../util";
@@ -90,14 +91,7 @@ export class TalosColorPicker extends FormControl {
           padding: 10px;
           border: 1px solid var(--_edge);
           background-color: var(--_fill);
-          background-image:
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut);
-          background-position: 100% 0, 0 100%;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          ${cutCss("tr", "bl")}
         }
         .area, .hue { position: relative; touch-action: none; cursor: crosshair; }
         .area {
@@ -145,7 +139,7 @@ export class TalosColorPicker extends FormControl {
         .panel[aria-disabled="true"] { opacity: 0.45; }
         .panel[aria-disabled="true"] .area, .panel[aria-disabled="true"] .hue { cursor: not-allowed; }
         @media (forced-colors: active) {
-          .panel { border-color: CanvasText; background-image: none; clip-path: none; }
+          .panel { border-color: CanvasText; }
           .area, .hue, .swatch { forced-color-adjust: none; border: 1px solid CanvasText; }
           .hex { border-color: CanvasText; }
         }

@@ -4,7 +4,7 @@
  * diagonal in the page, and check both against the declared cuts.
  */
 import assert from "node:assert/strict";
-import type { Page } from "playwright-core";
+import type { Locator, Page } from "playwright-core";
 import { DPR, check } from "./harness";
 
 const BG: [number, number, number] = [24, 56, 96]; // kit.html page background
@@ -12,7 +12,7 @@ const TOLERANCE_PX = 2; // device px, anti-aliasing on the clip edge
 const MIN_EDGE_LIFT = 12; // hairline luminance above the fill next to it (0-255)
 
 type Corner = "tl" | "tr" | "br" | "bl";
-type Cuts = Partial<Record<Corner, number>>;
+export type Cuts = Partial<Record<Corner, number>>;
 
 const parseCuts = (s: string): Cuts =>
   Object.fromEntries(s.split(",").map((p) => [p.split(":")[0], Number(p.split(":")[1])])) as Cuts;
@@ -60,10 +60,12 @@ const analyze = async ({ b64, dpr, cuts, bg, lift }: { b64: string; dpr: number;
     if (expected > 0 && lift) {
       const boundary = W + H - expected; // x' + y' on the clip edge
       for (let t = 3; t < expected - 3; t++) {
-        const yN = H - expected + t;
-        const xb = boundary - yN;
+        const yN = Math.floor(H - expected + t);
+        const xb = Math.floor(boundary - yN);
         let best = 0;
-        for (let k = -(dpr * 2 + 1); k <= 1; k++) {
+        // A pixel lies wholly inside the cut from two device px in: nearer the edge it
+        // blends with the page, which is brighter than a dark fill and reads as a hairline.
+        for (let k = -(dpr * 2 + 1); k <= -2; k++) {
           const xN = xb + k;
           if (xN < 0 || xN >= W) continue;
           const [ax, ay] = f(xN, yN);
@@ -82,18 +84,20 @@ const analyze = async ({ b64, dpr, cuts, bg, lift }: { b64: string; dpr: number;
   return result;
 };
 
+/** Check one element's four corners: each declared cut at its size with a hairline along it, the rest square. */
+export async function checkCuts(page: Page, name: string, target: Locator, cuts: Cuts, lift = true, bg = BG) {
+  const png = await target.screenshot({ animations: "disabled" });
+  const r = await page.evaluate(analyze, { b64: png.toString("base64"), dpr: DPR, cuts, bg, lift });
+  for (const corner of ["tl", "tr", "br", "bl"] as Corner[]) {
+    const m = r[corner];
+    check(`${name} ${corner}: ${m.expected ? `cut ${cuts[corner]}px` : "square"}`, () => {
+      assert.ok(Math.abs(m.measured - m.expected) <= TOLERANCE_PX, `measured ${m.measured / DPR}px, expected ${m.expected / DPR}px`);
+      if (m.expected && lift) assert.equal(m.gaps, 0, `${m.gaps} diagonal samples without a hairline (weakest lift ${m.weakest}, need ${MIN_EDGE_LIFT})`);
+    });
+  }
+}
+
 export async function cornerChecks(page: Page, selector = "[data-cuts]") {
   const ids = await page.$$eval(selector, (els) => els.map((e) => [e.id, e.getAttribute("data-cuts")!, e.getAttribute("data-edge") ?? ""]));
-  for (const [id, spec, edge] of ids) {
-    const cuts = parseCuts(spec);
-    const png = await page.locator(`#${id}`).screenshot({ animations: "disabled" });
-    const r = await page.evaluate(analyze, { b64: png.toString("base64"), dpr: DPR, cuts, bg: BG, lift: edge !== "same-as-fill" });
-    for (const corner of ["tl", "tr", "br", "bl"] as Corner[]) {
-      const m = r[corner];
-      check(`${id} ${corner}: ${m.expected ? `cut ${cuts[corner]}px` : "square"}`, () => {
-        assert.ok(Math.abs(m.measured - m.expected) <= TOLERANCE_PX, `measured ${m.measured / DPR}px, expected ${m.expected / DPR}px`);
-        if (m.expected && edge !== "same-as-fill") assert.equal(m.gaps, 0, `${m.gaps} diagonal samples without a hairline (weakest lift ${m.weakest}, need ${MIN_EDGE_LIFT})`);
-      });
-    }
-  }
+  for (const [id, spec, edge] of ids) await checkCuts(page, id, page.locator(`#${id}`), parseCuts(spec), edge !== "same-as-fill");
 }

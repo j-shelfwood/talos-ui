@@ -1,7 +1,7 @@
 /**
  * What the media elements share (picture, before-after, picture-viewer,
- * gallery, carousel, preview-rail, crop): the aspect-ratio parser, the
- * chamfered frame, the hatched placeholder and the HUD button of their chrome.
+ * gallery, carousel, preview-rail, crop): the aspect-ratio parser,
+ * the hatched placeholder and the HUD button of their chrome.
  * Each is a CSS string or a pure function; the components compose them.
  */
 
@@ -15,13 +15,6 @@ export function parseRatio(raw: string | null | undefined): number | null {
   const r = parts.length === 2 ? parts[0] / parts[1] : parts.length === 1 ? parts[0] : NaN;
   return Number.isFinite(r) && r > 0 ? r : null;
 }
-
-/**
- * The chamfered frame: the bottom-right corner cut by `--_cut` (a chamfer
- * token), for a selector with its own 1px border.
- */
-export const CUT_CSS = /* css */ `
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);`;
 
 /** The hatched "nothing here yet" fill, the loading hatch of state.ts. */
 export const HATCH_CSS = /* css */ `

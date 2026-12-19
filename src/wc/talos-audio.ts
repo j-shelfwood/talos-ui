@@ -26,6 +26,7 @@
  *           action (bubbling, composed).
  * Parts:    player, play, scrubber, time, mute, volume.
  */
+import { cutCss } from "./chamfer";
 import { elementBase } from "./base";
 import { NO_DATA, coord, formatPlain } from "./format";
 import { MEDIA_BUTTON_CSS } from "./media";
@@ -74,9 +75,10 @@ export class TalosAudio extends elementBase() {
           align-items: center;
           gap: 0.5rem;
           padding: 0.5rem 0.75rem;
-          border: 1px solid var(--talos-edge-default, hsl(0 0% 100% / 0.36));
-          background: var(--talos-surface-1, hsl(0 0% 7%));
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+          --_edge: var(--talos-edge-default, hsl(0 0% 100% / 0.36));
+          border: 1px solid var(--_edge);
+          background-color: var(--talos-surface-1, hsl(0 0% 7%));
+          ${cutCss("br")}
         }
         .play { min-width: 4.5rem; }
         input[type="range"] {

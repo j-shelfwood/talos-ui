@@ -11,6 +11,8 @@
  * `disabled` or `data-form-disabled` (a disabled fieldset or form).
  * `.field > input.control` is the borderless native input inside it.
  */
+import { cutCss } from "./chamfer";
+
 export const FIELD_CSS = /* css */ `
   :host {
     --_edge-rest: var(--talos-edge-default, hsl(0 0% 100% / 0.18));
@@ -47,12 +49,7 @@ export const FIELD_CSS = /* css */ `
     position: relative;
     border: 1px solid var(--_edge);
     background-color: var(--_fill);
-    background-image: linear-gradient(to top left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-    background-size: var(--_cut) var(--_cut);
-    background-position: 100% 100%;
-    background-origin: border-box;
-    background-repeat: no-repeat;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+    ${cutCss("br")}
     transition: var(--talos-still, background-color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
   }
   :host([aria-invalid="true"]) .field, :host([data-user-invalid]) .field { border-style: dashed; }
@@ -95,7 +92,7 @@ export const FIELD_CSS = /* css */ `
     .field { transition: none; }
   }
   @media (forced-colors: active) {
-    .field { border-color: CanvasText; background-image: none; clip-path: none; }
+    .field { border-color: CanvasText; }
     :host(:focus-within) .field { outline: 2px solid Highlight; outline-offset: 1px; }
   }
 `;

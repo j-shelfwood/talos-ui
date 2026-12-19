@@ -19,6 +19,7 @@
  * Property: el.open (boolean, get/set). Events: talos:open, talos:close
  * (composed, bubbling) on a user change. The slide honours motionOff.
  */
+import { cutCss, cutShapeCss } from "./chamfer";
 import { elementBase } from "./base";
 import { upgradeProps } from "./bands";
 import { watchChildren } from "./control";
@@ -54,7 +55,7 @@ export class TalosCover extends elementBase() {
           --_edge: var(--talos-edge-strong, hsl(0 0% 100% / 0.4));
           --_dur: var(--talos-dur-mid, 360ms);
           --_cut: 10px;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          ${cutShapeCss("tr", "bl")}
         }
         :host([hidden]) { display: none; }
         .content { padding: var(--talos-cover-pad, 1rem); }
@@ -68,13 +69,10 @@ export class TalosCover extends elementBase() {
           padding: 1rem;
           border: 1px solid var(--_edge);
           background-color: var(--_fill);
-          background-image:
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            repeating-linear-gradient(135deg, transparent 0 7px, hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.05) 7px 8px);
+          ${cutCss("tr", "bl")}
+          background-image: var(--_cut-lines), repeating-linear-gradient(135deg, transparent 0 7px, hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.05) 7px 8px);
           background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut), auto;
           background-position: 100% 0, 0 100%, 0 0;
-          background-origin: border-box;
           background-repeat: no-repeat, no-repeat, repeat;
           color: var(--_muted);
           font-size: var(--talos-text-xs, 0.75rem);

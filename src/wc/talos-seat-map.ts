@@ -39,6 +39,7 @@
  * Parts:    caption, front, grid, seat, row-label, col-label, summary.
  * Form:     submits one `name=seat` entry per selected seat.
  */
+import { cutCss } from "./chamfer";
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { STATE_ATTRS, releaseState, stateNote, syncState } from "./state";
@@ -121,20 +122,23 @@ export class TalosSeatMap extends FormControl {
           height: var(--_seat);
           display: grid;
           place-items: center;
-          border: 1px solid var(--talos-edge-default, hsl(0 0% 100% / 0.36));
-          background: var(--talos-surface-1, hsl(0 0% 7%));
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+          --_edge: var(--talos-edge-default, hsl(0 0% 100% / 0.36));
+          border: 1px solid var(--_edge);
+          background-color: var(--talos-surface-1, hsl(0 0% 7%));
+          ${cutCss("br")}
           font-size: calc(0.55rem * var(--talos-type-scale, 1));
           color: transparent;
           cursor: pointer;
           user-select: none;
         }
-        .seat:hover { border-color: var(--talos-foreground, #fff); color: var(--talos-text-secondary, hsl(0 0% 62%)); }
-        .seat[aria-selected="true"] { background: var(--talos-foreground, #fff); border-color: var(--talos-foreground, #fff); color: var(--talos-background, #000); }
+        .seat:hover { --_edge: var(--talos-foreground, #fff); color: var(--talos-text-secondary, hsl(0 0% 62%)); }
+        .seat[aria-selected="true"] { background-color: var(--talos-foreground, #fff); --_edge: var(--talos-foreground, #fff); color: var(--talos-background, #000); }
         .seat[aria-disabled="true"] {
           cursor: not-allowed;
-          border-color: var(--talos-edge-subtle, hsl(0 0% 100% / 0.12));
-          background-image: repeating-linear-gradient(135deg, hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.14) 0 1px, transparent 1px 4px);
+          --_edge: var(--talos-edge-subtle, hsl(0 0% 100% / 0.12));
+          background-image: var(--_cut-lines), repeating-linear-gradient(135deg, hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.14) 0 1px, transparent 1px 4px);
+          background-size: var(--_cut) var(--_cut), auto;
+          background-repeat: no-repeat, repeat;
           color: var(--talos-text-tertiary, hsl(0 0% 52%));
         }
         .seat[aria-disabled="true"]::before { content: "\\2715"; }

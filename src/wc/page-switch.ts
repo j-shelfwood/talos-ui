@@ -8,7 +8,7 @@
  */
 import { elementBase } from "./base";
 import { ICONS, type IconName } from "../icons";
-import { CHAMFER_DECLS } from "./render";
+import { cutCss } from "./chamfer";
 
 const CSS = `
   :host {
@@ -37,10 +37,10 @@ const CSS = `
     letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
     text-transform: uppercase;
     cursor: pointer;
-    --_cut: 6px;${CHAMFER_DECLS}
+    --_cut: 6px;${cutCss("tr", "bl")}
     transition: var(--talos-still, color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
   }
-  button:hover:not(:disabled) { color: var(--_fg); border-color: var(--_edge-strong); }
+  button:hover:not(:disabled) { color: var(--_fg); --_edge: var(--_edge-strong); }
   button:focus-visible { outline: 2px solid var(--_ring); outline-offset: -3px; }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   svg { inline-size: 1em; block-size: 1em; flex: none; }
