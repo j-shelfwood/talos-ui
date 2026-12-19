@@ -6,6 +6,8 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.19.2] — 2026-12-19
+
 ### Fixed
 - Cut corners inside web components carry their hairline round the cut. `<talos-rating>`, the text fields, combobox, time picker, color picker, file upload, signature pad and expanding picker drew the diagonal on the side the clip removes; seat map, number pad, wheel picker, range slider, palette, audio, gallery, preview rail, picture, picture viewer and before-after drew none. All compose one module (`src/wc/chamfer.ts`) with the two paths of the talos.css engine: the bevelled border where `corner-shape: bevel` is supported, a 1px gradient elsewhere. Hover, focus and invalid states colour the diagonal with the straight edges. A gallery thumbnail that is a picture keeps an open cut where `corner-shape` is unsupported, because the picture covers the gradient.
 - `<talos-rating>`: a lit or half-lit mark has a lit edge instead of a grey one.
