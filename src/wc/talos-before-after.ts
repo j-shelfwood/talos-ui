@@ -29,10 +29,11 @@
  * Parts:    frame, before, after, divider, handle, before-label, after-label.
  * Slots:    before, after.
  */
+import { cutCss, cutOverlayCss, cutShapeCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { coord } from "./format";
-import { CUT_CSS, HATCH_CSS, parseRatio } from "./media";
+import { HATCH_CSS, parseRatio } from "./media";
 import { setSliderA11y, sliderKey, snap, type SliderDomain } from "./slider";
 
 export interface BeforeAfterChangeDetail {
@@ -74,7 +75,9 @@ export class TalosBeforeAfter extends FormControl {
           touch-action: pan-y;
           user-select: none;
           ${HATCH_CSS}
-          ${CUT_CSS}
+          ${cutShapeCss("br")}
+        }
+        .frame::after {${cutOverlayCss}
         }
         :host([disabled]) .frame, :host([data-form-disabled]) .frame { cursor: not-allowed; }
         .layer { position: absolute; inset: 0; }
@@ -99,9 +102,11 @@ export class TalosBeforeAfter extends FormControl {
           height: 1.75rem;
           box-sizing: border-box;
           transform: translate(-50%, -50%);
-          border: 1px solid var(--_line);
-          background: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.8);
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+          --_edge: var(--_line);
+          --_cut: 7px;
+          border: 1px solid var(--_edge);
+          background-color: hsl(var(--talos-background-hsl, 0 0% 0%) / 0.8);
+          ${cutCss("br")}
           display: grid;
           place-items: center;
           color: var(--_line);

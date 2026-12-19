@@ -49,6 +49,7 @@
  * change or a failed submit the field draws the dashed danger edge, as does
  * `aria-invalid="true"` on the host.
  */
+import { cutCss } from "./chamfer";
 import { motionOff, upgradeProps } from "./bands";
 import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { FormControl, fireValueChange } from "./form";
@@ -107,14 +108,7 @@ const STYLE = /* css */ `
     position: relative;
     border: 1px solid var(--_edge);
     background-color: var(--_fill);
-    /* The chamfer engine (talos.css) does not reach a shadow root: the field
-       cuts its bottom-right corner itself, the 1px diagonal is a gradient. */
-    background-image: linear-gradient(to top left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-    background-size: var(--_cut) var(--_cut);
-    background-position: 100% 100%;
-    background-origin: border-box;
-    background-repeat: no-repeat;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+    ${cutCss("br")}
     cursor: pointer;
     transition: var(--talos-still, background-color var(--_dur) var(--talos-ease-out, ease), border-color var(--_dur) var(--talos-ease-out, ease));
   }
@@ -236,7 +230,7 @@ const STYLE = /* css */ `
     .field, .chevron { transition: none; }
   }
   @media (forced-colors: active) {
-    .field { border-color: CanvasText; background-image: none; clip-path: none; }
+    .field { border-color: CanvasText; }
     :host(:focus-within) .field { outline: 2px solid Highlight; outline-offset: 1px; }
     .listbox { border-color: CanvasText; }
     .option.active { forced-color-adjust: none; background: Highlight; color: HighlightText; }

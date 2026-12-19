@@ -31,6 +31,7 @@
  * Form-associated: submits `name=<data URL>` when signed, a form reset
  * clears it, and a disabled fieldset disables it.
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 
@@ -79,14 +80,7 @@ export class TalosSignaturePad extends FormControl {
           height: var(--talos-signature-height, 9rem);
           border: 1px solid var(--_edge);
           background-color: var(--_fill);
-          background-image:
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut);
-          background-position: 100% 0, 0 100%;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          ${cutCss("tr", "bl")}
         }
         canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; color: var(--_ink, var(--_fg)); }
         .baseline {
@@ -115,7 +109,7 @@ export class TalosSignaturePad extends FormControl {
         .pad[aria-disabled="true"] { opacity: 0.45; }
         .pad[aria-disabled="true"] canvas { cursor: not-allowed; }
         @media (forced-colors: active) {
-          .pad { border-color: CanvasText; background-image: none; clip-path: none; }
+          .pad { border-color: CanvasText; }
           canvas { forced-color-adjust: none; color: CanvasText; }
           .baseline { border-color: GrayText; }
           button { border-color: ButtonText; color: ButtonText; }

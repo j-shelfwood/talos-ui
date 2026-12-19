@@ -31,6 +31,7 @@
  * Needs <talos-picture-viewer> registered (the barrel and this element's own
  * entry both register it).
  */
+import { cutCss } from "./chamfer";
 import { elementBase } from "./base";
 import { parseRatio } from "./media";
 import type { TalosPictureViewer, ViewerItem } from "./talos-picture-viewer";
@@ -70,15 +71,16 @@ export class TalosGallery extends elementBase() {
           object-fit: cover;
           aspect-ratio: var(--_ratio, 1);
           overflow: hidden;
-          border: 1px solid var(--talos-edge-subtle, hsl(0 0% 100% / 0.12));
-          background: var(--talos-surface-1, hsl(0 0% 7%));
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+          --_edge: var(--talos-edge-subtle, hsl(0 0% 100% / 0.12));
+          border: 1px solid var(--_edge);
+          background-color: var(--talos-surface-1, hsl(0 0% 7%));
+          ${cutCss("br")}
           cursor: zoom-in;
           outline: none;
         }
-        ::slotted(:hover) { border-color: var(--talos-edge-strong, hsl(0 0% 100% / 0.55)); }
+        ::slotted(:hover) { --_edge: var(--talos-edge-strong, hsl(0 0% 100% / 0.55)); }
         ::slotted(:focus-visible) {
-          border-color: var(--talos-focus-ring, #fff);
+          --_edge: var(--talos-focus-ring, #fff);
           box-shadow: inset 0 0 0 1px var(--talos-focus-ring, #fff);
         }
         @media (forced-colors: active) {

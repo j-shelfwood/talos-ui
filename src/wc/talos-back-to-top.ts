@@ -22,7 +22,7 @@ import { elementBase } from "./base";
 import { motionOff, num } from "./bands";
 import { ICONS } from "../icons";
 import { watchChildren } from "./control";
-import { CHAMFER_DECLS } from "./render";
+import { cutCss } from "./chamfer";
 
 export class TalosBackToTop extends elementBase() {
   static get observedAttributes() {
@@ -65,7 +65,7 @@ export class TalosBackToTop extends elementBase() {
           letter-spacing: var(--talos-tracking-hud-tight, 0.08em);
           text-transform: uppercase;
           cursor: pointer;
-          --_cut: 8px;${CHAMFER_DECLS}
+          --_cut: 8px;${cutCss("tr", "bl")}
         }
         button:focus-visible { outline: 2px solid var(--talos-focus-ring, currentColor); outline-offset: -4px; }
         svg { inline-size: 1.1em; block-size: 1.1em; flex: none; }

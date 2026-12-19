@@ -35,6 +35,7 @@
  * Form-associated: submits `name=value` when rated, resets to its first
  * `value` attribute, and a disabled fieldset disables it.
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { formatNumber } from "./format";
@@ -86,24 +87,21 @@ export class TalosRating extends FormControl {
         }
         .marks:focus { outline: none; }
         .marks:focus-visible { outline: var(--talos-focus-ring-width, 1px) solid var(--_ring); outline-offset: 2px; }
-        /* A notched square: the hairline border, a 1px diagonal across the cut
-           (clip-path drops the border there), and a fill with a hard stop at
-           --_f (0%, 50% or 100%), so a half mark reads as half. */
+        /* A notched square: the hairline carried round the cut, and a fill with
+           a hard stop at --_f (0%, 50% or 100%), so a half mark reads as half.
+           A lit mark lights its edge too. */
         .mark {
           width: var(--_size);
           height: var(--_size);
           box-sizing: border-box;
           border: 1px solid var(--_edge);
-          background-image:
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to right, var(--_on) var(--_f, 0%), transparent var(--_f, 0%));
+          ${cutCss("tr")}
+          background-image: var(--_cut-lines), linear-gradient(to right, var(--_on) var(--_f, 0%), transparent var(--_f, 0%));
           background-size: var(--_cut) var(--_cut), 100% 100%;
           background-position: 100% 0, 0 0;
           background-origin: border-box, padding-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, 0 100%);
         }
-        .marks[data-previewing] .mark { border-color: var(--_on); }
+        .mark[data-fill], .marks[data-previewing] .mark { --_edge: var(--_on); }
         .readout {
           min-width: 3.5em;
           font-size: calc(0.7rem * var(--talos-type-scale, 1));
@@ -114,7 +112,7 @@ export class TalosRating extends FormControl {
         :host([disabled]) .marks, .marks[aria-disabled="true"] { cursor: not-allowed; opacity: 0.45; }
         :host([readonly]) .marks { cursor: default; }
         @media (forced-colors: active) {
-          .mark { forced-color-adjust: none; border-color: CanvasText; clip-path: none;
+          .mark { forced-color-adjust: none; border-color: CanvasText;
             background: linear-gradient(to right, Highlight var(--_f, 0%), Canvas var(--_f, 0%)); }
           .marks:focus-visible { outline-color: CanvasText; }
         }

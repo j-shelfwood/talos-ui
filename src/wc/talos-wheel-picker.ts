@@ -36,6 +36,7 @@
  * Form-associated: submits `name=value`, resets to its first `value` attribute,
  * and a disabled fieldset disables it.
  */
+import { cutCss } from "./chamfer";
 import { motionOff, num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { FORMAT_ATTRS, formatValue } from "./format";
@@ -93,8 +94,8 @@ export class TalosWheelPicker extends FormControl {
         .frame {
           position: relative;
           border: 1px solid var(--_edge);
-          background: var(--_fill);
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          background-color: var(--_fill);
+          ${cutCss("tr", "bl")}
         }
         .wheel {
           height: calc(var(--_row) * var(--_rows));
@@ -137,7 +138,7 @@ export class TalosWheelPicker extends FormControl {
         .frame[aria-disabled="true"] { opacity: 0.45; }
         .frame[aria-disabled="true"] .item { cursor: not-allowed; }
         @media (forced-colors: active) {
-          .frame { border-color: CanvasText; clip-path: none; }
+          .frame { border-color: CanvasText; }
           .band { border-color: Highlight; }
           .item[aria-selected="true"] { color: Highlight; }
           .frame:has(.wheel:focus-visible) { outline-color: CanvasText; }

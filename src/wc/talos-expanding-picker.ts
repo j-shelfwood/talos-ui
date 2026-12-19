@@ -39,6 +39,7 @@
  * Form-associated: submits `name=value` when chosen, resets to its first
  * `value` attribute, and a disabled fieldset disables choosing.
  */
+import { cutCss } from "./chamfer";
 import { upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 
@@ -87,12 +88,7 @@ export class TalosExpandingPicker extends FormControl {
         .group {
           border: 1px solid var(--_edge);
           background-color: var(--_fill);
-          background-image: linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut);
-          background-position: 100% 0;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, 0 100%);
+          ${cutCss("tr")}
         }
         .option + .option { border-top: 1px solid var(--_edge); }
         .header {
@@ -144,7 +140,7 @@ export class TalosExpandingPicker extends FormControl {
         @media (prefers-reduced-motion: reduce) { .panel, .chev { transition: none; } }
         :host([static]) .panel, :host([static]) .chev { transition: none; }
         @media (forced-colors: active) {
-          .group { border-color: CanvasText; background-image: none; clip-path: none; }
+          .group { border-color: CanvasText; }
           .option + .option { border-color: CanvasText; }
           .choose { border-color: ButtonText; color: ButtonText; }
           .choose[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }

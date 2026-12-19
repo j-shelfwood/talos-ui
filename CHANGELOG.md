@@ -6,6 +6,10 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+### Fixed
+- Cut corners inside web components carry their hairline round the cut. `<talos-rating>`, the text fields, combobox, time picker, color picker, file upload, signature pad and expanding picker drew the diagonal on the side the clip removes; seat map, number pad, wheel picker, range slider, palette, audio, gallery, preview rail, picture, picture viewer and before-after drew none. All compose one module (`src/wc/chamfer.ts`) with the two paths of the talos.css engine: the bevelled border where `corner-shape: bevel` is supported, a 1px gradient elsewhere. Hover, focus and invalid states colour the diagonal with the straight edges. A gallery thumbnail that is a picture keeps an open cut where `corner-shape` is unsupported, because the picture covers the gradient.
+- `<talos-rating>`: a lit or half-lit mark has a lit edge instead of a grey one.
+
 ### Changed
 - Docs only; exports, tags, attributes, classes and tokens are unchanged. `bun run generate` now writes the README CDN pin (the current minor, from package.json) and an index of every event by element at the top of the component reference, which replaces the hand-written five-element events table. README: a "Use — toast" section, the CSS module list, the `Window` and `Terminal` Astro wrappers, and the Livewire command-palette example without `wire:ignore.self` (the adapter keeps the dialog open). DESIGN.md gives the light-scheme palette and where the accent is used; PHILOSOPHY.md names `talos-prose.css` as the third opt-in module and lists the marketing sections; CLAUDE.md follows the chart, anchor and visual-test splits.
 

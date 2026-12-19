@@ -45,21 +45,3 @@ export function syncHiddenCaption(root: ShadowRoot, text: string | null): void {
   }
   node.textContent = text ?? "";
 }
-
-/**
- * The shadow-root chamfer: top-right and bottom-left corners cut by `--_cut`,
- * with a 1px diagonal in `--_edge` along each cut so the border runs on round
- * the corner (a bare clip-path leaves a chopped corner). Declarations for a
- * box that has `border: 1px solid var(--_edge)` and sets its own
- * `background-color`. Shadow roots cannot reach talos.css's chamfer engine,
- * so every shadow surface with a cut uses this one block.
- */
-export const CHAMFER_DECLS = `
-          background-image:
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%),
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge) calc(50% - 1px), var(--_edge) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut);
-          background-position: 100% 0, 0 100%;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));`;

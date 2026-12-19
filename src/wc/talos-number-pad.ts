@@ -33,6 +33,7 @@
  *
  * Form-associated: submits the number (nothing while empty), resets, restores.
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { formatNumber } from "./format";
@@ -63,13 +64,13 @@ const STYLE = /* css */ `
     margin-bottom: 0.5rem;
     padding: 0.5rem 0.9rem;
     border: 1px solid var(--_edge);
-    background: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.04);
+    background-color: hsl(var(--talos-foreground-hsl, 0 0% 100%) / 0.04);
     color: var(--_fg);
     font-family: var(--talos-font-mono, ui-monospace, monospace);
     font-size: 1.75rem;
     font-variant-numeric: tabular-nums;
     text-align: end;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+    ${cutCss("br")}
   }
   .readout[data-empty] { color: var(--_muted); }
   .keys { display: grid; grid-template-columns: repeat(${COLS}, minmax(3.5rem, 1fr)); gap: 0.4rem; }
@@ -102,7 +103,7 @@ const STYLE = /* css */ `
   :host([static]) .key { transition: none; }
   @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
   @media (forced-colors: active) {
-    .readout { border-color: CanvasText; clip-path: none; }
+    .readout { border-color: CanvasText; }
     .key { border-color: ButtonText; color: ButtonText; }
     .key[data-key="enter"] { forced-color-adjust: none; background: ButtonText; color: ButtonFace; }
     .key:focus-visible { outline: 2px solid Highlight; }

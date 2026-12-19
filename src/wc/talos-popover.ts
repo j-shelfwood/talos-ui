@@ -44,7 +44,7 @@ import { motionOff, num, upgradeProps } from "./bands";
 import { parsePlacement, type Side } from "./place";
 import { followViewport, placeAnchored, releaseAnchor, supportsAnchor, supportsPopover } from "./anchor";
 import { elementBase } from "./base";
-import { CHAMFER_DECLS } from "./render";
+import { cutCss } from "./chamfer";
 
 const GAP = 8;
 const MARGIN = 8;
@@ -102,16 +102,13 @@ export class TalosPopover extends elementBase() {
         :host([open]) { display: block; }
         :host(:focus) { outline: none; }
         :host(:focus-visible) { --_edge: var(--talos-focus-ring, hsl(0 0% 100%)); }
-        /* The chamfer engine (talos.css) does not reach into a shadow root, so
-           the panel draws the same cut: a real border, a clip-path on the
-           top-right and bottom-left corners, and a 1px diagonal per cut. */
         .panel {
           box-sizing: border-box;
           max-height: min(var(--talos-popover-height, 32rem), calc(100vh - ${2 * MARGIN}px));
           overflow: auto;
           padding: 12px 14px;
           border: 1px solid var(--_edge);
-          background-color: var(--_fill);${CHAMFER_DECLS}
+          background-color: var(--_fill);${cutCss("tr", "bl")}
         }
         .arrow {
           position: absolute;

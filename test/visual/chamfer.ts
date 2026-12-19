@@ -23,6 +23,7 @@ import { chromium, type Browser, type Page } from "playwright-core";
 import { formInputChecks } from "./form-inputs";
 import { DPR, check, failures, kit } from "./harness";
 import { cornerChecks } from "./corners";
+import { shadowCutChecks } from "./shadow-cuts";
 import { comboboxChecks, menuButtonChecks, popoverChecks } from "./overlays";
 import { datePickerChecks } from "./date-picker";
 import { brandChecks, filamentChecks, lightSchemeChecks } from "./theming";
@@ -639,6 +640,7 @@ try {
   await bevelChecks(page);
   console.log("corners (fallback gradients)");
   await fallbackChecks(browser);
+  await shadowCutChecks(browser);
   console.log("styles");
   await styleChecks(page);
   console.log("window + terminal");

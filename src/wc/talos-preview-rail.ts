@@ -32,6 +32,7 @@
  *           the preview moves (bubbling, composed).
  * Parts:    rail, tick, preview, preview-image, preview-label.
  */
+import { cutCss } from "./chamfer";
 import { motionOff, num, upgradeProps } from "./bands";
 import { elementBase } from "./base";
 import { coord } from "./format";
@@ -129,9 +130,10 @@ export class TalosPreviewRail extends elementBase() {
           z-index: 2;
           width: 10rem;
           box-sizing: border-box;
-          border: 1px solid var(--talos-hud-edge-hot, hsl(0 0% 100% / 0.7));
-          background: var(--talos-surface-2, hsl(0 0% 10%));
-          clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--_cut)), calc(100% - var(--_cut)) 100%, 0 100%);
+          --_edge: var(--talos-hud-edge-hot, hsl(0 0% 100% / 0.7));
+          border: 1px solid var(--_edge);
+          background-color: var(--talos-surface-2, hsl(0 0% 10%));
+          ${cutCss("br")}
           pointer-events: none;
           transform: translateX(-50%);
         }

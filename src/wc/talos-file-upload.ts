@@ -33,6 +33,7 @@
  * Form-associated: submits each file as `name=<File>`, a form reset clears
  * the list, and a disabled fieldset disables it.
  */
+import { cutCss } from "./chamfer";
 import { num, upgradeProps } from "./bands";
 import { FormControl, fireValueChange } from "./form";
 import { formatByteSize } from "./format";
@@ -94,20 +95,14 @@ export class TalosFileUpload extends FormControl {
           align-items: center;
           gap: 0.6rem;
           padding: 1.25rem 1rem;
-          border: 1px dashed var(--_edge-strong);
+          --_edge: var(--_edge-strong);
+          border: 1px dashed var(--_edge);
           background-color: var(--_fill);
-          background-image:
-            linear-gradient(to bottom left, transparent calc(50% - 1px), var(--_edge-strong) calc(50% - 1px), var(--_edge-strong) 50%, transparent 50%),
-            linear-gradient(to top right, transparent calc(50% - 1px), var(--_edge-strong) calc(50% - 1px), var(--_edge-strong) 50%, transparent 50%);
-          background-size: var(--_cut) var(--_cut), var(--_cut) var(--_cut);
-          background-position: 100% 0, 0 100%;
-          background-origin: border-box;
-          background-repeat: no-repeat;
-          clip-path: polygon(0 0, calc(100% - var(--_cut)) 0, 100% var(--_cut), 100% 100%, var(--_cut) 100%, 0 calc(100% - var(--_cut)));
+          ${cutCss("tr", "bl")}
           text-align: center;
           transition: var(--talos-still, background-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease), border-color var(--talos-dur-fast, 180ms) var(--talos-ease-out, ease));
         }
-        .zone[data-over] { border-style: solid; border-color: var(--_fg); background-color: var(--_hover); }
+        .zone[data-over] { border-style: solid; --_edge: var(--_fg); background-color: var(--_hover); }
         .prompt { color: var(--_muted); }
         button {
           appearance: none;
@@ -144,7 +139,7 @@ export class TalosFileUpload extends FormControl {
         .zone[aria-disabled="true"] { opacity: 0.45; }
         @media (prefers-reduced-motion: reduce) { .zone { transition: none; } }
         @media (forced-colors: active) {
-          .zone { border-color: CanvasText; background-image: none; clip-path: none; }
+          .zone { border-color: CanvasText; }
           .zone[data-over] { border-color: Highlight; }
           button { border-color: ButtonText; color: ButtonText; }
           li { border-color: CanvasText; }
