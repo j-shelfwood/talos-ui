@@ -95,6 +95,7 @@ Every cut corner is drawn by one engine: a real 1px `border`, a `clip-path` that
 | `.talos-alert` `.talos-toast` `.talos-stat` `.talos-readout` `.talos-avatar` | feedback and data surfaces |
 | `.talos-tabs` (`--segmented`), `.talos-tab`, `.talos-tab__count` | tabs; active state for `aria-selected` and `aria-current` |
 | `.talos-hud` (`--tight`) | HUD label voice: display face, uppercase, wide tracking (size and colour are yours) |
+| `.talos-eyebrow` (`--tight`) | eyebrow / kicker label: HUD voice at a fixed small size, muted colour |
 
 ```html
 <span class="talos-flag talos-flag--warning">Stale</span>
@@ -4474,8 +4475,8 @@ flattened, its fonts in the sibling `dist/fonts/`) and `dist/talos-ui.js`
 imports). Load them from a CDN:
 
 ```blade
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.css">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.19/dist/talos-ui.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.20/dist/talos-ui.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@j_shelfwood/talos-ui@0.20/dist/talos-ui.js"></script>
 
 <div class="glass-panel interactive-panel">
   <div class="glass-panel-content">…</div>
@@ -4483,7 +4484,7 @@ imports). Load them from a CDN:
 <talos-gauge value="72" min="0" max="100" label="CPU"></talos-gauge>
 ```
 
-unpkg serves the same paths (`https://unpkg.com/@j_shelfwood/talos-ui@0.19/dist/talos-ui.css`).
+unpkg serves the same paths (`https://unpkg.com/@j_shelfwood/talos-ui@0.20/dist/talos-ui.css`).
 Pin a version: pre-1.0 minors may break.
 
 Or serve them yourself. Copy the `dist/` directory as a whole (the stylesheet

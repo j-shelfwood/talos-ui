@@ -6,6 +6,12 @@ pre-1.0, so minor versions may include breaking changes until `1.0.0`.
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-21
+
+### Added
+- `.talos-eyebrow--tight`: the eyebrow label at `--talos-tracking-hud-tight`, matching `.talos-hud--tight`. For dense rows that hand-wrote the eyebrow with the tight tracking.
+- `.talos-dl--text`: values of a `.talos-dl` read from the start and wrap anywhere, for sentence-length values (a right-aligned sentence reads badly). The default stays right-aligned for short spec-sheet values.
+
 ## [0.19.2] — 2026-12-19
 
 ### Fixed
