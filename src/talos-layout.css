@@ -96,6 +96,8 @@
   letter-spacing: var(--talos-tracking-hud);
   color: var(--talos-muted-foreground);
 }
+/* Tight eyebrow — the same label at the tighter HUD tracking, for dense rows. */
+.talos-eyebrow--tight { letter-spacing: var(--talos-tracking-hud-tight); }
 
 /* Section title — a heading that opens a section: an optional eyebrow above,
    a hairline rule below that runs the width of the section. talos-motion.css

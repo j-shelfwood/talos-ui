@@ -290,6 +290,12 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+/* Text variant — sentence-length values, read from the start and wrapped anywhere. */
+.talos-dl--text > dd,
+.talos-dl--text > div > dd {
+  text-align: start;
+  overflow-wrap: anywhere;
+}
 /* Inline variant — flat key/value rows, value pushed right. */
 .talos-dl--inline {
   display: flex;

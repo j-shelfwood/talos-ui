@@ -245,7 +245,7 @@ Layout utilities: bento grid + spans, panel padding, flex primitives, and the HU
 - `.col-span-1` `.col-span-2` `.col-span-3` `.col-span-4` `.col-span-12` `.col-span-full`
 - `.noise-overlay-subtle`
 - `.talos-dot`
-- `.talos-eyebrow`
+- `.talos-eyebrow`: modifiers `--tight`
 - `.talos-grid`
 - `.talos-grid-auto`
 - `.talos-hud`: modifiers `--tight`
@@ -264,7 +264,7 @@ Data-display chrome for dashboards & content: tables, stat/KPI cards, definition
 - `.talos-avatar`: elements `__status`; modifiers `--lg` `--ring` `--sm` `__status--critical` `__status--nominal` `__status--offline` `__status--online` `__status--warning`
 - `.talos-avatar-group`
 - `.talos-code`: elements `__bar` `__body` `__copy`
-- `.talos-dl`: modifiers `--inline`
+- `.talos-dl`: modifiers `--inline` `--text`
 - `.talos-inline-code`
 - `.talos-kbd`
 - `.talos-log`: elements `__level` `__msg` `__row` `__ts`; modifiers `--feed` `--tail` `__level--visible` `__row--critical` `__row--error` `__row--info` `__row--nominal` `__row--success` `__row--warn` `__row--warning`
